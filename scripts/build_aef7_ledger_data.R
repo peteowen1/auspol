@@ -302,21 +302,30 @@ if (file.exists(aft_f) && exists("sdw")) {
   # now: seats present for both, both sides collapsed to ALP, LNP, GRN and REST
   # (100 minus the three; AEF's four rescaled to 100 per seat), weighted by the
   # actual share. The unmatched pair is kept, labelled, for continuity.
+  # FIVE-WAY since 29 Nov 2026 (Pete, the morning after Victoria: "we should do lab/lnp/green/onp/other 5 way not lump
+  # onp with others"). One Nation is scored as its own class in every seat where BOTH sides publish a One Nation
+  # figure; where AEF folds it into its catch-all (nsw2023, vic2022, wa2025) it stays in REST for that seat on both
+  # sides, so neither is scored on a number it never gave. Lumped, a 20% party's error hid inside "everyone else".
+  .ps <- function(d) paste(d$pair, d$seat)
+  onp_ok <- intersect(.ps(aft[party == "ONP"]), .ps(sdw[party == "ONP"]))
   col4 <- function(d, v) {
     d <- data.table::copy(d)
-    d[, cl := data.table::fifelse(party %in% c("ALP", "LNP", "GRN"), party, "REST")]
+    d[, cl := data.table::fifelse(party %in% c("ALP", "LNP", "GRN"), party,
+                                  data.table::fifelse(party == "ONP" & paste(pair, seat) %in% onp_ok, "ONP", "REST"))]
     d[, .(x = sum(get(v))), by = .(pair, seat, cl)]
   }
   c_our <- col4(sdw, "pred_share"); c_act <- col4(sdw, "actual_share"); c_aef <- col4(aft, "aef_fp_pred")
   c_aef[, x := 100 * x / sum(x), by = .(pair, seat)]
   cm <- merge(merge(c_our[, .(pair, seat, cl, ours = x)], c_aef[, .(pair, seat, cl, aef = x)], by = c("pair", "seat", "cl")),
               c_act[, .(pair, seat, cl, actual = x)], by = c("pair", "seat", "cl"))
-  full <- cm[, .N, by = .(pair, seat)][N == 4]
+  full <- cm[, .N, by = .(pair, seat)]
+  full <- full[N == 4L + (paste(pair, seat) %in% onp_ok)]   # all four classes, or all five where One Nation is scored
+  cat(sprintf("AEFL9b five-way: One Nation scored separately in %d of %d common seats\n", sum(paste(full$pair, full$seat) %in% onp_ok), nrow(full)))
   cm <- cm[paste(pair, seat) %in% paste(full$pair, full$seat)]
   primary_wrmse_unmatched <- primary_wrmse
   wr <- function(p) sqrt(sum(cm$actual * (p - cm$actual)^2) / sum(cm$actual))
   primary_wrmse <- list(our = wr(cm$ours), aef = wr(cm$aef), our_n = nrow(cm), aef_n = nrow(cm),
-                        n_seats = nrow(full), method = "common seats; ALP, LNP, GRN, REST; weighted by actual share")
+                        n_seats = nrow(full), method = "common seats; ALP, LNP, GRN, ONP (where both publish it), REST; weighted by actual share")
   fwrite(cm, file.path(OUT, "aef7-primary-common.csv"))
   cat(sprintf("AEFL9 weighted primary RMSE LIKE FOR LIKE (%d seats, %d rows): ours %.3f vs AEF %.3f | unmatched rows were ours %.3f (n=%d) vs AEF %.3f (n=%d)\n",
               nrow(full), nrow(cm), primary_wrmse$our, primary_wrmse$aef,

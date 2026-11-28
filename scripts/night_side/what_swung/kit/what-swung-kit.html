@@ -58,6 +58,16 @@ ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}
   <h2>Give our forecast the right primaries and it says 60 Coalition seats, not 45</h2>
   <p>We reran the final pre-election forecast from its saved state, changing one thing at a time. Each row is 20,000 simulated elections. The bars are the Coalition’s expected seats out of 88; the line marks the 45 needed for a majority.</p>
   <div class="bars" id="bars"></div>
+  <h3>What each version means</h3>
+  <p>Our forecast has two parts. First it predicts each party’s first-preference vote in every seat. Then it simulates the election 20,000 times around those predictions, adding its usual uncertainty and running preferences through its own flow estimates. Each version below changes only the <em>predicted primaries</em> going in, or one preference flow. The simulation, its uncertainty and everything else stay exactly as they were the day before the election.</p>
+  <ul>
+    <li><strong>As published.</strong> Nothing changed. This is the forecast we put out, rerun to check we can reproduce it (44.8 against the published 44.7).</li>
+    <li><strong>Statewide vote corrected.</strong> “What if the polls had been right?” We keep our own seat-by-seat pattern but shift every seat by the same amount per party, so the 88 seats add up to the real statewide vote: Coalition +3.8 points, Labor −4.2, Greens +0.1, One Nation −0.2. It does not use any seat’s actual result.</li>
+    <li><strong>Every seat’s primaries set to the result.</strong> “What if we had known every seat’s vote?” Each seat’s predicted primaries are replaced with that seat’s real first-preference result so far. The simulation still adds its normal uncertainty around them and still uses our pre-election preference flows, so this is not the real outcome replayed: it is our model with perfect primaries and its own preferences.</li>
+    <li><strong>With the counted preference flow.</strong> The same again, plus one more fix: where a simulated seat comes down to the Coalition against One Nation, everyone else’s preferences split about 80% to the Coalition (what was counted), not the roughly 50% our model assumed. No other flow is changed.</li>
+    <li><strong>Our live model.</strong> Not a what-if: the model as it stands now, reading the actual count booth by booth.</li>
+  </ul>
+  <p>So the gap between the first two rows is what the statewide polling miss cost us. The gap between “statewide corrected” and “every seat set to the result” is what knowing each seat exactly would have added, which turns out to be nothing.</p>
   <ul>
     <li><strong>The statewide vote is most of it.</strong> Shift every seat by the same amount so the state adds up to the real result (Coalition +3.8 points, Labor −4.2) and the Coalition goes from 44.8 seats to 59.7. Nothing else changed.</li>
     <li><strong>Preferences are the next piece.</strong> Using the flow that was counted (about 80% of other votes to the Coalition over One Nation, where we assumed about 50%) adds about 5 more: 64.7.</li>
@@ -76,6 +86,31 @@ ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}
     <div class="row"><button class="copy" data-for="t0" id="c0">Copy tweet</button><span class="count" data-count="t0"></span></div>
   </div>
 </section>
+
+<section id="scores">
+  <div class="eyebrow">The scoreboard so far</div>
+  <h2>Five seat forecasts scored: ours is closest so far, and everyone had Labor too high</h2>
+  <p>The typical miss on a party’s first-preference vote in a seat, in points, scored five ways: Labor, Coalition, Greens, One Nation and everyone else. A miss on a big vote counts more than a miss on a small one. Lower is better. All 88 seats.</p>
+  <div class="tw"><table id="sc">
+    <thead><tr><th><button>Seat forecast</button></th><th><button>Weighted miss</button></th><th><button>Plain miss</button></th><th><button>Labor lean</button></th><th><button>Coalition lean</button></th><th><button>Labor miss</button></th><th><button>Coalition miss</button></th><th><button>Greens miss</button></th><th><button>One Nation miss</button></th></tr></thead>
+    <tbody>
+      <tr><td>Ours, final forecast</td><td class="num">4.99</td><td class="num">4.39</td><td class="num">4.2</td><td class="num">-3.8</td><td class="num">4.6</td><td class="num">4.6</td><td class="num">1.9</td><td class="num">2.2</td></tr>
+      <tr><td>YouGov megapoll</td><td class="num">5.72</td><td class="num">5.01</td><td class="num">2.5</td><td class="num">-5.1</td><td class="num">3.5</td><td class="num">5.5</td><td class="num">2.8</td><td class="num">3.3</td></tr>
+      <tr><td>AE Forecasts</td><td class="num">5.77</td><td class="num">5.04</td><td class="num">2.8</td><td class="num">-1.6</td><td class="num">3.6</td><td class="num">5.0</td><td class="num">2.6</td><td class="num">4.2</td></tr>
+      <tr><td>First Preference</td><td class="num">5.83</td><td class="num">5.20</td><td class="num">2.5</td><td class="num">-3.4</td><td class="num">3.1</td><td class="num">5.0</td><td class="num">3.0</td><td class="num">3.4</td></tr>
+      <tr><td>Poliwave</td><td class="num">6.38</td><td class="num">5.68</td><td class="num">3.2</td><td class="num">-2.9</td><td class="num">4.0</td><td class="num">5.7</td><td class="num">2.5</td><td class="num">4.5</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">“Result” is the 2022 vote plus the like-for-like swing, an estimate of the final vote from the count so far. Weighted and plain miss are over all five classes. “Lean” is the average error with its sign (positive = too high); “miss” is the typical size of the error per seat. For scale: applying the polls’ statewide swing to every seat scores 7.99, and assuming no change from 2022 scores 15.75. The rivals’ figures come from the raw copies of their sites we saved on election day (AE Forecasts’ report is dated 11:35pm Friday). The Swing Is On is not here: the file we saved holds its win chances, not seat votes. Click a column heading to sort.</p>
+  <p class="note">We were the furthest out on Labor (4.2 points too high on average; the others 2.5 to 3.2) and the closest on the Coalition, the Greens and One Nation. AE Forecasts had the smallest lean on the Coalition.</p>
+  <div class="side">
+    <div class="tweet" id="t9">Scoring the seat forecasts for Victoria so far. Typical miss on a party's vote in a seat: ours 5.0 points, YouGov 5.7, AE Forecasts 5.8, First Preference 5.8, Poliwave 6.4. All five had Labor too high, us most of all. Final scores when the count ends. inthegame.blog/politics/vic2026/live?v=2</div>
+    <div class="row"><button class="copy" data-for="t9" id="c9s">Copy tweet</button><span class="count" data-count="t9"></span></div>
+  </div>
+</section>
+<script>
+(function(){const t=document.getElementById("sc");const body=t.querySelector("tbody");t.querySelectorAll("th").forEach((th,i)=>th.querySelector("button").addEventListener("click",()=>{const dir=th.getAttribute("aria-sort")==="ascending"?"descending":"ascending";t.querySelectorAll("th").forEach(x=>x.removeAttribute("aria-sort"));th.setAttribute("aria-sort",dir);const rows=[...body.rows];rows.sort((a,b)=>{const x=a.cells[i].textContent,y=b.cells[i].textContent;const nx=parseFloat(x),ny=parseFloat(y);const c=(isNaN(nx)||isNaN(ny))?x.localeCompare(y):nx-ny;return dir==="ascending"?c:-c});rows.forEach(r=>body.appendChild(r))}))})();
+</script>
 
 <section id="cards">
   <div class="eyebrow">The share cards</div>
