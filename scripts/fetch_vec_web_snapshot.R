@@ -122,10 +122,14 @@ one_snapshot <- function(m) {
     # refused = nothing recovered AND a quarter or more of the snapshot still missing: a wholesale block. A few pages
     # that stay missing (one not yet published) keep the old short retries and --every (review, 24 Nov: one 404 among
     # 174 would otherwise cost the laptop a 5-20 minute cooldown on the night)
-    if (sum(is.na(pages) & !skip) == length(again)) { refused <- length(again) >= 0.25 * nrow(jobs); break }
+    if (sum(is.na(pages) & !skip) == length(again)) { refused <- length(again) >= 0.25 * sum(!skip); break }
   }
   prev_snap <- { ds <- sort(dirname(Sys.glob(file.path(out, "*", "DONE")))); ds <- ds[ds != d]; if (length(ds)) ds[length(ds)] else NA_character_ }
   carried <- 0L
+  # REVIEW 29 Nov 3:45am: a FIRST-PREFERENCE page is carried over only when few failed (a tenth or fewer). Carrying all
+  # of them turned a wholesale block into a fresh DONE on frozen data with no cooldown: the runner would publish old
+  # counts as new and the fetcher would go on hitting a site that is refusing it. 2CP pages are carried as before.
+  carry_fp_ok <- sum(is.na(pages) & jobs$k == "fp") <= 0.1 * sum(jobs$k == "fp")
   for (i in seq_len(nrow(jobs))) {
     # ELECTION NIGHT 28 Nov 2026, 6:10pm: four districts' 2CP pages were linked but answered 404 (not published yet), and
     # one missing page voided every snapshot. A missing 2CP page with its first-preference page present is written as an
@@ -133,7 +137,7 @@ one_snapshot <- function(m) {
     # 7:58pm: the VEC site drops pages to HTTP 404 for a moment while it republishes them (21, then 88 of 176 in two
     # rounds), so a 404 is NOT "never published". A page that failed now but was saved in the last finished snapshot is
     # CARRIED OVER from it (one round stale) instead of voiding the snapshot or blanking a seat's 2CP count.
-    if (is.na(pages[i]) && !is.na(prev_snap) && file.exists(file.path(prev_snap, jobs$f[i])) && file.size(file.path(prev_snap, jobs$f[i])) > 500) {
+    if (is.na(pages[i]) && (jobs$k[i] == "tcp" || carry_fp_ok) && !is.na(prev_snap) && file.exists(file.path(prev_snap, jobs$f[i])) && file.size(file.path(prev_snap, jobs$f[i])) > 500) {
       file.copy(file.path(prev_snap, jobs$f[i]), file.path(d, jobs$f[i]), overwrite = TRUE); carried <- carried + 1L; next }
     if (is.na(pages[i]) && jobs$k[i] == "tcp" && !is.na(pages[match(paste(jobs$district[i], "fp"), paste(jobs$district, jobs$k))])) {
       writeLines("<html><body><!-- 2CP page not published --></body></html>", file.path(d, jobs$f[i]), useBytes = TRUE)
@@ -141,8 +145,7 @@ one_snapshot <- function(m) {
     if (is.na(pages[i])) { bad <- c(bad, paste(jobs$district[i], jobs$k[i])); next }
     writeLines(pages[i], file.path(d, jobs$f[i]), useBytes = TRUE)
   }
-  if (carried) cat(sprintf("VWF8 %s: %d page(s) carried over from the previous snapshot (failed this round)
-", stamp, carried))
+  if (carried) cat(sprintf("VWF8 %s: %d page(s) carried over from the previous snapshot (failed this round)\n", stamp, carried))
   if (length(bad)) { cat(sprintf("VWF3! %s: %d page(s) failed (%s); no DONE, the runner keeps the previous snapshot\n", stamp, length(bad),
                                  paste(utils::head(bad, 5), collapse = "; ")))
     return(invisible(if (refused) "refused" else FALSE)) }

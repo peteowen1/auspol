@@ -470,7 +470,9 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
       fall <- FF[FF$district == s & FF$unit %in% u, list(v = sum(votes)), by = "cls"]; tall <- sum(fall$v)
       fa_all <- sum(fall$v[fall$cls == a]) * ra; fb_all <- sum(fall$v[fall$cls == b]) * rb; rest_all <- tall - fa_all - fb_all
       cover <- if (tall > 0) z$votes / tall else 0
-      if (identical(sort(c(z$a, z$b)), sort(c(a, b))) && z$votes >= 1000 && cover >= (if (seat_only) 0.25 else 0.4) && rest_all > 0) {
+      if (identical(sort(c(z$a, z$b)), sort(c(a, b))) && z$votes >= 1000 && cover >= (if (seat_only) 0.25 else 0.4) && cover <= 1.05 && rest_all > 0) {
+        # cover <= 1.05 (review, 29 Nov 3:45am): totals holding MORE votes than the counted first preferences are from
+        # a later moment than this snapshot, and the difference in booth mix would be read as flow at the smallest SE
         used_seat <- TRUE
         pa2 <- if (identical(z$a, a)) z$a_share else 1 - z$a_share
         flow <- min(1, max(0, (pa2 - fa_all / tall) / (rest_all / tall)))
@@ -814,6 +816,14 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
 .night_tcp_seat_totals <- function() {
   f <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS", "")
   if (!nzchar(f) || !file.exists(f)) return(NULL)
+  # a totals file nobody has refreshed is not evidence about THIS snapshot (review, 29 Nov 3:45am): older than
+  # NIGHT_TCP_SEAT_MAX_AGE minutes (default 45; "Inf" for a replay of saved files) it is ignored, and said so once
+  max_age <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_SEAT_MAX_AGE", "45"))); if (is.na(max_age)) max_age <- 45
+  age <- as.numeric(difftime(Sys.time(), file.mtime(f), units = "mins"))
+  if (is.finite(age) && age > max_age) {
+    if (!isTRUE(.night_tcp_seat_cache$warned)) { message(sprintf("NTS1! %s is %.0f minutes old (limit %.0f): seat-level two-candidate totals ignored", f, age, max_age)); .night_tcp_seat_cache$warned <- TRUE }
+    return(NULL) }
+  .night_tcp_seat_cache$warned <- FALSE
   mt <- as.numeric(file.mtime(f))
   if (identical(.night_tcp_seat_cache$mt, mt)) return(.night_tcp_seat_cache$val)
   d <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
@@ -821,7 +831,7 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
   out <- list()
   for (nm in names(d$seats)) { r <- d$seats[[nm]]
     if (length(r) != 2L) next
-    v <- c(r[[1]]$votes, r[[2]]$votes); if (!all(is.finite(v)) || sum(v) <= 0) next
+    v <- c(r[[1]]$votes, r[[2]]$votes); if (length(v) != 2L || !all(is.finite(v)) || sum(v) <= 0) next
     out[[gsub("[^a-z0-9]", "", tolower(nm))]] <- list(a = r[[1]]$party_class, b = r[[2]]$party_class, a_share = v[1] / sum(v), votes = sum(v)) }
   .night_tcp_seat_cache$mt <- mt; .night_tcp_seat_cache$val <- out
   out
