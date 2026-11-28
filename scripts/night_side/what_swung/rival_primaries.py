@@ -78,6 +78,18 @@ for ri in arr[arr[0]["ridings"]]:
         add("Poliwave", name, c, float(v))
 print("Poliwave party codes:", dict(codes.most_common(12)))
 
+# The Swing Is On: read from its page on 29 Nov by calling the page's own model with its saved 28 Nov poll average
+# (see the header of the text file); its central projection, not a pre-election capture
+SIO = "external/reference/benchmarks/vic2026/2026-11-29/theswingison/seat-first-preferences-read-from-page.txt"
+for line in open(SIO, encoding="utf-8"):
+    if line.startswith("#") or not line.strip():
+        continue
+    for item in line.strip().split(";"):
+        seat, vals = item.split(":")
+        l, c, g, o = [float(x) for x in vals.split(",")]
+        for cls, v in (("ALP", l), ("LNP", c), ("GRN", g), ("ONP", o)):
+            add("The Swing Is On", seat, cls, v)
+
 
 def score(P):
     num = den = se = 0.0

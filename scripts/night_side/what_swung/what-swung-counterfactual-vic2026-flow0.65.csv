@@ -1,0 +1,7 @@
+scenario,LNP,ALP,ONP,GRN,IND,LNP 45+,LNP_q05,LNP_q95
+A  as published,44.8,20.7,15.8,6.5,0.2,0.5,28,63
+"A+ as published, and the counted preference flow",49.6,20.7,11,6.5,0.2,0.7,34,66
+B  statewide level corrected,59.7,9.6,11.2,7.2,0.2,0.9,42,74
+"B+ statewide level corrected, and the counted preference flow",64.1,9.6,6.9,7.2,0.2,1,49,76
+C  each seat's primaries set to the result,57.3,8.5,13.4,7.7,1,0.9,41,71
+"C+ each seat's primaries set to the result, and the counted preference flow",62.7,8.5,8,7.7,1,1,48,74

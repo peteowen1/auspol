@@ -10,6 +10,7 @@
 # Seats are counted from each run's count winner (tcp_winner), the same way for every row.
 options(auspol.root = normalizePath(".")); suppressMessages({ library(data.table); devtools::load_all(quiet = TRUE) })
 a <- commandArgs(TRUE); sims <- if (length(a) >= 1) as.integer(a[1]) else 20000L; FLOW <- if (length(a) >= 2) as.numeric(a[2]) else 0.807
+TAG <- if (length(a) >= 3) a[3] else ""   # a tag keeps a side run (another flow, fewer sims) from overwriting the main table
 st <- readRDS("C:/night28/night-state-vic-2026.rds"); S <- readRDS("C:/night28/swung/seats.rds")$S
 CL <- colnames(st$shares); nk <- function(x) gsub("[^a-z]", "", tolower(x)); seats <- rownames(st$shares)
 S <- S[match(nk(seats), nk(S$district))]; stopifnot(!anyNA(S$district), nrow(S) == 88L)
@@ -47,5 +48,5 @@ for (nm in names(sc)) { t0 <- proc.time()[["elapsed"]]; sim <- run(sc[[nm]][[1]]
 T <- round(do.call(rbind, out), 1); cat("\nCF3 expected seats (", sims, "runs each; LNP 45+ = share of runs with a Coalition majority; q05-q95 = the Coalition's 90% range):\n"); print(T)
 nf <- jsonlite::fromJSON("C:/night28/forecast-night.json", simplifyVector = FALSE); now <- setNames(vapply(nf$seats, function(s) s$favourite, ""), nk(vapply(nf$seats, function(s) s$seat, "")))[nk(seats)]
 cat("\nCF4 seats where each version's favourite equals the party ahead now (of 88):\n"); print(sapply(fav, function(f) sum(f == now)))
-fwrite(data.table(scenario = rownames(T), T), "C:/night28/swung/what-swung-counterfactual-vic2026.csv")
-saveRDS(list(T = T, fav = fav, delta = delta, sims = sims, flow = FLOW), "C:/night28/swung/counterfactual.rds")
+fwrite(data.table(scenario = rownames(T), T), paste0("C:/night28/swung/what-swung-counterfactual-vic2026", TAG, ".csv"))
+saveRDS(list(T = T, fav = fav, delta = delta, sims = sims, flow = FLOW), paste0("C:/night28/swung/counterfactual", TAG, ".rds"))
