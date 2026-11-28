@@ -28,7 +28,9 @@ for s in night["seats"]:
     t = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", "", t); t = html.unescape(re.sub(r"<[^>]+>", " ", t)); t = re.sub(r"\s+", " ", t)
     m = re.search(r"Two candidate preferred results .*?Preferred votes % preferred votes (.*?) Two candidate preferred results by voting centre", t)
     if not m: continue
-    rows = re.findall(r"(.*?) ([A-Z][A-Z'\- ]+, [A-Za-z'\- ]+?) ([\d,]+) ([\d.]+)%", m.group(1))
+    # an independent has no party text, so the first row can start with the name: the party part is optional (29 Nov:
+    # Benambra, Hawthorn, Kew, Malvern, Ovens Valley and Ringwood were missing from the totals for this reason)
+    rows = re.findall(r"(.*?)\s*([A-Z][A-Z'\- ]+, [A-Za-z'\- ]+?) ([\d,]+) ([\d.]+)%", " " + m.group(1))
     if len(rows) == 2:
         res[seat] = [{"party": r[0].strip(), "party_class": cls(r[0]), "candidate": r[1].strip(), "votes": int(r[2].replace(",", "")), "pct": float(r[3])} for r in rows]
 json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, seat-level two-candidate count", "seats": res},

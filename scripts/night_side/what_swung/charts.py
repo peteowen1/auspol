@@ -118,7 +118,7 @@ page("D-polls-v-result", "Every final poll had Labor too high", "Statewide first
      "Provisional: the result is the 2022 vote plus the like-for-like swing on 2.57 million votes counted.")
 
 # E. seats then and now
-then = [("Labor", 55), ("Coalition", 29), ("Greens", 4)]
+then = [("Labor", 56), ("Coalition", 28), ("Greens", 4)]
 now = [("Coalition", 69), ("Greens", 9), ("Labor", 7), ("One Nation", 2), ("Independent", 1)]
 W = 1088
 svg = f'<svg width="{W}" height="410">'
@@ -140,6 +140,6 @@ for j, (lab_, arr) in enumerate((("Won in 2022", then), ("Ahead now", now))):
         x += w
     svg += f'<line x1="{W / 2}" x2="{W / 2}" y1="{y - 8}" y2="{y + 92}" stroke="#1c1917" stroke-width="2" stroke-dasharray="4 4"/>'
 svg += "</svg>"
-page("E-seats-then-now", "From 55 seats to 7", "Lower-house seats. Labor governed with 55. It is now ahead in 7, two fewer than the Greens.", svg,
+page("E-seats-then-now", "From 56 seats to 7", "Lower-house seats. Labor governed with 56. It is now ahead in 7, two fewer than the Greens.", svg,
      "Provisional: “ahead now” is our model’s favourite in each seat on 2.57 million votes; several are close.")
 print("written 5 charts to", out)

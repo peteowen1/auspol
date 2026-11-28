@@ -24,7 +24,7 @@
     {
       "rank": 3,
       "headline": "Preferences turned a three-way vote into a Coalition landslide.",
-      "numbers": "The Coalition's own first-preference vote barely moved (+0.5 points statewide). In the 14 seats where the VEC counted the Coalition against One Nation, about 79% of everyone else's votes (mostly Labor and Greens) flowed to the Coalition ahead of One Nation; the lowest seat was 62%. Our pre-election forecast assumed about 50%. The Coalition is now ahead in 69 seats, up from the 29 it held.",
+      "numbers": "The Coalition's own first-preference vote barely moved (+0.5 points statewide). In the 14 seats where the VEC counted the Coalition against One Nation, about 79% of everyone else's votes (mostly Labor and Greens) flowed to the Coalition ahead of One Nation; the lowest seat was 62%. Our pre-election forecast assumed about 50%. The Coalition is now ahead in 69 seats, up from the 28 it held.",
       "why_it_matters": "With Labor's vote split three ways, the party most voters ranked second won. Labor and Greens voters put the Coalition ahead of One Nation by roughly four to one, which is why One Nation's 20% of the vote is winning about 2 seats.",
       "confidence": "High on the direction. The 79% is measured on 14 seats as at 10:48pm on election night.",
       "source": "tcp-totals-vic2026 (seat-level two-candidate counts) with raw-vic2026 first preferences; vic2026-seats (model_favourite, winner_2022)"
@@ -32,7 +32,7 @@
     {
       "rank": 4,
       "headline": "The Coalition gained in Melbourne and lost votes in the country.",
-      "numbers": "The Coalition's vote rose in 55 seats and fell in 33: up 4.3 points across Melbourne seats, down 5.4 across country seats. In rural seats it fell 11.7 points while One Nation rose 33.7. In 10 of the 29 seats the Coalition held, its own vote fell by 10 points or more. Higher-rent seats swung to it (the one solid finding in its lasso; held-out R2 0.33).",
+      "numbers": "The Coalition's vote rose in 55 seats and fell in 33: up 4.3 points across Melbourne seats, down 5.4 across country seats. In rural seats it fell 11.7 points while One Nation rose 33.7. In 10 of the 28 seats the Coalition held, its own vote fell by 10 points or more. Higher-rent seats swung to it (the one solid finding in its lasso; held-out R2 0.33).",
       "why_it_matters": "The Coalition won government on Melbourne's swing and on preferences, while losing first-preference votes to One Nation in its own heartland.",
       "confidence": "High on the split. The lasso result is moderate.",
       "source": "vic2026-seats (mswing_lnp, metro, winner_2022), vic2026-cuts (Seat type; Melbourne v country), vic2026-lasso-variables (mswing_lnp)"
@@ -40,7 +40,7 @@
     {
       "rank": 5,
       "headline": "Labor is being passed by the Greens.",
-      "numbers": "Labor held 55 seats and is our favourite in 7 (Broadmeadows, Dandenong, Greenvale, Kororoit, Laverton, St Albans, Williamstown). The Greens held 4 and are favourite in 9. Labor finished third or worse on first preferences in 52 seats, behind the Greens in 27. Its vote is under 25% in 73 seats; in 2022 that was true of 13.",
+      "numbers": "Labor held 56 seats and is our favourite in 7 (Broadmeadows, Dandenong, Greenvale, Kororoit, Laverton, St Albans, Williamstown). The Greens held 4 and are favourite in 9. Labor finished third or worse on first preferences in 52 seats, behind the Greens in 27. Its vote is under 25% in 73 seats; in 2022 that was true of 13.",
       "why_it_matters": "The Greens' own vote rose only 3.4 points. They are overtaking Labor because Labor fell, not because they surged.",
       "confidence": "Medium. Several of these seats are close and Labor could finish ahead of the Greens on seats.",
       "source": "vic2026-seats (winner_2022, model_favourite, fp_alp_2026, fp_grn_2026, fp_alp_2022)"
@@ -132,5 +132,6 @@
     "The lasso for Labor and for the Greens found nothing reliable. That is itself the finding for Labor (a uniform loss); do not print variable-level sentences for either.",
     "Seat types are our own definition from Census columns, stated in the seats file."
   ],
-  "built_at": "2026-11-29T08:27:13+1100"
+  "built_at": "2026-11-29T08:51:46+1100",
+  "correction": "29 Nov 9am: 2022 seats corrected to the declared result (Labor 56, Coalition 28, Greens 4). An earlier version said 55 and 29: Pakenham was misread as a Coalition seat from a booth file."
 }

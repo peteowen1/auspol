@@ -49,6 +49,16 @@ S <- merge(S, lead[, .(district, fp_leader_2026 = candidate, fp_leader_class_202
 T22 <- fread("output/booths-vic2026-ref-2cp.csv"); T22[is.na(votes), votes := 0L]; T22[, district := fixn(district)]; T22[, kls := classify_party(party)]
 t22 <- T22[, .(v = sum(votes)), by = .(district, kls)][order(district, -v)]
 t22 <- t22[, .(winner_2022 = kls[1], runner_up_2022 = if (.N > 1) kls[2] else NA_character_, tcp_winner_pct_2022 = round(100 * v[1] / sum(v), 2)), by = district]
+# THE 2022 WINNER COMES FROM THE DECLARED RESULTS, never from adding up a booth file (29 Nov, 9am: the by-booth 2CP file
+# sums to Coalition 50.12 in Pakenham, which Labor won; ITG caught 55/29/4 against the real 56/28/4). Where the booth
+# sum disagrees with the declared winner, the declared winner stands and the booth-sum figures are flipped.
+dw <- fread("external/elections/vec-2022-vic-winners.csv"); dw[, district := fixn(seat)]
+t22 <- merge(t22, dw[, .(district, declared = winner)], by = "district", all.x = TRUE); stopifnot(!anyNA(t22$declared), nrow(t22) == 88L)
+flip <- t22$winner_2022 != t22$declared
+if (any(flip)) cat("WS6  booth-sum 2022 winner differs from the declared winner, declared used:", paste(sprintf("%s (booth sum %s %.2f, declared %s)", t22$district[flip], t22$winner_2022[flip], t22$tcp_winner_pct_2022[flip], t22$declared[flip]), collapse = "; "), "
+")
+t22[flip, `:=`(runner_up_2022 = winner_2022, tcp_winner_pct_2022 = round(100 - tcp_winner_pct_2022, 2))][, winner_2022 := declared][, declared := NULL]
+stopifnot(identical(as.vector(table(t22$winner_2022)[c("ALP", "GRN", "LNP")]), c(56L, 4L, 28L)))   # the 2022 result
 S <- merge(S, t22, by = "district", all.x = TRUE)
 # 2026 two-candidate count so far (VEC seat-level totals)
 tj <- jsonlite::fromJSON("C:/night28/tcpcheck/tcp-seat-totals.json", simplifyVector = FALSE)
