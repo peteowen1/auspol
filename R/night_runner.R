@@ -1005,7 +1005,12 @@ night_cycle <- function(cfg) {
           cache$enrolment <- stats::setNames(e$enrolment, e$district) }
         cache$enrolment
       } else stats::setNames(feed$contests$enrolment, sub(" District$", "", feed$contests$district))
-      expected <- night_expected_votes(enr, night_turnout_table(cache$turnout, cache$ref), "night"); denom <- "expected"
+      # ELECTION NIGHT 29 Nov 2026, 2:20am (Pete): NIGHT_EXPECTED_BASIS=final makes the counted share votes counted over
+      # the seat's expected FINAL vote (enrolment x last election's full turnout), not over what was counted on the night
+      # last time. On the night basis 56 seats read 100% counted at 2am with absent, provisional and most postal votes
+      # still out (and booths: Clarinda had 3 unreported), so their uncertainty sat at its floor. Unset: unchanged.
+      nb <- if (identical(Sys.getenv("NIGHT_EXPECTED_BASIS"), "final")) "final" else "night"
+      expected <- night_expected_votes(enr, night_turnout_table(cache$turnout, cache$ref), nb); denom <- "expected"
     } else if (!isTRUE(cfg$allow_projected)) {
       stop("NW9! no turnout file: the live counted share would fall back to previous-election booth sizes, which over-states it (vic2022 check: 56.5% vs 33.8%). Pass --turnout, or --allow-projected=1 to accept that", call. = FALSE)
     } else message("NW9  --allow-projected: counted share projected from previous-election booth sizes, which over-states it")

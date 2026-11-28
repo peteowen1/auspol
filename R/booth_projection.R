@@ -145,7 +145,12 @@ project_seat_from_booths <- function(live, ref, counted_units, type_gap = NULL, 
   if (!nrow(unc)) {
     out0 <- live[, .(projected = sum(v)), by = cls]
     if (!is.null(er)) out0 <- rbind(out0[, .(cls, v = projected)], er)[, .(projected = sum(v)), by = cls]
-    cs_all <- if (is.null(er)) 1 else { cv_all <- sum(live[unit %in% counted_units]$v)
+    # ELECTION NIGHT 29 Nov 2026, 2:35am (Pete): with every listed unit reporting SOMETHING and no early remainder, the
+    # seat read as 100% counted (56 seats at 2am) although postal, early and absent units go on receiving votes for
+    # days: Clarinda had 27,810 votes against 38,818 expected. NIGHT_COUNTED_EXPECTED=1 measures the counted share
+    # against the seat's expected votes here too, as the branch with unreported units already does. Unset: unchanged.
+    cs_all <- if (is.null(er) && identical(Sys.getenv("NIGHT_COUNTED_EXPECTED"), "1") && total == "expected" && is.finite(expected_total) && expected_total > 0)
+      min(1, sum(live[unit %in% counted_units]$v) / expected_total) else if (is.null(er)) 1 else { cv_all <- sum(live[unit %in% counted_units]$v)
       if (total == "expected" && is.finite(expected_total) && expected_total > 0) min(1, cv_all / expected_total) else cv_all / (cv_all + sum(er$v)) }
     out0[, counted_share := cs_all]
     if (isTRUE(diag)) out0[, `:=`(n_ord = 0L, swing_sd = 0, rep_dist = 0, unc_frac = 1 - cs_all)]
