@@ -41,10 +41,18 @@ for (tg in names(targets)) {
         ifelse(unit == "percent" & coef_std != 0, sprintf("Seats with 10 points more of this swung %.1f points %s %s, other things equal (%s).", abs(per_10_units), ifelse(coef_std > 0, "more towards", "more away from"), party, verdict),
         ifelse(coef_std != 0, sprintf("Seats one standard deviation higher on this swung %.1f points %s %s, other things equal (%s).", abs(coef_std), ifelse(coef_std > 0, "more towards", "more away from"), party, verdict),
                sprintf("Often picked in half-sample refits (%.0f%%) but not in the final fit: do not report.", 100 * stability))))]
+  # a model that cannot predict unseen seats has no findings, whatever its coefficients say (29 Nov: this rule lived in
+  # a one-off step and a refresh dropped it, so Labor's rows came back marked solid)
+  if (mean(r2) < 0.1) { tab[nonsense == FALSE, verdict := "not reliable"]
+    tab[nonsense == FALSE, sentence := sprintf("The model for this party explains almost none of the held-out seats (R2 %.2f), so this association is not reliable: do not report it as a finding.", mean(r2))] }
   res[[tg]] <- tab
   fit_rows[[tg]] <- data.table(target = tg, party = targets[[tg]], n_seats = n, mean_swing = round(mean(y), 2), sd_swing = round(sd(y), 2), variables_selected = sum(b != 0),
                                nonsense_selected = sum(b[grepl("^fun_", names(b))] != 0), r2_in_sample = round(ins, 3), r2_held_out = round(mean(r2), 3), r2_held_out_min = round(min(r2), 3), r2_held_out_max = round(max(r2), 3),
-                               rmse_held_out = round(mean(rmse), 2), noise_ceiling_stability = round(noise, 3), penalty = signif(cv$lambda.1se, 3))
+                               rmse_held_out = round(mean(rmse), 2), noise_ceiling_stability = round(noise, 3), penalty = signif(cv$lambda.1se, 3),
+                               reading = if (mean(r2) >= 0.6) sprintf("Strong: demographics predict where %s gained or lost, in seats the model had not seen.", targets[[tg]]) else
+                                 if (mean(r2) >= 0.2) sprintf("Moderate: demographics explain about %.0f%% of where %s gained or lost.", 100 * mean(r2), targets[[tg]]) else
+                                 if (tg == "mswing_alp") "None: Labor lost votes almost uniformly. Demographics do not predict where it lost more." else
+                                 sprintf("None: the changes for %s do not follow the Census measures.", targets[[tg]]))
   cat(sprintf("WL2 %-11s sd %.1f | selected %d (nonsense %d) | R2 in-sample %.2f, held-out %.2f (%.2f to %.2f), held-out RMSE %.1f | noise ceiling %.2f\n", tg, sd(y), sum(b != 0), sum(b[grepl("^fun_", names(b))] != 0), ins, mean(r2), min(r2), max(r2), mean(rmse), noise))
   print(tab[coef_std != 0][1:min(10, sum(tab$coef_std != 0)), .(variable, coef_std, stability, simple_correlation, verdict, per_10_units)])
 }

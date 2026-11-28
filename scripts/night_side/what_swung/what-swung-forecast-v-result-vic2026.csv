@@ -27,10 +27,10 @@ Bendigo East,Northern Victoria,Regional city or town,LNP,30.97,37.8,6.83,LNP,LNP
 Bendigo East,Northern Victoria,Regional city or town,ONP,21.04,22.39,1.35,LNP,LNP
 Bendigo East,Northern Victoria,Regional city or town,ALP,24.51,17.31,-7.2,LNP,LNP
 Bendigo East,Northern Victoria,Regional city or town,GRN,10.82,12.79,1.97,LNP,LNP
-Bendigo West,Northern Victoria,Regional city or town,ONP,25.58,23.02,-2.56,ONP,LNP
-Bendigo West,Northern Victoria,Regional city or town,LNP,22.75,27.47,4.72,ONP,LNP
-Bendigo West,Northern Victoria,Regional city or town,ALP,24.47,19.35,-5.12,ONP,LNP
-Bendigo West,Northern Victoria,Regional city or town,GRN,14.44,17.78,3.34,ONP,LNP
+Bendigo West,Northern Victoria,Regional city or town,ONP,25.58,23.13,-2.45,ONP,LNP
+Bendigo West,Northern Victoria,Regional city or town,LNP,22.75,28.01,5.26,ONP,LNP
+Bendigo West,Northern Victoria,Regional city or town,ALP,24.47,19.28,-5.19,ONP,LNP
+Bendigo West,Northern Victoria,Regional city or town,GRN,14.44,17.34,2.9,ONP,LNP
 Bentleigh,Southern Metropolitan,Outer Melbourne,LNP,37.31,46.25,8.94,LNP,LNP
 Bentleigh,Southern Metropolitan,Outer Melbourne,ALP,30.22,24.23,-5.99,LNP,LNP
 Bentleigh,Southern Metropolitan,Outer Melbourne,GRN,13.63,12.64,-0.99,LNP,LNP
@@ -103,10 +103,10 @@ Eureka,Western Victoria,Regional city or town,ONP,27.63,30.55,2.92,ONP,LNP
 Eureka,Western Victoria,Regional city or town,LNP,24.26,28.0,3.74,ONP,LNP
 Eureka,Western Victoria,Regional city or town,ALP,22.87,16.31,-6.56,ONP,LNP
 Eureka,Western Victoria,Regional city or town,GRN,11.96,14.36,2.4,ONP,LNP
-Euroa,Northern Victoria,Rural,LNP,37.14,42.11,4.97,LNP,LNP
-Euroa,Northern Victoria,Rural,ONP,34.91,35.08,0.17,LNP,LNP
-Euroa,Northern Victoria,Rural,ALP,13.32,9.84,-3.48,LNP,LNP
-Euroa,Northern Victoria,Rural,GRN,7.42,7.07,-0.35,LNP,LNP
+Euroa,Northern Victoria,Rural,LNP,37.14,42.33,5.19,LNP,LNP
+Euroa,Northern Victoria,Rural,ONP,34.91,34.88,-0.03,LNP,LNP
+Euroa,Northern Victoria,Rural,ALP,13.32,9.9,-3.42,LNP,LNP
+Euroa,Northern Victoria,Rural,GRN,7.42,7.02,-0.4,LNP,LNP
 Evelyn,Eastern Victoria,Regional city or town,LNP,40.77,40.86,0.09,LNP,LNP
 Evelyn,Eastern Victoria,Regional city or town,ONP,22.62,25.0,2.38,LNP,LNP
 Evelyn,Eastern Victoria,Regional city or town,ALP,14.94,13.55,-1.39,LNP,LNP
@@ -231,14 +231,14 @@ Narre Warren North,South-Eastern Metropolitan,Outer Melbourne,ONP,28.9,23.75,-5.
 Narre Warren North,South-Eastern Metropolitan,Outer Melbourne,ALP,32.66,26.26,-6.4,ONP,LNP
 Narre Warren North,South-Eastern Metropolitan,Outer Melbourne,LNP,17.97,29.23,11.26,ONP,LNP
 Narre Warren North,South-Eastern Metropolitan,Outer Melbourne,GRN,10.92,12.92,2.0,ONP,LNP
-Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,ALP,29.54,27.26,-2.28,ALP,LNP
-Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,ONP,23.36,22.42,-0.94,ALP,LNP
-Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,LNP,24.08,25.72,1.64,ALP,LNP
-Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,GRN,12.02,14.32,2.3,ALP,LNP
+Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,ALP,29.54,28.49,-1.05,ALP,LNP
+Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,ONP,23.36,22.15,-1.21,ALP,LNP
+Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,LNP,24.08,25.02,0.94,ALP,LNP
+Narre Warren South,South-Eastern Metropolitan,Outer Melbourne,GRN,12.02,14.21,2.19,ALP,LNP
 Nepean,Eastern Victoria,Regional city or town,LNP,50.36,43.06,-7.3,LNP,LNP
-Nepean,Eastern Victoria,Regional city or town,ALP,15.77,9.27,-6.5,LNP,LNP
-Nepean,Eastern Victoria,Regional city or town,GRN,12.05,14.86,2.81,LNP,LNP
-Nepean,Eastern Victoria,Regional city or town,ONP,13.7,20.47,6.77,LNP,LNP
+Nepean,Eastern Victoria,Regional city or town,ALP,15.77,9.37,-6.4,LNP,LNP
+Nepean,Eastern Victoria,Regional city or town,GRN,12.05,14.8,2.75,LNP,LNP
+Nepean,Eastern Victoria,Regional city or town,ONP,13.7,20.43,6.73,LNP,LNP
 Niddrie,Western Metropolitan,Outer Melbourne,LNP,32.22,38.73,6.51,LNP,LNP
 Niddrie,Western Metropolitan,Outer Melbourne,ALP,27.52,22.29,-5.23,LNP,LNP
 Niddrie,Western Metropolitan,Outer Melbourne,ONP,17.83,21.07,3.24,LNP,LNP
@@ -287,10 +287,10 @@ Ringwood,North-Eastern Metropolitan,Outer Melbourne,LNP,33.27,40.94,7.67,LNP,LNP
 Ringwood,North-Eastern Metropolitan,Outer Melbourne,ALP,23.68,18.24,-5.44,LNP,LNP
 Ringwood,North-Eastern Metropolitan,Outer Melbourne,GRN,16.97,16.37,-0.6,LNP,LNP
 Ringwood,North-Eastern Metropolitan,Outer Melbourne,ONP,11.4,10.56,-0.84,LNP,LNP
-Ripon,Western Victoria,Rural,ONP,30.62,33.06,2.44,ONP,LNP
-Ripon,Western Victoria,Rural,LNP,29.62,32.48,2.86,ONP,LNP
+Ripon,Western Victoria,Rural,ONP,30.62,33.09,2.47,ONP,LNP
+Ripon,Western Victoria,Rural,LNP,29.62,32.47,2.85,ONP,LNP
 Ripon,Western Victoria,Rural,ALP,19.9,17.78,-2.12,ONP,LNP
-Ripon,Western Victoria,Rural,GRN,7.84,9.17,1.33,ONP,LNP
+Ripon,Western Victoria,Rural,GRN,7.84,9.16,1.32,ONP,LNP
 Rowville,South-Eastern Metropolitan,Outer Melbourne,LNP,42.3,49.2,6.9,LNP,LNP
 Rowville,South-Eastern Metropolitan,Outer Melbourne,ALP,22.38,15.31,-7.07,LNP,LNP
 Rowville,South-Eastern Metropolitan,Outer Melbourne,GRN,12.93,11.94,-0.99,LNP,LNP
@@ -299,10 +299,10 @@ Sandringham,Southern Metropolitan,Inner Melbourne,LNP,51.01,55.14,4.13,LNP,LNP
 Sandringham,Southern Metropolitan,Inner Melbourne,GRN,19.02,17.37,-1.65,LNP,LNP
 Sandringham,Southern Metropolitan,Inner Melbourne,ALP,14.89,14.1,-0.79,LNP,LNP
 Sandringham,Southern Metropolitan,Inner Melbourne,ONP,12,9.87,-2.13,LNP,LNP
-Shepparton,Northern Victoria,Rural,LNP,42.99,41.8,-1.19,LNP,LNP
-Shepparton,Northern Victoria,Rural,ONP,29.1,33.42,4.32,LNP,LNP
-Shepparton,Northern Victoria,Rural,ALP,5.51,5.44,-0.07,LNP,LNP
-Shepparton,Northern Victoria,Rural,GRN,7.03,3.84,-3.19,LNP,LNP
+Shepparton,Northern Victoria,Rural,LNP,42.99,44.31,1.32,LNP,LNP
+Shepparton,Northern Victoria,Rural,ONP,29.1,30.7,1.6,LNP,LNP
+Shepparton,Northern Victoria,Rural,ALP,5.51,5.97,0.46,LNP,LNP
+Shepparton,Northern Victoria,Rural,GRN,7.03,3.97,-3.06,LNP,LNP
 South Barwon,Western Victoria,Regional city or town,LNP,28.73,34.06,5.33,LNP,LNP
 South Barwon,Western Victoria,Regional city or town,ALP,26.03,16.61,-9.42,LNP,LNP
 South Barwon,Western Victoria,Regional city or town,ONP,17.71,19.32,1.61,LNP,LNP

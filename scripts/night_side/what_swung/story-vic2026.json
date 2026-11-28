@@ -1,9 +1,9 @@
 {
   "election": "vic2026",
   "kind": "story",
-  "counted_as_at": "20261129_081703",
+  "counted_as_at": "20261129_094841",
   "provisional": true,
-  "note": "Reasoning and fun facts for the 'What swung the election' page. PROVISIONAL: 2,574,062 votes counted (54.5% of enrolment); absent, provisional and late postal votes are still out and early-vote counts are incomplete in many seats. Swings are like-for-like (the same booths and vote types in 2022 and 2026) unless stated. 'Ahead' and 'favourite' are our model's current calls, not declared results. Each item names the file and rows it comes from so it can be checked. Items marked from_memory are NOT from our files and must be checked before printing.",
+  "note": "Reasoning and fun facts for the 'What swung the election' page. PROVISIONAL: 2,604,347 votes counted (55.1% of enrolment); absent, provisional and late postal votes are still out and early-vote counts are incomplete in many seats. Swings are like-for-like (the same booths and vote types in 2022 and 2026) unless stated. 'Ahead' and 'favourite' are our model's current calls, not declared results. Each item names the file and rows it comes from so it can be checked. Items marked from_memory are NOT from our files and must be checked before printing.",
   "what_decided_it": [
     {
       "rank": 1,
@@ -17,7 +17,7 @@
       "rank": 2,
       "headline": "One Nation took most of what Labor lost, but mostly where it could not win.",
       "numbers": "One Nation stood in all 88 seats (4 in 2022) and gained 19.9 points statewide. It won 30% or more in 16 seats and 20% or more in 44, came first on first preferences in 8 and second in 31, and finished ahead of Labor in 40. Its vote was 33.7 points higher in rural seats, 24.9 in regional cities and towns, 16.9 in outer Melbourne and 7.8 in inner Melbourne. Yet it is our favourite in only 2 seats (Lara and Melton).",
-      "why_it_matters": "Demographics explain One Nation's vote very well: 83% of the seat-to-seat variation in seats the model had not seen. It polled best where fewer people work as professionals or finished Year 12, and where more hold a trade certificate or work in agriculture.",
+      "why_it_matters": "Demographics explain One Nation's vote very well: 82% of the seat-to-seat variation in seats the model had not seen. It polled best where fewer people work as professionals or finished Year 12, and where more hold a trade certificate or work in agriculture.",
       "confidence": "High on the vote. The 2 seats are both close and can still change.",
       "source": "vic2026-seats (mswing_onp, fp_onp_2026, model_favourite), vic2026-cuts (Seat type), vic2026-lasso-variables (mswing_onp)"
     },
@@ -106,8 +106,8 @@
     },
     {
       "fact": "The seat that defied its demographics most was Polwarth.",
-      "numbers": "On its Census profile Polwarth 'should' have given One Nation about 29%; it gave 19.8%, 9.4 points under. Narracan went the other way: 38.2% against an expected 30.3%.",
-      "source": "vic2026-seats: fp_onp_2026 against a regression on the five solid lasso variables (R2 0.90)"
+      "numbers": "On its Census profile Polwarth 'should' have given One Nation about 31%; it gave 19.8%, 11.2 points under. Murray Plains went the other way: 44.7% against an expected 36.9%.",
+      "source": "vic2026-onp-expected: fp_onp_2026 against a regression on the four solid lasso variables (R2 0.88)"
     },
     {
       "fact": "The closest seats are inside half a point.",
@@ -122,16 +122,16 @@
     },
     {
       "fact": "A seat's name tells you nothing, and we checked.",
-      "numbers": "We offered the lasso 21 nonsense columns about each seat's name (letters, Scrabble score, whether it ends in 'ton') alongside 219 Census measures. For One Nation none was selected, and the best reached 8% of refits against 68 to 95% for the real findings.",
+      "numbers": "We offered the lasso 21 nonsense columns about each seat's name (letters, Scrabble score, whether it ends in 'ton') alongside 219 Census measures. For One Nation none was selected, and the best reached 5% of refits against 61 to 94% for the real findings.",
       "source": "vic2026-lasso-fit: noise_ceiling_stability; vic2026-lasso-variables: nonsense rows"
     }
   ],
   "do_not_overclaim": [
     "These are associations across 88 seats. They say nothing about how any individual or group voted. 'Seats with more X swung more' is the only safe form.",
-    "The Indigenous-population finding for One Nation is one of these: seats with a higher Indigenous share are mostly rural seats. It does not show how Indigenous people voted. The share ranges over only a few points, so read coef_std (per standard deviation), never per_10_units, for that row.",
+    "The Indigenous-share variable for One Nation is only 'weak' on the latest refit (it was 'solid' on the 8am one), which shows how unsteady it is. Do not headline it. Seats with a higher Indigenous share are mostly rural seats; it says nothing about how Indigenous people voted.",
     "The lasso for Labor and for the Greens found nothing reliable. That is itself the finding for Labor (a uniform loss); do not print variable-level sentences for either.",
     "Seat types are our own definition from Census columns, stated in the seats file."
   ],
-  "built_at": "2026-11-29T09:43:44+1100",
+  "built_at": "2026-11-29T09:57:21+1100",
   "correction": "29 Nov 9am: 2022 seats corrected to the declared result (Labor 56, Coalition 28, Greens 4). An earlier version said 55 and 29: Pakenham was misread as a Coalition seat from a booth file."
 }
