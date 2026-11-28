@@ -110,9 +110,9 @@
       "source": "vic2026-seats: fp_onp_2026 against a regression on the five solid lasso variables (R2 0.90)"
     },
     {
-      "fact": "The closest seat is a dead heat.",
-      "numbers": "Benambra: our projection is 50.0-50.0 between the Coalition and an independent. Oakleigh (50.2), Prahran (50.2) and Ivanhoe (50.5) are next.",
-      "source": "vic2026-seats: model_leader_tcp_q50; provisional"
+      "fact": "The closest seats are inside half a point.",
+      "numbers": "Oakleigh: our projection is 50.2-49.8 to the Coalition over Labor. Prahran: 50.2-49.8 to the Greens over the Coalition. Ivanhoe: 50.5-49.5 to the Coalition. In Benambra an independent leads the Coalition 51.4-48.6 in the count so far, and our model gives the independent a 57% chance.",
+      "source": "auspol/night/vic2026.json (final_two.leader_tcp.q50) and tcp-totals-vic2026.json, as at 9:35am 29 Nov; provisional"
     },
     {
       "fact": "The Coalition's biggest booth gains were in the former Premier's old seat.",
@@ -132,6 +132,6 @@
     "The lasso for Labor and for the Greens found nothing reliable. That is itself the finding for Labor (a uniform loss); do not print variable-level sentences for either.",
     "Seat types are our own definition from Census columns, stated in the seats file."
   ],
-  "built_at": "2026-11-29T08:51:46+1100",
+  "built_at": "2026-11-29T09:43:44+1100",
   "correction": "29 Nov 9am: 2022 seats corrected to the declared result (Labor 56, Coalition 28, Greens 4). An earlier version said 55 and 29: Pakenham was misread as a Coalition seat from a booth file."
 }
