@@ -1,10 +1,10 @@
 --- R/seat_sim.R	2026-11-26 10:46:29.104817700 +1100
-+++ /c/night28/f3pkg/R/seat_sim.R	2026-11-29 07:10:24.842491600 +1100
++++ /c/night28/f3pkg/R/seat_sim.R	2026-11-29 07:37:47.713067900 +1100
 @@ -1522,6 +1522,7 @@
      wins[] <- core$wins; totals[] <- core$totals
      tcp_winner[] <- parties[core$tcp_w]; tcp_runnerup[] <- parties[core$tcp_r]
      tcp_share[] <- core$tcp_share
-+    final3 <- list(a = core$t3a, b = core$t3b, c = core$t3c, sa = core$s3a, sb = core$s3b, sc = core$s3c, parties = parties, seats = seat_names)
++    final3 <- list(a = core$t3a, b = core$t3b, c = core$t3c, sa = core$s3a, sb = core$s3b, sc = core$s3c, t4 = core$t4, s4 = core$s4, parties = parties, seats = seat_names)
      if (isTRUE(keep_fp)) fp_draws[] <- core$fp
      n_fb <- as.integer(core$n_fb); n_tx <- as.integer(core$n_tx)
      n_recipient_fb_draw <- as.integer(core$n_recipient_fb_draw)

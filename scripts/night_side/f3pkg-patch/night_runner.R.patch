@@ -1,14 +1,15 @@
 --- R/night_runner.R	2026-11-29 02:27:43.771522700 +1100
-+++ /c/night28/f3pkg/R/night_runner.R	2026-11-29 07:10:24.844000300 +1100
-@@ -721,6 +721,7 @@
++++ /c/night28/f3pkg/R/night_runner.R	2026-11-29 07:37:47.714125900 +1100
+@@ -721,6 +721,8 @@
        v2 <- list(a = r$a, b = r$b, vec_share_a = if (is.finite(r$raw_a)) round(r$raw_a, 4) else NULL, flow_share_a = round(r$obs_a, 4), model_share_a = if (is.finite(r$post_a)) round(r$post_a, 4) else NULL,
                   pair_share = round(r$pair_share, 4), wrong_pair = isTRUE(r$flag)) }
      list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
 +         final_three = .night_final_three(sim$final3, s),
++         count_stages = .night_count_stages(sim, s),
           favourite = ps[[1]]$party, favourite_prob = ps[[1]]$win_prob, final_two = ft, final_twos = fts,
           counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps,
           swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL)
-@@ -1070,3 +1071,25 @@
+@@ -1070,3 +1072,64 @@
      list(status = "ok", stamp = stamp, timings = tm, message = "", summary = sm, doc = doc, res = res)
    }, error = function(e) fail(e, stamp))
  }
@@ -33,4 +34,43 @@
 +                                     p_excluded = round(mean(low == k), 4)))
 +  ps <- ps[order(-vapply(ps, function(p) p$share$q50, 0))]
 +  list(parties = ps, p_set = round(sum(hit) / length(ok), 4), runs = sum(hit))
++}
++
++# HOW THE COUNT COULD FINISH (side build, 29 Nov 2026; Pete via ITG): the sets of four, three and two candidates left,
++# each with the share of ALL runs holding it (p; sets under min_p dropped), each party's share of the vote at that stage
++# given the set (q05/q50/q95) and how often it is the smallest there (p_cut: cut next). Stage 2 is the runs' final two
++# AFTER the night's two-candidate steps, so it is the published final_twos; p_a_wins = the first-named wins the pair.
++# paths: the commonest four > three > two sequences. Classes are the model's (a class with two candidates can appear twice).
++.night_count_stages <- function(sim, seat, min_p = 0.01) {
++  f3 <- sim$final3; if (is.null(f3) || is.null(f3$t4)) return(NULL)
++  j <- match(seat, f3$seats); if (is.na(j)) return(NULL)
++  n <- nrow(f3$a); P <- f3$parties
++  qs <- function(x) stats::setNames(as.list(round(stats::quantile(x, c(0.05, 0.5, 0.95), names = FALSE), 1)), c("q05", "q50", "q95"))
++  rows <- (j - 1L) * n + seq_len(n)
++  I4 <- f3$t4[rows, , drop = FALSE]; V4 <- f3$s4[rows, , drop = FALSE]
++  I3 <- cbind(f3$a[, j], f3$b[, j], f3$c[, j]); V3 <- cbind(f3$sa[, j], f3$sb[, j], f3$sc[, j])
++  keyof <- function(I) { k <- do.call(paste, c(as.data.frame(I), sep = "+")); k[!stats::complete.cases(I)] <- NA_character_; k }
++  k4 <- keyof(I4); k3 <- keyof(I3)
++  stage <- function(I, V, k) {
++    tb <- sort(table(k), decreasing = TRUE); tb <- tb[tb / n >= min_p]
++    lapply(names(tb), function(key) { hit <- which(k == key); idx <- I[hit[1], ]
++      W <- V[hit, , drop = FALSE]; W <- 100 * W / rowSums(W); low <- max.col(-W, ties.method = "first")
++      ps <- lapply(seq_along(idx), function(q) list(party = P[idx[q]], share = qs(W[, q]), p_cut = round(mean(low == q), 4)))
++      list(parties = ps[order(-vapply(ps, function(p) p$share$q50, 0))], p = round(length(hit) / n, 4)) })
++  }
++  tw <- sim$tcp_winner[, seat]; tr <- sim$tcp_runnerup[, seat]; ts <- sim$tcp_share[, seat]
++  ok2 <- !is.na(tw) & !is.na(tr) & !is.na(ts)
++  k2 <- ifelse(ok2, paste(pmin(tw, tr), pmax(tw, tr), sep = "+"), NA_character_)
++  tb2 <- sort(table(k2), decreasing = TRUE); tb2 <- tb2[tb2 / n >= min_p]
++  s2 <- lapply(names(tb2), function(key) { hit <- which(k2 == key); ab <- strsplit(key, "+", fixed = TRUE)[[1]]
++    a <- names(sort(table(tw[hit]), decreasing = TRUE))[1]; b <- if (ab[1] == ab[2]) a else setdiff(ab, a)
++    sa <- 100 * ifelse(tw[hit] == a, ts[hit], 1 - ts[hit])
++    list(parties = list(list(party = a, share = qs(sa)), list(party = b, share = qs(100 - sa))), p = round(length(hit) / n, 4),
++         p_a_wins = if (identical(a, b)) NULL else round(mean(tw[hit] == a), 4)) })
++  nm <- function(k) P[as.integer(strsplit(k, "+", fixed = TRUE)[[1]])]
++  pk <- paste(k4, k3, k2, sep = " > "); pk[is.na(k4) | is.na(k3) | is.na(k2)] <- NA_character_
++  tp <- sort(table(pk), decreasing = TRUE); tp <- utils::head(tp[tp / n >= min_p], 6)
++  paths <- lapply(names(tp), function(key) { z <- strsplit(key, " > ", fixed = TRUE)[[1]]
++    list(four = as.list(nm(z[1])), three = as.list(nm(z[2])), two = as.list(strsplit(z[3], "+", fixed = TRUE)[[1]]), p = round(tp[[key]] / n, 4)) })
++  list(`4` = stage(I4, V4, k4), `3` = stage(I3, V3, k3), `2` = s2, paths = paths)
 +}

@@ -13,7 +13,7 @@ while true; do
   if [ "${free:-0}" -lt 1300 ]; then echo "$(date '+%H:%M:%S') MODELCAP skipped: $free MB free"; sleep 240; continue; fi
   rm -rf /c/night28/modelcap/new; mkdir -p /c/night28/modelcap/new /c/night28/modelcap/arch; rm -f /c/night28/modelcap/night-copy.json
   export MODELCAP_DIR=C:/night28/modelcap/new
-  ok=$(Rscript $B/night_loop_f3.R --every=5 --max-cycles=1 --source-type=web --source=C:/night28/web --archive=C:/night28/modelcap/arch --state=C:/night28/night-state-vic-2026.rds --ref=output/booths-vic2026-ref.csv --council-lean=output/council-fp-2022.csv --turnout=output/council-district-stats-2022.csv --enrolment=$V/enrolment/enrolment-2026.csv --places=$V/voting-locations/places-2026.csv --out=C:/night28/modelcap/night-copy.json --proj-sd=max --flow-pool=on 2>&1 | grep -E " OK |FAIL|Error" | tail -1)
+  ok=$(Rscript $B/night_loop_f3.R --every=5 --max-cycles=1 --source-type=web --source=C:/night28/web --archive=C:/night28/modelcap/arch --state=C:/night28/night-state-vic-2026.rds --ref=output/booths-vic2026-ref.csv --council-lean=output/council-fp-2022.csv --turnout=output/council-district-stats-2022.csv --enrolment=$V/enrolment/enrolment-2026.csv --places=$V/voting-locations/places-2026.csv --out=C:/night28/modelcap/night-copy.json --proj-sd=max --flow-pool=on --tcp-pair-cal=off 2>&1 | grep -E " OK |FAIL|Error" | tail -1)
   if echo "$ok" | grep -q " OK "; then
     st=$(echo "$ok" | sed -E 's/.* OK ([0-9_]+) .*/\1/'); mkdir -p /c/night28/modelcap/cur; rm -f /c/night28/modelcap/cur/*.rds
     cp /c/night28/modelcap/new/*.rds /c/night28/modelcap/cur/ 2>/dev/null; echo "$st" > /c/night28/modelcap/cur/STAMP

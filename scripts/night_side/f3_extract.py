@@ -18,6 +18,8 @@ for s in d["seats"]:
     names = [p["party"] for p in f["parties"]]
     if len(set(names)) < 3:      # two candidates of one class in the last three: the published pairs cannot be mapped
         for p in f["parties"]: p["p_excluded_count"] = p["p_excluded"]
+        cs = s.get("count_stages") or {}
+        f["stages"] = {k: cs.get(k) for k in ("4", "3", "2")} if cs else None; f["paths"] = cs.get("paths") if cs else None
         f["same_class_in_three"] = True; out[s["seat"]] = f; continue
     inn = {n: 0.0 for n in names}; tot = 0.0
     for t in s.get("final_twos") or []:
@@ -27,6 +29,8 @@ for s in d["seats"]:
         p["p_excluded_count"] = p["p_excluded"]
         p["p_excluded"] = round(1 - inn[p["party"]] / tot, 4) if tot > 0 else p["p_excluded_count"]
     f["p_pairs_inside_three"] = round(tot, 4)
+    cs = s.get("count_stages") or {}
+    f["stages"] = {k: cs.get(k) for k in ("4", "3", "2")} if cs else None; f["paths"] = cs.get("paths") if cs else None
     top = (s.get("final_two") or {}).get("p_pair")
     f["top_final_two_p"] = top
     out[s["seat"]] = f
