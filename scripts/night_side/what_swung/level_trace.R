@@ -20,6 +20,7 @@ fl <- sapply(fz$statewide, function(x) x$forecast_level); names(fl) <- sapply(fz
 T <- rbind(`2022 result (our classes)` = five(r22), `Final polls, mean of last 8` = pl[c("LNP", "ALP", "GRN", "ONP", "OTH")], `Polls in the final week` = wk[c("LNP", "ALP", "GRN", "ONP", "OTH")],
            `Our statewide level (forecast_level)` = fl[c("LNP", "ALP", "GRN", "ONP", "OTH")], `Our seat forecasts added up` = five(fc),
            `RESULT A: 2022 + like-for-like swing` = five(proj), `RESULT B: night model projection` = five(night), `Raw votes counted so far` = five(raw26))
+fwrite(data.table(stage = rownames(T), round(T, 2)), "C:/night28/swung/what-swung-level-trace-vic2026.csv")
 print(round(T, 1)); cat("row sums:", round(rowSums(T), 1), "\n")
 res <- five(proj); E <- rbind(`polls (last 8) minus result A` = pl[c("LNP", "ALP", "GRN", "ONP", "OTH")] - res, `our level minus polls` = fl[c("LNP", "ALP", "GRN", "ONP", "OTH")] - pl[c("LNP", "ALP", "GRN", "ONP", "OTH")],
            `seats added up minus our level` = five(fc) - fl[c("LNP", "ALP", "GRN", "ONP", "OTH")], `TOTAL: seats added up minus result A` = five(fc) - res, `same against result B` = five(fc) - five(night))

@@ -21,8 +21,9 @@ for s in night["seats"]:
     seat = s["seat"]; slug = seat.replace(" ", "-") + "-District-results"
     if seat == "South West Coast": slug = "South-West-Coast-District-results"
     f = os.path.join(out, "district-pages", lk(seat) + ".html")
-    code = subprocess.run(["curl", "-s", "-o", f, "-w", "%{http_code}", "--max-time", "40", "-A", UA, B + slug], capture_output=True, text=True).stdout
-    time.sleep(0.4)
+    if os.environ.get("TCP_NO_FETCH") == "1" and os.path.exists(f): code = "200"
+    else: code = subprocess.run(["curl", "-s", "-o", f, "-w", "%{http_code}", "--max-time", "40", "-A", UA, B + slug], capture_output=True, text=True).stdout
+    if os.environ.get("TCP_NO_FETCH") != "1": time.sleep(0.4)
     if code != "200": fails.append((seat, code)); continue
     t = open(f, encoding="utf-8", errors="replace").read()
     t = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", "", t); t = html.unescape(re.sub(r"<[^>]+>", " ", t)); t = re.sub(r"\s+", " ", t)
@@ -30,7 +31,10 @@ for s in night["seats"]:
     if not m: continue
     # an independent has no party text, so the first row can start with the name: the party part is optional (29 Nov:
     # Benambra, Hawthorn, Kew, Malvern, Ovens Valley and Ringwood were missing from the totals for this reason)
-    rows = re.findall(r"(.*?)\s*([A-Z][A-Z'\- ]+, [A-Za-z'\- ]+?) ([\d,]+) ([\d.]+)%", " " + m.group(1))
+    # surnames are in capitals but can carry a mixed-case prefix (McKEEMAN, MacDONALD, O'BRIEN, de BRUYN): without it
+    # "McKEEMAN, Lachie" was read as party "Mc", candidate "KEEMAN" (Benambra, 29 Nov)
+    SUR = r"(?:Mc|Mac|O'|D'|de |De |van |Van |von |di |Di |le |Le |la |La )?[A-Z][A-Z'\-]+"
+    rows = re.findall(r"(.*?)\s*(" + SUR + r"(?: " + SUR + r")*, [A-Za-z'\- ]+?) ([\d,]+) ([\d.]+)%", " " + m.group(1))
     if len(rows) == 2:
         res[seat] = [{"party": r[0].strip(), "party_class": cls(r[0]), "candidate": r[1].strip(), "votes": int(r[2].replace(",", "")), "pct": float(r[3])} for r in rows]
 json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, seat-level two-candidate count", "seats": res},
