@@ -13,6 +13,9 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   (Pete). Six side loops beside it (raw counts, booth feed, seat 2CP totals, upper-house count, live upper-house forecast,
   per-booth model capture): `scripts/night_side/README.md`. Stop any of them by PID from the PowerShell tool only.
   The daily forecast workflow is DISABLED; re-enabling is Pete's call.
+- **LEARNINGS FOR THE NEXT ELECTION (NSW, Mar 2027): `docs/reviews/vic2026-learnings-2026-11-29.md`** (Pete, 29 Nov).
+  Read it before any NSW model work. First open question there: where the 3.6-point statewide miss came from
+  (Labor too high, Coalition too low), polls or our conversion; NOT TRACED. Re-score it when results are declared.
 - OPEN, Sun 29 Nov, in this order: (1) review + `check_like_ci` + PR for the night's unreviewed live fixes (`8a35595f`,
   `df096f92`; `0c431b4f` parser fixes). (2) Replay the saved fetches (`C:\night28\web\`, about 150 snapshots) through each
   fix: 8:22pm flow fix, seat-level totals, `--flow-pool`, and `--tcp-by-type` (made things worse live at 11:25pm; vic2022
