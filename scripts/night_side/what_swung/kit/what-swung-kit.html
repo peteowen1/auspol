@@ -1,0 +1,152 @@
+<title>What Swung Victoria</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Libre+Franklin:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: one reading column; a findings block up top (the what-if), then eight chart cards, each a picture with its tweet beside it */
+:root{--bg:#fbf6ee;--panel:#ffffff;--fg:#1c1917;--mut:#6b6259;--line:#e3d8c8;--accent:#b4410e;--lnp:#2146c7;--alp:#d32f2f;--onp:#d9760f;--grn:#1f8a37;--ok:#1f6f3a;
+ --serif:"DM Serif Display",Georgia,serif;--sans:"Libre Franklin",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171412;--panel:#211d1a;--fg:#f3ece2;--mut:#a89c8f;--line:#3a332d;--accent:#f0935a;--lnp:#7d96f2;--alp:#f07a74;--onp:#f2a14a;--grn:#5cc878;--ok:#6fd08c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171412;--panel:#211d1a;--fg:#f3ece2;--mut:#a89c8f;--line:#3a332d;--accent:#f0935a;--lnp:#7d96f2;--alp:#f07a74;--onp:#f2a14a;--grn:#5cc878;--ok:#6fd08c;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:36px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,5vw,46px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(23px,3.4vw,30px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h3{font-family:var(--sans);font-weight:600;font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}.lede{font-size:18px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut)}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.bars{display:flex;flex-direction:column;gap:9px;margin:6px 0}
+.bar{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 54px;gap:12px;align-items:center}
+.bar .lab{font-size:15px}.bar .lab small{display:block;color:var(--mut);font-size:13px}
+.track{position:relative;height:24px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:4px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--lnp);border-radius:4px}
+.fill.now{background:var(--fg)}
+.maj{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);left:calc(45 / 88 * 100%)}
+.bar .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:16px;text-align:right}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:500;white-space:nowrap}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:5px;align-items:center}th button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+th[aria-sort="ascending"] button::after{content:"▲";font-size:9px}th[aria-sort="descending"] button::after{content:"▼";font-size:9px}
+td.num{font-family:var(--mono)}
+.card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start;padding-top:22px;border-top:1px solid var(--line)}
+.card img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fdf0e0}
+.card .side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tweet{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.copy{font:500 14px var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.copy.done{background:var(--ok)}
+.count{font-family:var(--mono);font-size:13px;color:var(--mut)}
+.file{font-family:var(--mono);font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
+.flag{font-size:14px;color:var(--mut);border-left:3px solid var(--accent);padding-left:10px}
+ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}
+@media (max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,1fr) 54px}.bar .track{grid-column:1 / -1;order:3}}
+</style>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Victoria 2026 · tweet and chart kit · count as at 8am Sun 29 Nov</div>
+  <h1>What swung Victoria</h1>
+  <p class="lede">Eight share cards with a tweet each, and the answer to one question: was our forecast wrong only because the polls were?</p>
+  <p class="note">Everything here is provisional: 2,574,062 votes counted, 54.5% of enrolment. Absent, provisional and late postal votes are still out.</p>
+</header>
+
+<section id="what-if">
+  <div class="eyebrow">The what-if</div>
+  <h2>Give our forecast the right primaries and it says 60 Coalition seats, not 45</h2>
+  <p>We reran the final pre-election forecast from its saved state, changing one thing at a time. Each row is 20,000 simulated elections. The bars are the Coalition’s expected seats out of 88; the line marks the 45 needed for a majority.</p>
+  <div class="bars" id="bars"></div>
+  <ul>
+    <li><strong>The statewide vote is most of it.</strong> Shift every seat by the same amount so the state adds up to the real result (Coalition +3.8 points, Labor −4.2) and the Coalition goes from 44.8 seats to 59.7. Nothing else changed.</li>
+    <li><strong>Preferences are the next piece.</strong> Using the flow that was counted (81% of other votes to the Coalition over One Nation, where we assumed about 50%) adds about 5 more: 64.7.</li>
+    <li><strong>Knowing every seat’s vote adds little.</strong> Setting each seat’s primaries to the real ones gives about the same total (64.3) as the simple statewide shift. Our seat-by-seat pattern was sound; the level was off.</li>
+    <li><strong>The last 4 seats</strong> between 64.7 and today’s 68.5 are what the count has settled since: close seats that have fallen the Coalition’s way.</li>
+  </ul>
+  <div class="tw"><table id="cf">
+    <thead><tr><th data-t="s"><button>Version of the forecast</button></th><th><button>Coalition</button></th><th><button>Labor</button></th><th><button>One Nation</button></th><th><button>Greens</button></th><th><button>Coalition majority</button></th><th><button>Coalition 90% range</button></th><th><button>Favourites matching today</button></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="note">Seats are expected seats (the average over the simulations). “Coalition majority” is the share of simulations with 45 or more. “Favourites matching today” is how many of the 88 seats have the same favourite as our live model has now; higher is better. Click a column heading to sort.</p>
+  <p class="flag">What it does not show: the published forecast’s own range for the Coalition was 28 to 63 seats. Today’s 68.5 is outside it. Even with the polls as they were, our uncertainty was too narrow.</p>
+  <div class="side">
+    <h3>Tweet for the what-if</h3>
+    <div class="tweet" id="t0">We forecast 45 Coalition seats in Victoria. It is heading for about 68. So we reran our forecast with one change: the real statewide vote. It says 60. Add the real preference flows: 65. The model was fine. The polls were 3 to 4 points out, and so were we. inthegame.blog/politics/vic2026/live?v=2</div>
+    <div class="row"><button class="copy" data-for="t0" id="c0">Copy tweet</button><span class="count" data-count="t0"></span></div>
+  </div>
+</section>
+
+<section id="cards">
+  <div class="eyebrow">The share cards</div>
+  <h2>Eight charts, each with its tweet</h2>
+  <p class="note">The images are 2400 × 1350. Their files are on the laptop under <span class="file">C:\night28\charts\</span>. Long-press or right-click an image to save it from here.</p>
+  <div id="list"></div>
+</section>
+
+<section id="facts">
+  <div class="eyebrow">Text-only</div>
+  <h2>Fun facts that stand on their own</h2>
+  <div id="facts-list"></div>
+</section>
+
+<section id="check">
+  <div class="eyebrow">Before you post</div>
+  <h2>What to check</h2>
+  <ul>
+    <li>“Ahead in” always means our model’s current favourite, not a declared result. Oakleigh, Essendon, Prahran and Benambra are close to coin flips.</li>
+    <li>Seat types (inner Melbourne, outer Melbourne, regional city or town, rural) are our own definition from 2021 Census columns.</li>
+    <li>Three facts lean on memory, not our files: that Bendigo East is the Premier’s seat, that Mulgrave was Daniel Andrews’ seat, and whether these would be One Nation’s first Victorian lower-house seats. None is used in the tweets above.</li>
+    <li>The Census findings are associations across 88 seats. They say nothing about how any individual voted.</li>
+    <li>An earlier draft of the seat-type tweet said the Coalition lost “a third” of its vote in the bush. The figure is a fifth (51.1% to 39.8% in rural seats). The version here is corrected.</li>
+  </ul>
+</section>
+</div>
+<script>
+const CF=[
+ ["As published, the day before",44.8,20.7,15.8,6.5,50,"28 to 63",53,0],
+ ["As published, with the counted preference flow",50.6,20.7,9.9,6.5,70,"36 to 66",59,0],
+ ["Statewide vote corrected",59.7,9.6,11.2,7.2,90,"42 to 74",77,0],
+ ["Statewide vote corrected, with the counted flow",64.7,9.6,6.2,7.2,100,"50 to 76",78,0],
+ ["Every seat’s primaries set to the result",57.3,8.5,13.4,7.7,90,"41 to 71",78,0],
+ ["Every seat’s primaries set to the result, with the counted flow",64.3,8.5,6.5,7.7,100,"51 to 75",83,0],
+ ["Our live model this morning",68.5,8.4,2.3,8.2,100,"",88,1]];
+const bars=document.getElementById("bars");
+CF.forEach(r=>{const d=document.createElement("div");d.className="bar";
+ d.innerHTML=`<div class="lab">${r[0]}</div><div class="track"><div class="fill${r[8]?" now":""}" style="width:${r[1]/88*100}%"></div><div class="maj"></div></div><div class="v">${r[1].toFixed(1)}</div>`;bars.appendChild(d)});
+const tb=document.querySelector("#cf tbody");
+function draw(rows){tb.innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1].toFixed(1)}</td><td class="num">${r[2].toFixed(1)}</td><td class="num">${r[3].toFixed(1)}</td><td class="num">${r[4].toFixed(1)}</td><td class="num">${r[5]}%</td><td class="num">${r[6]||"n/a"}</td><td class="num">${r[7]} of 88</td></tr>`).join("")}
+draw(CF);
+document.querySelectorAll("#cf th").forEach((th,i)=>th.querySelector("button").addEventListener("click",()=>{
+ const dir=th.getAttribute("aria-sort")==="descending"?"ascending":"descending";
+ document.querySelectorAll("#cf th").forEach(x=>x.removeAttribute("aria-sort"));th.setAttribute("aria-sort",dir);
+ const key=r=>i===6?(parseFloat(r[6])||0):r[i];
+ const s=[...CF].sort((a,b)=>{const x=key(a),y=key(b);return (typeof x==="number"?x-y:String(x).localeCompare(String(y)))*(dir==="ascending"?1:-1)});draw(s)}));
+const L="inthegame.blog/politics/vic2026/live?v=2";
+const CARDS=[
+ ["A-labor-every-seat.png","Labor fell in every seat","Labor's vote fell in all 88 Victorian seats. Not one went up. The smallest fall was 0.3 points in Mildura, where it only had 6% to lose. The biggest was 32.8 in Kalkallo. In 68 seats it fell by 15 points or more. "+L,""],
+ ["B-by-seat-type.png","Same collapse, four different elections","Labor fell everywhere. Who gained depended on where you live. Inner Melbourne: Coalition +5, One Nation +8. Rural Victoria: Coalition down 12, One Nation up 34. The Coalition won government while losing a fifth of its vote in the bush. "+L,"Corrected: an earlier draft said “a third”."],
+ ["C-onp-professionals.png","The fewer professionals, the more One Nation","One number predicts One Nation's vote in Victoria: how many locals work as professionals. Richmond, 46% professionals, gave it 5%. Murray Plains, 14%, gave it 45%. Census data alone explains 83% of where it polled well. "+L,"Both pairs of figures are confirmed against the seat file."],
+ ["D-polls-v-result.png","Every final poll had Labor too high","All eight final polls had Labor too high and the Coalition too low. Average: Labor 21.2, Coalition 32.5. Count so far: Labor 18.1, Coalition 35.1. They nailed One Nation and the Greens. Our forecast inherited the miss and added a bit of its own. "+L,""],
+ ["E-seats-then-now.png","From 55 seats to 7","Labor governed Victoria with 55 of 88 seats. This morning it is ahead in 7. The Greens are ahead in 9. One Nation won 20% of the vote and leads in 2. "+L,""],
+ ["F-preference-flows.png","Four in five preferences went against One Nation","Why did 20% of the vote win One Nation 2 seats? In the 14 seats where it faced the Coalition, 81% of everyone else's preferences went to the Coalition. Lowest: Narracan, 66%. Highest: Gippsland South, 88%. We'd assumed 50. "+L,"The flow was 79% on last night’s counts and is 81% on this morning’s."],
+ ["G-safest-seats-lost.png","No seat was safe","The ten safest seats to change hands in Victoria were all Labor's. Kalkallo, won with 66.4% in 2022. Lara, 66.2%. Thomastown, 66.0%. Seats like these are meant to be unlosable. "+L,"Oakleigh (52%) and Essendon (55%) on the chart are close to coin flips."],
+ ["H-onp-booth-map.png","Where One Nation’s vote was","One Nation's vote at 1,701 Victorian voting centres. Pale in inner Melbourne, darker with every kilometre out, darkest along the Murray. It topped 60% at Cohuna and got 1.8% in Carlton. "+L,"The map shows votes cast on the day only; early and postal votes have no location."]];
+const list=document.getElementById("list");
+CARDS.forEach((c,i)=>{const id="t"+(i+1);const el=document.createElement("article");el.className="card";
+ el.innerHTML=`<img src="${c[0]}" alt="${c[1]}" width="2400" height="1350" loading="lazy"><div class="side"><h3>${String.fromCharCode(65+i)}. ${c[1]}</h3><div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="c${i+1}">Copy tweet</button><span class="count" data-count="${id}"></span></div>${c[3]?`<p class="note">${c[3]}</p>`:""}<div class="file">${c[0]}</div></div>`;
+ list.appendChild(el);document.getElementById(id).textContent=c[2]});
+const FACTS=["One Nation won 61.7% of the vote at Cohuna and 1.8% at Carlton Central. Same party, same day, 300 kilometres apart. "+L,
+ "In Geelong, which Labor won with 63.8% of the two-party vote in 2022, our model's most likely final two is Coalition v Greens. Labor may not make the count. "+L,
+ "The biggest swing at any sizeable Victorian voting centre: Beveridge, north of Melbourne. Labor 56.8% in 2022. Labor 18.8% yesterday. "+L,
+ "We offered our model 21 nonsense facts about each seat's name: its Scrabble score, whether it ends in 'ton'. It ignored all of them and picked trade certificates and professional jobs. Good model. "+L,
+ "Labor finished third or worse on first preferences in 52 of Victoria's 88 seats. In 2022 it won 55 of them. "+L];
+const fl=document.getElementById("facts-list");
+FACTS.forEach((t,i)=>{const id="f"+i;const el=document.createElement("div");el.className="side";el.style.marginBottom="16px";
+ el.innerHTML=`<div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="cf${i}">Copy tweet</button><span class="count" data-count="${id}"></span></div>`;fl.appendChild(el);document.getElementById(id).textContent=t});
+// X counts every link as 23 characters
+document.querySelectorAll("[data-count]").forEach(s=>{const t=document.getElementById(s.dataset.count).textContent;const n=t.replace(/inthegame\.blog\S+/g,"x".repeat(23)).length;s.textContent=n+" of 280 characters"+(n>280?" (too long)":"")});
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{const el=document.getElementById(b.dataset.for);const ok=()=>{b.textContent="Copied";b.classList.add("done");setTimeout(()=>{b.textContent="Copy tweet";b.classList.remove("done")},1600)};
+ const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected, now copy"};
+ try{navigator.clipboard.writeText(el.textContent).then(ok,sel)}catch(e){sel()}}));
+</script>

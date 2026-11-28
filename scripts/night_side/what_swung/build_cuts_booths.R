@@ -16,7 +16,7 @@ demo <- c(edu_bachelor_plus = "Share with a bachelor degree or higher", median_h
           ind_agriculture = "Share of workers in agriculture", travel_public_transport = "Share commuting by public transport",
           rel_no_religion = "Share with no religion", lote_home = "Share speaking a language other than English at home", dwelling_separate_house = "Share of homes that are separate houses")
 stopifnot(all(names(demo) %in% names(S)))
-Cc <- rbindlist(c(list(cut1("region", "Upper-house region"), cut1("seat_type", "Seat type"), cut1("margin_band_2022", "2022 margin band (points over 50)"), cut1("winner_2022", "Party that held the seat"),
+S[, .all := "Victoria"]; Cc <- rbindlist(c(list(cut1(".all", "Statewide"), cut1("region", "Upper-house region"), cut1("seat_type", "Seat type"), cut1("margin_band_2022", "2022 margin band (points over 50)"), cut1("winner_2022", "Party that held the seat"),
                        cut1("metro", "Melbourne (1) v country (0)")), lapply(names(demo), function(d) qb(d, demo[[d]]))), fill = TRUE)
 fwrite(Cc, file.path(out, "what-swung-cuts-vic2026.csv"))
 cat("WC1 cuts rows", nrow(Cc), "\n"); print(Cc[cut %in% c("Seat type", "Upper-house region", "Share with a bachelor degree or higher"), .(cut, group, n_seats, mswing_alp, mswing_lnp, mswing_onp, mswing_grn, seats_changed_hands, band_range)])
