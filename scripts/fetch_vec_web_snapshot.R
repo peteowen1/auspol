@@ -101,7 +101,13 @@ one_snapshot <- function(m) {
   d <- file.path(out, stamp); dir.create(d, recursive = TRUE, showWarnings = FALSE)
   bad <- character(0)
   jobs <- rbind(m[, list(district, u = fp_url, f = paste0(s, "-fp.html"), k = "fp")], m[, list(district, u = tcp_url, f = paste0(s, "-2cp.html"), k = "tcp")])
-  pages <- get_many(jobs$u)
+  # ELECTION NIGHT 28 Nov 2026, 11:45pm: VEC_SKIP_TCP=1 does not request the by-booth 2CP pages at all. All 88 have
+  # answered 404 since 7:48pm, so every round sent 88 requests plus 88 retries for nothing (half of all our requests),
+  # and at 11:23pm the VEC stopped answering this machine altogether. Skipped pages take the carry-over / placeholder
+  # path below, exactly as a failed page does. Unset: unchanged.
+  skip <- identical(Sys.getenv("VEC_SKIP_TCP"), "1") & jobs$k == "tcp"
+  pages <- rep(NA_character_, nrow(jobs))
+  pages[!skip] <- get_many(jobs$u[!skip])
   # RETRY ONLY THE FAILED PAGES (22 Nov 2026): one failed page of 174 voids the whole snapshot, and the VEC site
   # answers bursts with HTTP 999 (4 to 74 pages a snapshot from a GitHub runner). Up to --retries rounds (default 3),
   # waiting 5, 15, then 30 s first. Pages that arrived are never fetched again, so a clean snapshot is unchanged.
@@ -109,14 +115,14 @@ one_snapshot <- function(m) {
   # a snapshot every 90 s for 45 minutes and stayed blocked); the main loop then cools down before the next snapshot.
   refused <- FALSE
   for (r in seq_len(retries)) {
-    again <- which(is.na(pages)); if (!length(again)) break
+    again <- which(is.na(pages) & !skip); if (!length(again)) break
     Sys.sleep(retry_pause[min(r, length(retry_pause))])
     pages[again] <- get_many(jobs$u[again])
     cat(sprintf("VWF6 %s: retry %d of %d page(s), %d still failed\n", stamp, r, length(again), sum(is.na(pages))))
     # refused = nothing recovered AND a quarter or more of the snapshot still missing: a wholesale block. A few pages
     # that stay missing (one not yet published) keep the old short retries and --every (review, 24 Nov: one 404 among
     # 174 would otherwise cost the laptop a 5-20 minute cooldown on the night)
-    if (sum(is.na(pages)) == length(again)) { refused <- length(again) >= 0.25 * nrow(jobs); break }
+    if (sum(is.na(pages) & !skip) == length(again)) { refused <- length(again) >= 0.25 * nrow(jobs); break }
   }
   prev_snap <- { ds <- sort(dirname(Sys.glob(file.path(out, "*", "DONE")))); ds <- ds[ds != d]; if (length(ds)) ds[length(ds)] else NA_character_ }
   carried <- 0L
