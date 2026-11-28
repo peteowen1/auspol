@@ -33,6 +33,16 @@ moved verbatim 2026-10-24. Every row below still has something open.
 
 ---
 
+## 2026-11-28 (election night) and 29 Nov
+
+| Request | Status |
+|---|---|
+| A projected FINAL THREE per seat in the night file, to show how close the race for second is (via ITG, 29 Nov ~7:20am) | **NOT DONE; told ITG 7:08am and Pete in the same hour.** The simulation keeps only winner, runner-up and the winner's two-candidate share (`R/seat_sim.R`; the count loop is in `src/seat_sim_core.cpp`), and `night_apply_tcp()` / `night_flow_pool()` move runs afterwards, so a kept three-candidate stage would have to move with them. A reviewed engine change, not a live edit. Stand-in given to ITG: each party's chance of being IN the final two, from `final_twos`. |
+| "do we do tcp adjustments by booth and vote type like we do for primary? ... lets fix this please ... can we try it at least" (28 Nov ~11:20pm) | **TRIED, OFF; told 11:31pm.** `--tcp-by-type=on` on the 11:20pm fetch: gap to the counted two-candidate share 0.9 -> 3.8 points (it had only the frozen 7:48pm by-booth pages). vic2022 sizing: postal v booth flow gap about 1 point in Labor v Coalition seats, about 0.03 points on a seat. No test on One Nation pairs; replay on vic2022 by-booth data is on Sunday's list. |
+| "Why are some booths missing? We should have estimates for every single one. Why don't we have per booth 2 candidate? ... the expectations pre-booth?" (28 Nov ~10:50pm) | **SHIPPED as side-file fields 10:53pm** (`booths-vic2026.json`: `model_fp` on every unit still out, `model_tcp`, `pre_fp`, `pre_tcp`, `surprise`). NOT in the model itself: 423 of 631 estimates were the seat forecast plus the booth's 2022 lean, never checked against booths that later reported. |
+| "surely the fix for this is doing everything booth level ... there's still about N votes left to count?" then "Do it now" (29 Nov ~2:25am) | **LIVE since 2:33am on his word (`NIGHT_COUNTED_EXPECTED=1`)**, one offline test, unreviewed. Counted share = votes over expected votes in every seat. It is seat-level expected votes, NOT his booth-level version (unit by unit, each with its expected size); that fuller version is not built. |
+| Upper-house live forecast: "lets fix these now" (read the upper-house count; replace the judgement 30% narrowing) (28 Nov ~10:20pm) | **LIVE as a side file since 10:29pm**, unreviewed: blends the de-biased count for the four main parties; narrowing = live sd / pre-election sd. Minor groups still model-only. |
+
 ## 2026-11-27
 
 | Request | Status |
