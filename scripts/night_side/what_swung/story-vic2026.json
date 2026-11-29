@@ -1,137 +1,244 @@
 {
-  "election": "vic2026",
-  "kind": "story",
-  "counted_as_at": "20261129_094841",
-  "provisional": true,
-  "note": "Reasoning and fun facts for the 'What swung the election' page. PROVISIONAL: 2,604,347 votes counted (55.1% of enrolment); absent, provisional and late postal votes are still out and early-vote counts are incomplete in many seats. Swings are like-for-like (the same booths and vote types in 2022 and 2026) unless stated. 'Ahead' and 'favourite' are our model's current calls, not declared results. Each item names the file and rows it comes from so it can be checked. Items marked from_memory are NOT from our files and must be checked before printing.",
-  "what_decided_it": [
-    {
-      "rank": 1,
-      "headline": "Labor lost about half its vote, and lost it everywhere.",
-      "numbers": "Labor's first-preference vote fell 18.8 points statewide. It fell in all 88 seats, by 15 points or more in 68 of them. Among 1,195 matched voting centres with 300+ votes it rose in 16 and fell by 20 points or more in 528. The smallest fall was 0.3 points (Mildura), the largest 32.8 (Kalkallo).",
-      "why_it_matters": "A uniform collapse is not about any one group of voters. Our lasso could not predict where Labor lost more from 219 Census measures (held-out R2 0.03): the loss was close to the same everywhere.",
-      "confidence": "High. The direction and rough size will not change with the remaining votes.",
-      "source": "vic2026-seats (mswing_alp), vic2026-booths (swing_alp), vic2026-lasso-fit (mswing_alp)"
-    },
-    {
-      "rank": 2,
-      "headline": "One Nation took most of what Labor lost, but mostly where it could not win.",
-      "numbers": "One Nation stood in all 88 seats (4 in 2022) and gained 19.9 points statewide. It won 30% or more in 16 seats and 20% or more in 44, came first on first preferences in 8 and second in 31, and finished ahead of Labor in 40. Its vote was 33.7 points higher in rural seats, 24.9 in regional cities and towns, 16.9 in outer Melbourne and 7.8 in inner Melbourne. Yet it is our favourite in only 2 seats (Lara and Melton).",
-      "why_it_matters": "Demographics explain One Nation's vote very well: 82% of the seat-to-seat variation in seats the model had not seen. It polled best where fewer people work as professionals or finished Year 12, and where more hold a trade certificate or work in agriculture.",
-      "confidence": "High on the vote. The 2 seats are both close and can still change.",
-      "source": "vic2026-seats (mswing_onp, fp_onp_2026, model_favourite), vic2026-cuts (Seat type), vic2026-lasso-variables (mswing_onp)"
-    },
-    {
-      "rank": 3,
-      "headline": "Preferences turned a three-way vote into a Coalition landslide.",
-      "numbers": "The Coalition's own first-preference vote barely moved (+0.5 points statewide). In the 14 seats where the VEC counted the Coalition against One Nation, about 79% of everyone else's votes (mostly Labor and Greens) flowed to the Coalition ahead of One Nation; the lowest seat was 62%. Our pre-election forecast assumed about 50%. The Coalition is now ahead in 69 seats, up from the 28 it held.",
-      "why_it_matters": "With Labor's vote split three ways, the party most voters ranked second won. Labor and Greens voters put the Coalition ahead of One Nation by roughly four to one, which is why One Nation's 20% of the vote is winning about 2 seats.",
-      "confidence": "High on the direction. The 79% is measured on 14 seats as at 10:48pm on election night.",
-      "source": "tcp-totals-vic2026 (seat-level two-candidate counts) with raw-vic2026 first preferences; vic2026-seats (model_favourite, winner_2022)"
-    },
-    {
-      "rank": 4,
-      "headline": "The Coalition gained in Melbourne and lost votes in the country.",
-      "numbers": "The Coalition's vote rose in 55 seats and fell in 33: up 4.3 points across Melbourne seats, down 5.4 across country seats. In rural seats it fell 11.7 points while One Nation rose 33.7. In 10 of the 28 seats the Coalition held, its own vote fell by 10 points or more. Higher-rent seats swung to it (the one solid finding in its lasso; held-out R2 0.33).",
-      "why_it_matters": "The Coalition won government on Melbourne's swing and on preferences, while losing first-preference votes to One Nation in its own heartland.",
-      "confidence": "High on the split. The lasso result is moderate.",
-      "source": "vic2026-seats (mswing_lnp, metro, winner_2022), vic2026-cuts (Seat type; Melbourne v country), vic2026-lasso-variables (mswing_lnp)"
-    },
-    {
-      "rank": 5,
-      "headline": "Labor is being passed by the Greens.",
-      "numbers": "Labor held 56 seats and is our favourite in 7 (Broadmeadows, Dandenong, Greenvale, Kororoit, Laverton, St Albans, Williamstown). The Greens held 4 and are favourite in 9. Labor finished third or worse on first preferences in 52 seats, behind the Greens in 27. Its vote is under 25% in 73 seats; in 2022 that was true of 13.",
-      "why_it_matters": "The Greens' own vote rose only 3.4 points. They are overtaking Labor because Labor fell, not because they surged.",
-      "confidence": "Medium. Several of these seats are close and Labor could finish ahead of the Greens on seats.",
-      "source": "vic2026-seats (winner_2022, model_favourite, fp_alp_2026, fp_grn_2026, fp_alp_2022)"
-    }
-  ],
-  "our_forecast": {
-    "right": [
-      "One Nation's vote: our seat-level first-preference forecast for One Nation was out by 2.0 points on average, with almost no lean (-0.2).",
-      "The Greens' vote: out by 1.6 points on average.",
-      "That Labor would lose government: our final forecast had Labor on about 21 seats."
-    ],
-    "wrong": [
-      "The winner: we had the Coalition on about 45 seats and One Nation on about 16. The Coalition is on course for about 68 and One Nation about 2.",
-      "Preferences: we assumed Labor and Greens voters would split about evenly between the Coalition and One Nation. They went about four to one to the Coalition. In the 12 seats we gave One Nation that the Coalition is now winning, that assumption alone flips 4 (Eureka, Murray Plains, Pakenham, Ripon: One Nation would still lead there on the real first preferences at an even split). In the other 8 the Coalition's first-preference vote was also 4 to 10 points higher than we forecast, and in 5 of them One Nation is not in the final two at all.",
-      "Labor's vote: across all seats we had Labor 3.6 points too high and the Coalition 3.6 too low on average. In the 14 seats we gave Labor that the Coalition is winning, we had Labor 5.9 points too high and the Coalition 5.1 too low.",
-      "Favourites: our final pre-election favourite is the party now ahead in 54 of 88 seats; 34 differ. Our most confident misses: Oakleigh (Labor at 89%), Benambra (Coalition 79%), Ivanhoe (Labor 79%), Preston (Labor 77%), Bundoora (Labor 75%)."
-    ],
-    "caveat": "Scored against our model's current projection of the count, not final results. Final scoring waits for the declared results.",
-    "source": "forecast-vic2026-final (frozen pre-election forecast) against auspol/night/vic2026.json as at 8:17am 29 Nov"
+ "election": "vic2026",
+ "kind": "story",
+ "counted_as_at": "20261129_094841",
+ "provisional": true,
+ "note": "Reasoning and fun facts for the 'What swung the election' page. PROVISIONAL: 2,604,347 votes counted (55.1% of enrolment); absent, provisional and late postal votes are still out and early-vote counts are incomplete in many seats. Swings are like-for-like (the same booths and vote types in 2022 and 2026) unless stated. 'Ahead' and 'favourite' are our model's current calls, not declared results. Each item names the file and rows it comes from so it can be checked. Items marked from_memory are NOT from our files and must be checked before printing.",
+ "what_decided_it": [
+  {
+   "rank": 1,
+   "headline": "Labor lost about half its vote, and lost it everywhere.",
+   "numbers": "Labor's first-preference vote fell 18.8 points statewide. It fell in all 88 seats, by 15 points or more in 68 of them. Among 1,195 matched voting centres with 300+ votes it rose in 16 and fell by 20 points or more in 528. The smallest fall was 0.3 points (Mildura), the largest 32.8 (Kalkallo).",
+   "why_it_matters": "A uniform collapse is not about any one group of voters. Our lasso could not predict where Labor lost more from 219 Census measures (held-out R2 0.03): the loss was close to the same everywhere.",
+   "confidence": "High. The direction and rough size will not change with the remaining votes.",
+   "source": "vic2026-seats (mswing_alp), vic2026-booths (swing_alp), vic2026-lasso-fit (mswing_alp)"
   },
-  "fun_facts": [
-    {
-      "fact": "Labor's vote did not rise in a single one of the 88 seats.",
-      "numbers": "Smallest fall: Mildura, 0.3 points (from 6% in 2022). Largest: Kalkallo, 32.8 points.",
-      "source": "vic2026-seats: mswing_alp, all rows"
-    },
-    {
-      "fact": "The biggest swing at any sizeable voting centre was at Beveridge, north of Melbourne.",
-      "numbers": "Beveridge (Kalkallo): Labor 56.8% in 2022, 18.8% in 2026, a fall of 38.0 points on 1,255 votes. One Nation took 32.0% there from nothing.",
-      "source": "vic2026-booths: district Kalkallo, booth Beveridge"
-    },
-    {
-      "fact": "One Nation won more than 6 votes in 10 at Cohuna.",
-      "numbers": "Cohuna (Murray Plains): One Nation 61.7% of 1,199 votes. The Coalition fell from 65.9% to 27.7% at the same booth.",
-      "source": "vic2026-booths: district Murray Plains, booth Cohuna"
-    },
-    {
-      "fact": "One Nation's worst booth was in Carlton.",
-      "numbers": "Carlton Central (Brunswick): 1.8% of 824 votes. Its best seat was Murray Plains (44.7%), its worst Brunswick (4.6%).",
-      "source": "vic2026-booths: Brunswick / Carlton Central; vic2026-seats: fp_onp_2026"
-    },
-    {
-      "fact": "The safest seat to change hands had been won with 66% of the two-candidate vote.",
-      "numbers": "Kalkallo: Labor 66.4% in 2022; the Coalition is now ahead (89% chance, 58.2-41.8 projected). Lara (66.2% Labor) has One Nation ahead, and Thomastown (66.0% Labor) the Coalition.",
-      "source": "vic2026-seat-ranking: tcp_winner_pct_2022, model_favourite; provisional"
-    },
-    {
-      "fact": "In Geelong, a seat Labor won with 63.8%, Labor may not make the final two.",
-      "numbers": "Our model's most likely final two in Geelong is Coalition v Greens. Labor's vote fell 26.0 points.",
-      "source": "vic2026-seats: district Geelong, model_final_two, mswing_alp; provisional"
-    },
-    {
-      "fact": "Labor's vote in Bendigo East fell from 48% to 16%.",
-      "numbers": "Bendigo East: Labor 48.3% in 2022, 16.5% so far (like-for-like fall 31.0 points), with only 28.6% of enrolled voters counted. Two of the three biggest booth swings in the state were there: Huntly (-37.5) and Jobs Gully (-37.5).",
-      "source": "vic2026-seats and vic2026-booths: district Bendigo East",
-      "from_memory": "That Bendigo East is the Premier's seat is from memory, not our files. Check before printing."
-    },
-    {
-      "fact": "One Nation finished ahead of Labor in 40 seats and won first place in 8, but leads in 2.",
-      "numbers": "First on first preferences in 8 seats, second in 31. Favourite in Lara (89%) and Melton (55%).",
-      "source": "vic2026-seats: fp_onp_2026 v other fp_ columns, model_favourite",
-      "from_memory": "Whether these would be One Nation's first Victorian lower-house seats is from memory. Check before printing."
-    },
-    {
-      "fact": "The seat that defied its demographics most was Polwarth.",
-      "numbers": "On its Census profile Polwarth 'should' have given One Nation about 31%; it gave 19.8%, 11.2 points under. Murray Plains went the other way: 44.7% against an expected 36.9%.",
-      "source": "vic2026-onp-expected: fp_onp_2026 against a regression on the four solid lasso variables (R2 0.88)"
-    },
-    {
-      "fact": "The closest seats are inside half a point.",
-      "numbers": "Oakleigh: our projection is 50.2-49.8 to the Coalition over Labor. Prahran: 50.2-49.8 to the Greens over the Coalition. Ivanhoe: 50.5-49.5 to the Coalition. In Benambra an independent leads the Coalition 51.4-48.6 in the count so far, and our model gives the independent a 57% chance.",
-      "source": "auspol/night/vic2026.json (final_two.leader_tcp.q50) and tcp-totals-vic2026.json, as at 9:35am 29 Nov; provisional"
-    },
-    {
-      "fact": "The Coalition's biggest booth gains were in the former Premier's old seat.",
-      "numbers": "Brandon Park (Mulgrave): Coalition 17.1% to 39.9%, up 22.8 points. Mulgrave booth: 14.1% to 35.3%.",
-      "source": "vic2026-booths: district Mulgrave",
-      "from_memory": "That Mulgrave was Daniel Andrews' seat is from memory. Check before printing."
-    },
-    {
-      "fact": "A seat's name tells you nothing, and we checked.",
-      "numbers": "We offered the lasso 21 nonsense columns about each seat's name (letters, Scrabble score, whether it ends in 'ton') alongside 219 Census measures. For One Nation none was selected, and the best reached 5% of refits against 61 to 94% for the real findings.",
-      "source": "vic2026-lasso-fit: noise_ceiling_stability; vic2026-lasso-variables: nonsense rows"
-    }
+  {
+   "rank": 2,
+   "headline": "One Nation took most of what Labor lost, but mostly where it could not win.",
+   "numbers": "One Nation stood in all 88 seats (4 in 2022) and gained 19.9 points statewide. It won 30% or more in 16 seats and 20% or more in 44, came first on first preferences in 8 and second in 31, and finished ahead of Labor in 40. Its vote was 33.7 points higher in rural seats, 24.9 in regional cities and towns, 16.9 in outer Melbourne and 7.8 in inner Melbourne. Yet it is our favourite in only 2 seats (Lara and Melton).",
+   "why_it_matters": "Demographics explain One Nation's vote very well: 82% of the seat-to-seat variation in seats the model had not seen. It polled best where fewer people work as professionals or finished Year 12, and where more hold a trade certificate or work in agriculture.",
+   "confidence": "High on the vote. The 2 seats are both close and can still change.",
+   "source": "vic2026-seats (mswing_onp, fp_onp_2026, model_favourite), vic2026-cuts (Seat type), vic2026-lasso-variables (mswing_onp)"
+  },
+  {
+   "rank": 3,
+   "headline": "Preferences turned a three-way vote into a Coalition landslide.",
+   "numbers": "The Coalition's own first-preference vote barely moved (+0.5 points statewide). In the 14 seats where the VEC counted the Coalition against One Nation, about 79% of everyone else's votes (mostly Labor and Greens) flowed to the Coalition ahead of One Nation; the lowest seat was 62%. Our pre-election forecast assumed about 50%. The Coalition is now ahead in 69 seats, up from the 28 it held.",
+   "why_it_matters": "With Labor's vote split three ways, the party most voters ranked second won. Labor and Greens voters put the Coalition ahead of One Nation by roughly four to one, which is why One Nation's 20% of the vote is winning about 2 seats.",
+   "confidence": "High on the direction. The 79% is measured on 14 seats as at 10:48pm on election night.",
+   "source": "tcp-totals-vic2026 (seat-level two-candidate counts) with raw-vic2026 first preferences; vic2026-seats (model_favourite, winner_2022)"
+  },
+  {
+   "rank": 4,
+   "headline": "The Coalition gained in Melbourne and lost votes in the country.",
+   "numbers": "The Coalition's vote rose in 55 seats and fell in 33: up 4.3 points across Melbourne seats, down 5.4 across country seats. In rural seats it fell 11.7 points while One Nation rose 33.7. In 10 of the 28 seats the Coalition held, its own vote fell by 10 points or more. Higher-rent seats swung to it (the one solid finding in its lasso; held-out R2 0.33).",
+   "why_it_matters": "The Coalition won government on Melbourne's swing and on preferences, while losing first-preference votes to One Nation in its own heartland.",
+   "confidence": "High on the split. The lasso result is moderate.",
+   "source": "vic2026-seats (mswing_lnp, metro, winner_2022), vic2026-cuts (Seat type; Melbourne v country), vic2026-lasso-variables (mswing_lnp)"
+  },
+  {
+   "rank": 5,
+   "headline": "Labor is being passed by the Greens.",
+   "numbers": "Labor held 56 seats and is our favourite in 7 (Broadmeadows, Dandenong, Greenvale, Kororoit, Laverton, St Albans, Williamstown). The Greens held 4 and are favourite in 9. Labor finished third or worse on first preferences in 52 seats, behind the Greens in 27. Its vote is under 25% in 73 seats; in 2022 that was true of 13.",
+   "why_it_matters": "The Greens' own vote rose only 3.4 points. They are overtaking Labor because Labor fell, not because they surged.",
+   "confidence": "Medium. Several of these seats are close and Labor could finish ahead of the Greens on seats.",
+   "source": "vic2026-seats (winner_2022, model_favourite, fp_alp_2026, fp_grn_2026, fp_alp_2022)"
+  }
+ ],
+ "our_forecast": {
+  "right": [
+   "One Nation's vote: our seat-level first-preference forecast for One Nation was out by 2.0 points on average, with almost no lean (-0.2).",
+   "The Greens' vote: out by 1.6 points on average.",
+   "That Labor would lose government: our final forecast had Labor on about 21 seats."
   ],
-  "do_not_overclaim": [
-    "These are associations across 88 seats. They say nothing about how any individual or group voted. 'Seats with more X swung more' is the only safe form.",
-    "The Indigenous-share variable for One Nation is only 'weak' on the latest refit (it was 'solid' on the 8am one), which shows how unsteady it is. Do not headline it. Seats with a higher Indigenous share are mostly rural seats; it says nothing about how Indigenous people voted.",
-    "The lasso for Labor and for the Greens found nothing reliable. That is itself the finding for Labor (a uniform loss); do not print variable-level sentences for either.",
-    "Seat types are our own definition from Census columns, stated in the seats file."
+  "wrong": [
+   "The winner: we had the Coalition on about 45 seats and One Nation on about 16. The Coalition is on course for about 68 and One Nation about 2.",
+   "Preferences: we assumed Labor and Greens voters would split about evenly between the Coalition and One Nation. They went about four to one to the Coalition. In the 12 seats we gave One Nation that the Coalition is now winning, that assumption alone flips 4 (Eureka, Murray Plains, Pakenham, Ripon: One Nation would still lead there on the real first preferences at an even split). In the other 8 the Coalition's first-preference vote was also 4 to 10 points higher than we forecast, and in 5 of them One Nation is not in the final two at all.",
+   "Labor's vote: across all seats we had Labor 3.6 points too high and the Coalition 3.6 too low on average. In the 14 seats we gave Labor that the Coalition is winning, we had Labor 5.9 points too high and the Coalition 5.1 too low.",
+   "Favourites: our final pre-election favourite is the party now ahead in 54 of 88 seats; 34 differ. Our most confident misses: Oakleigh (Labor at 89%), Benambra (Coalition 79%), Ivanhoe (Labor 79%), Preston (Labor 77%), Bundoora (Labor 75%)."
   ],
-  "built_at": "2026-11-29T09:57:21+1100",
-  "correction": "29 Nov 9am: 2022 seats corrected to the declared result (Labor 56, Coalition 28, Greens 4). An earlier version said 55 and 29: Pakenham was misread as a Coalition seat from a booth file."
+  "caveat": "Scored against our model's current projection of the count, not final results. Final scoring waits for the declared results.",
+  "source": "forecast-vic2026-final (frozen pre-election forecast) against auspol/night/vic2026.json as at 8:17am 29 Nov"
+ },
+ "fun_facts": [
+  {
+   "fact": "Labor's vote did not rise in a single one of the 88 seats.",
+   "numbers": "Smallest fall: Mildura, 0.3 points (from 6% in 2022). Largest: Kalkallo, 32.8 points.",
+   "source": "vic2026-seats: mswing_alp, all rows"
+  },
+  {
+   "fact": "The biggest swing at any sizeable voting centre was at Beveridge, north of Melbourne.",
+   "numbers": "Beveridge (Kalkallo): Labor 56.8% in 2022, 18.8% in 2026, a fall of 38.0 points on 1,255 votes. One Nation took 32.0% there from nothing.",
+   "source": "vic2026-booths: district Kalkallo, booth Beveridge"
+  },
+  {
+   "fact": "One Nation won more than 6 votes in 10 at Cohuna.",
+   "numbers": "Cohuna (Murray Plains): One Nation 61.7% of 1,199 votes. The Coalition fell from 65.9% to 27.7% at the same booth.",
+   "source": "vic2026-booths: district Murray Plains, booth Cohuna"
+  },
+  {
+   "fact": "One Nation's worst booth was in Carlton.",
+   "numbers": "Carlton Central (Brunswick): 1.8% of 824 votes. Its best seat was Murray Plains (44.7%), its worst Brunswick (4.6%).",
+   "source": "vic2026-booths: Brunswick / Carlton Central; vic2026-seats: fp_onp_2026"
+  },
+  {
+   "fact": "The safest seat to change hands had been won with 66% of the two-candidate vote.",
+   "numbers": "Kalkallo: Labor 66.4% in 2022; the Coalition is now ahead (89% chance, 58.2-41.8 projected). Lara (66.2% Labor) has One Nation ahead, and Thomastown (66.0% Labor) the Coalition.",
+   "source": "vic2026-seat-ranking: tcp_winner_pct_2022, model_favourite; provisional"
+  },
+  {
+   "fact": "In Geelong, a seat Labor won with 63.8%, Labor may not make the final two.",
+   "numbers": "Our model's most likely final two in Geelong is Coalition v Greens. Labor's vote fell 26.0 points.",
+   "source": "vic2026-seats: district Geelong, model_final_two, mswing_alp; provisional"
+  },
+  {
+   "fact": "In the former Premier's seat, Labor is running third.",
+   "numbers": "Bendigo East, held by Jacinta Allan for 27 years (she did not stand again): Labor 48.3% in 2022, 17.1% so far, behind the Nationals (37.0%) and One Nation (21.6%). Our model's most likely final two is Coalition v One Nation.",
+   "source": "vic2026-seats: district Bendigo East. That it was Jacinta Allan's seat from 1999 and that she did not recontest: ITG web search 29 Nov (not from our files)"
+  },
+  {
+   "fact": "One Nation finished ahead of Labor in 40 seats and first in 8, but is ahead in 2.",
+   "numbers": "Favourite in Lara (89%) and Melton (56%). If they hold, they would be One Nation's first Victorian lower-house seats.",
+   "source": "vic2026-seats: fp_onp_2026 v other fp_ columns, model_favourite. That One Nation has never won a Victorian lower-house seat: ITG web search 29 Nov (not from our files)"
+  },
+  {
+   "fact": "The seat that defied its demographics most was Polwarth.",
+   "numbers": "On its Census profile Polwarth 'should' have given One Nation about 31%; it gave 19.8%, 11.2 points under. Murray Plains went the other way: 44.7% against an expected 36.9%.",
+   "source": "vic2026-onp-expected: fp_onp_2026 against a regression on the four solid lasso variables (R2 0.88)"
+  },
+  {
+   "fact": "The closest seats are inside half a point.",
+   "numbers": "Oakleigh: our projection is 50.2-49.8 to the Coalition over Labor. Prahran: 50.2-49.8 to the Greens over the Coalition. Ivanhoe: 50.5-49.5 to the Coalition. In Benambra an independent leads the Coalition 51.4-48.6 in the count so far, and our model gives the independent a 57% chance.",
+   "source": "auspol/night/vic2026.json (final_two.leader_tcp.q50) and tcp-totals-vic2026.json, as at 9:35am 29 Nov; provisional"
+  },
+  {
+   "fact": "The Coalition's biggest booth gains were in the former Premier's old seat.",
+   "numbers": "Brandon Park (Mulgrave): Coalition 17.1% to 39.9%, up 22.8 points. Mulgrave booth: 14.1% to 35.3%.",
+   "source": "vic2026-booths: district Mulgrave. That Mulgrave was Daniel Andrews' seat (2002 to 2023): ITG web search 29 Nov (not from our files)"
+  },
+  {
+   "fact": "A seat's name tells you nothing, and we checked.",
+   "numbers": "We offered the lasso 21 nonsense columns about each seat's name (letters, Scrabble score, whether it ends in 'ton') alongside 219 Census measures. For One Nation none was selected, and the best reached 5% of refits against 61 to 94% for the real findings.",
+   "source": "vic2026-lasso-fit: noise_ceiling_stability; vic2026-lasso-variables: nonsense rows"
+  },
+  {
+   "fact": "The Premier is behind in his own seat.",
+   "numbers": "Niddrie: Liberal 38.5%, Labor's Ben Carroll 22.8%, One Nation 21.4% on first preferences. Our model has the Coalition ahead at over 99%. A model call on a provisional count, not a declared result.",
+   "source": "vic2026-seats and raw-vic2026: Niddrie. That Ben Carroll is Premier: ITG web search 29 Nov (not from our files)"
+  },
+  {
+   "fact": "Not one voting centre in the state gave Labor a majority.",
+   "numbers": "Its best was Spring Valley (Clarinda): 43.6% of 557 votes. Voting centres with 200 or more votes counted: 1,515.",
+   "source": "vic2026-booths, 11:19am"
+  },
+  {
+   "fact": "Labor topped 760 voting centres in 2022. It topped 146 of the same ones this time.",
+   "numbers": "Of 1,323 voting centres counted in both years (200+ votes). One Nation topped 296 of them, twice as many as Labor; the Coalition 707.",
+   "source": "vic2026-booths, 11:19am"
+  },
+  {
+   "fact": "One Nation beat Labor at half the voting centres in Victoria.",
+   "numbers": "752 of 1,515 voting centres with 200 or more votes.",
+   "source": "vic2026-booths, 11:19am"
+  },
+  {
+   "fact": "Six voting centres were dead heats for first between the Coalition and One Nation.",
+   "numbers": "Leongatha North (Gippsland South), Hazelwood North (Morwell), Buln Buln, Ellinbank and Warragul East (Narracan), Dederang (Ovens Valley): the two parties level to the vote at each.",
+   "source": "vic2026-booths, 11:19am: equal share of the same total"
+  },
+  {
+   "fact": "Labor's vote rose at 20 of 1,323 voting centres.",
+   "numbers": "The biggest rise: Stevensville (St Albans), up 8.4 points on 225 votes.",
+   "source": "vic2026-booths, 11:19am, matched to 2022"
+  },
+  {
+   "fact": "Labor is fourth or worse in 14 seats and under 10% in 13.",
+   "numbers": "Lowest: Benambra, 4.1% of first preferences.",
+   "source": "vic2026-seats, 11:19am"
+  },
+  {
+   "fact": "Werribee is a three-way seat where the leader has under a quarter of the vote.",
+   "numbers": "Coalition 24.3%, One Nation 23.1%, Labor 21.8%. Preston's favourite, the Greens, is on 20.6%, the lowest first-preference vote of any party ahead in a seat (Labor leads the first preferences there on 24.3%).",
+   "source": "vic2026-seats, 11:19am"
+  },
+  {
+   "fact": "The Coalition is ahead in 12 seats it did not hold where its own vote fell.",
+   "numbers": "Bass -8.5, Hastings -5.8, Ripon -3.7, Eureka -3.7, Narre Warren South -3.6, Sunbury -3.2 and six more: seats being won on preferences, not on its own vote.",
+   "source": "vic2026-seats, 11:19am: mswing_lnp, model_favourite, winner_2022"
+  },
+  {
+   "fact": "One Nation out-polled the Coalition in 8 seats and is ahead in 2 of them.",
+   "numbers": "Eureka, Lara, Melton, Morwell, Murray Plains, Narracan, Ripon, Sunbury. Ahead in Lara and Melton.",
+   "source": "vic2026-seats, 11:19am"
+  },
+  {
+   "fact": "Reservoir West took exactly 1,111 votes. Stawell took 999, Syndal South 888 and Cheltenham South 666.",
+   "numbers": "Reservoir West (Preston) 1,111; Stawell (Lowan) 999; Syndal South (Ashwood) 888; Cheltenham South (Clarinda) and Mernda Park (Yan Yean) 666 each; Meadow Heights (Greenvale) exactly 2,000. Counts can still change on a recheck.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "Kongwak is worth 19 points in Scrabble. The Greens got 19 votes there.",
+   "numbers": "Also Ruffy (Euroa): 14 points, One Nation 14 votes. Canterbury (Kew): 17 points, One Nation 17 of 399 votes. Kensington (Essendon): 15 points, Coalition 15 votes. There are 33 such matches in 7,176 booth-and-party pairs, which is about what chance gives.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "Lara is the lowest-scoring seat name in Scrabble, and one of the two seats One Nation is ahead in.",
+   "numbers": "Lara 4 points, Euroa 5, Bass 6. The highest is Gippsland South, 23.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "At Kananook, four parties finished inside a point and a half.",
+   "numbers": "Kananook (Frankston), 1,052 votes: Greens 225, Labor 220, One Nation 214, Coalition 210. The tightest four-way finish at any voting centre with 300 or more votes.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "At the easternmost voting centre in Victoria, one vote separates first and second.",
+   "numbers": "Mallacoota: One Nation 159, Greens 158, of 574. The other corners: Merbein in the north, One Nation 49.2%; Nelson in the west, Coalition 55 of 111 votes; Sandy Point in the south, Coalition 42.5% with the Greens second.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "Labor got no votes at all at six voting centres.",
+   "numbers": "Kergunyah (116 votes cast) and Tallangatta Valley (Benambra), Cullulleraine (Mildura), Koyuga and Wyuna (Murray Plains), Tallygaroopna (Shepparton, 164 votes cast). The Greens got none at 30, One Nation none at 2 (Fitzroy and Canterbury). The Coalition got at least 3 votes everywhere. Voting centres with 50 or more votes.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "One Nation's best word in a voting centre's name is Flat. The Greens' is Saint.",
+   "numbers": "Share of the vote at voting centres whose name has the word: One Nation 26.9% at 'Flat' (4 centres) and 25.2% at 'Lake' (18), against 21.0% everywhere; Greens 23.0% at 'St' or 'Saint' (23) against 16.9%; Coalition 36.4% at 'Mount' (26) against 31.3%; Labor 24.7% at 'Springs' (7) and 23.1% at 'Heights' (25) against 17.9%. One Nation did better at 'West' (18.7%) than 'South' (15.2%). For fun: a name causes nothing.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "Thirteen candidates are called Paul, and four of them lead their seat.",
+   "numbers": "733 candidates: 13 Pauls, 12 Johns, 11 Tims, 10 Davids. Four of the 88 first-preference leaders are Pauls; one is a John and one a Tim.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "In Lowan, sixth and seventh place are one vote apart.",
+   "numbers": "583 votes to 582.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  },
+  {
+   "fact": "The shortest voting centre names in Victoria are Kew, Moe and Yea.",
+   "numbers": "The longest: Warrnambool Education Centre.",
+   "source": "raw votes, 11:45am fetch (odd_facts.py)",
+   "kind": "odd"
+  }
+ ],
+ "do_not_overclaim": [
+  "These are associations across 88 seats. They say nothing about how any individual or group voted. 'Seats with more X swung more' is the only safe form.",
+  "The Indigenous-share variable for One Nation is only 'weak' on the latest refit (it was 'solid' on the 8am one), which shows how unsteady it is. Do not headline it. Seats with a higher Indigenous share are mostly rural seats; it says nothing about how Indigenous people voted.",
+  "The lasso for Labor and for the Greens found nothing reliable. That is itself the finding for Labor (a uniform loss); do not print variable-level sentences for either.",
+  "Seat types are our own definition from Census columns, stated in the seats file."
+ ],
+ "built_at": "2026-11-29T11:51:34+1100",
+ "correction": "29 Nov 9am: 2022 seats corrected to the declared result (Labor 56, Coalition 28, Greens 4). An earlier version said 55 and 29: Pakenham was misread as a Coalition seat from a booth file. 29 Nov noon: Bendigo East is the FORMER Premier's seat (Jacinta Allan did not stand again); the three facts that were 'from memory' are now sourced; booth facts and a 'kind: odd' group added, each checked on the files or on raw votes."
 }
