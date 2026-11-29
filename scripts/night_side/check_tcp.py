@@ -37,8 +37,13 @@ for s in night["seats"]:
     rows = re.findall(r"(.*?)\s*(" + SUR + r"(?: " + SUR + r")*, [A-Za-z'\- ]+?) ([\d,]+) ([\d.]+)%", " " + m.group(1))
     if len(rows) == 2:
         res[seat] = [{"party": r[0].strip(), "party_class": cls(r[0]), "candidate": r[1].strip(), "votes": int(r[2].replace(",", "")), "pct": float(r[3])} for r in rows]
-json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, seat-level two-candidate count", "seats": res},
-          open(os.path.join(out, "tcp-seat-totals.json"), "w", encoding="utf-8"))
+# written to a temporary file and moved into place, so the night model never reads half a file; "failed" names the
+# district pages that did not answer this round (their seats are simply absent from "seats") (review, 29 Nov 4:40pm)
+_tmp = os.path.join(out, "tcp-seat-totals.json.tmp")
+with open(_tmp, "w", encoding="utf-8") as _f:
+    json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, seat-level two-candidate count", "seats": res,
+               "failed": [x[0] for x in fails]}, _f)
+os.replace(_tmp, os.path.join(out, "tcp-seat-totals.json"))
 print(f"district pages read: {len(night['seats']) - len(fails)} of {len(night['seats'])}; with a two-candidate count: {len(res)}; failed: {fails[:6]}")
 rows = []
 for s in night["seats"]:

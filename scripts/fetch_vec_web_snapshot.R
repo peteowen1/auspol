@@ -11,7 +11,7 @@
 # <out>/<YYYYMMDD_HHMMSS>/ (Melbourne time, the stamp the night runner orders by): <slug>-fp.html, <slug>-2cp.html,
 # manifest.csv (district, fp, tcp, fp_url, tcp_url) and DONE last, so the runner never reads a folder mid-fetch.
 # Pages are saved exactly as received. Polite: one request at a time, a pause between them. --every=N repeats every N
-# seconds (0 = once). Check codes VWF1-VWF7.
+# seconds (0 = once). Check codes VWF1-VWF10 (VWF7! = the site refused a retry round; VWF9 = a 2CP placeholder; VWF10! = old first-preference copies).
 #
 # The 2026 results URL is not known before the night: pass whatever results page lists the districts (tested on the
 # Nepean 2026 by-election pages, 11 Nov 2026).
@@ -125,7 +125,7 @@ one_snapshot <- function(m) {
     if (sum(is.na(pages) & !skip) == length(again)) { refused <- length(again) >= 0.25 * sum(!skip); break }
   }
   prev_snap <- { ds <- sort(dirname(Sys.glob(file.path(out, "*", "DONE")))); ds <- ds[ds != d]; if (length(ds)) ds[length(ds)] else NA_character_ }
-  carried <- 0L
+  carried <- 0L; carried_fp <- character(); stale_fp <- character()
   # REVIEW 29 Nov 3:45am: a FIRST-PREFERENCE page is carried over only when few failed (a tenth or fewer). Carrying all
   # of them turned a wholesale block into a fresh DONE on frozen data with no cooldown: the runner would publish old
   # counts as new and the fetcher would go on hitting a site that is refusing it. 2CP pages are carried as before.
@@ -138,14 +138,27 @@ one_snapshot <- function(m) {
     # rounds), so a 404 is NOT "never published". A page that failed now but was saved in the last finished snapshot is
     # CARRIED OVER from it (one round stale) instead of voiding the snapshot or blanking a seat's 2CP count.
     if (is.na(pages[i]) && (jobs$k[i] == "tcp" || carry_fp_ok) && !is.na(prev_snap) && file.exists(file.path(prev_snap, jobs$f[i])) && file.size(file.path(prev_snap, jobs$f[i])) > 500) {
-      file.copy(file.path(prev_snap, jobs$f[i]), file.path(d, jobs$f[i]), overwrite = TRUE); carried <- carried + 1L; next }
+      file.copy(file.path(prev_snap, jobs$f[i]), file.path(d, jobs$f[i]), overwrite = TRUE); carried <- carried + 1L
+      # how many rounds running this page has been a copy (review, 29 Nov 4:40pm: the previous snapshot may itself hold
+      # a carried page, so one seat could sit on an hours-old page behind a fresh DONE with only a count in the log).
+      # The count rides beside the page as <page>.carried; a first-preference page on its second round or more is named
+      # with VWF10!, every round, until a fresh copy arrives. Deliberately skipped 2CP pages (VEC_SKIP_TCP) are not news.
+      pc <- file.path(prev_snap, paste0(jobs$f[i], ".carried"))
+      n_c <- (if (file.exists(pc)) suppressWarnings(as.integer(readLines(pc, n = 1L, warn = FALSE))) else 0L) + 1L; if (is.na(n_c)) n_c <- 1L
+      writeLines(as.character(n_c), file.path(d, paste0(jobs$f[i], ".carried")))
+      if (jobs$k[i] == "fp") carried_fp <- c(carried_fp, sprintf("%s (%d round%s)", jobs$district[i], n_c, if (n_c == 1L) "" else "s"))
+      if (jobs$k[i] == "fp" && n_c >= 2L) stale_fp <- c(stale_fp, sprintf("%s (%d rounds)", jobs$district[i], n_c))
+      next }
     if (is.na(pages[i]) && jobs$k[i] == "tcp" && !is.na(pages[match(paste(jobs$district[i], "fp"), paste(jobs$district, jobs$k))])) {
       writeLines("<html><body><!-- 2CP page not published --></body></html>", file.path(d, jobs$f[i]), useBytes = TRUE)
-      cat(sprintf("VWF7 %s: no 2CP page yet for %s (placeholder written)\n", stamp, jobs$district[i])); next }
+      cat(sprintf("VWF9 %s: no 2CP page yet for %s (placeholder written)\n", stamp, jobs$district[i])); next }
     if (is.na(pages[i])) { bad <- c(bad, paste(jobs$district[i], jobs$k[i])); next }
     writeLines(pages[i], file.path(d, jobs$f[i]), useBytes = TRUE)
   }
-  if (carried) cat(sprintf("VWF8 %s: %d page(s) carried over from the previous snapshot (failed this round)\n", stamp, carried))
+  if (carried) cat(sprintf("VWF8 %s: %d page(s) carried over from the previous snapshot (failed or skipped this round)%s\n", stamp, carried,
+                           if (length(carried_fp)) paste0("; first-preference pages: ", paste(carried_fp, collapse = ", ")) else "; no first-preference page among them"))
+  if (length(stale_fp)) cat(sprintf("VWF10! %s: %d first-preference page(s) are OLD copies, not this round's: %s. Those seats' counts are frozen until the page answers.\n",
+                                    stamp, length(stale_fp), paste(stale_fp, collapse = ", ")))
   if (length(bad)) { cat(sprintf("VWF3! %s: %d page(s) failed (%s); no DONE, the runner keeps the previous snapshot\n", stamp, length(bad),
                                  paste(utils::head(bad, 5), collapse = "; ")))
     return(invisible(if (refused) "refused" else FALSE)) }

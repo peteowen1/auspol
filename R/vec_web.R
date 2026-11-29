@@ -24,7 +24,7 @@
     rep <- vapply(ent, function(e) {
       body <- substr(e, 3L, nchar(e) - 1L)
       code <- if (grepl("^[xX]", body)) strtoi(substring(body, 2L), 16L) else suppressWarnings(as.integer(body))
-      if (is.na(code) || code == 39L || code < 32L || code > 0x10FFFFL) e else intToUtf8(code)
+      if (is.na(code) || code == 39L || code < 32L || code > 0x10FFFFL || (code >= 0xD800L && code <= 0xDFFFL)) e else intToUtf8(code)
     }, "")
     regmatches(s, list(m)) <- list(rep); s
   }, "", USE.NAMES = FALSE)

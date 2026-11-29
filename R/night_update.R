@@ -395,7 +395,7 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
   FF[is.na(votes), votes := 0]
   FF[, cls := classify_party(party)]
   FF[, unit := ifelse(booth_type == "ordinary", booth, .vt(booth_type))]
-  out <- list()
+  out <- list(); not_used <- character()
   for (s in intersect(names(units), rownames(post))) {
     u <- units[[s]]
     if (!length(u)) next
@@ -478,6 +478,15 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
         flow <- min(1, max(0, (pa2 - fa_all / tall) / (rest_all / tall)))
         se <- 0.01 + 0.04 * max(0, 1 - min(1, cover))   # 0.027 at 58% cover, 0.014 at 90%
         x <- data.table::data.table(cls = c(a, b), v = c(pa2, 1 - pa2) * z$votes)
+      } else {
+        # totals were there and NOT used: say which seat and why (review, 29 Nov 4:40pm; before this the seat fell back
+        # to the frozen booth count, or lost its 2CP reading altogether, with nothing in the log)
+        why <- if (!identical(sort(c(z$a, z$b)), sort(c(a, b)))) sprintf("pair %s v %s is not the model's %s v %s", z$a, z$b, a, b)
+               else if (z$votes < 1000) sprintf("%.0f votes, under 1,000", z$votes)
+               else if (cover > 1.05) sprintf("covers %.0f%% of counted first preferences: newer than this snapshot", 100 * cover)
+               else if (rest_all <= 0) "no votes for other candidates"
+               else sprintf("covers %.0f%% of counted first preferences, under %d%%", 100 * cover, if (seat_only) 25L else 40L)
+        not_used <- c(not_used, sprintf("%s (%s; %s)", s, why, if (seat_only) "no 2CP reading for the seat" else "booth-level count kept"))
       }
     }
     if (seat_only && !used_seat) next   # seat totals too thin to stand in for a booth-level count
@@ -486,6 +495,8 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
                                        fp_a = pa, fp_b = pb,
                                        share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x$v[1] / sum(x$v), votes = sum(x$v))
   }
+  if (length(not_used)) message(sprintf("NTS2! seat-level two-candidate totals present but NOT used in %d seat(s): %s", length(not_used),
+                                        paste(utils::head(not_used, 12), collapse = "; ")), if (length(not_used) > 12) " ..." else "")
   out <- data.table::rbindlist(out)
   if (!is.null(by_type) && length(PT) && nrow(out)) out <- .night_tcp_type_mix(out, data.table::rbindlist(PT), by_type, .vt)
   out
@@ -815,24 +826,45 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
 .night_tcp_seat_cache <- new.env()
 .night_tcp_seat_totals <- function() {
   f <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS", "")
-  if (!nzchar(f) || !file.exists(f)) return(NULL)
-  # a totals file nobody has refreshed is not evidence about THIS snapshot (review, 29 Nov 3:45am): older than
-  # NIGHT_TCP_SEAT_MAX_AGE minutes (default 45; "Inf" for a replay of saved files) it is ignored, and said so once
-  max_age <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_SEAT_MAX_AGE", "45"))); if (is.na(max_age)) max_age <- 45
-  age <- as.numeric(difftime(Sys.time(), file.mtime(f), units = "mins"))
-  if (is.finite(age) && age > max_age) {
-    if (!isTRUE(.night_tcp_seat_cache$warned)) { message(sprintf("NTS1! %s is %.0f minutes old (limit %.0f): seat-level two-candidate totals ignored", f, age, max_age)); .night_tcp_seat_cache$warned <- TRUE }
+  if (!nzchar(f)) return(NULL)
+  C <- .night_tcp_seat_cache
+  if (!file.exists(f)) {   # asked for and not there (deleted, or a mistyped path): say so once, not never (review 29 Nov)
+    if (!isTRUE(C$missing)) { message(sprintf("NTS3! %s does not exist: no seat-level two-candidate totals", f)); C$missing <- TRUE }
     return(NULL) }
-  .night_tcp_seat_cache$warned <- FALSE
+  C$missing <- FALSE
+  # re-read when the file changes. A read that fails (half-written, not JSON, no seats) keeps the LAST GOOD totals and
+  # says so; the age test below is on the totals being served, so a broken file with a new timestamp cannot make old
+  # totals look fresh (review, 29 Nov 4:40pm: the age used to be the file's own, whatever was in it)
   mt <- as.numeric(file.mtime(f))
-  if (identical(.night_tcp_seat_cache$mt, mt)) return(.night_tcp_seat_cache$val)
-  d <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
-  if (is.null(d) || is.null(d$seats)) return(.night_tcp_seat_cache$val)   # a half-written file: keep the last good read
-  out <- list()
-  for (nm in names(d$seats)) { r <- d$seats[[nm]]
-    if (length(r) != 2L) next
-    v <- c(r[[1]]$votes, r[[2]]$votes); if (length(v) != 2L || !all(is.finite(v)) || sum(v) <= 0) next
-    out[[gsub("[^a-z0-9]", "", tolower(nm))]] <- list(a = r[[1]]$party_class, b = r[[2]]$party_class, a_share = v[1] / sum(v), votes = sum(v)) }
-  .night_tcp_seat_cache$mt <- mt; .night_tcp_seat_cache$val <- out
-  out
+  if (!identical(C$mt, mt)) {
+    C$mt <- mt
+    d <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+    if (is.null(d) || is.null(d$seats)) {
+      message(sprintf("NTS3! %s could not be read (half-written or not the totals file): %s", f,
+                      if (is.null(C$val)) "no seat-level totals" else "keeping the last good read"))
+    } else {
+      out <- list(); odd <- character()
+      for (nm in names(d$seats)) { r <- d$seats[[nm]]
+        if (length(r) != 2L) { odd <- c(odd, nm); next }
+        v <- c(r[[1]]$votes, r[[2]]$votes); pc <- c(r[[1]]$party_class, r[[2]]$party_class)
+        if (length(v) != 2L || !all(is.finite(v)) || sum(v) <= 0 || length(pc) != 2L || !is.character(pc) || anyNA(pc) || !all(nzchar(pc))) { odd <- c(odd, nm); next }
+        out[[gsub("[^a-z0-9]", "", tolower(nm))]] <- list(a = pc[1], b = pc[2], a_share = v[1] / sum(v), votes = sum(v)) }
+      # when the totals were FETCHED: the writer's built_at if it gave one, else the file's time
+      bt <- suppressWarnings(as.POSIXct(substr(as.character(d$built_at %||% ""), 1L, 19L), format = "%Y-%m-%dT%H:%M:%S", tz = "Australia/Sydney"))
+      C$val <- out; C$built <- if (length(bt) == 1L && !is.na(bt)) bt else file.mtime(f); C$warned <- FALSE
+      failed <- unlist(d$failed)
+      if (length(odd) || length(failed)) message(sprintf("NTS4  seat totals read: %d seat(s); %d entry(ies) unusable%s; %d district page(s) failed at the source%s",
+        length(out), length(odd), if (length(odd)) paste0(" (", paste(utils::head(odd, 6), collapse = ", "), ")") else "",
+        length(failed), if (length(failed)) paste0(" (", paste(utils::head(failed, 6), collapse = ", "), ")") else ""))
+    }
+  }
+  if (is.null(C$val)) return(NULL)
+  # totals nobody has refreshed are not evidence about THIS snapshot (review, 29 Nov 3:45am): older than
+  # NIGHT_TCP_SEAT_MAX_AGE minutes (default 45; "Inf" for a replay of saved files) they are ignored, and said so once
+  max_age <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_SEAT_MAX_AGE", "45"))); if (is.na(max_age)) max_age <- 45
+  age <- as.numeric(difftime(Sys.time(), C$built, units = "mins"))
+  if (is.finite(age) && age > max_age) {
+    if (!isTRUE(C$warned)) { message(sprintf("NTS1! the totals in %s are %.0f minutes old (limit %.0f): seat-level two-candidate totals ignored", f, age, max_age)); C$warned <- TRUE }
+    return(NULL) }
+  C$val
 }
