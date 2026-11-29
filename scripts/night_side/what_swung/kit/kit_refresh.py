@@ -1,6 +1,6 @@
 """Bring the kit page's dated lines, scoreboard and chart tweets into line with the current what-swung files.
   python -I kit_refresh.py <kit html>
-One-off replacements for the 12:18pm 29 Nov refresh sit in EDITS; the header, scoreboard and scores tweet are rebuilt
+One-off replacements for a refresh go in EDITS; the header, scoreboard and scores tweet are rebuilt
 from the files every run."""
 import csv, json, re, sys
 p = sys.argv[1]; s = open(p, encoding="utf-8").read(); f = float
@@ -17,15 +17,8 @@ rows = "\n".join('      <tr><td>%s</td><td class="num">%.2f</td><td class="num">
 i = s.index('<table id="sc">'); a = s.index("<tbody>", i) + 7; b = s.index("</tbody>", a); s = s[:a] + "\n" + rows + "\n    " + s[b:]
 sc = {r["model"]: f(r["weighted_rmse"]) for r in P}
 old = re.search(r"Typical miss on a party's vote in a seat: ours [^<]*?us most of all\.", s).group(0)
-s = s.replace(old, "Typical miss on a party's vote in a seat: ours %.1f points, AE Forecasts %.1f, YouGov %.1f, First Preference %.1f, Poliwave %.1f, The Swing Is On %.1f. All six had Labor too high, us most of all." % (sc["Ours (final forecast)"], sc["AE Forecasts"], sc["YouGov megapoll"], sc["First Preference"], sc["Poliwave"], sc["The Swing Is On"]))
-EDITS = [
- ("where it only had 6% to lose.", "where it only had 6.5% to lose."),
- ("Count so far: Labor 18.1, Coalition 35.1.", "Count so far: Labor 18.1, Coalition 35.3."),
- ("This morning it is ahead in 7.", "It is now ahead in 7."),
- ("One Nation's vote at 1,701 Victorian voting centres.", "One Nation's vote at 1,714 Victorian voting centres."),
- ("Oakleigh (52%) and Essendon (55%) on the chart are close to coin flips.", "Oakleigh (51%) on the chart is a coin flip; Essendon is 75% and Ivanhoe 79%."),
- ("<div class=\"file\">${c[0]}</div></div>`;", "<div class=\"row\"><a class=\"copy\" style=\"text-decoration:none\" href=\"${c[0]}\" download=\"${c[0]}\">Download image</a></div><div class=\"file\">${c[0]}</div></div>`;"),
- ("Long-press or right-click an image to save it from here.", "Use the Download image button under each chart, or right-click the image and choose Save image as."),
+s = s.replace(old, "Typical miss on a party's vote in a seat: ours %.1f points, AE Forecasts %.1f, YouGov %.1f, First Preference %.1f, Poliwave %.1f. All five had Labor too high, us most of all." % (sc["Ours (final forecast)"], sc["AE Forecasts"], sc["YouGov megapoll"], sc["First Preference"], sc["Poliwave"]))
+EDITS = [   # one-off text replacements for this refresh; emptied once applied
 ]
 for a, b in EDITS:
     if b in s:
