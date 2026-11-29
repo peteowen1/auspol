@@ -46,6 +46,25 @@ What it says:
   nsw2023, not from Victoria. Recent federal Coalition v One Nation shifts ran the OTHER way (fed2022 -0.82, fed2025
   -0.50), so carrying across jurisdictions would have pointed vic2026 the wrong way.
 
+## Carry-over with both sources in one regression (Pete, 30 Nov ~8:30am: "use both and weight accordingly")
+
+`scripts/flow_shift_carry.R`, 147 election x pair rows, scored time-forward (each election from a fit on earlier ones),
+error of the predicted shift on the logit scale, precision-weighted; lower is better.
+
+| Carry from | Error | Change v same place only (per election, SE) |
+|---|---|---|
+| Nothing (shift starts at 0) | 0.294 | |
+| Same place only | 0.261 | |
+| Elsewhere, last 3 years only | 0.285 | |
+| **Same place + elsewhere last 3 years** | **0.257** | -0.0036 (0.0032), better in 17 of 28 |
+| Same place + elsewhere latest single election | 0.263 | -0.0008 (0.0024), 18 of 28 |
+| All three | 0.266 | -0.0027 (0.0055), 13 of 28 |
+
+**Adopted: both, weights fitted: 0.43 x same place previous + 0.23 x vote-weighted mean of the pair's shifts elsewhere
+in the 3 years before.** The gain over same-place-only is within one SE; it goes in on Pete's call, and the weights
+are refitted time-forward at every target so the data can move them. The single latest elsewhere election adds nothing
+once the 3-year mean is in (fitted -0.06).
+
 ## Step 1 result: thin-cell baseline blend (30 Nov ~8:45am, `scripts/flow_baseline_blend.py`, 47 s)
 
 10,920 exclusion events, 29 target elections wa2005 to sa2026, each predicted from earlier elections only; settings chosen
