@@ -34,6 +34,13 @@ if os.path.exists(T):
     doc["videos"].append({"file": "vic2026-count-timeline.mp4", "poster": "vic2026-count-timeline.png", "title": "How the count unfolded, 6:15pm Saturday to 9:04pm Sunday",
         "shows": "One step each time new results came in: the party our model had ahead in each seat, and its projected first preferences. It starts on our final forecast. Diamonds mark the eight times we corrected the model.",
         "seconds": 31, "width": 1080, "height": 1080, "codec": "H.264 (avc1)", "bytes": os.path.getsize(T)})
+# the raw-count video (ITG, 30 Nov 12:30am; built from the timeline's raw_first_* keys, no forecast in it). The page
+# picks the count video by this exact file name, so it must stay in the list whenever the file is here.
+R = os.path.join(V, "vic2026-count-raw.mp4")
+if os.path.exists(R):
+    doc["videos"].append({"file": "vic2026-count-raw.mp4", "poster": "vic2026-count-raw.png", "title": "The count as it came in, 6:15pm Saturday to 9:04pm Sunday",
+        "shows": "One step each time new results came in. Each seat is coloured by the party with the most first preferences counted so far, and the bars are first preferences across Victoria. No forecast or model. Most first preferences is not a win: preferences decide the close seats.",
+        "seconds": 31, "width": 1080, "height": 1080, "codec": "H.264 (avc1)", "bytes": os.path.getsize(R)})
 json.dump(doc, open(os.path.join(V, "video.json"), "w", encoding="utf-8"), indent=1)
 PYEOF
 [ -s "$V/video.json" ] || { echo "VIDEO FAILED: the video list was not written; nothing uploaded"; exit 1; }
