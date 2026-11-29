@@ -60,7 +60,7 @@ w3 = dict(rank=3, headline="Preferences turned a three-way vote into a Coalition
     f(sw["mswing_lnp"]), len(fl), mfl, fl[0][0], fl[0][1], fav["LNP"], held["LNP"]),
   why_it_matters="With Labor's vote split three ways, the party most voters ranked second won. Labor and Greens voters put the Coalition ahead of One Nation by %s to one, which is why One Nation's %.0f%% of the vote is winning about %d %s." % (
     ratio_words, sum(f(s["fp_onp_2026"]) * f(s["formal_votes_2026"]) for s in S) / sum(f(s["formal_votes_2026"]) for s in S), len(onf), pl(len(onf), "seat", "seats")),
-  confidence="High on the direction. The %.0f%% is measured on %d seats as at %s on 29 Nov." % (mfl, len(fl), clock),
+  confidence="High on the direction. The %.0f%% is measured on %d seats as at %s on %d Nov." % (mfl, len(fl), clock, int(stamp[6:8])),
   source="vic2026-preference-flows (seat-level two-candidate counts with first preferences); vic2026-seats (model_favourite, winner_2022)")
 # ---- 4 Coalition
 ln = [f(s["mswing_lnp"]) for s in S]; heldl = [s for s in S if s["winner_2022"] == "LNP"]
@@ -106,7 +106,7 @@ st["our_forecast"] = dict(
            lean("ALP"), -lean("LNP"), len(gave_alp), lean("ALP", gave_alp), -lean("LNP", gave_alp)),
          "Favourites: our final pre-election favourite is the party now ahead in %d of 88 seats; %d differ. Our most confident misses: %s." % (same, 88 - same, ", ".join("%s (%s at %.0f%%)" % (dn, Name[c], 100 * pr) for pr, dn, c in miss))],
   caveat="Scored against our model's current projection of the count, not final results. Final scoring waits for the declared results.",
-  source="forecast-vic2026-final (frozen pre-election forecast) against auspol/night/vic2026.json and vic2026-forecast-v-result as at %s 29 Nov" % clock)
+  source="forecast-vic2026-final (frozen pre-election forecast) against auspol/night/vic2026.json and vic2026-forecast-v-result as at %s %d Nov" % (clock, int(stamp[6:8])))
 # ---- the first twelve fun facts
 F = st["fun_facts"]; assert len(F) >= 12 and F[0]["fact"].startswith("Labor's vote did not rise") and F[11]["fact"].startswith("A seat's name"), "fun fact order changed: check before rebuilding"
 bq = lambda dist, booth: [b for b in B if b["district"] == dist and b["booth"] == booth][0]
@@ -155,7 +155,7 @@ def close(s):
     q = f(s["model_leader_tcp_q50"]); a, b = s["model_final_two"].split(" v "); lead, oth = (a, b) if q >= 50 else (b, a)
     return "%s: %.1f-%.1f to %s over %s (favourite: %s, %s)" % (s["district"], max(q, 100 - q), min(q, 100 - q), NAME[lead], NAME[oth], NAME[s["model_favourite"]], chance(f(s["model_favourite_prob"])))
 F[9] = dict(fact="The closest seats are inside %s." % ("half a point" if cl[1][0] <= 0.5 else "a point" if cl[1][0] <= 1 else "two points"), numbers="Our projections. " + ". ".join(close(s) for _, s in cl) + ".",
-            source="vic2026-seats (model_leader_tcp_q50, model_final_two, model_favourite), as at %s 29 Nov; provisional" % clock)
+            source="vic2026-seats (model_leader_tcp_q50, model_final_two, model_favourite), as at %s %d Nov; provisional" % (clock, int(stamp[6:8])))
 mb = sorted([b for b in MB if b["district"] == "Mulgrave"], key=lambda b: -f(b["swing_lnp"]))[:2]
 F[10] = dict(fact=F[10]["fact"], numbers="%s (Mulgrave): Coalition %.1f%% to %.1f%%, up %.1f points. %s: %.1f%% to %.1f%%." % (mb[0]["booth"], f(mb[0]["fp_lnp_2022"]), f(mb[0]["fp_lnp_2026"]), f(mb[0]["swing_lnp"]), mb[1]["booth"], f(mb[1]["fp_lnp_2022"]), f(mb[1]["fp_lnp_2026"])), source=F[10]["source"])
 sto = [f(v["stability"]) for v in solid_onp]

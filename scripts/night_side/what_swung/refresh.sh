@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild and re-upload every what-swung data file from the newest VEC fetch (Victoria 2026). Run from the repo root:
 #   bash scripts/night_side/what_swung/refresh.sh <frozen forecast json> <final polls csv>
-# The story file's numbers are rebuilt by build_story.py at the end (its wording is fixed; later fun facts keep their own check time).
+# The story file's numbers are rebuilt at the end: build_story.py (facts 1 to 12 and the sections), facts_later.py (the rest).
 set -u
 D=scripts/night_side/what_swung; P=$D/publish.py; OUT=C:/night28/swung
 FZ="$1"; POLLS="$2"
@@ -36,6 +36,9 @@ pub primary-scores primary_scores "Six seat-level first-preference forecasts sco
 pub rival-primaries rival_primaries "Each model's forecast first-preference vote per seat beside the result so far. $N"
 # the written story: its numbers are rebuilt from the files above, then it is uploaded (ITG, 29 Nov: it sat on 9:48am)
 python -I $D/build_story.py $D/story-vic2026.json "$FZ" C:/night28/forecast-night.json | head -1
+# fun facts 13 on, on the same count (ITG, 30 Nov: they sat on Sunday's figures); they read raw booth votes, so refresh those first
+Rscript $D/booth_raw.R 2>&1 | grep -E "^BR1 snap|Error" | head -2
+python -I $D/facts_later.py $D/story-vic2026.json
 ( cd /c/night28 && timeout 90 wrangler r2 object put "inthegame-data/auspol/what-swung/vic2026-story.json" --file C:/dev/auspol/$D/story-vic2026.json --content-type application/json --cache-control "public, max-age=300" --remote 2>&1 | grep -qE "Upload complete" && echo "story uploaded" || echo "STORY UPLOAD FAILED" )
 # the two swing videos on this count, for the top of the page (about 2 minutes; WS_NO_VIDEO=1 skips it)
 [ "${WS_NO_VIDEO:-0}" = 1 ] || bash $D/video_publish.sh "$FZ" | tail -2
