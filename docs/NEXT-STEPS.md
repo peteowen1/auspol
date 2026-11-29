@@ -33,9 +33,16 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   system best you can": so fit, time-forward on past elections, a blend of direct / rescaled / iterated with weights
   allowed to depend on the cell type (how early the exclusion, which party, how many votes flow) and on contest count.
   (3) carry part of an election's shift into the next forecast, the fraction measured from consecutive elections we
-  hold. Build order: forecast pipeline first (NSW 2027), night model on the same code. BUILD NOT STARTED.
+  hold. Build order: forecast pipeline first (NSW 2027), night model on the same code. IN PROGRESS 30 Nov: plan and
+  results in `docs/plans/flows-baseline-shift-2026-11-30.md` (shift spread and carry-over measured; baseline blend:
+  iteration = rescaling, recency/same-place/shrinkage help; shift updater replayed on vic2026 with booth matching, 90%
+  coverage). Next: widen early per-seat spread (Labor v Coalition 61% coverage), then build behind a switch.
 
-- **ELECTION NIGHT STATE, 28 Nov 11:35pm (detail: DECISIONS, top entry).** Live run: `scripts/night_side/launchers/live_take5.sh`
+- **LIVE NIGHT MODEL, 30 Nov 10:10am: take 11** (`scripts/night_side/launchers/live_take11.sh`, since 7:03am): starts from
+  `C:/night28/replay70/night-state-shift271.rds` (Coalition v One Nation split = history + 27.1-point measured shift,
+  every exclusion; Pete's call). The VEC is recounting 22 seats from 30 Nov with new pairs; `check_tcp.py` keeps each
+  seat's last count with votes (marked superseded) until the new count has votes. Count resumed 30 Nov: 3,228,328.
+  Earlier state of the night, for history: 28 Nov 11:35pm (detail: DECISIONS, top entry). Live run then: `scripts/night_side/launchers/live_take5.sh`
   (`--proj-sd=max --flow-pool=on`, `NIGHT_TCP_SEAT_TOTALS` set), work folder `C:\night28\`, stays running through Sun 29 Nov
   (Pete). Six side loops beside it (raw counts, booth feed, seat 2CP totals, upper-house count, live upper-house forecast,
   per-booth model capture): `scripts/night_side/README.md`. Stop any of them by PID from the PowerShell tool only.
