@@ -43,7 +43,12 @@ _tmp = os.path.join(out, "tcp-seat-totals.json.tmp")
 with open(_tmp, "w", encoding="utf-8") as _f:
     json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, seat-level two-candidate count", "seats": res,
                "failed": [x[0] for x in fails]}, _f)
-os.replace(_tmp, os.path.join(out, "tcp-seat-totals.json"))
+for _try in range(5):   # on Windows the move fails if the night model has the file open at that instant: wait and retry
+    try:
+        os.replace(_tmp, os.path.join(out, "tcp-seat-totals.json")); break
+    except PermissionError:
+        if _try == 4: print("TCP! could not move the new totals into place (file in use); the old totals file stands")
+        time.sleep(0.2)
 print(f"district pages read: {len(night['seats']) - len(fails)} of {len(night['seats'])}; with a two-candidate count: {len(res)}; failed: {fails[:6]}")
 rows = []
 for s in night["seats"]:

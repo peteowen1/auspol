@@ -830,6 +830,7 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
   C <- .night_tcp_seat_cache
   if (!file.exists(f)) {   # asked for and not there (deleted, or a mistyped path): say so once, not never (review 29 Nov)
     if (!isTRUE(C$missing)) { message(sprintf("NTS3! %s does not exist: no seat-level two-candidate totals", f)); C$missing <- TRUE }
+    C$mt <- NULL   # a file that comes back is always re-read, even with the same timestamp (review round 2)
     return(NULL) }
   C$missing <- FALSE
   # re-read when the file changes. A read that fails (half-written, not JSON, no seats) keeps the LAST GOOD totals and
