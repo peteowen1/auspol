@@ -191,7 +191,21 @@ const FACTS=["One Nation won 61.7% of the vote at Cohuna and 1.8% at Carlton Cen
  "In Geelong, which Labor won with 63.8% of the two-party vote in 2022, our model's most likely final two is Coalition v Greens. Labor may not make the count. "+L,
  "The biggest swing at any sizeable Victorian voting centre: Beveridge, north of Melbourne. Labor 56.8% in 2022. Labor 18.8% yesterday. "+L,
  "We offered our model 21 nonsense facts about each seat's name: its Scrabble score, whether it ends in 'ton'. It ignored all of them and picked trade certificates and professional jobs. Good model. "+L,
- "Labor finished third or worse on first preferences in 52 of Victoria's 88 seats. In 2022 it won 56 of them. "+L];
+ "Labor finished third or worse on first preferences in 52 of Victoria's 88 seats. In 2022 it won 56 of them. "+L,
+  "Not one voting centre in Victoria gave Labor a majority. Its best was Spring Valley in Clarinda, on 43.6%. In 2022 it topped 760 voting centres. This time it topped 146 of the same ones. "+L,
+  "One Nation beat Labor at half the voting centres in Victoria: 752 of 1,515. "+L,
+  "Six Victorian voting centres were dead heats for first between the Coalition and One Nation, level to the vote. Three of them are in Narracan. "+L,
+  "Labor's vote rose at 20 of 1,323 voting centres. That is 1.5% of them. "+L,
+  "The Coalition is ahead in 12 seats it did not hold where its own vote went down. Bass, Hastings, Ripon, Eureka: seats being won on preferences. "+L,
+  "At Mallacoota, the easternmost voting centre in Victoria, one vote separates first and second. One Nation 159, Greens 158. "+L,
+  "At Kananook in Frankston, four parties finished inside a point and a half. Greens 225, Labor 220, One Nation 214, Coalition 210. "+L,
+  "Reservoir West took exactly 1,111 votes. Stawell took 999, Syndal South 888 and Cheltenham South 666. Meadow Heights took exactly 2,000. "+L,
+  "Kongwak is worth 19 points in Scrabble. The Greens got 19 votes there. We found 33 matches like it in 7,176 tries, which is about what chance gives. "+L,
+  "Lara is the lowest-scoring seat name in Scrabble, 4 points. It is also one of the two seats One Nation is ahead in. "+L,
+  "Labor got no votes at all at six Victorian voting centres. Kergunyah: 116 votes cast, none for Labor. Tallygaroopna: 164 cast, none. "+L,
+  "One Nation's best word in a voting centre's name is Flat (26.9%). The Greens' is Saint (23.0%). The Coalition's is Mount (36.4%). Labor's is Springs (24.7%). A name causes nothing. We checked anyway. "+L,
+  "Thirteen candidates at this election are called Paul. Four of them are leading their seat. "+L,
+  "In Lowan, sixth and seventh place are one vote apart: 583 to 582. "+L];
 const fl=document.getElementById("facts-list");
 FACTS.forEach((t,i)=>{const id="f"+i;const el=document.createElement("div");el.className="side";el.style.marginBottom="16px";
  el.innerHTML=`<div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="cf${i}">Copy tweet</button><span class="count" data-count="${id}"></span></div>`;fl.appendChild(el);document.getElementById(id).textContent=t});
