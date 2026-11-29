@@ -83,7 +83,7 @@ FILT = '// the measures table: three filters, applied together' + NL + '(functio
 if '"lzt"' not in s.split("<script>")[-1]:
     k = s.rindex("// X counts every link as 23 characters"); s = s[:k] + FILT + s[k:]
 # contents bar: one link per section, sticky under the top of the page
-TOC = [("what-if", "What if"), ("videos", "Videos"), ("scores", "Scoreboard"), ("lasso", "What predicts each party"), ("cards", "The thread"), ("facts", "Fun facts"), ("check", "Checks")]
+TOC = [("what-if", "What if"), ("videos", "Videos"), ("scores", "Scoreboard"), ("lasso", "What predicts each party"), ("rings", "Ten rings"), ("cards", "The thread"), ("facts", "Fun facts"), ("check", "Checks")]
 nav = '<nav id="toc" aria-label="Contents">' + "".join('<a href="#%s">%s</a>' % (a, e(b)) for a, b in TOC if '<section id="%s">' % a in s) + '</nav>'
 s = re.sub(r'<nav id="toc".*?</nav>\r?\n', "", s, flags=re.S)
 h = s.index("</header>") + len("</header>"); s = s[:h] + NL + nav + s[h:]
