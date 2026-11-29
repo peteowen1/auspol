@@ -52,12 +52,34 @@ for _seat, _code in fails:
         _n = int(_e[0].get("carried", 0)) + 1
         res[_seat] = [dict(x, carried=_n) for x in _e]; carried.append("%s (%d)" % (_seat, _n))
 if carried: print("TCP carried from the last good read (rounds):", ", ".join(carried[:40]))
+# THE COMMISSION RESETS A SEAT'S TWO-CANDIDATE COUNT when it decides the two candidates it was counting are not the
+# final two: the page then shows a NEW pair with 0 votes (or no table at all) until the recount starts. 29 Nov 10:41pm:
+# 19 seats went to zero at once and 3 lost their table; the night model read them as "no totals" and fell back to the
+# by-booth counts frozen on election night. So each seat's last count WITH votes is kept in tcp-seat-totals.lastgood.json
+# and used, marked superseded with the Commission's new pair beside it, until the new count has votes. It is the old
+# pair's count: still a real measurement of how preferences flowed between those two, no longer the seat's final two.
+LG = os.path.join(out, "tcp-seat-totals.lastgood.json")
+try: lastgood = json.load(open(LG, encoding="utf-8"))
+except Exception: lastgood = {}
+superseded = []
+for _s in night["seats"]:
+    _seat = _s["seat"]; _e = res.get(_seat)
+    if _e and len(_e) == 2 and (_e[0]["votes"] + _e[1]["votes"]) > 0 and not _e[0].get("carried"):
+        lastgood[_seat] = _e                                   # a live count with votes: remember it
+    elif _seat in lastgood and (_e is None or (len(_e) == 2 and _e[0]["votes"] + _e[1]["votes"] == 0)) and _seat not in [f[0] for f in fails]:
+        _new = [x.get("party_class") for x in _e] if _e else None
+        res[_seat] = [dict(x, superseded=True, new_pair=_new) for x in lastgood[_seat]]
+        superseded.append("%s (now %s)" % (_seat, " v ".join(_new) if _new else "no count shown"))
+if superseded: print("TCP reset by the Commission, last count with votes kept:", ", ".join(superseded[:40]))
+_tl = LG + ".tmp"
+with open(_tl, "w", encoding="utf-8") as _f: json.dump(lastgood, _f)
+os.replace(_tl, LG)
 # written to a temporary file and moved into place, so the night model never reads half a file; "failed" names the
 # district pages that did not answer this round (their seats are simply absent from "seats") (review, 29 Nov 4:40pm)
 _tmp = os.path.join(out, "tcp-seat-totals.json.tmp")
 with open(_tmp, "w", encoding="utf-8") as _f:
     json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, seat-level two-candidate count", "seats": res,
-               "failed": [x[0] for x in fails if x[0] not in res], "carried": carried}, _f)
+               "failed": [x[0] for x in fails if x[0] not in res], "carried": carried, "superseded": superseded}, _f)
 for _try in range(5):   # on Windows the move fails if the night model has the file open at that instant: wait and retry
     try:
         os.replace(_tmp, os.path.join(out, "tcp-seat-totals.json")); break
