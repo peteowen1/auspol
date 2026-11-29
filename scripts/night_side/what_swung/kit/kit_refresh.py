@@ -8,7 +8,8 @@ S = list(csv.DictReader(open("C:/night28/swung/what-swung-seats-vic2026.csv", en
 meta = json.load(open("C:/night28/swung/what-swung-seats-vic2026.json", encoding="utf-8")); st = meta["counted_as_at"]
 h = int(st[9:11]); asat = "%d:%s%s" % ((h - 1) % 12 + 1, st[11:13], "am" if h < 12 else "pm")
 v = sum(int(f(x["formal_votes_2026"])) for x in S); e = sum(int(f(x["enrolment"])) for x in S)
-s, n1 = re.subn(r"count as at [0-9:]+[ap]m Sun 29 Nov", "count as at %s Sun 29 Nov" % asat, s)
+import datetime; dd = datetime.date(int(st[:4]), int(st[4:6]), int(st[6:8])); day = "%s %d Nov" % (dd.strftime("%a"), dd.day)   # was hard-coded "Sun 29 Nov" until 30 Nov
+s, n1 = re.subn(r"count as at [0-9:]+[ap]m [A-Z][a-z]{2} [0-9]{1,2} Nov", "count as at %s %s" % (asat, day), s)
 s, n2 = re.subn(r"[0-9,]{9} votes counted, [0-9.]+% of enrolment", "{:,} votes counted, {:.1f}% of enrolment".format(v, 100 * v / e), s)
 assert n1 == 1 and n2 == 1, (n1, n2)
 P = list(csv.DictReader(open("C:/night28/swung/what-swung-primary-scores-vic2026.csv", encoding="utf-8")))
