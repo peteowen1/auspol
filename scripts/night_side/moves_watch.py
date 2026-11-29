@@ -15,7 +15,8 @@ MODEL_CHANGES = [("2026-11-28T18:31", "wider uncertainty on projections"), ("202
                  ("2026-11-29T02:33", "counted share measured against expected votes"),
                  ("2026-11-29T07:36", "no extra weight on the pair the VEC chose to count"),
                  ("2026-11-29T09:03", "seat-level two-candidate totals added for six seats where the VEC counts an independent"),
-                 ("2026-11-30T06:47", "preferences between the Coalition and One Nation split 70/30 at every exclusion, not only between the final two")]
+                 ("2026-11-30T06:47", "preferences between the Coalition and One Nation split 70/30 at every exclusion, not only between the final two"),
+                 ("2026-11-30T07:03", "that split set party by party: past flows plus the shift measured in this count")]
 # fetches left out altogether: the laptop slept 10:13 to 11:05am on 29 Nov, so at the 11:06 fetch the seat-level
 # two-candidate totals were 65 minutes old and the model ignored them for that one cycle (NTS1!). Its odds were an
 # artefact; the next fetch is compared with the last good one before the sleep.
