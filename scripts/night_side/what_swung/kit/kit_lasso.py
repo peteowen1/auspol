@@ -73,7 +73,11 @@ sec = NL.join([
  tw,
  '</section>', '', ''])
 if '<section id="lasso">' in s:
-    i = s.index('<section id="lasso">'); j = s.index('<section id="cards">'); s = s[:i] + sec + s[j:]
+    # replace the lasso section ONLY (up to its own closing tag): cutting through to the next known section deleted a
+    # section that had been added between them (the rings, 29 Nov)
+    i = s.index('<section id="lasso">'); j = s.index('</section>', i) + len('</section>')
+    while s[j:j + 1] in (chr(13), chr(10)): j += 1
+    s = s[:i] + sec + s[j:]
 else:
     j = s.index('<section id="cards">'); s = s[:j] + sec + s[j:]
 SORT = '// any table with class "srt": click a header to sort; numbers sort as numbers; a second click reverses' + NL + 'document.querySelectorAll("table.srt").forEach(t=>{const body=t.querySelector("tbody");t.querySelectorAll("th").forEach((th,i)=>th.querySelector("button").addEventListener("click",()=>{const dir=th.getAttribute("aria-sort")==="ascending"?"descending":"ascending";t.querySelectorAll("th").forEach(x=>x.removeAttribute("aria-sort"));th.setAttribute("aria-sort",dir);const val=r=>{const x=r.children[i].textContent.trim();const n=parseFloat(x.replace(/[%,+]/g,""));return /^[+-]?[0-9.,]+%?$/.test(x)?n:x.toLowerCase()};[...body.rows].sort((a,b)=>{const x=val(a),y=val(b);return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y)))*(dir==="ascending"?1:-1)}).forEach(r=>body.appendChild(r))}))});' + NL
