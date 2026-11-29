@@ -94,6 +94,18 @@ for (a, b), rows in sorted(obs.items(), key=lambda kv: -len(kv[1])):
     err = [100 * (p_ - r["share"]) for p_, r in zip(pred, rows)]; rmse = math.sqrt(sum(r["w"] * e * e for r, e in zip(rows, err)) / W)
     err0 = [100 * (r["fp"][a] + sum(prior[o] * r["fp"][o] for o in others) - r["share"]) for r in rows]; rmse0 = math.sqrt(sum(r["w"] * e * e for r, e in zip(rows, err0)) / W)
     pooled = sum(r["w"] * (r["share"] - r["fp"][a]) for r in rows) / sum(r["w"] * (1 - r["fp"][a] - r["fp"][b]) for r in rows)
+    if os.environ.get("PF_COMPARE") == "1" and len(rows) >= 4:
+        # additive points shift against a logit shift (Pete, 30 Nov 7:10am: "is pure number shift better or logit shift?"),
+        # scored in sample and LEAVE ONE SEAT OUT (the shift fitted without the seat, then that seat predicted)
+        lg = lambda p: math.log(min(max(p, 1e-4), 1 - 1e-4) / (1 - min(max(p, 1e-4), 1 - 1e-4))); ex = lambda z: 1 / (1 + math.exp(-z))
+        rate_add = lambda o, d: clip(prior[o] + d); rate_log = lambda o, d: ex(lg(prior[o]) + d)
+        def pred_r(r, f, d): return r["fp"][a] + sum(f(o, d) * r["fp"][o] for o in others)
+        def best(rs, f, grid): return min(grid, key=lambda d: sum(r["w"] * (r["share"] - pred_r(r, f, d)) ** 2 for r in rs))
+        GA = [k / 1000.0 for k in range(-700, 701)]; GL = [k / 200.0 for k in range(-1000, 1001)]
+        for lab, f, G in (("points", rate_add, GA), ("logit ", rate_log, GL)):
+            d = best(rows, f, G); ins = math.sqrt(sum(r["w"] * (100 * (pred_r(r, f, d) - r["share"])) ** 2 for r in rows) / W)
+            loo = math.sqrt(sum(r["w"] * (100 * (pred_r(r, f, best([q for q in rows if q is not r], f, G)) - r["share"])) ** 2 for r in rows) / W)
+            print("PFC %-26s %2d seats | %s shift %+.3f | rates %s | gap in sample %.2f, leave one seat out %.2f points" % (name, len(rows), lab, d, " ".join("%s %.0f" % (PARTY[o][:4], 100 * f(o, d)) for o in others), ins, loo))
     print("PF1 %-26s %2d seats | shift %+.1f points from history (%s)" % (name, len(rows), 100 * shift, SRC[(a, b)]))
     for i, o in enumerate(others): print("      %-12s history %5.1f%%  ->  used %5.1f%% to %s" % (PARTY[o], 100 * prior[o], 100 * rate[i], PARTY[a]))
     print("      all others pooled, counted %.1f%% | gap to the counted seat share: typical %.1f points (history unshifted %.1f), largest %.1f (%s)" % (100 * pooled, rmse, rmse0, max(abs(e) for e in err), rows[max(range(len(rows)), key=lambda k: abs(err[k]))]["d"]))
@@ -105,6 +117,7 @@ for (a, b), prior in HIST.items():      # a pair no seat counted: offered on its
         out[name] = dict(a=PARTY[a], b=PARTY[b], seats=0, to_a=[1.0 if i == a else 0.0 if i == b else prior[i] for i in range(6)], history=[None if i in (a, b) else prior[i] for i in range(6)],
                          shift_points=0.0, history_source=SRC[(a, b)], pooled_others_to_a=None, typical_gap_points=None, districts=[], rough=True)
         print("PF1 %-26s  0 seats | starting values only: %s" % (name, {PARTY[i]: prior[i] for i in prior}))
+if os.environ.get("PF_COMPARE") == "1": raise SystemExit(0)   # comparison only: leave the map's file alone
 os.makedirs("C:/night28/swung/draw", exist_ok=True)
 json.dump(dict(built_at=time.strftime("%Y-%m-%dT%H:%M:%S+1100"), tcp_totals_as_at=TOT.get("built_at"), counted_as_at=RAW[0]["snapshot"], parties=PARTY, pairs=out,
                note="to_a[i] = the estimated share of party i's first-preference votes that end with the pair's first-named party, measured across the seats where the commission counted that pair. 1 for the party itself, 0 for its opponent."),
