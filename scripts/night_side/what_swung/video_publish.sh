@@ -20,11 +20,19 @@ import json, os, sys, time
 V, st, ck, m, n1, n2 = sys.argv[1:7]
 item = lambda f, title, what, n: {"file": f + ".mp4", "poster": f + ".png", "title": title, "shows": what, "seats_that_flip": int(n), "seconds": 20, "width": 1080, "height": 1080,
                                   "codec": "H.264 (avc1)", "bytes": os.path.getsize(os.path.join(V, f + ".mp4"))}
-json.dump({"election": "vic2026", "kind": "swing_videos", "counted_as_at": st, "clock": ck + " 29 Nov", "votes_millions": float(m), "built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"),
+doc = ({"election": "vic2026", "kind": "swing_videos", "counted_as_at": st, "clock": ck + " 29 Nov", "votes_millions": float(m), "built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"),
            "note": "Seats flip in order of our model's projected two-candidate margin, biggest first; the margin is in the caption. 'Ahead now' is the model's favourite on a provisional count. The poster is the last frame.",
            "videos": [item("vic2026-2022-to-now", "From the 2022 result to who is ahead now", "Each seat that has changed hands flips from its 2022 winner to the party ahead now.", n1),
                       item("vic2026-forecast-to-now", "From our forecast to who is ahead now", "Each seat where our final pre-election favourite is not the party ahead now flips from one to the other.", n2)]},
-          open(os.path.join(V, "video.json"), "w", encoding="utf-8"), indent=1)
+          )
+# the count-timeline video is made by the blog session from vic2026-timeline.json (ITG, 29 Nov) and kept here beside the
+# others; when it is present it stays in the list, with its own length and no seats_that_flip
+T = os.path.join(V, "vic2026-count-timeline.mp4")
+if os.path.exists(T):
+    doc["videos"].append({"file": "vic2026-count-timeline.mp4", "poster": "vic2026-count-timeline.png", "title": "How the count unfolded, 6:15pm Saturday to 9:04pm Sunday",
+        "shows": "One step each time new results came in: the party our model had ahead in each seat, and its projected first preferences. It starts on our final forecast. Diamonds mark the eight times we corrected the model.",
+        "seconds": 31, "width": 1080, "height": 1080, "codec": "H.264 (avc1)", "bytes": os.path.getsize(T)})
+json.dump(doc, open(os.path.join(V, "video.json"), "w", encoding="utf-8"), indent=1)
 PYEOF
 cd /c/night28 || exit 1; ok=0
 up() { timeout 180 wrangler r2 object put "inthegame-data/auspol/what-swung/video/$1" --file "C:/night28/videos/$1" --content-type "$2" --cache-control "public, max-age=300" --remote 2>&1 | grep -qE "Upload complete" && ok=$((ok+1)) || echo "VIDEO UPLOAD FAILED: $1"; }
