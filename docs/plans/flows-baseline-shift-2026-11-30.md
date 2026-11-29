@@ -87,6 +87,24 @@ a two-candidate count while the first preferences came from every counted booth,
 voters; and the first booths in are not typical. The per-seat spread (1.5 points) needs to be larger early, or the
 first preferences matched to the same booths as the two-candidate count.
 
+### Fault fixed: booth-matched counts (30 Nov ~10:05am)
+
+`booth_matched.R` (77 fetches to 10:30pm 28 Nov) gives first preferences from ONLY the voting centres with a
+two-candidate count; `shift_replay.py` uses them before seat totals existed (`MATCHED=0` reproduces the prototype).
+How often the 90% range held the final shift (fetches before 10:29pm with any counted seat for the pair; aim 90%):
+
+| Pair | Unmatched | Booth-matched |
+|---|---|---|
+| Coalition v One Nation | 9 of 69 | 62 of 62 |
+| Labor v Coalition | 9 of 62 | 36 of 59 |
+| Labor v Greens | 16 of 60 | 52 of 52 |
+| Labor v One Nation | 38 of 54 | 49 of 49 |
+| All | 29% | 90% |
+
+Coalition v One Nation is now +1.31 (+1.05 to +1.59) at 7:31pm and +1.35 from 7:59pm (final +1.32 to +1.35).
+Labor v Coalition is still too sure early (61%): the first booths in are not typical; widen the per-seat spread while
+few booths are in, before building it in.
+
 ## Step 1 result: thin-cell baseline blend (30 Nov ~8:45am, `scripts/flow_baseline_blend.py`, 47 s)
 
 10,920 exclusion events, 29 target elections wa2005 to sa2026, each predicted from earlier elections only; settings chosen

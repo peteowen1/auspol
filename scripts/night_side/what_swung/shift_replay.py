@@ -47,13 +47,35 @@ for p in PAIRS:
     A, B = p.split(" v "); code = CODE[A] + " v " + CODE[B]; c, s, e, se_, rec = carried(code); prior[p] = (c, TAU[code])
     print("SR2 %-24s carried %+.2f = 0.43 x %+.2f (%s) + 0.23 x %+.2f (elsewhere: %s) | prior scale %.2f, t with 3 df" % (p, c, s, se_, e, ", ".join(rec), TAU[code]))
 rows = []; SPREAD = 1.5
+# MATCHED=1 (default): before seat totals existed (to 10:29pm 28 Nov) use booth_matched.R's files, so the first
+# preferences and the two-candidate count describe the same voters; MATCHED=0 reproduces the first prototype.
+MATCHED = os.environ.get("MATCHED", "1") == "1"; MB = {}
+for fm in glob.glob(OUT + "/matched/*.csv"):
+    stm = os.path.basename(fm)[:-4]; dd = {}
+    for r in csv.DictReader(open(fm, encoding="utf-8")):
+        k = nk(r["district"]); x = dd.setdefault(k, dict(a=r["tcp_a"], b=r["tcp_b"], ta=float(r["tcp_a_votes"] or 0), tb=float(r["tcp_b_votes"] or 0), fp={}))
+        x["fp"][r["kls"]] = x["fp"].get(r["kls"], 0.0) + float(r["fp_votes"])
+    MB[stm] = dd
+print("SR1b booth-matched fetches loaded: %d (used: %s)" % (len(MB), MATCHED))
 for st in stamps:
     fp = collections.defaultdict(lambda: collections.defaultdict(float))
     for r in csv.DictReader(open("C:/night28/swung/rawtl/%s.csv" % st, encoding="utf-8")): fp[nk(r["district"])][r["kls"]] += float(r["votes"])
     for p in PAIRS:
         A, B = p.split(" v "); a_c, b_c = CODE[A], CODE[B]; hist = PF["pairs"][p]["history"]
         obs = []
-        for seat, (a, b, sh) in TCP[st].items():
+        if MATCHED and st <= "20261128_222900" and st in MB:
+            # booth-matched: first preferences and the two-candidate count from the SAME voting centres (booth_matched.R)
+            for seat, m in MB[st].items():
+                if {m["a"], m["b"]} != {a_c, b_c}: continue
+                n = m["ta"] + m["tb"]; fpn = sum(m["fp"].values())
+                if n < 300 or fpn <= 0: continue
+                y = 100 * (m["ta"] if m["a"] == a_c else m["tb"]) / n
+                share = {q: sum(m["fp"].get(k, 0.0) for k in CLS[q]) / fpn for q in PARTY}
+                obs.append((y, share, math.sqrt(SPREAD ** 2 + (50 / math.sqrt(n)) ** 2)))
+            TCPS = {}
+        else:
+            TCPS = TCP[st]
+        for seat, (a, b, sh) in TCPS.items():
             if {a, b} != {a_c, b_c}: continue
             v = fp.get(seat); n = sum(v.values()) if v else 0
             if n < 300: continue
