@@ -129,6 +129,56 @@ ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}
 (function(){const t=document.getElementById("sc");const body=t.querySelector("tbody");t.querySelectorAll("th").forEach((th,i)=>th.querySelector("button").addEventListener("click",()=>{const dir=th.getAttribute("aria-sort")==="ascending"?"descending":"ascending";t.querySelectorAll("th").forEach(x=>x.removeAttribute("aria-sort"));th.setAttribute("aria-sort",dir);const rows=[...body.rows];rows.sort((a,b)=>{const x=a.cells[i].textContent,y=b.cells[i].textContent;const nx=parseFloat(x),ny=parseFloat(y);const c=(isNaN(nx)||isNaN(ny))?x.localeCompare(y):nx-ny;return dir==="ascending"?c:-c});rows.forEach(r=>body.appendChild(r))}))})();
 </script>
 
+<section id="lasso">
+  <div class="eyebrow">What predicts each party</div>
+  <h2>The Census predicts where parties poll well, and for Labor it does not predict where they lost</h2>
+  <p>A lasso model was given 219 Census measures for each of the 88 seats, twice per party: once to predict the party’s vote, once to predict its change since 2022. “Explained” is how much of the seat-to-seat difference it predicts in seats it was not shown; higher is better.</p>
+  <div class="tw"><table class="srt">
+    <thead><tr><th><button>Party</button></th><th><button>Predicting</button></th><th><button>Explained</button></th><th><button>Reliable measures</button></th><th><button>Spread across seats (points)</button></th></tr></thead>
+    <tbody>
+      <tr><td>Labor</td><td>Vote</td><td class="num">60%</td><td class="num">3</td><td class="num">6.8</td></tr>
+      <tr><td>Coalition</td><td>Vote</td><td class="num">75%</td><td class="num">6</td><td class="num">10.5</td></tr>
+      <tr><td>One Nation</td><td>Vote</td><td class="num">84%</td><td class="num">6</td><td class="num">9.5</td></tr>
+      <tr><td>Greens</td><td>Vote</td><td class="num">60%</td><td class="num">3</td><td class="num">7.5</td></tr>
+      <tr><td>Labor</td><td>Swing since 2022</td><td class="num">5%</td><td class="num">0</td><td class="num">5.6</td></tr>
+      <tr><td>Coalition</td><td>Swing since 2022</td><td class="num">35%</td><td class="num">1</td><td class="num">8.0</td></tr>
+      <tr><td>One Nation</td><td>Swing since 2022</td><td class="num">80%</td><td class="num">3</td><td class="num">9.4</td></tr>
+      <tr><td>Greens</td><td>Swing since 2022</td><td class="num">0%</td><td class="num">0</td><td class="num">3.3</td></tr>
+    </tbody></table></div>
+  <p class="note">Each row below is one Census measure the model picked reliably. “Points” is the change in the party’s vote (or swing) for a seat one standard step higher on the measure, with the other measures held fixed; plus means more of it goes with a higher vote. “Picked” is how often it was chosen across 200 refits on half the seats; higher is safer. Associations across seats, not statements about individual voters.</p>
+  <div class="tw"><table class="srt">
+    <thead><tr><th><button>Party</button></th><th><button>Predicting</button></th><th><button>Census measure</button></th><th><button>Points</button></th><th><button>Picked</button></th><th><button>Simple correlation</button></th></tr></thead>
+    <tbody>
+      <tr><td>Labor</td><td>Vote</td><td>Anglican</td><td class="num">-1.9</td><td class="num">95%</td><td class="num">-0.73</td></tr>
+      <tr><td>Labor</td><td>Vote</td><td>Speaks Serbian at home</td><td class="num">+1.0</td><td class="num">88%</td><td class="num">+0.63</td></tr>
+      <tr><td>Labor</td><td>Vote</td><td>Works as a manager</td><td class="num">-0.9</td><td class="num">90%</td><td class="num">-0.62</td></tr>
+      <tr><td>Coalition</td><td>Vote</td><td>Works as a manager</td><td class="num">+3.1</td><td class="num">94%</td><td class="num">+0.61</td></tr>
+      <tr><td>Coalition</td><td>Vote</td><td>Works in public administration or safety</td><td class="num">-1.5</td><td class="num">91%</td><td class="num">-0.42</td></tr>
+      <tr><td>Coalition</td><td>Vote</td><td>Born in South Africa</td><td class="num">+1.4</td><td class="num">94%</td><td class="num">+0.52</td></tr>
+      <tr><td>Coalition</td><td>Vote</td><td>Works in real estate</td><td class="num">+1.2</td><td class="num">78%</td><td class="num">+0.55</td></tr>
+      <tr><td>Coalition</td><td>Vote</td><td>Born in Hong Kong</td><td class="num">+1.0</td><td class="num">68%</td><td class="num">+0.42</td></tr>
+      <tr><td>Coalition</td><td>Vote</td><td>Works in sales</td><td class="num">+0.7</td><td class="num">68%</td><td class="num">+0.34</td></tr>
+      <tr><td>One Nation</td><td>Vote</td><td>Works as a professional</td><td class="num">-2.8</td><td class="num">94%</td><td class="num">-0.87</td></tr>
+      <tr><td>One Nation</td><td>Vote</td><td>Has a trade certificate (Cert III or IV)</td><td class="num">+1.9</td><td class="num">92%</td><td class="num">+0.88</td></tr>
+      <tr><td>One Nation</td><td>Vote</td><td>Finished Year 12</td><td class="num">-1.6</td><td class="num">64%</td><td class="num">-0.91</td></tr>
+      <tr><td>One Nation</td><td>Vote</td><td>Aboriginal or Torres Strait Islander</td><td class="num">+0.8</td><td class="num">66%</td><td class="num">+0.74</td></tr>
+      <tr><td>One Nation</td><td>Vote</td><td>Works in agriculture</td><td class="num">+0.7</td><td class="num">65%</td><td class="num">+0.66</td></tr>
+      <tr><td>One Nation</td><td>Vote</td><td>Works in electricity, gas or water</td><td class="num">+0.6</td><td class="num">88%</td><td class="num">+0.48</td></tr>
+      <tr><td>Greens</td><td>Vote</td><td>Cycles to work</td><td class="num">+2.7</td><td class="num">88%</td><td class="num">+0.81</td></tr>
+      <tr><td>Greens</td><td>Vote</td><td>Works in arts or recreation</td><td class="num">+1.0</td><td class="num">75%</td><td class="num">+0.73</td></tr>
+      <tr><td>Greens</td><td>Vote</td><td>Christian (any denomination)</td><td class="num">-0.8</td><td class="num">90%</td><td class="num">-0.63</td></tr>
+      <tr><td>Coalition</td><td>Swing since 2022</td><td>Median rent</td><td class="num">+1.6</td><td class="num">76%</td><td class="num">+0.73</td></tr>
+      <tr><td>One Nation</td><td>Swing since 2022</td><td>Finished Year 12</td><td class="num">-3.9</td><td class="num">95%</td><td class="num">-0.91</td></tr>
+      <tr><td>One Nation</td><td>Swing since 2022</td><td>Works as a professional</td><td class="num">-1.8</td><td class="num">82%</td><td class="num">-0.87</td></tr>
+      <tr><td>One Nation</td><td>Swing since 2022</td><td>Has a trade certificate (Cert III or IV)</td><td class="num">+0.8</td><td class="num">74%</td><td class="num">+0.87</td></tr>
+    </tbody></table></div>
+  <p class="note">Labor’s vote model needs care: a nonsense column fed in as a noise check (the Scrabble score of the seat’s name) was picked in 55% of refits, so only its strongest measures are shown. Labor’s and the Greens’ swing models found nothing reliable.</p>
+  <div class="side" style="margin-bottom:16px"><div class="tweet" id="lz0">The best predictor of the Greens vote in a Victorian seat is not age or degrees. It is how many people ride a bike to work. We gave a model 219 Census measures and that is the one it leaned on most. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="lz0" id="clz0">Copy tweet</button><span class="count" data-count="lz0"></span></div></div>
+  <div class="side" style="margin-bottom:16px"><div class="tweet" id="lz1">Where Labor polls well in Victoria still follows the Census: demographics explain 60% of it. How much Labor LOST does not: 5%. It lost about the same everywhere, rich or poor, city or country. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="lz1" id="clz1">Copy tweet</button><span class="count" data-count="lz1"></span></div></div>
+  <div class="side" style="margin-bottom:16px"><div class="tweet" id="lz2">Census measures explain 84% of where One Nation polled well in Victoria. The three that matter most: fewer professionals, more trade certificates, fewer people who finished Year 12. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="lz2" id="clz2">Copy tweet</button><span class="count" data-count="lz2"></span></div></div>
+  <div class="side" style="margin-bottom:16px"><div class="tweet" id="lz3">The Coalition&#x27;s vote in Victoria is the old map: managers, real estate, sales. Its gain since 2022 is something else. The one measure that predicts where it gained is rent: the higher the rent, the bigger the swing. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="lz3" id="clz3">Copy tweet</button><span class="count" data-count="lz3"></span></div></div>
+</section>
+
 <section id="cards">
   <div class="eyebrow">The share cards</div>
   <h2>The thread, in order: ten tweets, eight with a chart</h2>
@@ -212,6 +262,8 @@ const FACTS=["One Nation won 61.7% of the vote at Cohuna and 1.8% at Carlton Cen
 const fl=document.getElementById("facts-list");
 FACTS.forEach((t,i)=>{const id="f"+i;const el=document.createElement("div");el.className="side";el.style.marginBottom="16px";
  el.innerHTML=`<div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="cf${i}">Copy tweet</button><span class="count" data-count="${id}"></span></div>`;fl.appendChild(el);document.getElementById(id).textContent=t});
+// any table with class "srt": click a header to sort; numbers sort as numbers; a second click reverses
+document.querySelectorAll("table.srt").forEach(t=>{const body=t.querySelector("tbody");t.querySelectorAll("th").forEach((th,i)=>th.querySelector("button").addEventListener("click",()=>{const dir=th.getAttribute("aria-sort")==="ascending"?"descending":"ascending";t.querySelectorAll("th").forEach(x=>x.removeAttribute("aria-sort"));th.setAttribute("aria-sort",dir);const val=r=>{const x=r.children[i].textContent.trim();const n=parseFloat(x.replace(/[%,+]/g,""));return /^[+-]?[0-9.,]+%?$/.test(x)?n:x.toLowerCase()};[...body.rows].sort((a,b)=>{const x=val(a),y=val(b);return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y)))*(dir==="ascending"?1:-1)}).forEach(r=>body.appendChild(r))}))});
 // X counts every link as 23 characters
 document.querySelectorAll("[data-count]").forEach(s=>{const t=document.getElementById(s.dataset.count).textContent;const n=t.replace(/inthegame\.blog\S+/g,"x".repeat(23)).length;s.textContent=n+" of 280 characters"+(n>280?" (too long)":"")});
 document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{const el=document.getElementById(b.dataset.for);const ok=()=>{b.textContent="Copied";b.classList.add("done");setTimeout(()=>{b.textContent="Copy tweet";b.classList.remove("done")},1600)};
