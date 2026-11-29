@@ -72,7 +72,7 @@ L["preference-flows"] = {"district": ["Seat", "label"], "tcp_votes": ["Votes in 
                          "fp_onp": ["One Nation first-preference vote so far", "percent"], "others_share": ["Everyone else’s share of first preferences", "percent"],
                          "tcp_lnp": ["Coalition share of the two-candidate count so far", "percent"],
                          "flow_to_coalition_pct": ["Share of everyone else’s votes that reached the Coalition ahead of One Nation: (two-candidate share minus first-preference share) / others’ share", "percent"],
-                         "assumed_before_pct": ["What our pre-election forecast assumed, about", "percent"]}
+                         "assumed_before_pct": ["The split our pre-election forecast used", "percent"]}
 L["what-if"] = {"order": ["Row order", "number"], "version": ["Which version of the forecast", "label"], "coalition_seats": ["Coalition expected seats of 88", "seats"], "labor_seats": ["Labor expected seats", "seats"],
                 "one_nation_seats": ["One Nation expected seats", "seats"], "greens_seats": ["Greens expected seats", "seats"], "independent_seats": ["Independent expected seats", "seats"],
                 "p_coalition_majority": ["Share of simulations with 45 or more Coalition seats", "0-1"], "coalition_seats_q05": ["Low end of the Coalition’s 90% range", "seats"],
