@@ -46,6 +46,32 @@ What it says:
   nsw2023, not from Victoria. Recent federal Coalition v One Nation shifts ran the OTHER way (fed2022 -0.82, fed2025
   -0.50), so carrying across jurisdictions would have pointed vic2026 the wrong way.
 
+## Step 1 result: thin-cell baseline blend (30 Nov ~8:45am, `scripts/flow_baseline_blend.py`, 47 s)
+
+10,920 exclusion events, 29 target elections wa2005 to sa2026, each predicted from earlier elections only; settings chosen
+per cell type (survivors 2/3/4+ x major/minor excluded party) on earlier targets only. Score: vote-weighted
+cross-entropy of where the excluded votes actually went (bits per vote, lower is better), per-election mean change
+against the INCUMBENT, which is an approximation of the cell table with its 3-event cliff (`build_flow_matrix()` style),
+NOT the production XGBoost flow trees.
+
+| Arm (nested, time-forward) | Bits per vote | Change v incumbent (SE), better in |
+|---|---|---|
+| Incumbent (direct if 3+ events, else rescale, else pooled) | 1.2475 | |
+| Equal weights, shrink instead of the cliff, rescale only | 1.2461 | -0.0020 (0.0006), 23 of 29 |
+| Equal weights, shrink, rescale + iterate | 1.2461 | -0.0020 (0.0006), 20 of 29 |
+| Weights fitted (votes^a, 4-year half-life, same-place x3), rescale only | 1.2403 | -0.0054 (0.0014), 21 of 29 |
+| Weights fitted, iterate only | 1.2409 | -0.0054 (0.0014), 21 of 29 |
+| Everything fitted | 1.2412 | -0.0051 (0.0014), 21 of 29 |
+| Everything fitted, no recency decay | 1.2458 | -0.0035 (0.0013), 18 of 29 |
+
+- **Iteration against rescaling: no measurable difference** on 29 elections, either alone or blended.
+- **What does help: shrinking thin cells instead of the 3-event cliff, recent elections weighted more (half-life ~4
+  years chosen everywhere), the same jurisdiction weighted ~3x, and votes^0.5 rather than full vote weighting.**
+- Sizes are small: share error 10.89 -> 10.71 points overall; on thin cells (5% of votes) 18.05 -> 17.46.
+- Early exclusions are far noisier, as Pete guessed: share error ~19 points with 4+ survivors against ~7 with 2.
+- Open: the production flow is the XGBoost trees on top of the cell table (`AUSPOL_XGB_FLOWS=1`, time-forward rate
+  features). The real test is the trees retrained with this baseline under them, scored the same way. Not run.
+
 ## Still to build, in order
 
 1. Thin-cell baseline blend, fitted time-forward, weights by cell type and count (Pete's call 2).
