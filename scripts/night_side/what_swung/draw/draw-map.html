@@ -246,7 +246,7 @@ function areaFull(s){
       else{av=0;for(var k=0;k<nP;k++)av+=F.to_a[k]*b.v[k];}
       a+=av;tot+=b.tot;
     });
-    whole[name]={a:F.a,b:F.b,a_votes:a,b_votes:tot-a,votes:tot,own_pair_votes:own,seats_fitted:F.seats,typical_gap:F.typical_gap_points,rough:!!F.rough};
+    whole[name]={a:F.a,b:F.b,a_votes:a,b_votes:tot-a,votes:tot,own_pair_votes:own,seats_fitted:F.seats,typical_gap:F.typical_gap_points,rough:!!F.rough,shift:F.shift_points};
   });
   var pairs={};
   Object.keys(groups).forEach(function(k){var g=groups[k];pairs[k]={a_votes:g.a_votes,b_votes:g.b_votes,votes:g.votes,districts:Object.keys(g.ds).length,first:g.first,second:g.second};});
@@ -435,7 +435,7 @@ function renderResults(){
     h+='<div class="pair"><div class="split"><i style="width:'+wa.toFixed(2)+'%;background:var(--p'+wia+')"></i><i style="width:'+wb.toFixed(2)+'%;background:var(--p'+wib+')"></i></div>'+
       '<div class="m"><span class="num">'+esc(wp.a)+" "+pct(wa)+"</span> &middot; <span class=\"num\">"+esc(wp.b)+" "+pct(wb)+"</span><br>All "+fmt(wp.votes)+" votes in the area. "+
       (wp.votes>0?pct(wp.own_pair_votes/wp.votes*100):"0.0%")+" of them are in seats where this pair was the real final two.</div></div>";
-    h+='<p class="small">How this is worked out: in seats where this pair was the real contest, each voting centre uses that seat\u2019s counted preference flow. Everywhere else, each party\u2019s votes are split between the two at the rate measured across the '+wp.seats_fitted+(wp.seats_fitted===1?" seat":" seats")+" that did have this contest (typically within "+pts(wp.typical_gap)+" points of the counted seat result there). It is an estimate of a contest that was not held in every seat."+(wp.rough?" <b>Rough:</b> only "+wp.seats_fitted+(wp.seats_fitted===1?" seat":" seats")+" had this contest, so the rates lean on those measured for Labor against the Coalition.":"")+"</p>";
+    h+='<p class="small">How this is worked out: in seats where this pair was the real contest, each voting centre uses that seat\u2019s counted preference flow. Everywhere else, each party’s votes are split using preference flows counted on ballots at earlier elections, all moved by one shift ('+(wp.shift>0?"+":"")+pts(wp.shift)+" points) so that they reproduce this election’s counted results in the "+wp.seats_fitted+(wp.seats_fitted===1?" seat":" seats")+" that had this contest (typically within "+pts(wp.typical_gap)+" points there). It is an estimate of a contest that was not held in every seat."+(wp.rough?" <b>Rough:</b> only "+wp.seats_fitted+(wp.seats_fitted===1?" seat":" seats")+" had this contest, and there is little ballot history for this pair, so treat it as a guide.":"")+"</p>";
   }else{h+='<p class="small">No two-candidate estimate is available for this area.</p>';}
   var pk=Object.keys(r.pairs).sort(function(a,b){return r.pairs[b].votes-r.pairs[a].votes;});
   if(pk.length){

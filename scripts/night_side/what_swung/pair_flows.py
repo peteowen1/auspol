@@ -52,52 +52,45 @@ def fit(rows, others):
         sse = sum(r["w"] * (r["share"] - r["fp"][r["_a"]] - sum(rate[i] * r["fp"][others[i]] for i in range(len(others)))) ** 2 for r in rows)
         if best is None or sse < best[0] - 1e-15: best = (sse, rate)
     return best
-out = {}; K_PRIOR = 3.0
-# SHRINKAGE, not a seat-count cliff (Pete, 29 Nov: "wheres the greens?"; and his standing rule: shrink a thin estimate
-# toward a prior rather than refuse it). Every pair is fitted with K_PRIOR pseudo-seats per party pulling that party's
-# rate toward a prior, so a pair counted in 46 seats barely moves and one counted in 1 seat is mostly its prior.
-# The prior: for a pair on opposite sides (Labor or Greens against the Coalition or One Nation), the rates measured for
-# Labor v Coalition, read by side (a left party's votes go left at the Greens-to-Labor rate, a right party's go right at
-# the One Nation-to-Coalition rate, independents and others as measured there); for a pair on the same side, and for
-# Labor v Coalition itself, the pair's own pooled rate for everyone else. Pairs with an independent are not offered:
-# an independent is a person, and one seat's independent says little about another's.
-SIDE = {0: "L", 2: "L", 1: "R", 3: "R"}
-def prior_for(a, b, others, pooled, lvc):
-    if lvc is None or a not in SIDE or b not in SIDE or SIDE[a] == SIDE[b]: return [pooled] * len(others)
-    left_keeps = lvc[2]; right_keeps = 1 - lvc[3]      # Greens to Labor; One Nation to the Coalition
-    pr = []
-    for o in others:
-        if o in SIDE: to_own = left_keeps if SIDE[o] == "L" else right_keeps; pr.append(to_own if SIDE[o] == SIDE[a] else 1 - to_own)
-        else: pr.append(lvc[o] if SIDE[a] == "L" else 1 - lvc[o])
-    return pr
-LVC = None
+out = {}
+# METHOD (29 Nov 9:30pm, after Pete: "100% seems impossible ... doesnt our model estimate flows? can we use that"):
+# the party-by-party rates are NOT fitted freely across seats any more. A free fit gave One Nation 0% to Labor and the
+# Greens 100% to Labor: a regression across seats cannot separate the parties (their votes move together from seat to
+# seat), so it pushes rates to the limits to soak up other differences between seats. Instead each pair starts from
+# rates MEASURED ON BALLOTS at earlier elections (the same history the forecast's flow model reads), which fixes how
+# the parties differ from one another, and this election's seat totals move them all by ONE shift per pair, the shift
+# that best reproduces the counted seat results. So history says "Greens send more to Labor than One Nation does";
+# this election says how far the whole set sits from history.
+#   Labor v Coalition: preference flows counted by the AEC at the 2025 federal election (Greens 88.2% to Labor, One
+#     Nation 25.5%, independents 66.9%, others 56.5% and 35.2% for minor right, pooled here by their Victorian vote).
+#   Labor v One Nation and Coalition v One Nation: the forecast's history of exclusions at 16 to 18 earlier elections
+#     (final forecast log, ONC0 lines: Greens 83.6% to Labor over One Nation, Coalition 31.8%; Greens 56.9% to the
+#     Coalition over One Nation, Labor 61.8%, and so on).
+#   Labor v Greens: no ballot history to hand, so every other party starts at the same rate (the shift then makes it
+#     the pair's own pooled rate). Coalition v Greens: the Labor v Coalition history read by side (Labor's votes treated
+#     as the Greens' are there, One Nation's mirrored). Both are marked rough on the page.
+HIST = {(0, 1): {2: 0.882, 3: 0.255, 4: 0.669, 5: 0.47}, (0, 3): {1: 0.318, 2: 0.836, 4: 0.516, 5: 0.40}, (1, 3): {0: 0.618, 2: 0.569, 4: 0.523, 5: 0.40},
+        (0, 2): {1: 0.5, 3: 0.5, 4: 0.5, 5: 0.5}, (1, 2): {0: 0.118, 3: 0.745, 4: 0.331, 5: 0.53}}
+SRC = {(0, 1): "AEC counted flows, 2025 federal election", (0, 3): "exclusions at 16 to 18 earlier elections", (1, 3): "exclusions at 16 to 18 earlier elections",
+       (0, 2): "no ballot history: one common rate", (1, 2): "Labor v Coalition history read by side"}
+clip = lambda x: min(1.0, max(0.0, x))
 for (a, b), rows in sorted(obs.items(), key=lambda kv: -len(kv[1])):
-    others = [i for i in range(6) if i not in (a, b)]
-    for r in rows: r["_a"] = a
-    name = "%s v %s" % (PARTY[a], PARTY[b])
-    if 4 in (a, b):
-        print("PF0 %-26s %2d seats: a pair with an independent is not offered for a whole area" % (name, len(rows))); continue
-    W = sum(r["w"] for r in rows); mw = W / len(rows)
-    pooled0 = sum(r["w"] * (r["share"] - r["fp"][a]) for r in rows) / sum(r["w"] * (1 - r["fp"][a] - r["fp"][b]) for r in rows)
-    prior = prior_for(a, b, others, min(1.0, max(0.0, pooled0)), LVC)
-    pseudo = []
-    for i, o in enumerate(others):
-        m = sum(r["w"] * r["fp"][o] for r in rows) / W; fp = [0.0] * 6; fp[o] = max(m, 0.02)
-        # the prior's weight falls as the pair has more seats: K x K / (K + n) seats' worth (2.25 seats at n = 1, 0.9 at 7,
-        # 0.18 at 46). A flat 3 seats' worth dragged the well-measured Labor v Coalition rates toward its pooled rate
-        # (Greens to Labor 83% -> 67%) and made its fit worse (1.5 -> 2.0 points), because a party's rate is pinned
-        # only by how its vote VARIES across seats, which is far less information than the seat count suggests.
-        pseudo.append(dict(d="(prior)", fp=fp, share=prior[i] * fp[o], w=K_PRIOR * mw * K_PRIOR / (K_PRIOR + len(rows)), _a=a))
-    sse, rate = fit(rows + pseudo, others)
+    others = [i for i in range(6) if i not in (a, b)]; name = "%s v %s" % (PARTY[a], PARTY[b])
+    if (a, b) not in HIST:
+        print("PF0 %-26s %2d seats: a pair with an independent is not offered for a whole area (an independent is a person)" % (name, len(rows))); continue
+    W = sum(r["w"] for r in rows); prior = HIST[(a, b)]
+    def sse(dl): return sum(r["w"] * (r["share"] - r["fp"][a] - sum(clip(prior[o] + dl) * r["fp"][o] for o in others)) ** 2 for r in rows)
+    shift = min((k / 1000.0 for k in range(-700, 701)), key=sse)
+    rate = [clip(prior[o] + shift) for o in others]
     pred = [r["fp"][a] + sum(rate[i] * r["fp"][others[i]] for i in range(len(others))) for r in rows]
-    err = [100 * (p - r["share"]) for p, r in zip(pred, rows)]; rmse = math.sqrt(sum(r["w"] * e * e for r, e in zip(rows, err)) / W)
+    err = [100 * (p_ - r["share"]) for p_, r in zip(pred, rows)]; rmse = math.sqrt(sum(r["w"] * e * e for r, e in zip(rows, err)) / W)
+    err0 = [100 * (r["fp"][a] + sum(prior[o] * r["fp"][o] for o in others) - r["share"]) for r in rows]; rmse0 = math.sqrt(sum(r["w"] * e * e for r, e in zip(rows, err0)) / W)
     pooled = sum(r["w"] * (r["share"] - r["fp"][a]) for r in rows) / sum(r["w"] * (1 - r["fp"][a] - r["fp"][b]) for r in rows)
-    if (a, b) == (0, 1): LVC = {o: rate[i] for i, o in enumerate(others)}
-    print("PF1 %-26s %2d seats | share of each other party's votes reaching %s (prior in brackets):" % (name, len(rows), PARTY[a]))
-    for i, o in enumerate(others): print("      %-12s %5.1f%%  [%5.1f%%]  (mean vote in these seats %.1f%%)" % (PARTY[o], 100 * rate[i], 100 * prior[i], 100 * sum(r["w"] * r["fp"][o] for r in rows) / W))
-    print("      all others pooled %.1f%% | fitted v counted seat share: typical gap %.1f points, largest %.1f (%s)" % (100 * pooled, rmse, max(abs(e) for e in err), rows[max(range(len(rows)), key=lambda k: abs(err[k]))]["d"]))
-    out[name] = dict(a=PARTY[a], b=PARTY[b], seats=len(rows), to_a=[1.0 if i == a else 0.0 if i == b else round(rate[others.index(i)], 4) for i in range(6)],
-                     pooled_others_to_a=round(pooled, 4), typical_gap_points=round(rmse, 2), districts=sorted(r["d"] for r in rows), rough=len(rows) < 8)
+    print("PF1 %-26s %2d seats | shift %+.1f points from history (%s)" % (name, len(rows), 100 * shift, SRC[(a, b)]))
+    for i, o in enumerate(others): print("      %-12s history %5.1f%%  ->  used %5.1f%% to %s" % (PARTY[o], 100 * prior[o], 100 * rate[i], PARTY[a]))
+    print("      all others pooled, counted %.1f%% | gap to the counted seat share: typical %.1f points (history unshifted %.1f), largest %.1f (%s)" % (100 * pooled, rmse, rmse0, max(abs(e) for e in err), rows[max(range(len(rows)), key=lambda k: abs(err[k]))]["d"]))
+    out[name] = dict(a=PARTY[a], b=PARTY[b], seats=len(rows), to_a=[1.0 if i == a else 0.0 if i == b else round(rate[others.index(i)], 4) for i in range(6)], history=[None if i in (a, b) else prior[i] for i in range(6)],
+                     shift_points=round(100 * shift, 1), history_source=SRC[(a, b)], pooled_others_to_a=round(pooled, 4), typical_gap_points=round(rmse, 2), districts=sorted(r["d"] for r in rows), rough=(a, b) in ((0, 2), (1, 2)))
 os.makedirs("C:/night28/swung/draw", exist_ok=True)
 json.dump(dict(built_at=time.strftime("%Y-%m-%dT%H:%M:%S+1100"), tcp_totals_as_at=TOT.get("built_at"), counted_as_at=RAW[0]["snapshot"], parties=PARTY, pairs=out,
                note="to_a[i] = the estimated share of party i's first-preference votes that end with the pair's first-named party, measured across the seats where the commission counted that pair. 1 for the party itself, 0 for its opponent."),
