@@ -8,6 +8,17 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## NEEDS PETE
 
+- **WALK WITH PETE: iterated preference flows (his idea, 29 Nov 11:05pm; register entry same date).** When a pair's own
+  flow cell is thin or missing, build it from the three-way cell by passing the third party's share on the way that party's
+  own votes split, instead of the fallback table. Start from `C:/night28/swung/flow-iterate-vic2026.csv`
+  (`scripts/night_side/what_swung/flow_iterate.R`). Walk 4-5 rows in plain words before fitting anything: Greens to Coalition
+  v One Nation (50.8 table, 60.5 iterated, about 84 counted), Coalition to Labor v Greens (41.1 on 8 contests, 54.5),
+  One Nation to Labor v Greens (49.7 on 1 contest, 44.3), and the two measured cells where iteration overshoots (truth
+  between rescale and iterated). Open design question for him: the blend weight between rescale and iterated, as a prior
+  shrunk toward the direct cell by its votes (no cliff). Then score it on Victoria 2026's distributions when the VEC
+  publishes them, and time-forward on past elections. Done when: walked, his call recorded, a switch in
+  `published_flags.R`, six harnesses measured.
+
 - **ELECTION NIGHT STATE, 28 Nov 11:35pm (detail: DECISIONS, top entry).** Live run: `scripts/night_side/launchers/live_take5.sh`
   (`--proj-sd=max --flow-pool=on`, `NIGHT_TCP_SEAT_TOTALS` set), work folder `C:\night28\`, stays running through Sun 29 Nov
   (Pete). Six side loops beside it (raw counts, booth feed, seat 2CP totals, upper-house count, live upper-house forecast,
