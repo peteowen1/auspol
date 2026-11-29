@@ -65,6 +65,28 @@ in the 3 years before.** The gain over same-place-only is within one SE; it goes
 are refitted time-forward at every target so the data can move them. The single latest elsewhere election adds nothing
 once the 3-year mean is in (fitted -0.06).
 
+## Step 3 prototype: the shift through the count, replayed on vic2026 (30 Nov ~8:45am)
+
+`scripts/night_side/what_swung/shift_replay.py`, 293 saved fetches. Prior: Student t (3 df), centre = carried value,
+scale = the pair's historical spread. Coalition v One Nation carried -0.20 (vic2022 -0.23, elsewhere -0.42: the wrong
+way). It still reached the final-count answer (+1.35) early:
+
+| Time 28 Nov | Seats counted for the pair | Shift (90% interval) | Labor voters to the Coalition |
+|---|---|---|---|
+| 6:28pm | 0 | -0.19 (-0.96 to +0.57) | 57% |
+| 7:01pm | 8 | +0.47 (+0.21 to +0.75) | 72% |
+| 7:31pm | 11 | +1.10 (+0.93 to +1.29) | 83% |
+| 7:59pm | 13 | +1.59 (+1.39 to +1.81) | 89% |
+| 10:30pm | 15 | +1.32 (+1.17 to +1.48) | 86% |
+| 8:58pm 29 Nov | 15 | +1.33 (+1.18 to +1.49) | 86% |
+
+The live model held the history figure (about 45% to the Coalition) until 10:29pm.
+**Fault to fix before building it in: the early intervals are too narrow.** Labor v Coalition read -0.59 (-0.69 to
+-0.49) at 7:31pm and -0.09 at 7:59pm. Before seat totals existed, the two-candidate share came from the booths that had
+a two-candidate count while the first preferences came from every counted booth, so the two describe different
+voters; and the first booths in are not typical. The per-seat spread (1.5 points) needs to be larger early, or the
+first preferences matched to the same booths as the two-candidate count.
+
 ## Step 1 result: thin-cell baseline blend (30 Nov ~8:45am, `scripts/flow_baseline_blend.py`, 47 s)
 
 10,920 exclusion events, 29 target elections wa2005 to sa2026, each predicted from earlier elections only; settings chosen
