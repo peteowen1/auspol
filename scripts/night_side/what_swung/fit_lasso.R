@@ -26,7 +26,7 @@ VERB <- if (MODE == "primary") "polled" else "swung"; UP <- if (MODE == "primary
 SFX <- if (MODE == "primary") "-primary" else ""; cat("WL0 mode:", MODE, "
 ")
 lab <- setNames(dic$meaning, dic$column); unit <- setNames(dic$unit, dic$column)
-res <- list(); fit_rows <- list()
+res <- list(); fit_rows <- list(); tops <- list()
 for (tg in names(targets)) {
   y <- D[[tg]]; n <- length(y)
   cv <- cv.glmnet(X, y, alpha = 1, nfolds = 10); b <- as.matrix(coef(cv, s = "lambda.1se"))[-1, 1]; b_min <- as.matrix(coef(cv, s = "lambda.min"))[-1, 1]
@@ -42,6 +42,15 @@ for (tg in names(targets)) {
   uni <- apply(X, 2, function(v) cor(v, y))
   tab <- data.table(target = tg, party = targets[[tg]], variable = colnames(X), coef_std = round(b, 3), coef_std_at_min_penalty = round(b_min, 3), stability = round(stab, 3),
                     simple_correlation = round(uni, 3), sd_of_variable = round(sdx[colnames(X)], 3), nonsense = grepl("^fun_", colnames(X)))
+  # the 20 most often picked measures for this target, with a verdict on every row, so a reader can see what just
+  # missed the bar (Pete, 29 Nov 2026). The bar for "solid": in the final model AND picked in at least
+  # max(60%, the best nonsense column + 20 points) of the 200 half-sample refits. Own file; the main one is unchanged.
+  top <- tab[order(-stability, -abs(simple_correlation))][seq_len(min(20L, nrow(tab)))]
+  top[, label := ifelse(nonsense, paste("Nonsense yardstick:", variable), lab[variable])][, bar := round(max(0.6, noise + 0.2), 3)][, noise_ceiling := round(noise, 3)][, rank := seq_len(.N)]
+  top[, verdict := fifelse(nonsense, "noise", fifelse(coef_std != 0 & stability >= max(0.6, noise + 0.2), "solid", fifelse(coef_std != 0 & stability > noise, "weak",
+                   fifelse(coef_std != 0, "unstable", "not in the final model"))))]
+  if (mean(r2) < 0.1) top[nonsense == FALSE, verdict := "not reliable"]
+  top[, r2_held_out := round(mean(r2), 3)]; tops[[tg]] <- top
   tab <- tab[coef_std != 0 | stability >= 0.3][order(-abs(coef_std), -stability)]
   tab[, label := ifelse(nonsense, paste("Nonsense yardstick:", variable), lab[variable])][, unit := ifelse(nonsense, "nonsense", unit[variable])]
   tab[, noise_ceiling := round(noise, 3)][, verdict := fifelse(nonsense, "noise", fifelse(coef_std != 0 & stability >= max(0.6, noise + 0.2), "solid", fifelse(coef_std != 0 & stability > noise, "weak", "unstable")))]
@@ -67,4 +76,5 @@ for (tg in names(targets)) {
 }
 V <- rbindlist(res); F <- rbindlist(fit_rows)
 fwrite(V, file.path(out, paste0("what-swung-lasso", SFX, "-variables-vic2026.csv"))); fwrite(F, file.path(out, paste0("what-swung-lasso", SFX, "-fit-vic2026.csv")))
+fwrite(rbindlist(tops), file.path(out, paste0("what-swung-lasso", SFX, "-top-vic2026.csv")))
 cat("WL3 rows", nrow(V), "| verdicts:"); print(V[, .N, by = .(target, verdict)])
