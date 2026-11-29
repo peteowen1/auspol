@@ -35,22 +35,34 @@ aus = sorted(((A[k], NM[k]) for k in NM), reverse=True)
 med = sorted(v for k, v in A.items() if not k.startswith("vic2026"))
 med = (med[len(med) // 2] + med[(len(med) - 1) // 2]) / 2
 vic = A["vic2026_fav"]
-rows = [(42.1, "Prince Edward Island 1935", "w"), (41.0, "Grenada 2013", "w"), (40.8, "Grenada 2018", "w"), (vic, "Victoria 2026", "v"), (35.3, "New Brunswick 1987", "w")] + [(v, n, "a") for v, n in aus] + [(med, "Typical Australian election (median)", "m")]
+# rows: (index, name, votes cast, kind). Sweep and reference rows from agent-gallagher2/all_rows.csv (Gallagher's dataset via
+# the Internet Archive where published, else computed from Wikipedia result tables); Australian rows from agent-gallagher.
+G2 = {r["election"]: r for r in csv.DictReader(open("C:/night28/swung/agent-gallagher2/all_rows.csv", encoding="utf-8"))}
+def g2(name, label, kind):
+    r = G2[name]; return (float(r["index"]), label, int(float(r["total_votes"])) if r["total_votes"] else None, kind)
+rows = [g2("Prince Edward Island 1935", "Prince Edward Island 1935", "w"), g2("Grenada 2013", "Grenada 2013", "w"), g2("Grenada 2018", "Grenada 2018", "w"),
+        g2("Prince Edward Island 1993", "Prince Edward Island 1993", "w"), (vic, "Victoria 2026", 3218868, "v"), g2("Delhi 2015", "Delhi 2015", "w"),
+        g2("New Brunswick 1987", "New Brunswick 1987", "w"), (A["qld2012"], "Queensland 2012", 2445966, "a"), (med, "Typical Australian election", None, "m"),
+        g2("United Kingdom 2024", "United Kingdom 2024", "r"), g2("Canada 2021", "Canada 2021", "r"), g2("United Kingdom 2019", "United Kingdom 2019", "r"),
+        g2("New Zealand 2023", "New Zealand 2023", "r"), g2("United States House 2024", "US House 2024", "r")]
 rows.sort(key=lambda r: -r[0])
-x0, W, y, rh = 330, 1060, 8, 33; sc = (W - x0 - 70) / 45
-svg = f'<svg width="1088" height="{len(rows) * rh + 34}" viewBox="0 0 1088 {len(rows) * rh + 34}">'
+def vlab(n):
+    if n is None: return ""
+    return "%.1fm votes" % (n / 1e6) if n >= 1e6 else "%dk votes" % round(n / 1000)
+x0, W, y, rh = 300, 1060, 4, 27; sc = (W - x0 - 190) / 45
+svg = f'<svg width="1088" height="{len(rows) * rh + 28}" viewBox="0 0 1088 {len(rows) * rh + 28}">'
 for g in (0, 10, 20, 30, 40):
-    svg += f'<line x1="{x0 + g * sc}" x2="{x0 + g * sc}" y1="0" y2="{len(rows) * rh + 6}" stroke="#e3d6c3"/><text x="{x0 + g * sc}" y="{len(rows) * rh + 26}" text-anchor="middle" class="mono mut" font-size="13">{g}</text>'
-FILL = {"w": "#a8998a", "v": "#c2410c", "a": "#2146c7", "m": "#cfc3b4"}
-for v, n, k in rows:
+    svg += f'<line x1="{x0 + g * sc}" x2="{x0 + g * sc}" y1="0" y2="{len(rows) * rh + 4}" stroke="#e3d6c3"/><text x="{x0 + g * sc}" y="{len(rows) * rh + 22}" text-anchor="middle" class="mono mut" font-size="12">{g}</text>'
+FILL = {"w": "#a8998a", "v": "#c2410c", "a": "#2146c7", "m": "#9db0e6", "r": "#57504a"}
+for v, n, votes, k in rows:
     bold = ' font-weight="600"' if k == "v" else ""
-    svg += f'<text x="{x0 - 12}" y="{y + 21}" text-anchor="end" font-size="17"{bold}>{n}</text><rect x="{x0}" y="{y + 4}" width="{v * sc}" height="{rh - 9}" rx="3" fill="{FILL[k]}"/>'
-    svg += f'<text x="{x0 + v * sc + 8}" y="{y + 21}" class="mono" font-size="16"{bold}>{v:.1f}</text>'
+    svg += f'<text x="{x0 - 10}" y="{y + 18}" text-anchor="end" font-size="15"{bold}>{n}</text><rect x="{x0}" y="{y + 3}" width="{max(v * sc, 2)}" height="{rh - 7}" rx="3" fill="{FILL[k]}"/>'
+    svg += f'<text x="{x0 + max(v * sc, 2) + 7}" y="{y + 18}" class="mono" font-size="14"{bold}>{v:.1f}<tspan class="mut" font-size="12" font-weight="400">  {vlab(votes)}</tspan></text>'
     y += rh
 svg += "</svg>"
-page("J-gallagher", "The least proportional result in Australia&#8217;s records. Not the world&#8217;s.",
-     'Gallagher index: the gap between vote shares and seat shares; 0 is perfectly proportional. <span style="color:#a8998a">&#9632;</span> one party won every seat &nbsp;<span style="color:#2146c7">&#9632;</span> past Australian elections',
-     svg, "Victoria: our model&#8217;s favourites on a provisional count (Coalition one party). Australia: 42 elections we hold, most since 2004. World: our arithmetic on Wikipedia&#8217;s result tables; something higher may exist.")
+page("J-gallagher", "Least proportional in Australia&#8217;s records. Not the world&#8217;s.",
+     'Gallagher index: the gap between vote shares and seat shares; 0 is perfectly proportional. <span style="color:#a8998a">&#9632;</span> landslides elsewhere <span style="color:#2146c7">&#9632;</span> Australia <span style="color:#57504a">&#9632;</span> recent national elections',
+     svg, "Victoria: model favourites, provisional count. Others: Gallagher&#8217;s dataset or our sums on Wikipedia tables. Not an exhaustive search; Australia: 42 elections we hold, most since 2004.")
 # K: Williamstown
 S = json.load(open("C:/night28/swung/agent-williamstown/sim-results.json", encoding="utf-8"))["scenarios"]["central"]["rows"]
 start = {"LNP": 8053, "ALP": 7806, "GRN": 6200, "ONP": 5824}
