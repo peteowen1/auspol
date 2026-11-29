@@ -7,7 +7,7 @@
 #   iterated  from each three-way cell X|A+B+T: T's share is passed on the way T's own votes split between A and B
 #             (cell T|A+B), so share to A = x[A] + x[T] * t[A]
 # Three-way cells are averaged weighted by the votes behind them. Nothing here is fitted; it reads the saved state.
-st <- readRDS("C:/night28/night-state-vic-2026.rds"); fm <- st$fm; cv <- as.data.frame(fm$coverage)
+st <- readRDS("C:/night28/replay70/orig/night-state-vic-2026.rds"); fm <- st$fm; cv <- as.data.frame(fm$coverage)
 key <- function(x, s) paste0(x, "|", paste(sort(s), collapse = "+"))
 cell <- function(x, s) { k <- key(x, s); v <- fm$conditional[[k]]; src <- "conditional"; if (is.null(v) || !is.numeric(v)) { v <- fm$superset[[k]]; src <- "superset" }; if (is.null(v) || !is.numeric(v)) return(NULL); list(v = v / sum(v), src = src, votes = { h <- cv$votes[cv$cell == k]; if (length(h)) h[1] else NA }, n = { h <- cv$n[cv$cell == k]; if (length(h)) h[1] else NA }) }
 P <- c("ALP", "LNP", "GRN", "ONP"); X <- c("ALP", "LNP", "GRN", "ONP", "IND", "OTH", "OTH_RIGHT"); rows <- list()

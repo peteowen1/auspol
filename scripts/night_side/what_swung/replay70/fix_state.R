@@ -6,7 +6,7 @@
 # between them is unchanged, but it is split 70 to the Coalition and 30 to One Nation. Flows to any other survivor are
 # untouched, and so is everything else in the state. The original file is not modified.
 SHARE <- 0.70
-st <- readRDS("C:/night28/night-state-vic-2026.rds"); dir.create("C:/night28/replay70", showWarnings = FALSE)
+st <- readRDS("C:/night28/replay70/orig/night-state-vic-2026.rds"); dir.create("C:/night28/replay70", showWarnings = FALSE)
 fix <- function(v) { if (!is.numeric(v) || !all(c("LNP", "ONP") %in% names(v))) return(v); t <- v[["LNP"]] + v[["ONP"]]; v[["LNP"]] <- SHARE * t; v[["ONP"]] <- (1 - SHARE) * t; v }
 before <- numeric(); n <- 0L
 for (s in names(st$htv_ov)) for (k in names(st$htv_ov[[s]])) { v <- st$htv_ov[[s]][[k]]
