@@ -1,81 +1,81 @@
 target,party,variable,coef_std,coef_std_at_min_penalty,stability,simple_correlation,sd_of_variable,nonsense,label,bar,noise_ceiling,rank,verdict,r2_held_out
-mswing_alp,Labor,dwelling_other,0.883,1.046,0.68,0.46,0.397,FALSE,"Occupied private dwellings of other type (caravan, cabin, improvised, etc.)",0.64,0.44,1,not reliable,0.052
-mswing_alp,Labor,ind_agriculture,0.568,1.388,0.605,0.429,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.64,0.44,2,not reliable,0.052
-mswing_alp,Labor,ind_construction,-0.707,-1.306,0.555,-0.361,2.752,FALSE,Employed persons in industry: construction (ANZSIC division),0.64,0.44,3,not reliable,0.052
-mswing_alp,Labor,fun_name_ends_ton,0.036,0.607,0.44,0.256,0.272,TRUE,Nonsense yardstick: fun_name_ends_ton,0.64,0.44,4,noise,0.052
-mswing_alp,Labor,edu_adv_diploma,0,0,0.365,-0.392,1.083,FALSE,Highest non-school qualification is advanced diploma or diploma; persons 15+,0.64,0.44,5,not reliable,0.052
-mswing_alp,Labor,travel_did_not_go,0,-0.115,0.355,-0.319,1.167,FALSE,Did not go to work on census day,0.64,0.44,6,not reliable,0.052
-mswing_alp,Labor,occ_managers,0,0,0.315,0.353,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.64,0.44,7,not reliable,0.052
-mswing_alp,Labor,fun_name_vowel_pct,0,-0.356,0.315,-0.223,9.912,TRUE,Nonsense yardstick: fun_name_vowel_pct,0.64,0.44,8,noise,0.052
-mswing_alp,Labor,occ_clerical_admin,0,0,0.285,-0.44,1.428,FALSE,Employed persons working as clerical admin (ANZSCO major group),0.64,0.44,9,not reliable,0.052
-mswing_alp,Labor,tenure_mortgage,0,0,0.235,-0.391,8.106,FALSE,Dwellings owned with a mortgage,0.64,0.44,10,not reliable,0.052
-mswing_alp,Labor,born_iraq,0,0,0.21,-0.136,1.199,FALSE,Born in Iraq (persons by country of birth),0.64,0.44,11,not reliable,0.052
-mswing_alp,Labor,travel_walked,0,0,0.125,0.385,1.857,FALSE,Walked only to work,0.64,0.44,12,not reliable,0.052
-mswing_alp,Labor,indigenous,0,0,0.115,0.321,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.64,0.44,13,not reliable,0.052
-mswing_alp,Labor,lang_thai,0,0,0.11,0.151,0.147,FALSE,Speaks thai at home (share of all persons),0.64,0.44,14,not reliable,0.052
-mswing_alp,Labor,ind_mining,0,-0.365,0.095,-0.042,0.348,FALSE,Employed persons in industry: mining (ANZSIC division),0.64,0.44,15,not reliable,0.052
-mswing_alp,Labor,fun_name_alphabet_rank,0,0,0.09,0.105,25.547,TRUE,Nonsense yardstick: fun_name_alphabet_rank,0.64,0.44,16,noise,0.052
-mswing_alp,Labor,ind_public_admin_safety,0,0,0.09,-0.093,1.283,FALSE,Employed persons in industry: public admin safety (ANZSIC division),0.64,0.44,17,not reliable,0.052
-mswing_alp,Labor,fun_name_compass,0,0,0.07,-0.044,0.289,TRUE,Nonsense yardstick: fun_name_compass,0.64,0.44,18,noise,0.052
-mswing_alp,Labor,age_0_4,0,0,0.065,-0.302,1.292,FALSE,Persons aged 0-4,0.64,0.44,19,not reliable,0.052
-mswing_alp,Labor,fun_name_federal_seat_too,0,0,0.065,-0.003,0.233,TRUE,Nonsense yardstick: fun_name_federal_seat_too,0.64,0.44,20,noise,0.052
-mswing_lnp,the Coalition,median_rent_wk,1.594,0,0.77,0.729,61.414,FALSE,Median rent ($/week) [population-weighted mean of source-division medians/averages; approximate],0.6,0.045,1,solid,0.36
-mswing_lnp,the Coalition,edu_year12,1.256,0,0.555,0.719,12.441,FALSE,Highest year of school completed is Year 12 or equivalent; persons 15+,0.6,0.045,2,weak,0.36
-mswing_lnp,the Coalition,ind_agriculture,-0.541,-1.793,0.515,-0.673,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.045,3,weak,0.36
-mswing_lnp,the Coalition,ind_finance_insurance,0,0,0.41,0.685,1.854,FALSE,Employed persons in industry: finance insurance (ANZSIC division),0.6,0.045,4,not in the final model,0.36
-mswing_lnp,the Coalition,lthc_lung_condition,0,-1.19,0.305,-0.675,0.652,FALSE,Long-term health condition: lung_condition (share of all persons; none = no condition),0.6,0.045,5,not in the final model,0.36
-mswing_lnp,the Coalition,rent_low,-0.055,-1.212,0.28,-0.687,10.878,FALSE,Rent under $225 per week; rented dwellings (rent stated),0.6,0.045,6,weak,0.36
-mswing_lnp,the Coalition,indigenous,0,0,0.26,-0.642,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.6,0.045,7,not in the final model,0.36
-mswing_lnp,the Coalition,dwelling_other,0,-0.346,0.14,-0.493,0.397,FALSE,"Occupied private dwellings of other type (caravan, cabin, improvised, etc.)",0.6,0.045,8,not in the final model,0.36
-mswing_lnp,the Coalition,ind_utilities,0,0,0.13,-0.331,0.507,FALSE,Employed persons in industry: utilities (ANZSIC division),0.6,0.045,9,not in the final model,0.36
-mswing_lnp,the Coalition,rel_religion_not_stated,0,0,0.07,-0.552,1.517,FALSE,Religion: religion_not_stated,0.6,0.045,10,not in the final model,0.36
-mswing_lnp,the Coalition,edu_cert_iii_iv,0,0,0.055,-0.634,5.259,FALSE,Highest non-school qualification is Certificate III or IV (trade); persons 15+,0.6,0.045,11,not in the final model,0.36
-mswing_lnp,the Coalition,lthc_none,0,0,0.05,0.617,5.247,FALSE,Long-term health condition: none (share of all persons; none = no condition),0.6,0.045,12,not in the final model,0.36
-mswing_lnp,the Coalition,defence_ever_served,0,0,0.05,-0.54,1.059,FALSE,"Has ever served in the Australian Defence Force (regular, reserves or previous); persons 15+",0.6,0.045,13,not in the final model,0.36
-mswing_lnp,the Coalition,fun_name_long,0,-0.699,0.045,-0.27,0.368,TRUE,Nonsense yardstick: fun_name_long,0.6,0.045,14,noise,0.36
-mswing_lnp,the Coalition,rent_high,0,0,0.035,0.633,16.498,FALSE,Rent of $450 or more per week; rented dwellings (rent stated),0.6,0.045,15,not in the final model,0.36
-mswing_lnp,the Coalition,hhinc_high,0,0,0.03,0.633,7.83,FALSE,"Household income $3,000 or more per week; households with income stated",0.6,0.045,16,not in the final model,0.36
-mswing_lnp,the Coalition,born_south_korea,0,0,0.03,0.469,0.256,FALSE,Born in Korea_South (persons by country of birth),0.6,0.045,17,not in the final model,0.36
-mswing_lnp,the Coalition,fun_name_federal_seat_too,0,0,0.03,-0.16,0.233,TRUE,Nonsense yardstick: fun_name_federal_seat_too,0.6,0.045,18,noise,0.36
-mswing_lnp,the Coalition,born_singapore,0,0,0.025,0.575,0.225,FALSE,Born in Singapore (persons by country of birth),0.6,0.045,19,not in the final model,0.36
-mswing_lnp,the Coalition,born_malaysia,0,1.367,0.025,0.455,0.968,FALSE,Born in Malaysia (persons by country of birth),0.6,0.045,20,not in the final model,0.36
-mswing_onp,One Nation,edu_year12,-3.895,0,0.955,-0.906,12.441,FALSE,Highest year of school completed is Year 12 or equivalent; persons 15+,0.6,0.005,1,solid,0.806
-mswing_onp,One Nation,occ_professionals,-1.805,-4.955,0.83,-0.872,8.403,FALSE,Employed persons working as professionals (ANZSCO major group),0.6,0.005,2,solid,0.806
-mswing_onp,One Nation,edu_cert_iii_iv,0.765,0.731,0.725,0.868,5.259,FALSE,Highest non-school qualification is Certificate III or IV (trade); persons 15+,0.6,0.005,3,solid,0.806
-mswing_onp,One Nation,ind_agriculture,0,1.421,0.34,0.67,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.005,4,not in the final model,0.806
-mswing_onp,One Nation,indigenous,0,0.685,0.335,0.739,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.6,0.005,5,not in the final model,0.806
-mswing_onp,One Nation,edu_bachelor_plus,0,0,0.315,-0.899,12.129,FALSE,"Highest non-school qualification is bachelor degree or higher (postgrad, graduate diploma/certificate, bachelor); persons 15+",0.6,0.005,6,not in the final model,0.806
-mswing_onp,One Nation,mortgage_high,0,0,0.29,-0.848,14.185,FALSE,"Mortgage repayments of $2,400 or more per month; dwellings owned with a mortgage (repayment stated)",0.6,0.005,7,not in the final model,0.806
-mswing_onp,One Nation,rent_high,0,-0.278,0.185,-0.82,16.498,FALSE,Rent of $450 or more per week; rented dwellings (rent stated),0.6,0.005,8,not in the final model,0.806
-mswing_onp,One Nation,vehicles_4plus,0,0,0.185,0.757,2.848,FALSE,Dwellings with four or more registered motor vehicle(s),0.6,0.005,9,not in the final model,0.806
-mswing_onp,One Nation,ind_utilities,0,0.459,0.185,0.422,0.507,FALSE,Employed persons in industry: utilities (ANZSIC division),0.6,0.005,10,not in the final model,0.806
-mswing_onp,One Nation,median_rent_wk,0,0,0.1,-0.804,61.414,FALSE,Median rent ($/week) [population-weighted mean of source-division medians/averages; approximate],0.6,0.005,11,not in the final model,0.806
-mswing_onp,One Nation,att_university,0,0,0.095,-0.824,8.049,FALSE,Currently attending university or other higher education (share of all persons),0.6,0.005,12,not in the final model,0.806
-mswing_onp,One Nation,unpaid_domestic_30h,0,0,0.09,0.769,1.649,FALSE,Did 30 or more hours of unpaid domestic work per week; persons 15+,0.6,0.005,13,not in the final model,0.806
-mswing_onp,One Nation,dwelling_townhouse,0,0,0.07,-0.722,7.347,FALSE,"Occupied private dwellings that are semi-detached, row or terrace houses, townhouses",0.6,0.005,14,not in the final model,0.806
-mswing_onp,One Nation,marital_separated,0,0,0.045,0.809,0.593,FALSE,Registered marital status: Separated (persons 15+),0.6,0.005,15,not in the final model,0.806
-mswing_onp,One Nation,ind_finance_insurance,0,0,0.04,-0.848,1.854,FALSE,Employed persons in industry: finance insurance (ANZSIC division),0.6,0.005,16,not in the final model,0.806
-mswing_onp,One Nation,travel_worked_home,0,0,0.02,-0.863,10.032,FALSE,Worked at home on census day,0.6,0.005,17,not in the final model,0.806
-mswing_onp,One Nation,ind_mining,0,0,0.02,0.441,0.348,FALSE,Employed persons in industry: mining (ANZSIC division),0.6,0.005,18,not in the final model,0.806
-mswing_onp,One Nation,ind_other_services,0,1.089,0.01,0.648,0.503,FALSE,Employed persons in industry: other services (ANZSIC division),0.6,0.005,19,not in the final model,0.806
-mswing_onp,One Nation,ind_info_media_telecom,0,0,0.005,-0.84,0.654,FALSE,Employed persons in industry: info media telecom (ANZSIC division),0.6,0.005,20,not in the final model,0.806
-mswing_grn,the Greens,fun_name_tree_or_plant,0,-0.693,0.445,-0.393,0.233,TRUE,Nonsense yardstick: fun_name_tree_or_plant,0.645,0.445,1,noise,-0.017
-mswing_grn,the Greens,fun_name_starts_vowel,0,-0.461,0.31,-0.375,0.333,TRUE,Nonsense yardstick: fun_name_starts_vowel,0.645,0.445,2,noise,-0.017
-mswing_grn,the Greens,lang_japanese,0,0,0.205,-0.418,0.158,FALSE,Speaks japanese at home (share of all persons),0.645,0.445,3,not reliable,-0.017
-mswing_grn,the Greens,age_0_4,0,0,0.2,0.43,1.292,FALSE,Persons aged 0-4,0.645,0.445,4,not reliable,-0.017
-mswing_grn,the Greens,fun_name_ends_ham_or_leigh,0,-0.391,0.185,-0.309,0.289,TRUE,Nonsense yardstick: fun_name_ends_ham_or_leigh,0.645,0.445,5,noise,-0.017
-mswing_grn,the Greens,lang_greek,0,-0.558,0.125,-0.309,1.665,FALSE,Speaks greek at home (share of all persons),0.645,0.445,6,not reliable,-0.017
-mswing_grn,the Greens,occ_managers,0,0,0.1,-0.382,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.645,0.445,7,not reliable,-0.017
-mswing_grn,the Greens,lang_russian,0,-0.086,0.08,-0.296,0.488,FALSE,Speaks russian at home (share of all persons),0.645,0.445,8,not reliable,-0.017
-mswing_grn,the Greens,born_japan,0,0,0.045,-0.412,0.129,FALSE,Born in Japan (persons by country of birth),0.645,0.445,9,not reliable,-0.017
-mswing_grn,the Greens,born_greece,0,0,0.045,-0.284,0.781,FALSE,Born in Greece (persons by country of birth),0.645,0.445,10,not reliable,-0.017
-mswing_grn,the Greens,rel_judaism,0,0,0.04,-0.128,3.099,FALSE,Religion: judaism,0.645,0.445,11,not reliable,-0.017
-mswing_grn,the Greens,travel_walked,0,-0.607,0.035,-0.331,1.857,FALSE,Walked only to work,0.645,0.445,12,not reliable,-0.017
-mswing_grn,the Greens,hh_one_parent,0,0,0.025,0.365,2.178,FALSE,Households that are a one-parent family,0.645,0.445,13,not reliable,-0.017
-mswing_grn,the Greens,dwelling_flat,0,0,0.02,-0.351,16.445,FALSE,Occupied private dwellings that are flats or apartments,0.645,0.445,14,not reliable,-0.017
-mswing_grn,the Greens,born_pakistan,0,0,0.02,0.35,0.561,FALSE,Born in Pakistan (persons by country of birth),0.645,0.445,15,not reliable,-0.017
-mswing_grn,the Greens,age_5_14,0,0.001,0.015,0.367,2.264,FALSE,Persons aged 5-14,0.645,0.445,16,not reliable,-0.017
-mswing_grn,the Greens,fam_couple_no_children,0,0,0.015,-0.319,7.273,FALSE,Families that are couples without children,0.645,0.445,17,not reliable,-0.017
-mswing_grn,the Greens,age_20_24,0,0,0.015,-0.217,1.684,FALSE,Persons aged 20-24,0.645,0.445,18,not reliable,-0.017
-mswing_grn,the Greens,tenure_mortgage,0,0,0.01,0.363,8.106,FALSE,Dwellings owned with a mortgage,0.645,0.445,19,not reliable,-0.017
-mswing_grn,the Greens,att_university,0,0,0.01,-0.336,8.049,FALSE,Currently attending university or other higher education (share of all persons),0.645,0.445,20,not reliable,-0.017
+mswing_alp,Labor,dwelling_other,0.865,1.017,0.675,0.46,0.397,FALSE,"Occupied private dwellings of other type (caravan, cabin, improvised, etc.)",0.64,0.44,1,not reliable,0.068
+mswing_alp,Labor,ind_agriculture,0.599,1.428,0.61,0.432,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.64,0.44,2,not reliable,0.068
+mswing_alp,Labor,ind_construction,-0.713,-1.31,0.545,-0.362,2.752,FALSE,Employed persons in industry: construction (ANZSIC division),0.64,0.44,3,not reliable,0.068
+mswing_alp,Labor,fun_name_ends_ton,0.061,0.635,0.44,0.26,0.272,TRUE,Nonsense yardstick: fun_name_ends_ton,0.64,0.44,4,noise,0.068
+mswing_alp,Labor,travel_did_not_go,0,-0.125,0.36,-0.319,1.167,FALSE,Did not go to work on census day,0.64,0.44,5,not reliable,0.068
+mswing_alp,Labor,edu_adv_diploma,0,0,0.355,-0.392,1.083,FALSE,Highest non-school qualification is advanced diploma or diploma; persons 15+,0.64,0.44,6,not reliable,0.068
+mswing_alp,Labor,occ_managers,0,0,0.34,0.359,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.64,0.44,7,not reliable,0.068
+mswing_alp,Labor,fun_name_vowel_pct,0,-0.354,0.32,-0.224,9.912,TRUE,Nonsense yardstick: fun_name_vowel_pct,0.64,0.44,8,noise,0.068
+mswing_alp,Labor,occ_clerical_admin,0,0,0.3,-0.443,1.428,FALSE,Employed persons working as clerical admin (ANZSCO major group),0.64,0.44,9,not reliable,0.068
+mswing_alp,Labor,tenure_mortgage,0,0,0.235,-0.392,8.106,FALSE,Dwellings owned with a mortgage,0.64,0.44,10,not reliable,0.068
+mswing_alp,Labor,born_iraq,0,0,0.205,-0.137,1.199,FALSE,Born in Iraq (persons by country of birth),0.64,0.44,11,not reliable,0.068
+mswing_alp,Labor,travel_walked,0,0,0.125,0.386,1.857,FALSE,Walked only to work,0.64,0.44,12,not reliable,0.068
+mswing_alp,Labor,indigenous,0,0,0.11,0.321,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.64,0.44,13,not reliable,0.068
+mswing_alp,Labor,lang_thai,0,0,0.11,0.148,0.147,FALSE,Speaks thai at home (share of all persons),0.64,0.44,14,not reliable,0.068
+mswing_alp,Labor,ind_mining,0,-0.359,0.095,-0.04,0.348,FALSE,Employed persons in industry: mining (ANZSIC division),0.64,0.44,15,not reliable,0.068
+mswing_alp,Labor,fun_name_alphabet_rank,0,0,0.085,0.103,25.547,TRUE,Nonsense yardstick: fun_name_alphabet_rank,0.64,0.44,16,noise,0.068
+mswing_alp,Labor,ind_public_admin_safety,0,0,0.085,-0.092,1.283,FALSE,Employed persons in industry: public admin safety (ANZSIC division),0.64,0.44,17,not reliable,0.068
+mswing_alp,Labor,fun_name_compass,0,0,0.07,-0.044,0.289,TRUE,Nonsense yardstick: fun_name_compass,0.64,0.44,18,noise,0.068
+mswing_alp,Labor,fun_name_federal_seat_too,0,0,0.07,-0.002,0.233,TRUE,Nonsense yardstick: fun_name_federal_seat_too,0.64,0.44,19,noise,0.068
+mswing_alp,Labor,age_0_4,0,0,0.06,-0.304,1.292,FALSE,Persons aged 0-4,0.64,0.44,20,not reliable,0.068
+mswing_lnp,the Coalition,median_rent_wk,1.408,0,0.73,0.725,61.414,FALSE,Median rent ($/week) [population-weighted mean of source-division medians/averages; approximate],0.6,0.035,1,solid,0.353
+mswing_lnp,the Coalition,edu_year12,1.284,0,0.585,0.718,12.441,FALSE,Highest year of school completed is Year 12 or equivalent; persons 15+,0.6,0.035,2,weak,0.353
+mswing_lnp,the Coalition,ind_agriculture,-0.433,-1.757,0.505,-0.669,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.035,3,weak,0.353
+mswing_lnp,the Coalition,ind_finance_insurance,0,0,0.38,0.683,1.854,FALSE,Employed persons in industry: finance insurance (ANZSIC division),0.6,0.035,4,not in the final model,0.353
+mswing_lnp,the Coalition,lthc_lung_condition,0,-1,0.295,-0.675,0.652,FALSE,Long-term health condition: lung_condition (share of all persons; none = no condition),0.6,0.035,5,not in the final model,0.353
+mswing_lnp,the Coalition,rent_low,-0.123,-1.163,0.28,-0.684,10.878,FALSE,Rent under $225 per week; rented dwellings (rent stated),0.6,0.035,6,weak,0.353
+mswing_lnp,the Coalition,indigenous,0,0,0.28,-0.642,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.6,0.035,7,not in the final model,0.353
+mswing_lnp,the Coalition,dwelling_other,0,-0.372,0.135,-0.497,0.397,FALSE,"Occupied private dwellings of other type (caravan, cabin, improvised, etc.)",0.6,0.035,8,not in the final model,0.353
+mswing_lnp,the Coalition,ind_utilities,0,0,0.13,-0.332,0.507,FALSE,Employed persons in industry: utilities (ANZSIC division),0.6,0.035,9,not in the final model,0.353
+mswing_lnp,the Coalition,rel_religion_not_stated,0,0,0.065,-0.553,1.517,FALSE,Religion: religion_not_stated,0.6,0.035,10,not in the final model,0.353
+mswing_lnp,the Coalition,defence_ever_served,0,0,0.05,-0.541,1.059,FALSE,"Has ever served in the Australian Defence Force (regular, reserves or previous); persons 15+",0.6,0.035,11,not in the final model,0.353
+mswing_lnp,the Coalition,edu_cert_iii_iv,0,0,0.045,-0.633,5.259,FALSE,Highest non-school qualification is Certificate III or IV (trade); persons 15+,0.6,0.035,12,not in the final model,0.353
+mswing_lnp,the Coalition,lthc_none,0,0,0.045,0.618,5.247,FALSE,Long-term health condition: none (share of all persons; none = no condition),0.6,0.035,13,not in the final model,0.353
+mswing_lnp,the Coalition,fun_name_long,0,-0.678,0.035,-0.269,0.368,TRUE,Nonsense yardstick: fun_name_long,0.6,0.035,14,noise,0.353
+mswing_lnp,the Coalition,born_singapore,0,0,0.03,0.578,0.225,FALSE,Born in Singapore (persons by country of birth),0.6,0.035,15,not in the final model,0.353
+mswing_lnp,the Coalition,hhinc_high,0,0,0.025,0.627,7.83,FALSE,"Household income $3,000 or more per week; households with income stated",0.6,0.035,16,not in the final model,0.353
+mswing_lnp,the Coalition,born_south_korea,0,0,0.025,0.474,0.256,FALSE,Born in Korea_South (persons by country of birth),0.6,0.035,17,not in the final model,0.353
+mswing_lnp,the Coalition,born_malaysia,0,1.435,0.025,0.46,0.968,FALSE,Born in Malaysia (persons by country of birth),0.6,0.035,18,not in the final model,0.353
+mswing_lnp,the Coalition,rent_high,0,0,0.02,0.63,16.498,FALSE,Rent of $450 or more per week; rented dwellings (rent stated),0.6,0.035,19,not in the final model,0.353
+mswing_lnp,the Coalition,born_overseas,0,0,0.02,0.526,14.045,FALSE,Born outside Australia (of persons with birthplace stated),0.6,0.035,20,not in the final model,0.353
+mswing_onp,One Nation,edu_year12,-3.684,0,0.935,-0.905,12.441,FALSE,Highest year of school completed is Year 12 or equivalent; persons 15+,0.6,0.005,1,solid,0.804
+mswing_onp,One Nation,occ_professionals,-1.961,-4.934,0.845,-0.874,8.403,FALSE,Employed persons working as professionals (ANZSCO major group),0.6,0.005,2,solid,0.804
+mswing_onp,One Nation,edu_cert_iii_iv,0.862,0.861,0.76,0.868,5.259,FALSE,Highest non-school qualification is Certificate III or IV (trade); persons 15+,0.6,0.005,3,solid,0.804
+mswing_onp,One Nation,indigenous,0.056,0.856,0.43,0.739,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.6,0.005,4,weak,0.804
+mswing_onp,One Nation,ind_agriculture,0,1.182,0.33,0.661,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.005,5,not in the final model,0.804
+mswing_onp,One Nation,edu_bachelor_plus,0,0,0.315,-0.899,12.129,FALSE,"Highest non-school qualification is bachelor degree or higher (postgrad, graduate diploma/certificate, bachelor); persons 15+",0.6,0.005,6,not in the final model,0.804
+mswing_onp,One Nation,mortgage_high,0,0,0.29,-0.847,14.185,FALSE,"Mortgage repayments of $2,400 or more per month; dwellings owned with a mortgage (repayment stated)",0.6,0.005,7,not in the final model,0.804
+mswing_onp,One Nation,rent_high,0,-0.245,0.215,-0.82,16.498,FALSE,Rent of $450 or more per week; rented dwellings (rent stated),0.6,0.005,8,not in the final model,0.804
+mswing_onp,One Nation,ind_utilities,0,0.401,0.19,0.422,0.507,FALSE,Employed persons in industry: utilities (ANZSIC division),0.6,0.005,9,not in the final model,0.804
+mswing_onp,One Nation,vehicles_4plus,0,0,0.185,0.755,2.848,FALSE,Dwellings with four or more registered motor vehicle(s),0.6,0.005,10,not in the final model,0.804
+mswing_onp,One Nation,median_rent_wk,0,0,0.09,-0.801,61.414,FALSE,Median rent ($/week) [population-weighted mean of source-division medians/averages; approximate],0.6,0.005,11,not in the final model,0.804
+mswing_onp,One Nation,att_university,0,0,0.08,-0.824,8.049,FALSE,Currently attending university or other higher education (share of all persons),0.6,0.005,12,not in the final model,0.804
+mswing_onp,One Nation,unpaid_domestic_30h,0,0,0.075,0.765,1.649,FALSE,Did 30 or more hours of unpaid domestic work per week; persons 15+,0.6,0.005,13,not in the final model,0.804
+mswing_onp,One Nation,dwelling_townhouse,0,0,0.065,-0.72,7.347,FALSE,"Occupied private dwellings that are semi-detached, row or terrace houses, townhouses",0.6,0.005,14,not in the final model,0.804
+mswing_onp,One Nation,marital_separated,0,0,0.055,0.811,0.593,FALSE,Registered marital status: Separated (persons 15+),0.6,0.005,15,not in the final model,0.804
+mswing_onp,One Nation,ind_finance_insurance,0,0,0.045,-0.847,1.854,FALSE,Employed persons in industry: finance insurance (ANZSIC division),0.6,0.005,16,not in the final model,0.804
+mswing_onp,One Nation,ind_mining,0,0,0.035,0.437,0.348,FALSE,Employed persons in industry: mining (ANZSIC division),0.6,0.005,17,not in the final model,0.804
+mswing_onp,One Nation,travel_worked_home,0,0,0.02,-0.864,10.032,FALSE,Worked at home on census day,0.6,0.005,18,not in the final model,0.804
+mswing_onp,One Nation,ind_other_services,0,1.023,0.01,0.651,0.503,FALSE,Employed persons in industry: other services (ANZSIC division),0.6,0.005,19,not in the final model,0.804
+mswing_onp,One Nation,ind_info_media_telecom,0,0,0.005,-0.839,0.654,FALSE,Employed persons in industry: info media telecom (ANZSIC division),0.6,0.005,20,not in the final model,0.804
+mswing_grn,the Greens,fun_name_tree_or_plant,0,-0.699,0.445,-0.395,0.233,TRUE,Nonsense yardstick: fun_name_tree_or_plant,0.645,0.445,1,noise,-0.018
+mswing_grn,the Greens,fun_name_starts_vowel,0,-0.465,0.32,-0.379,0.333,TRUE,Nonsense yardstick: fun_name_starts_vowel,0.645,0.445,2,noise,-0.018
+mswing_grn,the Greens,lang_japanese,0,0,0.2,-0.413,0.158,FALSE,Speaks japanese at home (share of all persons),0.645,0.445,3,not reliable,-0.018
+mswing_grn,the Greens,fun_name_ends_ham_or_leigh,0,-0.411,0.195,-0.313,0.289,TRUE,Nonsense yardstick: fun_name_ends_ham_or_leigh,0.645,0.445,4,noise,-0.018
+mswing_grn,the Greens,age_0_4,0,0,0.185,0.423,1.292,FALSE,Persons aged 0-4,0.645,0.445,5,not reliable,-0.018
+mswing_grn,the Greens,lang_greek,0,-0.548,0.13,-0.308,1.665,FALSE,Speaks greek at home (share of all persons),0.645,0.445,6,not reliable,-0.018
+mswing_grn,the Greens,occ_managers,0,0,0.105,-0.365,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.645,0.445,7,not reliable,-0.018
+mswing_grn,the Greens,lang_russian,0,-0.043,0.06,-0.28,0.488,FALSE,Speaks russian at home (share of all persons),0.645,0.445,8,not reliable,-0.018
+mswing_grn,the Greens,born_greece,0,0,0.055,-0.285,0.781,FALSE,Born in Greece (persons by country of birth),0.645,0.445,9,not reliable,-0.018
+mswing_grn,the Greens,age_5_14,0,0.031,0.045,0.368,2.264,FALSE,Persons aged 5-14,0.645,0.445,10,not reliable,-0.018
+mswing_grn,the Greens,travel_walked,0,-0.59,0.045,-0.33,1.857,FALSE,Walked only to work,0.645,0.445,11,not reliable,-0.018
+mswing_grn,the Greens,rel_judaism,0,0,0.04,-0.12,3.099,FALSE,Religion: judaism,0.645,0.445,12,not reliable,-0.018
+mswing_grn,the Greens,born_japan,0,0,0.035,-0.404,0.129,FALSE,Born in Japan (persons by country of birth),0.645,0.445,13,not reliable,-0.018
+mswing_grn,the Greens,hh_one_parent,0,0,0.025,0.358,2.178,FALSE,Households that are a one-parent family,0.645,0.445,14,not reliable,-0.018
+mswing_grn,the Greens,born_pakistan,0,0,0.02,0.345,0.561,FALSE,Born in Pakistan (persons by country of birth),0.645,0.445,15,not reliable,-0.018
+mswing_grn,the Greens,dwelling_flat,0,0,0.02,-0.344,16.445,FALSE,Occupied private dwellings that are flats or apartments,0.645,0.445,16,not reliable,-0.018
+mswing_grn,the Greens,fam_couple_no_children,0,0,0.02,-0.318,7.273,FALSE,Families that are couples without children,0.645,0.445,17,not reliable,-0.018
+mswing_grn,the Greens,school_govt_share,0,0.438,0.015,0.271,8.553,FALSE,Share of school students attending a government school,0.645,0.445,18,not reliable,-0.018
+mswing_grn,the Greens,age_20_24,0,0,0.015,-0.223,1.684,FALSE,Persons aged 20-24,0.645,0.445,19,not reliable,-0.018
+mswing_grn,the Greens,fun_name_has_k,0,-0.334,0.015,-0.196,0.357,TRUE,Nonsense yardstick: fun_name_has_k,0.645,0.445,20,noise,-0.018

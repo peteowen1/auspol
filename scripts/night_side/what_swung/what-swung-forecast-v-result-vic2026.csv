@@ -43,10 +43,10 @@ Box Hill,North-Eastern Metropolitan,Outer Melbourne,ALP,29.9,21.04,-8.86,ALP,LNP
 Box Hill,North-Eastern Metropolitan,Outer Melbourne,LNP,35.14,43.59,8.45,ALP,LNP
 Box Hill,North-Eastern Metropolitan,Outer Melbourne,GRN,17.37,17.3,-0.07,ALP,LNP
 Box Hill,North-Eastern Metropolitan,Outer Melbourne,ONP,10.45,7.76,-2.69,ALP,LNP
-Brighton,Southern Metropolitan,Inner Melbourne,LNP,50.25,60.3,10.05,LNP,LNP
-Brighton,Southern Metropolitan,Inner Melbourne,GRN,19.24,16.17,-3.07,LNP,LNP
-Brighton,Southern Metropolitan,Inner Melbourne,ALP,14.32,11.83,-2.49,LNP,LNP
-Brighton,Southern Metropolitan,Inner Melbourne,ONP,10.31,7.82,-2.49,LNP,LNP
+Brighton,Southern Metropolitan,Inner Melbourne,LNP,50.25,57.41,7.16,LNP,LNP
+Brighton,Southern Metropolitan,Inner Melbourne,GRN,19.24,17.93,-1.31,LNP,LNP
+Brighton,Southern Metropolitan,Inner Melbourne,ALP,14.32,12.55,-1.77,LNP,LNP
+Brighton,Southern Metropolitan,Inner Melbourne,ONP,10.31,7.91,-2.4,LNP,LNP
 Broadmeadows,Northern Metropolitan,Outer Melbourne,ALP,29.9,26.87,-3.03,ALP,ALP
 Broadmeadows,Northern Metropolitan,Outer Melbourne,ONP,18.87,17.56,-1.31,ALP,ALP
 Broadmeadows,Northern Metropolitan,Outer Melbourne,LNP,19.3,19.4,0.1,ALP,ALP
@@ -91,10 +91,10 @@ Eildon,Northern Victoria,Regional city or town,LNP,37.54,34.1,-3.44,LNP,LNP
 Eildon,Northern Victoria,Regional city or town,ONP,27.8,30.64,2.84,LNP,LNP
 Eildon,Northern Victoria,Regional city or town,ALP,14.1,9.39,-4.71,LNP,LNP
 Eildon,Northern Victoria,Regional city or town,GRN,12.29,13.26,0.97,LNP,LNP
-Eltham,North-Eastern Metropolitan,Outer Melbourne,ALP,30,21.62,-8.38,ALP,LNP
-Eltham,North-Eastern Metropolitan,Outer Melbourne,LNP,33.47,38.72,5.25,ALP,LNP
-Eltham,North-Eastern Metropolitan,Outer Melbourne,GRN,16.61,17.8,1.19,ALP,LNP
-Eltham,North-Eastern Metropolitan,Outer Melbourne,ONP,13.69,15.34,1.65,ALP,LNP
+Eltham,North-Eastern Metropolitan,Outer Melbourne,ALP,30,21.59,-8.41,ALP,LNP
+Eltham,North-Eastern Metropolitan,Outer Melbourne,LNP,33.47,38.8,5.33,ALP,LNP
+Eltham,North-Eastern Metropolitan,Outer Melbourne,GRN,16.61,17.72,1.11,ALP,LNP
+Eltham,North-Eastern Metropolitan,Outer Melbourne,ONP,13.69,15.38,1.69,ALP,LNP
 Essendon,Northern Metropolitan,Inner Melbourne,ALP,23.11,18.32,-4.79,ALP,LNP
 Essendon,Northern Metropolitan,Inner Melbourne,LNP,27.23,30.41,3.18,ALP,LNP
 Essendon,Northern Metropolitan,Inner Melbourne,GRN,18.54,16.08,-2.46,ALP,LNP
@@ -123,14 +123,14 @@ Geelong,Western Victoria,Regional city or town,ALP,28.83,20.4,-8.43,ALP,LNP
 Geelong,Western Victoria,Regional city or town,LNP,27.14,33.56,6.42,ALP,LNP
 Geelong,Western Victoria,Regional city or town,ONP,17.83,18.46,0.63,ALP,LNP
 Geelong,Western Victoria,Regional city or town,GRN,18.29,20.78,2.49,ALP,LNP
-Gippsland East,Eastern Victoria,Rural,LNP,39.35,38.38,-0.97,LNP,LNP
-Gippsland East,Eastern Victoria,Rural,ONP,38.94,37.55,-1.39,LNP,LNP
-Gippsland East,Eastern Victoria,Rural,ALP,6.22,7.6,1.38,LNP,LNP
-Gippsland East,Eastern Victoria,Rural,GRN,9.1,9.34,0.24,LNP,LNP
-Gippsland South,Eastern Victoria,Rural,LNP,39.43,39.85,0.42,LNP,LNP
-Gippsland South,Eastern Victoria,Rural,ONP,35.01,34.74,-0.27,LNP,LNP
-Gippsland South,Eastern Victoria,Rural,ALP,9.64,10.39,0.75,LNP,LNP
-Gippsland South,Eastern Victoria,Rural,GRN,9.67,10.17,0.5,LNP,LNP
+Gippsland East,Eastern Victoria,Rural,LNP,39.35,39.15,-0.2,LNP,LNP
+Gippsland East,Eastern Victoria,Rural,ONP,38.94,36.99,-1.95,LNP,LNP
+Gippsland East,Eastern Victoria,Rural,ALP,6.22,7.72,1.5,LNP,LNP
+Gippsland East,Eastern Victoria,Rural,GRN,9.1,9.28,0.18,LNP,LNP
+Gippsland South,Eastern Victoria,Rural,LNP,39.43,40.46,1.03,LNP,LNP
+Gippsland South,Eastern Victoria,Rural,ONP,35.01,33.97,-1.04,LNP,LNP
+Gippsland South,Eastern Victoria,Rural,ALP,9.64,10.48,0.84,LNP,LNP
+Gippsland South,Eastern Victoria,Rural,GRN,9.67,10.26,0.59,LNP,LNP
 Glen Waverley,North-Eastern Metropolitan,Outer Melbourne,LNP,42.34,49.16,6.82,LNP,LNP
 Glen Waverley,North-Eastern Metropolitan,Outer Melbourne,ALP,27.39,22.9,-4.49,LNP,LNP
 Glen Waverley,North-Eastern Metropolitan,Outer Melbourne,GRN,12.52,12.58,0.06,LNP,LNP
@@ -171,14 +171,14 @@ Laverton,Western Metropolitan,Outer Melbourne,ALP,30.51,27.74,-2.77,ALP,ALP
 Laverton,Western Metropolitan,Outer Melbourne,ONP,18.94,14.46,-4.48,ALP,ALP
 Laverton,Western Metropolitan,Outer Melbourne,LNP,19.02,26.46,7.44,ALP,ALP
 Laverton,Western Metropolitan,Outer Melbourne,GRN,15.28,18.42,3.14,ALP,ALP
-Lowan,Western Victoria,Rural,LNP,38.3,42.11,3.81,LNP,LNP
-Lowan,Western Victoria,Rural,ONP,36.43,35.61,-0.82,LNP,LNP
-Lowan,Western Victoria,Rural,ALP,5.68,7.59,1.91,LNP,LNP
-Lowan,Western Victoria,Rural,GRN,7,7.89,0.89,LNP,LNP
-Macedon,Northern Victoria,Regional city or town,LNP,27.66,33.37,5.71,LNP,LNP
-Macedon,Northern Victoria,Regional city or town,ALP,23.58,15.61,-7.97,LNP,LNP
-Macedon,Northern Victoria,Regional city or town,ONP,18.51,22.23,3.72,LNP,LNP
-Macedon,Northern Victoria,Regional city or town,GRN,13.08,14.48,1.4,LNP,LNP
+Lowan,Western Victoria,Rural,LNP,38.3,43.18,4.88,LNP,LNP
+Lowan,Western Victoria,Rural,ONP,36.43,33.9,-2.53,LNP,LNP
+Lowan,Western Victoria,Rural,ALP,5.68,8.01,2.33,LNP,LNP
+Lowan,Western Victoria,Rural,GRN,7,7.88,0.88,LNP,LNP
+Macedon,Northern Victoria,Regional city or town,LNP,27.66,33.56,5.9,LNP,LNP
+Macedon,Northern Victoria,Regional city or town,ALP,23.58,15.98,-7.6,LNP,LNP
+Macedon,Northern Victoria,Regional city or town,ONP,18.51,21.19,2.68,LNP,LNP
+Macedon,Northern Victoria,Regional city or town,GRN,13.08,14.77,1.69,LNP,LNP
 Malvern,Southern Metropolitan,Inner Melbourne,LNP,49.47,59.42,9.95,LNP,LNP
 Malvern,Southern Metropolitan,Inner Melbourne,GRN,18.92,14.97,-3.95,LNP,LNP
 Malvern,Southern Metropolitan,Inner Melbourne,ALP,14.73,9.39,-5.34,LNP,LNP
@@ -271,10 +271,10 @@ Polwarth,Western Victoria,Rural,LNP,39.27,43.51,4.24,LNP,LNP
 Polwarth,Western Victoria,Rural,ONP,21.36,20.12,-1.24,LNP,LNP
 Polwarth,Western Victoria,Rural,ALP,14.83,13.21,-1.62,LNP,LNP
 Polwarth,Western Victoria,Rural,GRN,16.43,18.43,2.0,LNP,LNP
-Prahran,Southern Metropolitan,Inner Melbourne,GRN,34.18,30.89,-3.29,GRN,LNP
-Prahran,Southern Metropolitan,Inner Melbourne,LNP,30.17,40.42,10.25,GRN,LNP
-Prahran,Southern Metropolitan,Inner Melbourne,ALP,17.89,12.47,-5.42,GRN,LNP
-Prahran,Southern Metropolitan,Inner Melbourne,ONP,8.96,6.37,-2.59,GRN,LNP
+Prahran,Southern Metropolitan,Inner Melbourne,GRN,34.18,30.89,-3.29,GRN,GRN
+Prahran,Southern Metropolitan,Inner Melbourne,LNP,30.17,40.42,10.25,GRN,GRN
+Prahran,Southern Metropolitan,Inner Melbourne,ALP,17.89,12.47,-5.42,GRN,GRN
+Prahran,Southern Metropolitan,Inner Melbourne,ONP,8.96,6.37,-2.59,GRN,GRN
 Preston,Northern Metropolitan,Outer Melbourne,ALP,27.72,23.68,-4.04,ALP,GRN
 Preston,Northern Metropolitan,Outer Melbourne,GRN,20.41,20.06,-0.35,ALP,GRN
 Preston,Northern Metropolitan,Outer Melbourne,ONP,14.26,12.84,-1.42,ALP,GRN
@@ -316,7 +316,7 @@ St Albans,Western Metropolitan,Outer Melbourne,LNP,22.99,25.57,2.58,ALP,ALP
 St Albans,Western Metropolitan,Outer Melbourne,ONP,20.87,16.86,-4.01,ALP,ALP
 St Albans,Western Metropolitan,Outer Melbourne,GRN,12.14,11.11,-1.03,ALP,ALP
 Sunbury,Western Metropolitan,Outer Melbourne,ONP,26.51,30.28,3.77,ONP,LNP
-Sunbury,Western Metropolitan,Outer Melbourne,LNP,25.38,29.48,4.1,ONP,LNP
+Sunbury,Western Metropolitan,Outer Melbourne,LNP,25.38,29.47,4.09,ONP,LNP
 Sunbury,Western Metropolitan,Outer Melbourne,ALP,24.43,17.49,-6.94,ONP,LNP
 Sunbury,Western Metropolitan,Outer Melbourne,GRN,9.88,9.68,-0.2,ONP,LNP
 Sydenham,Western Metropolitan,Outer Melbourne,ONP,23.84,27.39,3.55,ONP,LNP

@@ -1,72 +1,72 @@
 cut,group,n_seats,matched_votes_2026,mswing_alp,mswing_lnp,mswing_grn,mswing_onp,mswing_ind,mswing_oth_right,mswing_oth,seats_changed_hands,band_range
-Statewide,Victoria,88,2885738,-19.08,0.91,3.25,19.94,-1.92,-4.39,1.3,51,
-Upper-house region,Southern Metropolitan,11,356640,-17,9.01,-0.64,8.67,-1.34,-1.93,3.23,5,
-Upper-house region,Eastern Victoria,11,379333,-17.65,-7.05,4.08,28.75,-4.71,-3.92,0.51,4,
-Upper-house region,North-Eastern Metropolitan,11,380745,-20.95,5.21,2.82,14.47,1.9,-4.69,1.25,8,
-Upper-house region,Western Victoria,11,385678,-20.2,-0.61,4.43,25.68,-4.83,-4.03,-0.45,8,
-Upper-house region,Northern Victoria,11,345762,-16.65,-7.39,2.09,29.18,-3.01,-5.41,1.18,5,
+Statewide,Victoria,88,2915474,-19.03,0.82,3.26,19.96,-1.93,-4.39,1.31,50,
+Upper-house region,Southern Metropolitan,11,360741,-16.89,8.81,-0.44,8.67,-1.46,-1.91,3.22,4,
+Upper-house region,Eastern Victoria,11,390780,-17.45,-7.24,4.03,28.83,-4.65,-4.01,0.5,4,
+Upper-house region,North-Eastern Metropolitan,11,381335,-20.95,5.21,2.81,14.47,1.89,-4.69,1.25,8,
+Upper-house region,Western Victoria,11,392262,-20.02,-0.78,4.39,25.68,-4.8,-4.02,-0.45,8,
+Upper-house region,Northern Victoria,11,352777,-16.8,-7.15,2.12,28.87,-2.97,-5.35,1.29,5,
 Upper-house region,South-Eastern Metropolitan,11,376084,-21.11,4.75,4.84,19.36,-3.22,-6.04,1.42,8,
 Upper-house region,Northern Metropolitan,11,319470,-18.73,2.14,4.25,12.47,0.91,-2.58,1.54,6,
-Upper-house region,Western Metropolitan,11,342026,-20.08,1.2,4.03,19.78,-0.5,-6.4,1.97,7,
-Seat type,Inner Melbourne,14,444030,-15.77,5.61,0.63,8.23,-0.12,-2.09,3.52,6,
-Seat type,Outer Melbourne,41,1330935,-20.91,4.2,3.85,17.26,-0.59,-5.13,1.32,28,
-Seat type,Regional city or town,21,708429,-21.17,-1.18,4.25,24.62,-2.51,-4.57,0.56,16,
-Seat type,Rural,12,402344,-13.04,-11.5,2.4,33.46,-7.25,-4.16,0.08,1,
-2022 margin band (points over 50),8-12,21,669810,-21.32,3.42,3.68,18.89,-0.63,-5.68,1.65,17,
-2022 margin band (points over 50),4-8,26,858262,-19.68,1.9,3.82,19.8,-3.18,-3.4,0.74,13,
+Upper-house region,Western Metropolitan,11,342025,-20.08,1.2,4.03,19.78,-0.5,-6.4,1.97,7,
+Seat type,Inner Melbourne,14,448131,-15.69,5.48,0.77,8.23,-0.23,-2.08,3.51,5,
+Seat type,Outer Melbourne,41,1331524,-20.91,4.2,3.85,17.26,-0.59,-5.13,1.32,28,
+Seat type,Regional city or town,21,715441,-21.2,-1.13,4.25,24.5,-2.49,-4.55,0.62,16,
+Seat type,Rural,12,420378,-12.93,-11.54,2.39,33.29,-7.06,-4.23,0.07,1,
+2022 margin band (points over 50),8-12,21,677415,-21.35,3.43,3.67,18.83,-0.63,-5.65,1.7,17,
+2022 margin band (points over 50),4-8,26,862362,-19.62,1.85,3.88,19.75,-3.23,-3.39,0.75,13,
 2022 margin band (points over 50),0-4,18,604474,-14.79,0.63,3.33,19.24,-5.5,-3.49,0.59,9,
-2022 margin band (points over 50),12-16,15,487290,-21.09,1.35,1.76,17.21,1.05,-3.79,3.51,10,
-2022 margin band (points over 50),16+,8,265902,-17.62,-8.82,2.89,29.59,1.63,-7.46,-0.21,2,
-Party that held the seat,ALP,56,1805214,-21.55,2.86,3.86,19.19,-0.83,-5.13,1.6,49,
-Party that held the seat,LNP,28,961823,-15.1,-3.19,2.46,23.08,-4.3,-3.39,0.44,1,
-Party that held the seat,GRN,4,118701,-13.91,4.46,0.4,5.82,0.82,-1.31,3.73,1,
-Melbourne (1) v country (0),1,55,1774965,-19.62,4.55,3.04,15,-0.47,-4.37,1.87,34,
-Melbourne (1) v country (0),0,33,1110773,-18.22,-4.92,3.58,27.82,-4.22,-4.42,0.39,17,
-Share with a bachelor degree or higher,highest quarter,22,725145,-17.42,5.99,1.04,9.11,0.79,-2.52,3.01,11,38.2 to 55.6
-Share with a bachelor degree or higher,lowest quarter,22,723685,-16.13,-8.91,2.91,31.91,-5.15,-5.49,0.85,9,11.6 to 19.9
-Share with a bachelor degree or higher,third quarter,22,747388,-20.36,4.84,4.4,16.58,-2.48,-4.13,1.16,16,25.1 to 36.8
-Share with a bachelor degree or higher,second quarter,22,689520,-22.56,1.6,4.68,22.4,-0.76,-5.48,0.12,15,20.1 to 24.1
-Median weekly household income,highest quarter,22,719059,-18.11,5.99,2.33,12.29,-0.79,-3.19,1.47,12,2039.4 to 2411.1
-Median weekly household income,second quarter,22,678027,-20.94,1.84,4.47,20.92,-2.82,-4.29,0.82,17,1516.0 to 1817.4
-Median weekly household income,lowest quarter,22,739679,-16.6,-8.15,3.21,29.94,-4.03,-5.16,0.8,7,1155.0 to 1505.7
-Median weekly household income,third quarter,22,748973,-20.8,4.13,3.07,16.51,-0.09,-4.88,2.07,15,1835.3 to 2023.2
+2022 margin band (points over 50),12-16,15,494229,-20.97,1.19,1.77,17.4,0.98,-3.82,3.46,9,
+2022 margin band (points over 50),16+,8,276994,-17.28,-9.02,2.86,29.55,1.49,-7.39,-0.21,2,
+Party that held the seat,ALP,56,1812815,-21.56,2.86,3.86,19.17,-0.83,-5.12,1.62,49,
+Party that held the seat,LNP,28,983958,-14.98,-3.38,2.51,23.14,-4.3,-3.42,0.43,1,
+Party that held the seat,GRN,4,118701,-13.91,4.46,0.4,5.82,0.82,-1.31,3.73,0,
+Melbourne (1) v country (0),1,55,1779655,-19.59,4.52,3.07,14.99,-0.5,-4.36,1.87,33,
+Melbourne (1) v country (0),0,33,1135819,-18.14,-4.98,3.56,27.76,-4.18,-4.43,0.42,17,
+Share with a bachelor degree or higher,highest quarter,22,729246,-17.36,5.91,1.13,9.1,0.72,-2.51,3.01,10,38.2 to 55.6
+Share with a bachelor degree or higher,lowest quarter,22,741718,-15.99,-8.99,2.89,31.86,-5.09,-5.5,0.82,9,11.6 to 19.9
+Share with a bachelor degree or higher,third quarter,22,754993,-20.39,4.83,4.39,16.55,-2.47,-4.12,1.21,16,25.1 to 36.8
+Share with a bachelor degree or higher,second quarter,22,689517,-22.56,1.6,4.68,22.4,-0.76,-5.48,0.12,15,20.1 to 24.1
+Median weekly household income,highest quarter,22,723750,-18.05,5.91,2.41,12.27,-0.85,-3.17,1.48,11,2039.4 to 2411.1
+Median weekly household income,second quarter,22,678026,-20.94,1.84,4.47,20.92,-2.82,-4.29,0.82,17,1516.0 to 1817.4
+Median weekly household income,lowest quarter,22,757710,-16.46,-8.25,3.18,29.93,-4,-5.17,0.77,7,1155.0 to 1505.7
+Median weekly household income,third quarter,22,755988,-20.83,4.13,3.07,16.48,-0.1,-4.86,2.11,15,1835.3 to 2023.2
 Share born overseas,highest quarter,22,684279,-19.58,4.74,3.61,16.21,-0.99,-5.41,1.41,14,42.3 to 58.2
-Share born overseas,second quarter,22,741062,-19.34,1.35,3.69,20.45,-2.41,-4.66,0.93,15,17.2 to 30.3
-Share born overseas,third quarter,22,722090,-19.29,4.84,2.45,13.52,-0.38,-3.46,2.33,12,30.5 to 41.3
-Share born overseas,lowest quarter,22,738307,-18.17,-6.94,3.26,29.15,-3.79,-4.08,0.57,10,8.7 to 16.6
+Share born overseas,second quarter,22,745752,-19.28,1.3,3.76,20.38,-2.46,-4.64,0.94,15,17.2 to 30.3
+Share born overseas,third quarter,22,722090,-19.29,4.84,2.45,13.52,-0.38,-3.46,2.33,11,30.5 to 41.3
+Share born overseas,lowest quarter,22,763353,-18.04,-6.97,3.23,29.01,-3.74,-4.11,0.61,10,8.7 to 16.6
 Share aged 65 and over,lowest quarter,22,685165,-19.78,2.21,4.4,17.5,-0.34,-5.52,1.53,14,6.5 to 13.4
-Share aged 65 and over,third quarter,22,727570,-19.01,4.33,2.87,16.59,-2.84,-3.39,1.44,13,16.9 to 20.3
-Share aged 65 and over,second quarter,22,725715,-20.13,2.44,2.81,18.97,-1.4,-4.64,1.96,16,13.6 to 16.8
-Share aged 65 and over,highest quarter,22,747288,-17.5,-5.11,2.99,26.37,-2.98,-4.09,0.31,8,20.3 to 32.2
-Share of homes rented,highest quarter,22,699105,-18.68,3.08,2.36,13.22,0.2,-3.5,3.31,13,31.6 to 66.9
-Share of homes rented,third quarter,22,708416,-18.57,3.67,3.22,17.81,-3.59,-4.01,1.47,15,25.4 to 31.6
+Share aged 65 and over,third quarter,22,732258,-18.94,4.26,2.95,16.55,-2.89,-3.37,1.45,13,16.9 to 20.3
+Share aged 65 and over,second quarter,22,725714,-20.13,2.44,2.81,18.97,-1.4,-4.64,1.96,15,13.6 to 16.8
+Share aged 65 and over,highest quarter,22,772337,-17.4,-5.19,2.98,26.32,-2.95,-4.11,0.36,8,20.3 to 32.2
+Share of homes rented,highest quarter,22,699102,-18.68,3.08,2.36,13.22,0.2,-3.5,3.31,12,31.6 to 66.9
+Share of homes rented,third quarter,22,712517,-18.5,3.6,3.29,17.76,-3.64,-3.98,1.48,15,25.4 to 31.6
 Share of homes rented,second quarter,22,764692,-19.85,0.17,4.1,23.05,-1.68,-5.81,0.02,13,21.6 to 25.2
-Share of homes rented,lowest quarter,22,713525,-19.17,-3.18,3.24,25.3,-2.59,-4.13,0.54,10,13.3 to 21.3
-Share of homes with a mortgage,lowest quarter,22,686656,-15.25,-0.16,1.03,15.57,-0.07,-3.7,2.58,7,15.9 to 30.8
-Share of homes with a mortgage,second quarter,22,730346,-18.47,0.72,3.63,20.35,-3.26,-3.85,0.88,15,30.8 to 34.8
-Share of homes with a mortgage,highest quarter,22,684965,-21.93,0.94,4.49,23.99,-2.49,-5.75,0.77,17,43.0 to 55.8
+Share of homes rented,lowest quarter,22,739163,-19.01,-3.33,3.21,25.28,-2.57,-4.16,0.58,10,13.3 to 21.3
+Share of homes with a mortgage,lowest quarter,22,701849,-15.11,-0.42,1.14,15.74,-0.17,-3.71,2.53,6,15.9 to 30.8
+Share of homes with a mortgage,second quarter,22,737285,-18.41,0.62,3.61,20.45,-3.27,-3.87,0.87,15,30.8 to 34.8
+Share of homes with a mortgage,highest quarter,22,692569,-21.96,0.98,4.47,23.88,-2.47,-5.72,0.83,17,43.0 to 55.8
 Share of homes with a mortgage,third quarter,22,783771,-20.53,1.98,3.77,19.83,-1.79,-4.3,1.04,12,35.1 to 42.6
-Share of workers who are technicians or tradespeople,lowest quarter,22,726907,-17.68,6.11,0.86,8.92,1.34,-2.62,3.07,11,5.7 to 10.0
-Share of workers who are technicians or tradespeople,highest quarter,22,731693,-21.33,-2.89,4.33,26.47,-1.66,-5.7,0.78,14,15.4 to 20.6
-Share of workers who are technicians or tradespeople,third quarter,22,697610,-18.48,-3.39,3.72,25.64,-2.34,-5.22,0.08,11,13.6 to 15.4
-Share of workers who are technicians or tradespeople,second quarter,22,729528,-18.8,3.63,4.11,18.9,-5.01,-4.05,1.23,15,10.9 to 13.5
-Share of workers in agriculture,lowest quarter,22,694294,-18.35,5.91,1.45,11.55,0.24,-3.18,2.39,13,0.2 to 0.3
-Share of workers in agriculture,highest quarter,22,737192,-16.97,-7.59,3.15,30.13,-5.02,-4.11,0.42,9,1.9 to 19.6
-Share of workers in agriculture,second quarter,22,710867,-20.6,3.99,3.88,16.15,-0.3,-4.88,1.76,14,0.3 to 0.6
-Share of workers in agriculture,third quarter,22,743385,-20.41,1.71,4.42,21.29,-2.4,-5.33,0.72,15,0.6 to 1.9
-Share commuting by public transport,highest quarter,22,686241,-17.83,3.48,2.35,11.67,0.45,-3.23,3.1,13,5.7 to 16.8
-Share commuting by public transport,third quarter,22,710847,-20.18,6.31,3.19,15.54,-0.84,-5.01,1,14,3.4 to 5.6
-Share commuting by public transport,second quarter,22,740378,-21.97,1.53,4.18,22.71,-2.12,-5.25,0.91,17,1.4 to 3.4
-Share commuting by public transport,lowest quarter,22,748272,-16.33,-7.21,3.22,28.94,-4.92,-4.01,0.32,7,0.2 to 1.4
-Share with no religion,highest quarter,22,735668,-19.41,-1.85,3.5,20.76,-1.52,-3.34,1.86,11,46.8 to 58.3
-Share with no religion,second quarter,22,717632,-18.69,1.21,1.83,19.64,-1.68,-4.14,1.83,14,35.8 to 41.6
-Share with no religion,third quarter,22,763910,-18.82,1.82,3.02,18.26,-1.67,-3.7,1.09,12,41.7 to 46.6
+Share of workers who are technicians or tradespeople,lowest quarter,22,731008,-17.62,6.03,0.95,8.92,1.26,-2.6,3.06,10,5.7 to 10.0
+Share of workers who are technicians or tradespeople,highest quarter,22,731692,-21.33,-2.89,4.33,26.47,-1.66,-5.7,0.78,14,15.4 to 20.6
+Share of workers who are technicians or tradespeople,third quarter,22,716069,-18.41,-3.48,3.69,25.61,-2.33,-5.23,0.14,11,13.6 to 15.4
+Share of workers who are technicians or tradespeople,second quarter,22,736705,-18.73,3.51,4.08,18.96,-4.99,-4.05,1.21,15,10.9 to 13.5
+Share of workers in agriculture,lowest quarter,22,698395,-18.29,5.82,1.54,11.53,0.16,-3.16,2.39,12,0.2 to 0.3
+Share of workers in agriculture,highest quarter,22,762241,-16.88,-7.6,3.13,29.96,-4.93,-4.14,0.46,9,1.9 to 19.6
+Share of workers in agriculture,second quarter,22,711457,-20.6,3.99,3.88,16.15,-0.3,-4.88,1.76,14,0.3 to 0.6
+Share of workers in agriculture,third quarter,22,743381,-20.41,1.71,4.42,21.29,-2.4,-5.33,0.72,15,0.6 to 1.9
+Share commuting by public transport,highest quarter,22,686241,-17.83,3.48,2.35,11.67,0.45,-3.23,3.1,12,5.7 to 16.8
+Share commuting by public transport,third quarter,22,714948,-20.11,6.23,3.26,15.5,-0.91,-4.99,1.01,14,3.4 to 5.6
+Share commuting by public transport,second quarter,22,747982,-21.99,1.56,4.17,22.62,-2.1,-5.22,0.97,17,1.4 to 3.4
+Share commuting by public transport,lowest quarter,22,766303,-16.19,-7.34,3.19,28.96,-4.87,-4.05,0.31,7,0.2 to 1.4
+Share with no religion,highest quarter,22,754127,-19.32,-1.97,3.48,20.86,-1.53,-3.39,1.87,10,46.8 to 58.3
+Share with no religion,second quarter,22,724218,-18.61,1.1,1.83,19.7,-1.7,-4.13,1.81,14,35.8 to 41.6
+Share with no religion,third quarter,22,768601,-18.76,1.77,3.09,18.21,-1.72,-3.68,1.1,12,41.7 to 46.6
 Share with no religion,lowest quarter,22,668528,-19.45,2.57,4.76,21.26,-2.89,-6.61,0.36,14,13.9 to 35.6
 Share speaking a language other than English at home,third quarter,22,753763,-19.81,4.87,2.7,13.91,-0.21,-3.73,2.26,15,26.3 to 43.3
 Share speaking a language other than English at home,highest quarter,22,673340,-19.99,4.17,3.71,17.78,-1.04,-5.92,1.29,14,43.7 to 67.1
-Share speaking a language other than English at home,second quarter,22,707817,-18.52,1.75,3.47,19.84,-3.65,-4.11,1.22,14,10.2 to 26.1
-Share speaking a language other than English at home,lowest quarter,22,750818,-18.07,-6.8,3.18,28,-2.79,-3.95,0.42,8,4.0 to 9.4
-Share of homes that are separate houses,lowest quarter,22,715042,-17.58,6.42,1.27,8.92,0,-2.2,3.18,13,3.6 to 67.0
-Share of homes that are separate houses,third quarter,22,762392,-19.05,-2.53,4.2,25.86,-3.92,-5.25,0.7,12,84.8 to 90.0
+Share speaking a language other than English at home,second quarter,22,712507,-18.46,1.7,3.54,19.77,-3.7,-4.08,1.23,13,10.2 to 26.1
+Share speaking a language other than English at home,lowest quarter,22,775864,-17.95,-6.83,3.16,27.91,-2.77,-3.98,0.47,8,4.0 to 9.4
+Share of homes that are separate houses,lowest quarter,22,719143,-17.52,6.34,1.35,8.92,-0.07,-2.19,3.18,12,3.6 to 67.0
+Share of homes that are separate houses,third quarter,22,762978,-19.05,-2.53,4.2,25.85,-3.92,-5.25,0.7,12,84.8 to 90.0
 Share of homes that are separate houses,second quarter,22,717496,-20.06,4.16,3.76,18,-1.27,-5.86,1.27,14,67.9 to 84.8
-Share of homes that are separate houses,highest quarter,22,690808,-19.67,-4.39,3.73,26.82,-2.36,-4.18,0.05,12,90.5 to 94.7
+Share of homes that are separate houses,highest quarter,22,715857,-19.48,-4.51,3.69,26.76,-2.36,-4.2,0.1,12,90.5 to 94.7
