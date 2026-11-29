@@ -45,6 +45,10 @@ K.page("F-preference-flows", "Four in five preferences went against One Nation",
        "Provisional: VEC two-candidate counts as at this morning. Our pre-election forecast assumed about 50%.")
 print("F:", len(rows), "seats, mean", round(mean, 1), "min", round(rows[0][0], 1), rows[0][1], "max", round(rows[-1][0], 1), rows[-1][1])
 
+def pc(p_):   # a chance is never printed as 100% or 0% (Pete, election night)
+    return "over 99%" if p_ > 0.99 else "under 1%" if p_ < 0.01 else "%.0f%%" % (100 * p_)
+
+
 # G. safest seats that changed hands
 ch = sorted([s for s in S if s["changed_hands"] == "TRUE"], key=lambda s: -f(s["tcp_winner_pct_2022"]))[:10]
 NAME = {"ALP": "Labor", "LNP": "Coalition", "GRN": "Greens", "ONP": "One Nation", "IND": "Independent"}
@@ -61,10 +65,10 @@ for i, s in enumerate(ch):
     svg += f'<text x="{x0 - 14}" y="{y + 5}" text-anchor="end" font-size="16" font-weight="600">{s["district"]}</text>'
     svg += f'<rect x="{xs(50)}" y="{y - 11}" width="{xs(v) - xs(50)}" height="22" fill="{K.COL[NAME[s["winner_2022"]]]}" rx="3"/><text x="{xs(v) + 8}" y="{y + 5}" class="mono" font-size="15">{v:.1f}</text>'
     nw = NAME[s["model_favourite"]]
-    svg += f'<circle cx="{xs(70) + 36}" cy="{y}" r="9" fill="{K.COL[nw]}"/><text x="{xs(70) + 54}" y="{y + 5}" font-size="15">{nw} <tspan class="mono mut">{100 * f(s["model_favourite_prob"]):.0f}% chance</tspan></text>'
+    svg += f'<circle cx="{xs(70) + 36}" cy="{y}" r="9" fill="{K.COL[nw]}"/><text x="{xs(70) + 54}" y="{y + 5}" font-size="15">{nw} <tspan class="mono mut">{pc(f(s["model_favourite_prob"]))} chance</tspan></text>'
 svg += "</svg>"
 K.page("G-safest-seats-lost", "No seat was safe", "The ten safest seats that have changed hands, by how comfortably they were won in 2022. All ten were Labor’s.", svg,
-       "Provisional: “ahead now” and the chance are our model’s, on 2.57 million votes counted.")
+       "Provisional: “ahead now” and the chance are our model’s, on " + K.VOTES + " votes counted.")
 print("G:", [(s["district"], s["winner_2022"], s["tcp_winner_pct_2022"], s["model_favourite"]) for s in ch])
 
 # H. booth map: One Nation's vote, statewide with a Melbourne inset
@@ -81,6 +85,21 @@ W, H = 1088, 430
 svg = f'<svg width="{W}" height="{H}">'
 vic = (140.9, 150.0, -39.2, -33.95); mel = (144.55, 145.55, -38.2, -37.5)
 svg += f'<text x="0" y="16" font-size="17" font-weight="600">Victoria</text><text x="700" y="16" font-size="17" font-weight="600">Melbourne</text>'
+# district outlines, thinned, so the shape of the state reads (boundaries from the saved district file)
+G_ = json.load(open("external/reference/benchmarks/vic2026/2026-11-28/ges/victoria-districts.geojson", encoding="utf-8"))
+def rings():
+    for ft in G_["features"]:
+        geo = ft["geometry"]
+        for poly in (geo["coordinates"] if geo["type"] == "MultiPolygon" else [geo["coordinates"]]):
+            yield poly[0]
+def path(box, x, y, w, h, step):
+    d = []
+    for r in rings():
+        pts = r[::step] if len(r) > 4 * step else r
+        d.append("M" + "L".join("%.1f,%.1f" % proj(la, lo, box, x, y, w, h) for lo, la in pts) + "Z")
+    return "".join(d)
+svg += f'<path d="{path(vic, 0, 26, 660, 400, 14)}" fill="none" stroke="#d9cbb8" stroke-width="0.7"/>'
+svg += f'<clipPath id="mc"><rect x="700" y="26" width="388" height="330"/></clipPath><path clip-path="url(#mc)" d="{path(mel, 700, 26, 388, 330, 5)}" fill="none" stroke="#d9cbb8" stroke-width="0.8"/>'
 for b in sorted(B, key=lambda b: f(b["fp_onp_2026"])):
     la, lo, v = f(b["lat"]), f(b["lon"]), f(b["fp_onp_2026"])
     r = max(2.2, min(6.5, math.sqrt(f(b["votes_2026"])) / 9))

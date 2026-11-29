@@ -16,6 +16,7 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 - **LEARNINGS FOR THE NEXT ELECTION (NSW, Mar 2027): `docs/reviews/vic2026-learnings-2026-11-29.md`** (Pete, 29 Nov).
   Read it before any NSW model work. First open question there: where the 3.6-point statewide miss came from
   (Labor too high, Coalition too low): TRACED 29 Nov, about 70% the polls, 30% our trend lag and seat step (section A1). Re-score it when results are declared.
+- **Laptop set not to sleep on mains (Pete, 29 Nov 11:18am)** after it slept 10:13-11:05am and froze the site for 52 minutes. Undo when the count is over: `powercfg /change standby-timeout-ac 30` and `powercfg /change hibernate-timeout-ac 180` (check the old values in Settings; they were not recorded). Found with it: the stale-totals guard (`NIGHT_TCP_SEAT_MAX_AGE`, 45 min) dropped the seat totals for the one fetch after the wake and the odds wobbled for 6 minutes (Oakleigh showed Labor ahead); it should widen the flow uncertainty, not switch the totals off.
 - OPEN, Sun 29 Nov, in this order: (1) review + `check_like_ci` + PR for the night's unreviewed live fixes (`8a35595f`,
   `df096f92`; `0c431b4f` parser fixes). (2) Replay the saved fetches (`C:\night28\web\`, about 150 snapshots) through each
   fix: 8:22pm flow fix, seat-level totals, `--flow-pool`, and `--tcp-by-type` (made things worse live at 11:25pm; vic2022

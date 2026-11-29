@@ -9,6 +9,14 @@ os.makedirs(out, exist_ok=True)
 S = list(csv.DictReader(open("C:/night28/swung/what-swung-seats-vic2026.csv", encoding="utf-8")))
 C = list(csv.DictReader(open("C:/night28/swung/what-swung-cuts-vic2026.csv", encoding="utf-8")))
 f = float
+import json as _json
+_meta = _json.load(open("C:/night28/swung/what-swung-seats-vic2026.json", encoding="utf-8"))
+_st = _meta["counted_as_at"]                       # 20261129_111922
+_h = int(_st[9:11]); _m = _st[11:13]
+ASAT = "%d:%s%s %d Nov" % ((_h - 1) % 12 + 1, _m, "am" if _h < 12 else "pm", int(_st[6:8]))
+VOTES = "%.2f million" % (sum(float(s_["formal_votes_2026"]) for s_ in S) / 1e6)
+_fit = {r_["target"]: float(r_["r2_held_out"]) for r_ in csv.DictReader(open("C:/night28/swung/what-swung-lasso-fit-vic2026.csv", encoding="utf-8"))}
+ONP_R2 = "%.0f%%" % (100 * _fit["mswing_onp"])
 CSS = """html,body{margin:0}body{width:1200px;height:675px;background:#fdf0e0;color:#1c1917;font-family:"Libre Franklin",system-ui,sans-serif;position:relative;overflow:hidden}
 .top{position:absolute;inset:0 0 auto 0;height:10px;background:#1c1917}.wrap{padding:40px 56px 0 56px}
 .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#7a6f63}
@@ -18,10 +26,10 @@ h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:44px;l
 .brand{font-family:"DM Serif Display",Georgia,serif;font-size:20px;color:#1c1917}.brand b{color:#c2410c;font-weight:400}
 svg text{font-family:"Libre Franklin",system-ui,sans-serif;fill:#1c1917}svg .mono{font-family:"IBM Plex Mono",monospace}svg .mut{fill:#7a6f63}"""
 HEAD = ('<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Libre+Franklin:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"><style>'
-        + CSS + '</style></head><body><div class="top"></div><div class="wrap"><div class="eyebrow">Victoria 2026 · what swung the election · count as at 8am 29 Nov</div>')
+        + CSS + '</style></head><body><div class="top"></div><div class="wrap"><div class="eyebrow">Victoria 2026 · what swung the election · count as at ' + ASAT + '</div>')
 FOOT = '<div class="foot"><span>%s</span><span class="brand">In The Game<b>.</b> &nbsp;inthegame.blog</span></div>'
 COL = {"Labor": "#d32f2f", "Coalition": "#2146c7", "One Nation": "#f08a1c", "Greens": "#1f9d3a", "Independent": "#6b7280"}
-PROV = "Provisional: 2.57 million votes counted. Like-for-like: the same booths in 2022 and 2026."
+PROV = "Provisional: " + VOTES + " votes counted. Like-for-like: the same booths in 2022 and 2026."
 
 
 def page(name, title, sub, svg, foot):
@@ -92,11 +100,13 @@ for x, y, n in pts:
         dx, dy, a = lab[n]
         svg += f'<text x="{xs(x) + dx}" y="{ys(y) + dy}" text-anchor="{a}" font-size="14" font-weight="600">{n}</text>'
 svg += f'<text x="{(x0 + W) / 2}" y="{H - 2}" text-anchor="middle" class="mono mut" font-size="13">share of workers who are professionals (2021 Census) →</text><text x="{x0}" y="12" class="mono mut" font-size="13">One Nation first-preference vote</text></svg>'
-page("C-onp-professionals", "The fewer professionals, the more One Nation", "Each dot is a seat. Census measures explain 83% of where One Nation polled well, in seats our model had not seen.", svg,
-     "Provisional: 2.57 million votes counted. An association across seats, not about individual voters.")
+page("C-onp-professionals", "The fewer professionals, the more One Nation", "Each dot is a seat. Census measures explain " + ONP_R2 + " of where One Nation polled well, in seats our model had not seen.", svg,
+     "Provisional: " + VOTES + " votes counted. An association across seats, not about individual voters.")
 
 # D. polls v result
-rows = [("Coalition", 32.5, 31.2, 35.1), ("Labor", 21.2, 22.3, 18.1), ("One Nation", 21.2, 20.3, 20.1), ("Greens", 14.5, 14.8, 14.9)]
+_lt = {r_["stage"]: r_ for r_ in csv.DictReader(open("C:/night28/swung/what-swung-level-trace-vic2026.csv", encoding="utf-8"))}
+_pl, _us, _re = _lt["Final polls, mean of last 8"], _lt["Our seat forecasts added up"], _lt["RESULT A: 2022 + like-for-like swing"]
+rows = [(nm, round(f(_pl[k]), 1), round(f(_us[k]), 1), round(f(_re[k]), 1)) for nm, k in (("Coalition", "LNP"), ("Labor", "ALP"), ("One Nation", "ONP"), ("Greens", "GRN"))]
 W, H, x0 = 1088, 420, 170
 xs = lambda v_: x0 + (v_ - 10) / (40 - 10) * (W - x0 - 250)
 svg = f'<svg width="{W}" height="{H}">'
@@ -115,11 +125,14 @@ svg += f'<circle cx="12" cy="{ly - 5}" r="8" fill="#fdf0e0" stroke="#1c1917" str
 svg += f'<rect x="298" y="{ly - 12}" width="13" height="13" fill="#7a6f63" transform="rotate(45 304.5 {ly - 5.5})"/><text x="322" y="{ly}" font-size="15">our forecast</text>'
 svg += f'<circle cx="444" cy="{ly - 5}" r="9" fill="#1c1917"/><text x="460" y="{ly}" font-size="15">the count so far (in party colour)</text></svg>'
 page("D-polls-v-result", "Every final poll had Labor too high", "Statewide first-preference vote. All eight final polls overstated Labor and understated the Coalition. Our forecast then added a little more of the same.", svg,
-     "Provisional: the result is the 2022 vote plus the like-for-like swing on 2.57 million votes counted.")
+     "Provisional: the result is the 2022 vote plus the like-for-like swing on " + VOTES + " votes counted.")
 
 # E. seats then and now
-then = [("Labor", 56), ("Coalition", 28), ("Greens", 4)]
-now = [("Coalition", 69), ("Greens", 9), ("Labor", 7), ("One Nation", 2), ("Independent", 1)]
+import collections as _c
+_NM = {"ALP": "Labor", "LNP": "Coalition", "GRN": "Greens", "ONP": "One Nation", "IND": "Independent"}
+then = [(_NM[k], v) for k, v in _c.Counter(s_["winner_2022"] for s_ in S).most_common()]
+now = [(_NM[k], v) for k, v in _c.Counter(s_["model_favourite"] for s_ in S).most_common()]
+_lab_then = dict(then)["Labor"]; _lab_now = dict(now).get("Labor", 0); _grn_now = dict(now).get("Greens", 0)
 W = 1088
 svg = f'<svg width="{W}" height="410">'
 svg += f'<text x="{W / 2 + 8}" y="16" class="mono mut" font-size="13">45 seats for a majority</text>'
@@ -140,6 +153,6 @@ for j, (lab_, arr) in enumerate((("Won in 2022", then), ("Ahead now", now))):
         x += w
     svg += f'<line x1="{W / 2}" x2="{W / 2}" y1="{y - 8}" y2="{y + 92}" stroke="#1c1917" stroke-width="2" stroke-dasharray="4 4"/>'
 svg += "</svg>"
-page("E-seats-then-now", "From 56 seats to 7", "Lower-house seats. Labor governed with 56. It is now ahead in 7, two fewer than the Greens.", svg,
-     "Provisional: “ahead now” is our model’s favourite in each seat on 2.57 million votes; several are close.")
+page("E-seats-then-now", "From %d seats to %d" % (_lab_then, _lab_now), "Lower-house seats. Labor governed with %d. It is now ahead in %d; the Greens are ahead in %d." % (_lab_then, _lab_now, _grn_now), svg,
+     "Provisional: “ahead now” is our model’s favourite in each seat on " + VOTES + " votes; several are close.")
 print("written 5 charts to", out)
