@@ -17,6 +17,19 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   Read it before any NSW model work. First open question there: where the 3.6-point statewide miss came from
   (Labor too high, Coalition too low): TRACED 29 Nov, about 70% the polls, 30% our trend lag and seat step (section A1). Re-score it when results are declared.
 - **Laptop set not to sleep on mains (Pete, 29 Nov 11:18am)** after it slept 10:13-11:05am and froze the site for 52 minutes. Undo when the count is over: `powercfg /change standby-timeout-ac 30` and `powercfg /change hibernate-timeout-ac 180` (check the old values in Settings; they were not recorded). Found with it: the stale-totals guard (`NIGHT_TCP_SEAT_MAX_AGE`, 45 min) dropped the seat totals for the one fetch after the wake and the odds wobbled for 6 minutes (Oakleigh showed Labor ahead); it should widen the flow uncertainty, not switch the totals off.
+- OPEN, queued 29 Nov 3:20pm, **run only after the count stops and the live night model is off** (it needs about
+  8 GB free; never beside the live loop): rerun the final pre-election forecast with the trees served the blended
+  statewide level, `AUSPOL_LIVE_LEVEL_PRED_TREND=0`, against the same run at `1`. Why and what is already measured:
+  `docs/reviews/vic2026-learnings-2026-11-29.md` ("The seat-step drift, traced"; a uniform shift was worth 44.8 ->
+  47.6 Coalition seats and 53 -> 58 right favourites). Recipe: code at `770ec16` (main, the final run's `git_sha`) in
+  a worktree with its own `output/` (never this checkout's); inputs as the workflow fetched them on 27 Nov (release
+  `shipped-models`, anchor clone at `9809d3bcd93e4fbfa0077d4fc865317c9be27181`, the poll table as merged that run:
+  the steps are in the run's log, `gh run view 46042377943 --log`, saved at `C:/night28/swung/final-forecast-run.log`).
+  **Done means:** (a) the `=1` run reproduces the log's `FJ7` line (LNP 31.75/31.01, ALP 21.66/22.42, ONP
+  21.19/20.35) before the arm is read; (b) the `=0` run's `SMN1` and `FJ7` lines, expected seats, and its seat
+  first-preference score against the declared result are in the learnings note beside the uniform-shift numbers;
+  (c) if it helps, screen the switch on all 22 with `quick_arm.R` before it is flipped for NSW (retrained trees may
+  be needed: memory `pre-tree-change-needs-retrained-trees`). Not started.
 - OPEN, Sun 29 Nov, in this order: (1) review + `check_like_ci` + PR for the night's unreviewed live fixes (`8a35595f`,
   `df096f92`; `0c431b4f` parser fixes). (2) Replay the saved fetches (`C:\night28\web\`, about 150 snapshots) through each
   fix: 8:22pm flow fix, seat-level totals, `--flow-pool`, and `--tcp-by-type` (made things worse live at 11:25pm; vic2022
