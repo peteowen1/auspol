@@ -18,6 +18,13 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   shrunk toward the direct cell by its votes (no cliff). Then score it on Victoria 2026's distributions when the VEC
   publishes them, and time-forward on past elections. Done when: walked, his call recorded, a switch in
   `published_flags.R`, six harnesses measured.
+  Same walk, 30 Nov 7:10am, Pete: "surely we should always have a baseline and a shift and the confidence in the shift
+  for that election grows over time". Design to bring: every pair's flow = history baseline + ONE shift per election, the
+  shift starting at 0 with a prior spread sized from how much past elections' shifts varied, and pulled toward this
+  count's measured shift as counted seats accumulate (partial pooling, no switch-on point). Applies at EVERY exclusion, not
+  only the final two (the 30 Nov night-model change did it by hand). Points v logit: tested on this count with
+  `PF_COMPARE=1 python -I scripts/night_side/what_swung/pair_flows.py` -- a tie (leave-one-seat-out gaps 2.52 v 2.62,
+  0.85 v 0.87, 3.42 v 3.41, 4.11 v 4.11 points); logit recommended because it cannot leave 0-100 and needs no cap.
 
 - **ELECTION NIGHT STATE, 28 Nov 11:35pm (detail: DECISIONS, top entry).** Live run: `scripts/night_side/launchers/live_take5.sh`
   (`--proj-sd=max --flow-pool=on`, `NIGHT_TCP_SEAT_TOTALS` set), work folder `C:\night28\`, stays running through Sun 29 Nov
