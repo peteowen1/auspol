@@ -16,6 +16,15 @@ fc <- grep("^fun_", names(D), value = TRUE); X0 <- as.matrix(D[, c(ccols, fc), w
 keep <- apply(X0, 2, function(v) all(is.finite(v)) && sd(v) > 0); X0 <- X0[, keep]; sdx <- apply(X0, 2, sd); X <- scale(X0)
 cat(sprintf("WL1 seats %d; predictors %d (Census %d, nonsense name columns %d)\n", nrow(X), ncol(X), sum(!grepl("^fun_", colnames(X))), sum(grepl("^fun_", colnames(X)))))
 targets <- c(mswing_alp = "Labor", mswing_lnp = "the Coalition", mswing_onp = "One Nation", mswing_grn = "the Greens")
+# "primary" as the first argument fits the same lasso on each party's first-preference VOTE instead of its swing
+# (Pete, 29 Nov 2026): the result so far, i.e. the 2022 vote plus the like-for-like swing, so a part-counted seat is not
+# read at face value. Written to its own two files; the swing files and their rows are unchanged.
+MODE <- if (length(commandArgs(TRUE)) && commandArgs(TRUE)[1] == "primary") "primary" else "swing"
+if (MODE == "primary") { for (c0 in c("alp", "lnp", "onp", "grn")) D[[paste0("prim_", c0)]] <- pmax(0, D[[paste0("fp_", c0, "_2022")]] + D[[paste0("mswing_", c0)]])
+  targets <- setNames(unname(targets), sub("mswing_", "prim_", names(targets))) }
+VERB <- if (MODE == "primary") "polled" else "swung"; UP <- if (MODE == "primary") "higher for" else "more towards"; DOWN <- if (MODE == "primary") "lower for" else "more away from"
+SFX <- if (MODE == "primary") "-primary" else ""; cat("WL0 mode:", MODE, "
+")
 lab <- setNames(dic$meaning, dic$column); unit <- setNames(dic$unit, dic$column)
 res <- list(); fit_rows <- list()
 for (tg in names(targets)) {
@@ -38,8 +47,8 @@ for (tg in names(targets)) {
   tab[, noise_ceiling := round(noise, 3)][, verdict := fifelse(nonsense, "noise", fifelse(coef_std != 0 & stability >= max(0.6, noise + 0.2), "solid", fifelse(coef_std != 0 & stability > noise, "weak", "unstable")))]
   tab[, per_10_units := ifelse(unit == "percent", round(coef_std / sd_of_variable * 10, 2), NA_real_)]
   tab[, sentence := ifelse(nonsense, "A nonsense column, kept to show what chance looks like.",
-        ifelse(unit == "percent" & coef_std != 0, sprintf("Seats with 10 points more of this swung %.1f points %s %s, other things equal (%s).", abs(per_10_units), ifelse(coef_std > 0, "more towards", "more away from"), party, verdict),
-        ifelse(coef_std != 0, sprintf("Seats one standard deviation higher on this swung %.1f points %s %s, other things equal (%s).", abs(coef_std), ifelse(coef_std > 0, "more towards", "more away from"), party, verdict),
+        ifelse(unit == "percent" & coef_std != 0, sprintf("Seats with 10 points more of this %s %.1f points %s %s, other things equal (%s).", VERB, abs(per_10_units), ifelse(coef_std > 0, UP, DOWN), party, verdict),
+        ifelse(coef_std != 0, sprintf("Seats one standard deviation higher on this %s %.1f points %s %s, other things equal (%s).", VERB, abs(coef_std), ifelse(coef_std > 0, UP, DOWN), party, verdict),
                sprintf("Often picked in half-sample refits (%.0f%%) but not in the final fit: do not report.", 100 * stability))))]
   # a model that cannot predict unseen seats has no findings, whatever its coefficients say (29 Nov: this rule lived in
   # a one-off step and a refresh dropped it, so Labor's rows came back marked solid)
@@ -49,7 +58,7 @@ for (tg in names(targets)) {
   fit_rows[[tg]] <- data.table(target = tg, party = targets[[tg]], n_seats = n, mean_swing = round(mean(y), 2), sd_swing = round(sd(y), 2), variables_selected = sum(b != 0),
                                nonsense_selected = sum(b[grepl("^fun_", names(b))] != 0), r2_in_sample = round(ins, 3), r2_held_out = round(mean(r2), 3), r2_held_out_min = round(min(r2), 3), r2_held_out_max = round(max(r2), 3),
                                rmse_held_out = round(mean(rmse), 2), noise_ceiling_stability = round(noise, 3), penalty = signif(cv$lambda.1se, 3),
-                               reading = if (mean(r2) >= 0.6) sprintf("Strong: demographics predict where %s gained or lost, in seats the model had not seen.", targets[[tg]]) else
+                               reading = if (MODE == "primary") sprintf("Demographics explain about %.0f%% of where %s polled well, in seats the model had not seen.", 100 * max(0, mean(r2)), targets[[tg]]) else if (mean(r2) >= 0.6) sprintf("Strong: demographics predict where %s gained or lost, in seats the model had not seen.", targets[[tg]]) else
                                  if (mean(r2) >= 0.2) sprintf("Moderate: demographics explain about %.0f%% of where %s gained or lost.", 100 * mean(r2), targets[[tg]]) else
                                  if (tg == "mswing_alp") "None: Labor lost votes almost uniformly. Demographics do not predict where it lost more." else
                                  sprintf("None: the changes for %s do not follow the Census measures.", targets[[tg]]))
@@ -57,5 +66,5 @@ for (tg in names(targets)) {
   print(tab[coef_std != 0][1:min(10, sum(tab$coef_std != 0)), .(variable, coef_std, stability, simple_correlation, verdict, per_10_units)])
 }
 V <- rbindlist(res); F <- rbindlist(fit_rows)
-fwrite(V, file.path(out, "what-swung-lasso-variables-vic2026.csv")); fwrite(F, file.path(out, "what-swung-lasso-fit-vic2026.csv"))
+fwrite(V, file.path(out, paste0("what-swung-lasso", SFX, "-variables-vic2026.csv"))); fwrite(F, file.path(out, paste0("what-swung-lasso", SFX, "-fit-vic2026.csv")))
 cat("WL3 rows", nrow(V), "| verdicts:"); print(V[, .N, by = .(target, verdict)])

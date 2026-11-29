@@ -9,6 +9,7 @@ run() { Rscript "$@" 2>&1 | grep -E "^W[SCBL][0-9]|^F[0-9]+ |Error|halted" | cut
 run $D/build_seats.R | grep -E "^WS[136]|Error|halted"
 run $D/build_cuts_booths.R | grep -E "^WC1|^WB1|Error|halted"
 run $D/fit_lasso.R | grep -E "^WL2|Error|halted"
+run $D/fit_lasso.R primary | grep -E "^WL2|Error|halted"   # each party's VOTE on the same Census measures; own two files, not uploaded
 Rscript $D/facts.R > "$OUT/facts.log" 2>&1
 Rscript $D/level_trace.R "$FZ" "$POLLS" > "$OUT/level-trace.log" 2>&1
 printf '%s\n' 'suppressMessages(library(data.table)); S <- readRDS("C:/night28/swung/seats-with-resid.rds")' 'fwrite(S[order(-onp_resid), .(district, region, seat_type, fp_onp_2026, onp_expected = onp_fit, onp_minus_expected = onp_resid, occ_professionals, edu_year12, edu_cert_iii_iv, indigenous, ind_agriculture)], "C:/night28/swung/what-swung-onp-expected-vic2026.csv")' > "$OUT/onp_exp.R"
