@@ -130,8 +130,8 @@ ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}
 
 <section id="cards">
   <div class="eyebrow">The share cards</div>
-  <h2>Eight charts, each with its tweet</h2>
-  <p class="note">The images are 2400 × 1350. Their files are on the laptop under <span class="file">C:\night28\charts\</span>. To attach one to a tweet, pick it from that folder, or right-click the image here and choose Save image as.</p>
+  <h2>The thread, in order: ten tweets, eight with a chart</h2>
+  <p class="note">Post them top to bottom as one thread. The link is on the first and last tweet only, so the thread does not read as spam. The images are 2400 × 1350. Their files are on the laptop under <span class="file">C:\night28\charts\</span>. To attach one to a tweet, pick it from that folder, or right-click the image here and choose Save image as.</p>
   <div id="list"></div>
 </section>
 
@@ -184,9 +184,11 @@ const CARDS=[
  ["G-safest-seats-lost.png","No seat was safe","The ten safest seats to change hands in Victoria were all Labor's. Kalkallo, won with 66.4% in 2022. Lara, 66.2%. Thomastown, 66.0%. Seats like these are meant to be unlosable. "+L,"Oakleigh (51%) on the chart is a coin flip; Essendon is 75% and Ivanhoe 79%."],
  ["H-onp-booth-map.png","Where One Nation’s vote was","One Nation's vote at 1,714 Victorian voting centres. Pale in inner Melbourne, darker with every kilometre out, darkest along the Murray. It topped 60% at Cohuna and got 1.8% in Carlton. "+L,"The map shows votes cast on the day only; early and postal votes have no location."]];
 const list=document.getElementById("list");
-CARDS.forEach((c,i)=>{const id="t"+(i+1);const el=document.createElement("article");el.className="card";
- el.innerHTML=`<img src="${c[0]}" alt="${c[1]}" width="2400" height="1350" loading="lazy"><div class="side"><h3>${String.fromCharCode(65+i)}. ${c[1]}</h3><div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="c${i+1}">Copy tweet</button><span class="count" data-count="${id}"></span></div>${c[3]?`<p class="note">${c[3]}</p>`:""}<div class="file">${c[0]}</div></div>`;
- list.appendChild(el);document.getElementById(id).textContent=c[2]});
+const ORDER=[4,0,6,1,7,2,5,3];const EXTRA=[["","What if we had the vote right",document.getElementById("t0").textContent,"No image. The table for it is in the what-if section above."],["","How we scored against the others",document.getElementById("t9").textContent,"No image. The scoreboard table is above."]];
+const THREAD=ORDER.map(k=>CARDS[k]).concat(EXTRA);
+THREAD.forEach((c,i)=>{const id="th"+(i+1);const keep=i===0||i===THREAD.length-1;const el=document.createElement("article");el.className="card";
+ el.innerHTML=`${c[0]?`<img src="${c[0]}" alt="${c[1]}" width="2400" height="1350" loading="lazy">`:""}<div class="side"><h3>${i+1} of ${THREAD.length}. ${c[1]}</h3><div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="cth${i+1}">Copy tweet</button><span class="count" data-count="${id}"></span></div>${c[3]?`<p class="note">${c[3]}</p>`:""}<div class="file">${c[0]}</div></div>`;
+ list.appendChild(el);document.getElementById(id).textContent=keep?c[2]:c[2].replace(" "+L,"")});
 const FACTS=["One Nation won 61.7% of the vote at Cohuna and 1.8% at Carlton Central. Same party, same day, 300 kilometres apart. "+L,
  "In Geelong, which Labor won with 63.8% of the two-party vote in 2022, our model's most likely final two is Coalition v Greens. Labor may not make the count. "+L,
  "The biggest swing at any sizeable Victorian voting centre: Beveridge, north of Melbourne. Labor 56.8% in 2022. Labor 18.8% yesterday. "+L,
