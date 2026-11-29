@@ -70,7 +70,8 @@ out = {}
 #     the pair's own pooled rate). Coalition v Greens: the Labor v Coalition history read by side (Labor's votes treated
 #     as the Greens' are there, One Nation's mirrored). Both are marked rough on the page.
 HIST = {(0, 1): {2: 0.882, 3: 0.255, 4: 0.669, 5: 0.47}, (0, 3): {1: 0.318, 2: 0.836, 4: 0.516, 5: 0.40}, (1, 3): {0: 0.618, 2: 0.569, 4: 0.523, 5: 0.40},
-        (0, 2): {1: 0.35, 3: 0.60, 4: 0.45, 5: 0.35}, (1, 2): {0: 0.20, 3: 0.80, 4: 0.40, 5: 0.45}}
+        (0, 2): {1: 0.35, 3: 0.60, 4: 0.45, 5: 0.35}, (1, 2): {0: 0.20, 3: 0.80, 4: 0.40, 5: 0.45},
+        (2, 3): {0: 0.85, 1: 0.30, 4: 0.55, 5: 0.50}}   # Greens v One Nation: no seat had it and no ballot history; starting values only (mine), so the reader can pick any two parties
 # PETE'S CALL, 29 Nov 9:25pm (his words: "one nation would be more likely to give to labor than greens, and labor would
 # give more than 8% to libs v greens"). Neither pair has ballot history in our files, so these two rows are starting
 # values set from his direction, which the counted seats then shift: Labor v Greens: One Nation 60% to Labor, well above
@@ -79,7 +80,7 @@ HIST = {(0, 1): {2: 0.882, 3: 0.255, 4: 0.669, 5: 0.47}, (0, 3): {1: 0.318, 2: 0
 # Coalition (was 12% from reading the Labor v Coalition history by side), One Nation 80%. He gave a direction, not
 # numbers: the 60 and the 20 are mine and are his to change.
 SRC = {(0, 1): "AEC counted flows, 2025 federal election", (0, 3): "exclusions at 16 to 18 earlier elections", (1, 3): "exclusions at 16 to 18 earlier elections",
-       (0, 2): "no ballot history: starting values set by Pete's direction", (1, 2): "no ballot history: starting values set by Pete's direction"}
+       (0, 2): "no ballot history: starting values set by Pete's direction", (1, 2): "no ballot history: starting values set by Pete's direction", (2, 3): "no seat had this contest: starting values only"}
 clip = lambda x: min(1.0, max(0.0, x))
 for (a, b), rows in sorted(obs.items(), key=lambda kv: -len(kv[1])):
     others = [i for i in range(6) if i not in (a, b)]; name = "%s v %s" % (PARTY[a], PARTY[b])
@@ -98,6 +99,12 @@ for (a, b), rows in sorted(obs.items(), key=lambda kv: -len(kv[1])):
     print("      all others pooled, counted %.1f%% | gap to the counted seat share: typical %.1f points (history unshifted %.1f), largest %.1f (%s)" % (100 * pooled, rmse, rmse0, max(abs(e) for e in err), rows[max(range(len(rows)), key=lambda k: abs(err[k]))]["d"]))
     out[name] = dict(a=PARTY[a], b=PARTY[b], seats=len(rows), to_a=[1.0 if i == a else 0.0 if i == b else round(rate[others.index(i)], 4) for i in range(6)], history=[None if i in (a, b) else prior[i] for i in range(6)],
                      shift_points=round(100 * shift, 1), history_source=SRC[(a, b)], pooled_others_to_a=round(pooled, 4), typical_gap_points=round(rmse, 2), districts=sorted(r["d"] for r in rows), rough=(a, b) in ((0, 2), (1, 2)))
+for (a, b), prior in HIST.items():      # a pair no seat counted: offered on its starting values alone, marked rough
+    name = "%s v %s" % (PARTY[a], PARTY[b])
+    if name not in out:
+        out[name] = dict(a=PARTY[a], b=PARTY[b], seats=0, to_a=[1.0 if i == a else 0.0 if i == b else prior[i] for i in range(6)], history=[None if i in (a, b) else prior[i] for i in range(6)],
+                         shift_points=0.0, history_source=SRC[(a, b)], pooled_others_to_a=None, typical_gap_points=None, districts=[], rough=True)
+        print("PF1 %-26s  0 seats | starting values only: %s" % (name, {PARTY[i]: prior[i] for i in prior}))
 os.makedirs("C:/night28/swung/draw", exist_ok=True)
 json.dump(dict(built_at=time.strftime("%Y-%m-%dT%H:%M:%S+1100"), tcp_totals_as_at=TOT.get("built_at"), counted_as_at=RAW[0]["snapshot"], parties=PARTY, pairs=out,
                note="to_a[i] = the estimated share of party i's first-preference votes that end with the pair's first-named party, measured across the seats where the commission counted that pair. 1 for the party itself, 0 for its opponent."),

@@ -94,6 +94,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 .caveats li{margin:3px 0}
 .loading{padding:30px;text-align:center;color:var(--muted)}
 #wholesel{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;margin:0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.pick select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}.pick button{min-height:40px}.pick button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-text)}details.how{margin-top:6px}
 </style>
 
 <div class="wrap">
@@ -149,7 +150,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 (function(){
 "use strict";
 var R=6371, D2R=Math.PI/180;
-var FLOWS={}, wholePair=lsGetSafe("dv-pair")||"Labor v Coalition", colourBy=lsGetSafe("dv-colour")||"first";
+var FLOWS={}, wholePair="Labor v Coalition", pickA=lsGetSafe("dv-a")||"Labor", pickB=lsGetSafe("dv-b")||"Coalition", showAll=false, colourBy=lsGetSafe("dv-colour")||"first";
 function lsGetSafe(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var DATA=null, B=[], PARTIES=[], LAT0=-37.8136, LON0=144.9631, COS0=Math.cos(LAT0*D2R);
 var GPO=[LAT0,LON0];
@@ -451,17 +452,36 @@ function renderResults(){
     });
     h+='<p class="small">Based on '+fmt(m.centres)+" of the area's "+fmt(r.centres)+" voting centres, "+pct(m.votes_2026/r.votes*100)+" of its votes."+(m.centres<r.centres?" The others did not exist in 2022.":"")+" Up means a gain since 2022.</p>";
   }
-  // two-candidate: one estimate for the WHOLE area for a chosen pair, then the seats' own pairs folded away
-  h+='<h2>Two-candidate estimate<span class="est">estimate</span></h2>';
-  var wn=Object.keys(r.whole||{});
-  if(wn.length&&r.whole[wholePair]){
-    var wp=r.whole[wholePair], wt=wp.a_votes+wp.b_votes, wa=wt>0?wp.a_votes/wt*100:0, wb=100-wa, wia=PARTIES.indexOf(wp.a), wib=PARTIES.indexOf(wp.b);
-    h+='<p class="small"><label for="wholesel">If the final two were </label><select id="wholesel">'+wn.map(function(n){return "<option"+(n===wholePair?" selected":"")+">"+esc(n)+"</option>";}).join("")+"</select> across the whole area</p>";
-    h+='<div class="pair"><div class="split"><i style="width:'+wa.toFixed(2)+'%;background:var(--p'+wia+')"></i><i style="width:'+wb.toFixed(2)+'%;background:var(--p'+wib+')"></i></div>'+
-      '<div class="m"><span class="num">'+esc(wp.a)+" "+pct(wa)+"</span> &middot; <span class=\"num\">"+esc(wp.b)+" "+pct(wb)+"</span><br>All "+fmt(wp.votes)+" votes in the area. "+
-      (wp.votes>0?pct(wp.own_pair_votes/wp.votes*100):"0.0%")+" of them are in seats where this pair was the real final two.</div></div>";
-    h+='<p class="small">How this is worked out: in seats where this pair was the real contest, each voting centre uses that seat\u2019s counted preference flow. Everywhere else, each party’s votes are split using preference flows counted on ballots at earlier elections, all moved by one shift ('+(wp.shift>0?"+":"")+pts(wp.shift)+" points) so that they reproduce this election’s counted results in the "+wp.seats_fitted+(wp.seats_fitted===1?" seat":" seats")+" that had this contest (typically within "+pts(wp.typical_gap)+" points there). It is an estimate of a contest that was not held in every seat."+(wp.rough?" <b>Rough:</b> only "+wp.seats_fitted+(wp.seats_fitted===1?" seat":" seats")+" had this contest, and there is little ballot history for this pair, so treat it as a guide.":"")+"</p>";
-  }else{h+='<p class="small">No two-candidate estimate is available for this area.</p>';}
+  // two-candidate: the reader picks the two parties; one estimate for the WHOLE area; "Show all pairs" lists every pairing
+  h+="<h2>Two-candidate estimate<span class=\"est\">estimate</span></h2>";
+  var PICK=["Labor","Coalition","Greens","One Nation"];
+  function findPair(x,y){var w=r.whole||{};return w[x+" v "+y]?{p:w[x+" v "+y],flip:false}:(w[y+" v "+x]?{p:w[y+" v "+x],flip:true}:null);}
+  function pairRow(x,y,big){
+    var f=findPair(x,y);if(!f)return "";
+    var wp=f.p, wt=wp.a_votes+wp.b_votes, xa=wt>0?(f.flip?wp.b_votes:wp.a_votes)/wt*100:0, xb=100-xa, ix=PARTIES.indexOf(x), iy=PARTIES.indexOf(y);
+    return "<div class=\"pair\">"+(big?"":"<div class=\"t\">"+esc(x)+" v "+esc(y)+(wp.rough?" <span class=\"est\">rough</span>":"")+"</div>")+
+      "<div class=\"split\"><i style=\"width:"+xa.toFixed(2)+"%;background:var(--p"+ix+")\"></i><i style=\"width:"+xb.toFixed(2)+"%;background:var(--p"+iy+")\"></i></div>"+
+      "<div class=\"m\"><span class=\"num\">"+esc(x)+" "+pct(xa)+"</span> &middot; <span class=\"num\">"+esc(y)+" "+pct(xb)+"</span>"+
+      (big?"<br>All "+fmt(wp.votes)+" votes in the area. "+(wp.votes>0?pct(wp.own_pair_votes/wp.votes*100):"0.0%")+" of them are in seats where this pair was the real final two.":"")+"</div></div>";
+  }
+  var opt=function(sel){return PICK.map(function(n){return "<option"+(n===sel?" selected":"")+">"+esc(n)+"</option>";}).join("");};
+  h+="<div class=\"pick\"><label for=\"selA\" class=\"small\">Between</label><select id=\"selA\">"+opt(pickA)+"</select><label for=\"selB\" class=\"small\">and</label><select id=\"selB\">"+opt(pickB)+"</select>"+
+     "<button type=\"button\" id=\"showall\" aria-pressed=\""+(showAll?"true":"false")+"\">"+(showAll?"Show one pair":"Show all pairs")+"</button></div>";
+  if(showAll){
+    for(var a1=0;a1<PICK.length;a1++)for(var b1=a1+1;b1<PICK.length;b1++)h+=pairRow(PICK[a1],PICK[b1],false);
+    h+="<p class=\"small\">Each row is the whole area ("+fmt(r.votes)+" votes) as if those two parties were the final two.</p>";
+  }else if(pickA===pickB){h+="<p class=\"small\">Pick two different parties.</p>";}
+  else{
+    var fp0=findPair(pickA,pickB);
+    if(!fp0){h+="<p class=\"small\">No estimate is available for that pair.</p>";}
+    else{
+      h+=pairRow(pickA,pickB,true);
+      var wq=fp0.p;
+      h+="<details class=\"how\"><summary>How this is worked out"+(wq.rough?" (rough for this pair)":"")+"</summary><p class=\"small\">In seats where these two were the real final two, each voting centre uses that seat’s counted preference flow. Everywhere else, each other party’s votes are split between the two using preference flows counted on ballots at earlier elections"+
+        (wq.seats_fitted>0?", all moved by one shift ("+(wq.shift>0?"+":"")+pts(wq.shift)+" points) so that they reproduce this election’s counted results in the "+wq.seats_fitted+(wq.seats_fitted===1?" seat":" seats")+" that had this contest (typically within "+pts(wq.typical_gap)+" points there).":". No seat had this contest at this election, so nothing here is checked against a count.")+
+        " It is an estimate of a contest that was not held in every seat."+(wq.rough?" <b>Rough:</b> few or no seats had this contest and there is little ballot history for it, so treat it as a guide.":"")+"</p></details>";
+    }
+  }
   var pk=Object.keys(r.pairs).sort(function(a,b){return r.pairs[b].votes-r.pairs[a].votes;});
   if(pk.length){
     h+='<details class="dlist"><summary>By each seat\u2019s own final two ('+pk.length+(pk.length===1?" pair":" pairs")+")</summary>";
@@ -670,7 +690,8 @@ document.getElementById("vmel").addEventListener("click",function(){fitMel();dra
 function setColour(m){colourBy=m;lsSet("dv-colour",m);document.getElementById("cbfirst").setAttribute("aria-pressed",m==="first");document.getElementById("cbtcp").setAttribute("aria-pressed",m==="tcp");draw();}
 document.getElementById("cbfirst").addEventListener("click",function(){setColour("first");});
 document.getElementById("cbtcp").addEventListener("click",function(){setColour("tcp");});
-document.addEventListener("change",function(e){if(e.target&&e.target.id==="wholesel"){wholePair=e.target.value;lsSet("dv-pair",wholePair);renderResults();}});
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;if(t.id==="selA"){pickA=t.value;lsSet("dv-a",pickA);renderResults();}else if(t.id==="selB"){pickB=t.value;lsSet("dv-b",pickB);renderResults();}});
+document.addEventListener("click",function(e){var t=e.target;if(t&&t.id==="showall"){showAll=!showAll;renderResults();}});
 document.getElementById("vall").addEventListener("click",function(){fitAll();draw();});
 
 function resize(){
