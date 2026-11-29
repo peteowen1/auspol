@@ -35,9 +35,12 @@ ms <- function(D, sfx) { x <- merge(D, mu[, .(district, unit)], by = c("district
   for (c0 in CL) y[, (c0) := 100 * get(c0) / tot]; setnames(y, c("tot", CL), c(paste0("mv_", sfx), paste0("m_", tolower(CL), "_", sfx))); y[] }
 M <- merge(ms(R, "2022"), ms(L, "2026"), by = "district"); stopifnot(nrow(M) == 88L)
 for (c0 in tolower(CL)) M[, (paste0("mswing_", c0)) := round(get(paste0("m_", c0, "_2026")) - get(paste0("m_", c0, "_2022")), 2)]
+# the 2022 share each like-for-like swing is measured FROM, same matched booths and vote types (ITG for Pete, 29 Nov:
+# "can we add the baseline they're swinging from"); mbase + mswing = the 2026 like-for-like share
+for (c0 in tolower(CL)) M[, (paste0("mbase_", c0)) := round(get(paste0("m_", c0, "_2022")), 2)]
 M[, `:=`(matched_votes_2026 = mv_2026, matched_votes_2022 = mv_2022)]
 M <- merge(M, mu[, .(matched_units = .N), by = district], by = "district")
-S <- merge(S, M[, c("district", "matched_units", "matched_votes_2026", "matched_votes_2022", paste0("mswing_", tolower(CL))), with = FALSE], by = "district"); stopifnot(nrow(S) == 88L)
+S <- merge(S, M[, c("district", "matched_units", "matched_votes_2026", "matched_votes_2022", paste0("mswing_", tolower(CL)), paste0("mbase_", tolower(CL))), with = FALSE], by = "district"); stopifnot(nrow(S) == 88L)
 S[, matched_share_of_2026_votes := round(100 * matched_votes_2026 / formal_votes_2026, 1)]
 # candidates per class in 2026 (a class with no candidate is "did not stand", not a 0% vote)
 nc <- L[, .(n = uniqueN(candidate)), by = .(district, kls)]; nc22 <- R[, .(n = uniqueN(candidate)), by = .(district, kls)]

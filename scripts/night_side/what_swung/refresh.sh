@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild and re-upload every what-swung data file from the newest VEC fetch (Victoria 2026). Run from the repo root:
 #   bash scripts/night_side/what_swung/refresh.sh <frozen forecast json> <final polls csv>
-# The story file (reasoning and fun facts) is hand-written and is NOT rebuilt here: reread it against the new numbers.
+# The story file's numbers are rebuilt by build_story.py at the end (its wording is fixed; later fun facts keep their own check time).
 set -u
 D=scripts/night_side/what_swung; P=$D/publish.py; OUT=C:/night28/swung
 FZ="$1"; POLLS="$2"
@@ -12,7 +12,7 @@ run $D/fit_lasso.R | grep -E "^WL2|Error|halted"
 run $D/fit_lasso.R primary | grep -E "^WL2|Error|halted"   # each party's VOTE on the same Census measures; own two files, not uploaded
 Rscript $D/facts.R > "$OUT/facts.log" 2>&1
 Rscript $D/level_trace.R "$FZ" "$POLLS" > "$OUT/level-trace.log" 2>&1
-printf '%s\n' 'suppressMessages(library(data.table)); S <- readRDS("C:/night28/swung/seats-with-resid.rds")' 'fwrite(S[order(-onp_resid), .(district, region, seat_type, fp_onp_2026, onp_expected = onp_fit, onp_minus_expected = onp_resid, occ_professionals, edu_year12, edu_cert_iii_iv, indigenous, ind_agriculture)], "C:/night28/swung/what-swung-onp-expected-vic2026.csv")' > "$OUT/onp_exp.R"
+printf '%s\n' 'suppressMessages(library(data.table)); S <- readRDS("C:/night28/swung/seats-with-resid.rds")' 'fwrite(S[order(-onp_resid), .(district, region, seat_type, fp_onp_2026, onp_result = round(onp_fit + onp_resid, 1), onp_expected = onp_fit, onp_minus_expected = onp_resid, occ_professionals, edu_year12, edu_cert_iii_iv, indigenous, ind_agriculture)], "C:/night28/swung/what-swung-onp-expected-vic2026.csv")' > "$OUT/onp_exp.R"
 Rscript "$OUT/onp_exp.R" 2>&1 | grep -i error
 python -I $D/chart_data.py "$FZ" | head -2
 python -I $D/rival_primaries.py "$FZ" | grep "^rows"
@@ -34,4 +34,9 @@ pub onp-expected onp_expected "One Nation's vote in each seat against the vote i
 pub level-trace level_trace "Statewide first-preference vote at each stage: the 2022 result, the final polls, our level, our seat forecasts added up, and the result so far. $N"
 pub primary-scores primary_scores "Six seat-level first-preference forecasts scored the same way on all 88 seats (five classes; lower is better). The Swing Is On was read from its page on 29 Nov by running its own model on its saved 28 Nov poll average. $N"
 pub rival-primaries rival_primaries "Each model's forecast first-preference vote per seat beside the result so far. $N"
+# the written story: its numbers are rebuilt from the files above, then it is uploaded (ITG, 29 Nov: it sat on 9:48am)
+python -I $D/build_story.py $D/story-vic2026.json "$FZ" C:/night28/forecast-night.json | head -1
+( cd /c/night28 && timeout 90 wrangler r2 object put "inthegame-data/auspol/what-swung/vic2026-story.json" --file C:/dev/auspol/$D/story-vic2026.json --content-type application/json --cache-control "public, max-age=300" --remote 2>&1 | grep -qE "Upload complete" && echo "story uploaded" || echo "STORY UPLOAD FAILED" )
+# the two swing videos on this count, for the top of the page (about 2 minutes; WS_NO_VIDEO=1 skips it)
+[ "${WS_NO_VIDEO:-0}" = 1 ] || bash $D/video_publish.sh "$FZ" | tail -2
 echo "REFRESH done: $STAMP | $V"

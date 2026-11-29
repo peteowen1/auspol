@@ -20,6 +20,8 @@ def auto(c):
     if m: return (f"Change in first-preference vote for {P[m[1]]}, 2026 so far minus 2022 final (raw: part-count against full count)", "points")
     m = re.match(r"mswing_(alp|lnp|grn|onp|ind|oth_right|oth)$", c)
     if m: return (f"Like-for-like change in first-preference vote for {P[m[1]]}: the same booths and vote types in both years", "points")
+    m = re.match(r"mbase_(alp|lnp|grn|onp|ind|oth_right|oth)$", c)
+    if m: return (f"The 2022 first-preference vote for {P[m[1]]} that its like-for-like change is measured from: the same booths and vote types, same weighting (mbase + mswing = the 2026 like-for-like share)", "percent")
     return None
 out_cols = []
 for c in rows[0].keys():
@@ -34,6 +36,9 @@ doc = {"election": "vic2026", "kind": kind, "built_at": time.strftime("%Y-%m-%dT
 js = os.path.splitext(src)[0] + ".json"; json.dump(doc, open(js, "w", encoding="utf-8"), separators=(",", ":"))
 for f, ct in ((js, "application/json"), (src, "text/csv")):
     key = f"inthegame-data/auspol/what-swung/{stem}{os.path.splitext(f)[1]}"
-    r = subprocess.run(["wrangler", "r2", "object", "put", key, "--file", f, "--content-type", ct, "--cache-control", "public, max-age=300", "--remote"], capture_output=True, text=True, encoding="utf-8", errors="replace", shell=True, cwd=os.path.dirname(os.path.abspath(f)))
-    print(key, os.path.getsize(f), "bytes:", "Upload complete" if "Upload complete" in ((r.stdout or "") + (r.stderr or "")) else "UPLOAD FAILED " + ((r.stdout or "") + (r.stderr or ""))[-200:])
+    for _try in range(3):   # an upload that fails is tried again (29 Nov 5:55pm: three in a row failed and the page kept the older files)
+        r = subprocess.run(["wrangler", "r2", "object", "put", key, "--file", f, "--content-type", ct, "--cache-control", "public, max-age=300", "--remote"], capture_output=True, text=True, encoding="utf-8", errors="replace", shell=True, cwd=os.path.dirname(os.path.abspath(f)))
+        if "Upload complete" in ((r.stdout or "") + (r.stderr or "")): break
+        time.sleep(4)
+    print(key, os.path.getsize(f), "bytes:", "Upload complete" if "Upload complete" in ((r.stdout or "") + (r.stderr or "")) else "UPLOAD FAILED " + ((r.stdout or "") + (r.stderr or ""))[-200:].encode("ascii", "replace").decode())
 print("unlabelled columns:", [c["name"] for c in out_cols if not c["label"]])

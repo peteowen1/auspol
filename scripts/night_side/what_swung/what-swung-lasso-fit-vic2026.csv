@@ -1,5 +1,5 @@
 target,party,n_seats,mean_swing,sd_swing,variables_selected,nonsense_selected,r2_in_sample,r2_held_out,r2_held_out_min,r2_held_out_max,rmse_held_out,noise_ceiling_stability,penalty,reading
-mswing_alp,Labor,88,-18.95,5.63,4,1,0.261,0.068,0.036,0.083,5.4,0.44,1.34,None: Labor lost votes almost uniformly. Demographics do not predict where it lost more.
-mswing_lnp,the Coalition,88,0.9,7.88,4,0,0.435,0.353,0.315,0.396,6.3,0.035,2.7,Moderate: demographics explain about 35% of where the Coalition gained or lost.
-mswing_onp,One Nation,88,19.91,9.29,4,0,0.794,0.804,0.782,0.821,4.09,0.005,2.17,"Strong: demographics predict where One Nation gained or lost, in seats the model had not seen."
-mswing_grn,the Greens,88,3.3,3.29,0,0,0,-0.018,-0.036,0.001,3.3,0.445,1.38,None: the changes for the Greens do not follow the Census measures.
+mswing_alp,Labor,88,-18.97,5.6,4,1,0.279,0.082,0.067,0.1,5.33,0.47,1.28,None: Labor lost votes almost uniformly. Demographics do not predict where it lost more.
+mswing_lnp,the Coalition,88,0.96,7.9,4,0,0.454,0.377,0.326,0.409,6.2,0.045,2.6,Moderate: demographics explain about 38% of where the Coalition gained or lost.
+mswing_onp,One Nation,88,19.95,9.3,4,0,0.805,0.808,0.785,0.822,4.05,0.005,2.08,"Strong: demographics predict where One Nation gained or lost, in seats the model had not seen."
+mswing_grn,the Greens,88,3.24,3.26,0,0,0,-0.013,-0.033,0.012,3.26,0.435,1.43,None: the changes for the Greens do not follow the Census measures.

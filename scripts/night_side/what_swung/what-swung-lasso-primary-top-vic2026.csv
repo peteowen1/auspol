@@ -1,81 +1,81 @@
 target,party,variable,coef_std,coef_std_at_min_penalty,stability,simple_correlation,sd_of_variable,nonsense,label,bar,noise_ceiling,rank,verdict,r2_held_out
-prim_alp,Labor,rel_anglican,-1.862,-2.12,0.965,-0.726,3.075,FALSE,Religion: anglican,0.705,0.505,1,solid,0.585
-prim_alp,Labor,lang_serbian,0.967,0.087,0.88,0.635,0.312,FALSE,Speaks serbian at home (share of all persons),0.705,0.505,2,solid,0.585
-prim_alp,Labor,occ_managers,-0.82,-1.33,0.88,-0.62,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.705,0.505,3,solid,0.585
-prim_alp,Labor,volunteering,-1.075,-1.091,0.66,-0.747,3.939,FALSE,Did voluntary work through an organisation in the last 12 months; persons 15+,0.705,0.505,4,weak,0.585
-prim_alp,Labor,dwelling_other,-0.427,-0.076,0.635,-0.54,0.397,FALSE,"Occupied private dwellings of other type (caravan, cabin, improvised, etc.)",0.705,0.505,5,weak,0.585
-prim_alp,Labor,lang_khmer,0.401,0.506,0.57,0.429,0.715,FALSE,Speaks khmer at home (share of all persons),0.705,0.505,6,weak,0.585
-prim_alp,Labor,ind_agriculture,-0.343,-0.891,0.555,-0.555,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.705,0.505,7,weak,0.585
-prim_alp,Labor,fun_name_scrabble_per_letter,-0.134,-0.861,0.505,-0.198,0.369,TRUE,Nonsense yardstick: fun_name_scrabble_per_letter,0.705,0.505,8,noise,0.585
-prim_alp,Labor,hh_couple_no_children,0,0,0.355,-0.703,3.707,FALSE,Households that are a couple family with no children,0.705,0.505,9,not in the final model,0.585
-prim_alp,Labor,indigenous,0,-2.44,0.32,-0.46,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.705,0.505,10,not in the final model,0.585
-prim_alp,Labor,lang_polish,0,0,0.28,0.526,0.145,FALSE,Speaks polish at home (share of all persons),0.705,0.505,11,not in the final model,0.585
-prim_alp,Labor,born_croatia,0,0.788,0.26,0.529,0.239,FALSE,Born in Croatia (persons by country of birth),0.705,0.505,12,not in the final model,0.585
-prim_alp,Labor,school_indep_share,0,-1.342,0.24,-0.243,8.654,FALSE,"Share of school students attending a non-government, non-Catholic school",0.705,0.505,13,not in the final model,0.585
-prim_alp,Labor,english_poor,0.003,0,0.235,0.684,3.372,FALSE,Speaks English not well or not at all (share of all persons; only counted among other-language speakers),0.705,0.505,14,unstable,0.585
-prim_alp,Labor,travel_walked,0,0,0.22,-0.463,1.857,FALSE,Walked only to work,0.705,0.505,15,not in the final model,0.585
-prim_alp,Labor,unemployment_rate,0,0.923,0.145,0.668,1.303,FALSE,Unemployed as a share of the labour force,0.705,0.505,16,not in the final model,0.585
-prim_alp,Labor,born_greece,0,0.032,0.14,0.372,0.781,FALSE,Born in Greece (persons by country of birth),0.705,0.505,17,not in the final model,0.585
-prim_alp,Labor,rel_buddhism,0,0,0.135,0.594,2.643,FALSE,Religion: buddhism,0.705,0.505,18,not in the final model,0.585
-prim_alp,Labor,school_govt_share,0,0,0.125,0.239,8.553,FALSE,Share of school students attending a government school,0.705,0.505,19,not in the final model,0.585
-prim_alp,Labor,ind_public_admin_safety,0,0,0.115,-0.068,1.283,FALSE,Employed persons in industry: public admin safety (ANZSIC division),0.705,0.505,20,not in the final model,0.585
-prim_lnp,the Coalition,occ_managers,3.148,2.937,0.945,0.61,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.6,0.14,1,solid,0.75
-prim_lnp,the Coalition,born_south_africa,1.489,1.783,0.925,0.511,0.402,FALSE,Born in South_Africa (persons by country of birth),0.6,0.14,2,solid,0.75
-prim_lnp,the Coalition,ind_public_admin_safety,-1.518,-1.524,0.925,-0.419,1.283,FALSE,Employed persons in industry: public admin safety (ANZSIC division),0.6,0.14,3,solid,0.75
-prim_lnp,the Coalition,ind_rental_real_estate,1.196,1.59,0.765,0.539,0.498,FALSE,Employed persons in industry: rental real estate (ANZSIC division),0.6,0.14,4,solid,0.75
-prim_lnp,the Coalition,occ_sales,0.804,0.858,0.74,0.342,0.878,FALSE,Employed persons working as sales (ANZSCO major group),0.6,0.14,5,solid,0.75
-prim_lnp,the Coalition,born_hong_kong,1.112,1.092,0.725,0.424,0.525,FALSE,Born in Hong_Kong_SAR_Ch (persons by country of birth),0.6,0.14,6,solid,0.75
-prim_lnp,the Coalition,born_lebanon,-0.331,-0.539,0.6,-0.436,0.475,FALSE,Born in Lebanon (persons by country of birth),0.6,0.14,7,solid,0.75
-prim_lnp,the Coalition,marital_married,1.275,0.693,0.58,0.389,6.516,FALSE,Registered marital status: Married (persons 15+),0.6,0.14,8,weak,0.75
-prim_lnp,the Coalition,rel_presbyterian,0.519,1.118,0.52,0.385,0.653,FALSE,Religion: presbyterian,0.6,0.14,9,weak,0.75
-prim_lnp,the Coalition,school_govt_share,-0.336,-0.475,0.475,-0.398,8.553,FALSE,Share of school students attending a government school,0.6,0.14,10,weak,0.75
-prim_lnp,the Coalition,rel_anglican,1.058,1.257,0.47,0.489,3.075,FALSE,Religion: anglican,0.6,0.14,11,weak,0.75
-prim_lnp,the Coalition,travel_bicycle,-0.815,-0.801,0.455,-0.299,0.798,FALSE,Travelled to work by bicycle only,0.6,0.14,12,weak,0.75
-prim_lnp,the Coalition,lang_serbian,-0.115,-0.51,0.405,-0.316,0.312,FALSE,Speaks serbian at home (share of all persons),0.6,0.14,13,weak,0.75
-prim_lnp,the Coalition,tenure_owned_outright,0.69,0.301,0.385,0.524,7.647,FALSE,Dwellings owned outright,0.6,0.14,14,weak,0.75
-prim_lnp,the Coalition,tenure_social_housing,-0.016,-0.04,0.365,-0.405,1.535,FALSE,Dwellings rented from a state/territory housing authority or community housing provider,0.6,0.14,15,weak,0.75
-prim_lnp,the Coalition,school_indep_share,0.144,0.091,0.35,0.479,8.654,FALSE,"Share of school students attending a non-government, non-Catholic school",0.6,0.14,16,weak,0.75
-prim_lnp,the Coalition,age_15_19,0,0,0.35,0.346,0.853,FALSE,Persons aged 15-19,0.6,0.14,17,not in the final model,0.75
-prim_lnp,the Coalition,age_75_84,0,0,0.345,0.518,1.788,FALSE,Persons aged 75-84,0.6,0.14,18,not in the final model,0.75
-prim_lnp,the Coalition,att_tafe_vocational,0,0,0.335,-0.532,1.31,FALSE,Currently attending TAFE / vocational education (share of all persons),0.6,0.14,19,not in the final model,0.75
-prim_lnp,the Coalition,rel_baptist,0,0.106,0.275,0.249,0.747,FALSE,Religion: baptist,0.6,0.14,20,not in the final model,0.75
-prim_onp,One Nation,occ_professionals,-2.927,-5.08,0.94,-0.87,8.403,FALSE,Employed persons working as professionals (ANZSCO major group),0.6,0.08,1,solid,0.84
-prim_onp,One Nation,edu_cert_iii_iv,1.908,0.727,0.91,0.878,5.259,FALSE,Highest non-school qualification is Certificate III or IV (trade); persons 15+,0.6,0.08,2,solid,0.84
-prim_onp,One Nation,ind_utilities,0.662,1.173,0.86,0.478,0.507,FALSE,Employed persons in industry: utilities (ANZSIC division),0.6,0.08,3,solid,0.84
-prim_onp,One Nation,indigenous,0.983,0.79,0.74,0.743,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.6,0.08,4,solid,0.84
-prim_onp,One Nation,ind_agriculture,0.587,0.918,0.595,0.653,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.08,5,weak,0.84
-prim_onp,One Nation,edu_year12,-1.33,0,0.575,-0.91,12.441,FALSE,Highest year of school completed is Year 12 or equivalent; persons 15+,0.6,0.08,6,weak,0.84
-prim_onp,One Nation,vehicles_4plus,0.235,0,0.56,0.761,2.848,FALSE,Dwellings with four or more registered motor vehicle(s),0.6,0.08,7,weak,0.84
-prim_onp,One Nation,rent_high,-0.325,-0.453,0.465,-0.824,16.498,FALSE,Rent of $450 or more per week; rented dwellings (rent stated),0.6,0.08,8,weak,0.84
-prim_onp,One Nation,mortgage_high,0,0,0.305,-0.853,14.185,FALSE,"Mortgage repayments of $2,400 or more per month; dwellings owned with a mortgage (repayment stated)",0.6,0.08,9,not in the final model,0.84
-prim_onp,One Nation,edu_bachelor_plus,0,0,0.26,-0.9,12.129,FALSE,"Highest non-school qualification is bachelor degree or higher (postgrad, graduate diploma/certificate, bachelor); persons 15+",0.6,0.08,10,not in the final model,0.84
-prim_onp,One Nation,ind_mining,0,0,0.215,0.485,0.348,FALSE,Employed persons in industry: mining (ANZSIC division),0.6,0.08,11,not in the final model,0.84
-prim_onp,One Nation,marital_separated,0,0,0.195,0.813,0.593,FALSE,Registered marital status: Separated (persons 15+),0.6,0.08,12,not in the final model,0.84
-prim_onp,One Nation,unpaid_domestic_30h,0,0,0.195,0.776,1.649,FALSE,Did 30 or more hours of unpaid domestic work per week; persons 15+,0.6,0.08,13,not in the final model,0.84
-prim_onp,One Nation,median_rent_wk,0,0,0.19,-0.809,61.414,FALSE,Median rent ($/week) [population-weighted mean of source-division medians/averages; approximate],0.6,0.08,14,not in the final model,0.84
-prim_onp,One Nation,dwelling_townhouse,0,0,0.18,-0.73,7.347,FALSE,"Occupied private dwellings that are semi-detached, row or terrace houses, townhouses",0.6,0.08,15,not in the final model,0.84
-prim_onp,One Nation,metro,0,-0.592,0.13,-0.683,0.487,FALSE,"1 if the upper-house region is one of the five Metropolitan regions, else 0",0.6,0.08,16,not in the final model,0.84
-prim_onp,One Nation,rel_christian_all,0,0,0.09,0.413,6.159,FALSE,Religion: christian_all,0.6,0.08,17,not in the final model,0.84
-prim_onp,One Nation,fun_name_short,0,0.041,0.08,0.288,0.357,TRUE,Nonsense yardstick: fun_name_short,0.6,0.08,18,noise,0.84
-prim_onp,One Nation,born_vietnam,0,-1.315,0.07,-0.25,2.455,FALSE,Born in Vietnam (persons by country of birth),0.6,0.08,19,not in the final model,0.84
-prim_onp,One Nation,ind_other_services,0,0.874,0.065,0.653,0.503,FALSE,Employed persons in industry: other services (ANZSIC division),0.6,0.08,20,not in the final model,0.84
-prim_grn,the Greens,rel_christian_all,-0.85,-1.288,0.91,-0.631,6.159,FALSE,Religion: christian_all,0.6,0.22,1,solid,0.604
-prim_grn,the Greens,travel_bicycle,2.623,3.24,0.9,0.809,0.798,FALSE,Travelled to work by bicycle only,0.6,0.22,2,solid,0.604
-prim_grn,the Greens,ind_arts_recreation,1.073,0.624,0.795,0.74,0.56,FALSE,Employed persons in industry: arts recreation (ANZSIC division),0.6,0.22,3,solid,0.604
-prim_grn,the Greens,marital_never_married,0.909,0.657,0.475,0.782,7.171,FALSE,Registered marital status: Never_married (persons 15+),0.6,0.22,4,weak,0.604
-prim_grn,the Greens,hh_group,0,0,0.375,0.76,2.345,FALSE,Group households,0.6,0.22,5,not in the final model,0.604
-prim_grn,the Greens,travel_car_passenger,-0.008,0,0.32,-0.644,1.104,FALSE,Travelled to work by car as passenger only,0.6,0.22,6,weak,0.604
-prim_grn,the Greens,age_15_19,0,-0.44,0.32,-0.614,0.853,FALSE,Persons aged 15-19,0.6,0.22,7,not in the final model,0.604
-prim_grn,the Greens,ind_agriculture,-0.18,-0.146,0.27,-0.35,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.22,8,weak,0.604
-prim_grn,the Greens,travel_did_not_go,0,0.568,0.235,0.205,1.167,FALSE,Did not go to work on census day,0.6,0.22,9,not in the final model,0.604
-prim_grn,the Greens,fun_name_tree_or_plant,0,-0.548,0.22,-0.073,0.233,TRUE,Nonsense yardstick: fun_name_tree_or_plant,0.6,0.22,10,noise,0.604
-prim_grn,the Greens,lthc_kidney_disease,-0.209,-0.405,0.2,-0.521,0.185,FALSE,Long-term health condition: kidney_disease (share of all persons; none = no condition),0.6,0.22,11,unstable,0.604
-prim_grn,the Greens,fun_name_ends_ham_or_leigh,0,-0.288,0.19,-0.163,0.289,TRUE,Nonsense yardstick: fun_name_ends_ham_or_leigh,0.6,0.22,12,noise,0.604
-prim_grn,the Greens,age_35_44,0,0,0.155,0.421,2.265,FALSE,Persons aged 35-44,0.6,0.22,13,not in the final model,0.604
-prim_grn,the Greens,att_university,0,0,0.15,0.661,8.049,FALSE,Currently attending university or other higher education (share of all persons),0.6,0.22,14,not in the final model,0.604
-prim_grn,the Greens,ind_education_training,0,0.547,0.15,0.4,1.418,FALSE,Employed persons in industry: education training (ANZSIC division),0.6,0.22,15,not in the final model,0.604
-prim_grn,the Greens,age_25_34,0,0,0.14,0.682,4.843,FALSE,Persons aged 25-34,0.6,0.22,16,not in the final model,0.604
-prim_grn,the Greens,marital_widowed,0,-0.144,0.14,-0.47,1.211,FALSE,Registered marital status: Widowed (persons 15+),0.6,0.22,17,not in the final model,0.604
-prim_grn,the Greens,ind_info_media_telecom,0,0,0.135,0.672,0.654,FALSE,Employed persons in industry: info media telecom (ANZSIC division),0.6,0.22,18,not in the final model,0.604
-prim_grn,the Greens,lang_german,0,0.082,0.135,0.523,0.136,FALSE,Speaks german at home (share of all persons),0.6,0.22,19,not in the final model,0.604
-prim_grn,the Greens,fun_name_starts_vowel,0,-0.202,0.12,-0.072,0.333,TRUE,Nonsense yardstick: fun_name_starts_vowel,0.6,0.22,20,noise,0.604
+prim_alp,Labor,rel_anglican,-1.732,-1.966,0.965,-0.724,3.075,FALSE,Religion: anglican,0.6,0.365,1,solid,0.585
+prim_alp,Labor,lang_serbian,1.021,0.744,0.895,0.637,0.312,FALSE,Speaks serbian at home (share of all persons),0.6,0.365,2,solid,0.585
+prim_alp,Labor,occ_managers,-0.756,-0.602,0.87,-0.622,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.6,0.365,3,solid,0.585
+prim_alp,Labor,volunteering,-1.133,0,0.69,-0.745,3.939,FALSE,Did voluntary work through an organisation in the last 12 months; persons 15+,0.6,0.365,4,solid,0.585
+prim_alp,Labor,dwelling_other,-0.359,-0.329,0.63,-0.543,0.397,FALSE,"Occupied private dwellings of other type (caravan, cabin, improvised, etc.)",0.6,0.365,5,solid,0.585
+prim_alp,Labor,ind_agriculture,-0.234,-0.947,0.525,-0.557,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.365,6,weak,0.585
+prim_alp,Labor,lang_khmer,0.144,0.472,0.37,0.415,0.715,FALSE,Speaks khmer at home (share of all persons),0.6,0.365,7,weak,0.585
+prim_alp,Labor,fun_name_scrabble_per_letter,0,-0.984,0.365,-0.198,0.369,TRUE,Nonsense yardstick: fun_name_scrabble_per_letter,0.6,0.365,8,noise,0.585
+prim_alp,Labor,hh_couple_no_children,0,0,0.325,-0.697,3.707,FALSE,Households that are a couple family with no children,0.6,0.365,9,not in the final model,0.585
+prim_alp,Labor,lang_polish,0,0,0.255,0.526,0.145,FALSE,Speaks polish at home (share of all persons),0.6,0.365,10,not in the final model,0.585
+prim_alp,Labor,english_poor,0,0,0.23,0.676,3.372,FALSE,Speaks English not well or not at all (share of all persons; only counted among other-language speakers),0.6,0.365,11,not in the final model,0.585
+prim_alp,Labor,indigenous,0,-2.236,0.23,-0.458,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.6,0.365,12,not in the final model,0.585
+prim_alp,Labor,born_croatia,0,0.189,0.225,0.53,0.239,FALSE,Born in Croatia (persons by country of birth),0.6,0.365,13,not in the final model,0.585
+prim_alp,Labor,rel_buddhism,0,0,0.155,0.588,2.643,FALSE,Religion: buddhism,0.6,0.365,14,not in the final model,0.585
+prim_alp,Labor,school_indep_share,0,-1.344,0.145,-0.251,8.654,FALSE,"Share of school students attending a non-government, non-Catholic school",0.6,0.365,15,not in the final model,0.585
+prim_alp,Labor,travel_walked,0,0,0.14,-0.462,1.857,FALSE,Walked only to work,0.6,0.365,16,not in the final model,0.585
+prim_alp,Labor,lang_tamil,0,0.344,0.11,0.595,0.505,FALSE,Speaks tamil at home (share of all persons),0.6,0.365,17,not in the final model,0.585
+prim_alp,Labor,school_govt_share,0,0,0.11,0.247,8.553,FALSE,Share of school students attending a government school,0.6,0.365,18,not in the final model,0.585
+prim_alp,Labor,born_bangladesh,0,0,0.105,0.478,0.185,FALSE,Born in Bangladesh (persons by country of birth),0.6,0.365,19,not in the final model,0.585
+prim_alp,Labor,unemployment_rate,0,0.82,0.1,0.663,1.303,FALSE,Unemployed as a share of the labour force,0.6,0.365,20,not in the final model,0.585
+prim_lnp,the Coalition,occ_managers,3.068,2.271,0.95,0.61,3.405,FALSE,Employed persons working as managers (ANZSCO major group),0.6,0.105,1,solid,0.751
+prim_lnp,the Coalition,ind_public_admin_safety,-1.536,-1.513,0.925,-0.423,1.283,FALSE,Employed persons in industry: public admin safety (ANZSIC division),0.6,0.105,2,solid,0.751
+prim_lnp,the Coalition,born_south_africa,1.383,1.979,0.915,0.512,0.402,FALSE,Born in South_Africa (persons by country of birth),0.6,0.105,3,solid,0.751
+prim_lnp,the Coalition,ind_rental_real_estate,1.148,1.751,0.78,0.545,0.498,FALSE,Employed persons in industry: rental real estate (ANZSIC division),0.6,0.105,4,solid,0.751
+prim_lnp,the Coalition,born_hong_kong,1.082,1.127,0.725,0.424,0.525,FALSE,Born in Hong_Kong_SAR_Ch (persons by country of birth),0.6,0.105,5,solid,0.751
+prim_lnp,the Coalition,occ_sales,0.786,0.714,0.72,0.34,0.878,FALSE,Employed persons working as sales (ANZSCO major group),0.6,0.105,6,solid,0.751
+prim_lnp,the Coalition,born_lebanon,-0.345,-0.624,0.59,-0.437,0.475,FALSE,Born in Lebanon (persons by country of birth),0.6,0.105,7,weak,0.751
+prim_lnp,the Coalition,marital_married,1.21,0.141,0.56,0.387,6.516,FALSE,Registered marital status: Married (persons 15+),0.6,0.105,8,weak,0.751
+prim_lnp,the Coalition,school_govt_share,-0.374,-0.42,0.495,-0.405,8.553,FALSE,Share of school students attending a government school,0.6,0.105,9,weak,0.751
+prim_lnp,the Coalition,rel_anglican,1.15,1.568,0.485,0.487,3.075,FALSE,Religion: anglican,0.6,0.105,10,weak,0.751
+prim_lnp,the Coalition,rel_presbyterian,0.395,1.426,0.48,0.38,0.653,FALSE,Religion: presbyterian,0.6,0.105,11,weak,0.751
+prim_lnp,the Coalition,travel_bicycle,-0.749,-0.366,0.45,-0.298,0.798,FALSE,Travelled to work by bicycle only,0.6,0.105,12,weak,0.751
+prim_lnp,the Coalition,tenure_owned_outright,0.811,0.231,0.43,0.519,7.647,FALSE,Dwellings owned outright,0.6,0.105,13,weak,0.751
+prim_lnp,the Coalition,school_indep_share,0.198,0.247,0.38,0.486,8.654,FALSE,"Share of school students attending a non-government, non-Catholic school",0.6,0.105,14,weak,0.751
+prim_lnp,the Coalition,tenure_social_housing,-0.04,0,0.365,-0.406,1.535,FALSE,Dwellings rented from a state/territory housing authority or community housing provider,0.6,0.105,15,weak,0.751
+prim_lnp,the Coalition,age_15_19,0,0,0.36,0.347,0.853,FALSE,Persons aged 15-19,0.6,0.105,16,not in the final model,0.751
+prim_lnp,the Coalition,lang_serbian,-0.041,-0.679,0.355,-0.313,0.312,FALSE,Speaks serbian at home (share of all persons),0.6,0.105,17,weak,0.751
+prim_lnp,the Coalition,att_tafe_vocational,0,0,0.35,-0.534,1.31,FALSE,Currently attending TAFE / vocational education (share of all persons),0.6,0.105,18,not in the final model,0.751
+prim_lnp,the Coalition,age_75_84,0,0,0.31,0.513,1.788,FALSE,Persons aged 75-84,0.6,0.105,19,not in the final model,0.751
+prim_lnp,the Coalition,lang_afrikaans,0,0,0.255,0.403,0.055,FALSE,Speaks afrikaans at home (share of all persons),0.6,0.105,20,not in the final model,0.751
+prim_onp,One Nation,occ_professionals,-2.941,-4.813,0.945,-0.87,8.403,FALSE,Employed persons working as professionals (ANZSCO major group),0.6,0.075,1,solid,0.842
+prim_onp,One Nation,edu_cert_iii_iv,1.859,0.918,0.9,0.879,5.259,FALSE,Highest non-school qualification is Certificate III or IV (trade); persons 15+,0.6,0.075,2,solid,0.842
+prim_onp,One Nation,ind_utilities,0.63,1.195,0.835,0.477,0.507,FALSE,Employed persons in industry: utilities (ANZSIC division),0.6,0.075,3,solid,0.842
+prim_onp,One Nation,indigenous,1.059,0.964,0.72,0.749,0.808,FALSE,Aboriginal and/or Torres Strait Islander persons,0.6,0.075,4,solid,0.842
+prim_onp,One Nation,edu_year12,-1.46,0,0.65,-0.913,12.441,FALSE,Highest year of school completed is Year 12 or equivalent; persons 15+,0.6,0.075,5,solid,0.842
+prim_onp,One Nation,ind_agriculture,0.586,1.071,0.615,0.659,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.075,6,solid,0.842
+prim_onp,One Nation,vehicles_4plus,0.181,0,0.53,0.76,2.848,FALSE,Dwellings with four or more registered motor vehicle(s),0.6,0.075,7,weak,0.842
+prim_onp,One Nation,rent_high,-0.237,-0.332,0.45,-0.825,16.498,FALSE,Rent of $450 or more per week; rented dwellings (rent stated),0.6,0.075,8,weak,0.842
+prim_onp,One Nation,mortgage_high,0,0,0.335,-0.855,14.185,FALSE,"Mortgage repayments of $2,400 or more per month; dwellings owned with a mortgage (repayment stated)",0.6,0.075,9,not in the final model,0.842
+prim_onp,One Nation,edu_bachelor_plus,0,0,0.27,-0.901,12.129,FALSE,"Highest non-school qualification is bachelor degree or higher (postgrad, graduate diploma/certificate, bachelor); persons 15+",0.6,0.075,10,not in the final model,0.842
+prim_onp,One Nation,unpaid_domestic_30h,0,0,0.205,0.777,1.649,FALSE,Did 30 or more hours of unpaid domestic work per week; persons 15+,0.6,0.075,11,not in the final model,0.842
+prim_onp,One Nation,dwelling_townhouse,0,0,0.205,-0.733,7.347,FALSE,"Occupied private dwellings that are semi-detached, row or terrace houses, townhouses",0.6,0.075,12,not in the final model,0.842
+prim_onp,One Nation,ind_mining,0,0,0.205,0.486,0.348,FALSE,Employed persons in industry: mining (ANZSIC division),0.6,0.075,13,not in the final model,0.842
+prim_onp,One Nation,marital_separated,0,0,0.145,0.814,0.593,FALSE,Registered marital status: Separated (persons 15+),0.6,0.075,14,not in the final model,0.842
+prim_onp,One Nation,median_rent_wk,0,0,0.125,-0.81,61.414,FALSE,Median rent ($/week) [population-weighted mean of source-division medians/averages; approximate],0.6,0.075,15,not in the final model,0.842
+prim_onp,One Nation,metro,0,-0.539,0.115,-0.685,0.487,FALSE,"1 if the upper-house region is one of the five Metropolitan regions, else 0",0.6,0.075,16,not in the final model,0.842
+prim_onp,One Nation,born_vietnam,0,-1.229,0.085,-0.252,2.455,FALSE,Born in Vietnam (persons by country of birth),0.6,0.075,17,not in the final model,0.842
+prim_onp,One Nation,fun_name_short,0,0,0.075,0.284,0.357,TRUE,Nonsense yardstick: fun_name_short,0.6,0.075,18,noise,0.842
+prim_onp,One Nation,att_university,0,0,0.07,-0.828,8.049,FALSE,Currently attending university or other higher education (share of all persons),0.6,0.075,19,not in the final model,0.842
+prim_onp,One Nation,ind_other_services,0,0.887,0.07,0.653,0.503,FALSE,Employed persons in industry: other services (ANZSIC division),0.6,0.075,20,not in the final model,0.842
+prim_grn,the Greens,rel_christian_all,-0.882,-1.342,0.935,-0.634,6.159,FALSE,Religion: christian_all,0.6,0.245,1,solid,0.615
+prim_grn,the Greens,travel_bicycle,2.601,3.133,0.885,0.809,0.798,FALSE,Travelled to work by bicycle only,0.6,0.245,2,solid,0.615
+prim_grn,the Greens,ind_arts_recreation,1.062,0.787,0.79,0.741,0.56,FALSE,Employed persons in industry: arts recreation (ANZSIC division),0.6,0.245,3,solid,0.615
+prim_grn,the Greens,marital_never_married,0.95,0.749,0.5,0.785,7.171,FALSE,Registered marital status: Never_married (persons 15+),0.6,0.245,4,weak,0.615
+prim_grn,the Greens,hh_group,0,0,0.37,0.762,2.345,FALSE,Group households,0.6,0.245,5,not in the final model,0.615
+prim_grn,the Greens,travel_car_passenger,0,0,0.31,-0.645,1.104,FALSE,Travelled to work by car as passenger only,0.6,0.245,6,not in the final model,0.615
+prim_grn,the Greens,age_15_19,0,-0.27,0.31,-0.611,0.853,FALSE,Persons aged 15-19,0.6,0.245,7,not in the final model,0.615
+prim_grn,the Greens,ind_agriculture,-0.243,-0.014,0.29,-0.354,3.946,FALSE,Employed persons in industry: agriculture (ANZSIC division),0.6,0.245,8,weak,0.615
+prim_grn,the Greens,travel_did_not_go,0,0.664,0.245,0.205,1.167,FALSE,Did not go to work on census day,0.6,0.245,9,not in the final model,0.615
+prim_grn,the Greens,fun_name_tree_or_plant,0,-0.542,0.245,-0.073,0.233,TRUE,Nonsense yardstick: fun_name_tree_or_plant,0.6,0.245,10,noise,0.615
+prim_grn,the Greens,lthc_kidney_disease,-0.217,-0.299,0.215,-0.524,0.185,FALSE,Long-term health condition: kidney_disease (share of all persons; none = no condition),0.6,0.245,11,unstable,0.615
+prim_grn,the Greens,fun_name_ends_ham_or_leigh,0,-0.265,0.21,-0.161,0.289,TRUE,Nonsense yardstick: fun_name_ends_ham_or_leigh,0.6,0.245,12,noise,0.615
+prim_grn,the Greens,age_35_44,0,0,0.195,0.428,2.265,FALSE,Persons aged 35-44,0.6,0.245,13,not in the final model,0.615
+prim_grn,the Greens,ind_education_training,0,0.425,0.165,0.399,1.418,FALSE,Employed persons in industry: education training (ANZSIC division),0.6,0.245,14,not in the final model,0.615
+prim_grn,the Greens,age_25_34,0,0,0.155,0.686,4.843,FALSE,Persons aged 25-34,0.6,0.245,15,not in the final model,0.615
+prim_grn,the Greens,att_university,0,0,0.15,0.664,8.049,FALSE,Currently attending university or other higher education (share of all persons),0.6,0.245,16,not in the final model,0.615
+prim_grn,the Greens,marital_widowed,0,-0.067,0.145,-0.474,1.211,FALSE,Registered marital status: Widowed (persons 15+),0.6,0.245,17,not in the final model,0.615
+prim_grn,the Greens,school_govt_share,0,0.361,0.145,0.108,8.553,FALSE,Share of school students attending a government school,0.6,0.245,18,not in the final model,0.615
+prim_grn,the Greens,ind_info_media_telecom,0,0,0.14,0.676,0.654,FALSE,Employed persons in industry: info media telecom (ANZSIC division),0.6,0.245,19,not in the final model,0.615
+prim_grn,the Greens,lf_participation,0,0,0.135,0.564,5.187,FALSE,Labour force as a share of persons 15+,0.6,0.245,20,not in the final model,0.615

@@ -78,9 +78,9 @@ L["what-if"] = {"order": ["Row order", "number"], "version": ["Which version of 
                 "p_coalition_majority": ["Share of simulations with 45 or more Coalition seats", "0-1"], "coalition_seats_q05": ["Low end of the Coalition’s 90% range", "seats"],
                 "coalition_seats_q95": ["High end of the Coalition’s 90% range", "seats"], "favourites_matching_live": ["Seats (of 88) whose favourite matches the live model’s; higher is better", "count"],
                 "headline_ladder": ["TRUE for the four rows of the simple ladder: published, vote corrected, plus flow, live", "TRUE/FALSE"]}
-L["onp-expected"] = {"district": ["Seat", "label"], "region": ["Upper-house region", "label"], "seat_type": ["Seat type (our definition)", "label"], "fp_onp_2026": ["One Nation first-preference vote so far", "percent"],
-                     "onp_expected": ["One Nation vote expected from the seat’s Census profile (plain regression on the five solid lasso variables, R2 0.90)", "percent"],
-                     "onp_minus_expected": ["Actual minus expected (positive = One Nation beat its demographics)", "points"], "occ_professionals": ["Workers who are professionals", "percent"],
+L["onp-expected"] = {"district": ["Seat", "label"], "region": ["Upper-house region", "label"], "seat_type": ["Seat type (our definition)", "label"], "fp_onp_2026": ["One Nation first-preference vote in the votes counted so far (raw)", "percent"], "onp_result": ["One Nation like-for-like change since 2022 (expected + difference): what the regression was fitted on; equal to its vote in the 84 seats where it did not stand in 2022", "points"],
+                     "onp_expected": ["One Nation change expected from the seat's Census profile (plain regression on the solid lasso variables)", "points"],
+                     "onp_minus_expected": ["onp_result minus expected (positive = One Nation beat its demographics)", "points"], "occ_professionals": ["Workers who are professionals", "percent"],
                      "edu_year12": ["Finished Year 12", "percent"], "edu_cert_iii_iv": ["Highest qualification a Certificate III or IV (trade)", "percent"],
                      "indigenous": ["Aboriginal and/or Torres Strait Islander residents", "percent"], "ind_agriculture": ["Workers in agriculture", "percent"]}
 L["level-trace"] = {"stage": ["Stage", "label"], "LNP": ["Coalition statewide first-preference vote", "percent"], "ALP": ["Labor", "percent"], "GRN": ["Greens", "percent"], "ONP": ["One Nation", "percent"],

@@ -5,6 +5,7 @@ CL <- c("alp", "lnp", "grn", "onp", "ind", "oth_right", "oth")
 # ---- cuts: vote-weighted like-for-like swing by group (weights: matched 2026 votes) ----
 cut1 <- function(by, label) { g <- S[, c(list(n_seats = .N, matched_votes_2026 = sum(matched_votes_2026)),
     setNames(lapply(CL, function(c0) round(weighted.mean(get(paste0("mswing_", c0)), matched_votes_2026), 2)), paste0("mswing_", CL)),
+    setNames(lapply(CL, function(c0) round(weighted.mean(get(paste0("mbase_", c0)), matched_votes_2026), 2)), paste0("mbase_", CL)),
     list(seats_changed_hands = sum(changed_hands))), by = by]
   setnames(g, by, "group"); g[, group := as.character(group)]; cbind(data.table(cut = label), g) }
 qb <- function(col, label) { q <- cut(S[[col]], quantile(S[[col]], 0:4 / 4), include.lowest = TRUE, labels = c("lowest quarter", "second quarter", "third quarter", "highest quarter"))
@@ -22,7 +23,7 @@ fwrite(Cc, file.path(out, "what-swung-cuts-vic2026.csv"))
 cat("WC1 cuts rows", nrow(Cc), "\n"); print(Cc[cut %in% c("Seat type", "Upper-house region", "Share with a bachelor degree or higher"), .(cut, group, n_seats, mswing_alp, mswing_lnp, mswing_onp, mswing_grn, seats_changed_hands, band_range)])
 # seats ranked: biggest and smallest swings, changed hands
 rk <- S[, .(district, region, seat_type, winner_2022, model_favourite, model_favourite_prob, changed_hands, tcp_winner_pct_2022, model_final_two, model_leader_tcp_q50,
-            mswing_alp, mswing_lnp, mswing_onp, mswing_grn, mswing_ind, fp_alp_2026, fp_lnp_2026, fp_onp_2026, fp_grn_2026, counted_pct_of_enrolment, matched_share_of_2026_votes)]
+            mswing_alp, mswing_lnp, mswing_onp, mswing_grn, mswing_ind, mbase_alp, mbase_lnp, mbase_onp, mbase_grn, mbase_ind, fp_alp_2026, fp_lnp_2026, fp_onp_2026, fp_grn_2026, counted_pct_of_enrolment, matched_share_of_2026_votes)]
 fwrite(rk[order(mswing_alp)], file.path(out, "what-swung-seat-ranking-vic2026.csv"))
 # ---- booths: one row per booth or vote type, matched to 2022 ----
 snap <- night_web_latest("C:/night28/web"); w <- night_web_read(snap)
