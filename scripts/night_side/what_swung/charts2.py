@@ -33,7 +33,7 @@ rh = (H - 70) / len(rows)
 svg = f'<svg width="{W}" height="{H}">'
 for g in (40, 50, 60, 70, 80, 90, 100):
     svg += f'<line x1="{xs(g)}" x2="{xs(g)}" y1="34" y2="{H - 30}" stroke="{"#1c1917" if g == 50 else "#e3d6c3"}" stroke-width="{2 if g == 50 else 1}"/><text x="{xs(g)}" y="{H - 10}" text-anchor="middle" class="mono mut" font-size="13">{g}%</text>'
-svg += f'<text x="{xs(50)}" y="22" text-anchor="middle" font-size="15" font-weight="600">50%</text>'
+svg += f'<text x="{xs(50)}" y="22" text-anchor="middle" font-size="15" font-weight="600">even split</text>'
 svg += f'<line x1="{xs(mean)}" x2="{xs(mean)}" y1="34" y2="{H - 30}" stroke="#2146c7" stroke-width="2" stroke-dasharray="5 4"/><text x="{xs(mean)}" y="22" text-anchor="middle" font-size="15" font-weight="600">what happened: {mean:.0f}%</text>'
 for i, (v, seat, tot) in enumerate(rows):
     y = 44 + i * rh + rh / 2
@@ -42,7 +42,7 @@ for i, (v, seat, tot) in enumerate(rows):
 svg += "</svg>"
 K.page("F-preference-flows", "Four in five preferences went against One Nation",
        f"Share of all other candidates’ votes (mostly Labor and Greens) that flowed to the Coalition ahead of One Nation, in the {len(rows)} seats with a count of those two.", svg,
-       "Provisional: VEC two-candidate counts as at " + K.ASAT + ". Our pre-election forecast used 50%.")
+       "Provisional: VEC two-candidate counts as at " + K.ASAT + ".")
 print("F:", len(rows), "seats, mean", round(mean, 1), "min", round(rows[0][0], 1), rows[0][1], "max", round(rows[-1][0], 1), rows[-1][1])
 
 def pc(p_):   # a chance is never printed as 100% or 0% (Pete, election night)
