@@ -594,7 +594,8 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "table", "expected"), expected = NULL, sims = NULL, use_tcp = TRUE,
                              lean = NULL, early_frac = NULL, surge_fade = TRUE, tcp_center = "median", tcp_flow_floor = 0.01, tcp_own_fp = FALSE,
                              tcp_pair_r = NULL, tcp_pair_cal = NULL, cand_ref = FALSE, class_split = NULL, proj_sd = "old", lane_a = NULL,
-                             same_class = FALSE, flow_pool = FALSE, tcp_by_type = FALSE, tcp_cand = FALSE) {
+                             same_class = FALSE, flow_pool = FALSE, tcp_by_type = FALSE, tcp_cand = FALSE,
+                             flow_shift = FALSE, flow_shift_prior = list()) {
   total <- match.arg(total)
   la_ok <- c("booth_reg_k", "booth_reg_all", "type_pool_k", "rep_sd", "type_sd", "proj_tails", "booth_knn")
   if (!is.null(lane_a) && (!is.list(lane_a) || !all(names(lane_a) %in% la_ok)))
@@ -632,6 +633,31 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   # Liberal card still unknown when the state was saved (fit_seats_full.R HTV2): mix the two card runs exactly as the
   # afternoon forecast did, so the night starts from the published forecast (review 31 Oct).
   hc <- st$htv_card
+  # flow_shift (OFF by default; R/night_flow_shift.R): the shift per preference pair measured on the counted seats is
+  # applied to EVERY exclusion where the pair both survive, before the simulation, in the per-seat flows and the shared
+  # table alike. Off, nothing here runs and the cycle is the cycle before it.
+  fshift <- NULL
+  if (isTRUE(flow_shift) && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    obs0 <- night_tcp_obs(conv$tcp, conv$live, nu$units, shares)
+    .k <- function(o, A, B) paste0(o, "|", paste(sort(c(A, B)), collapse = "+"))
+    base <- function(s, o, A, B) {
+      for (src in list(st$htv_ov[[s]], st$fm$conditional, st$fm$superset)) {
+        v <- src[[.k(o, A, B)]]
+        if (is.numeric(v) && all(c(A, B) %in% names(v)) && (v[[A]] + v[[B]]) > 0) return(v[[A]] / (v[[A]] + v[[B]]))
+      }
+      NA_real_
+    }
+    fshift <- night_flow_shift_est(obs0, shares, base, prior = flow_shift_prior)
+    if (nrow(fshift)) {
+      shift_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_shift_apply, est = fshift); attributes(o2) <- attributes(ov); o2 }
+      st$htv_ov <- shift_ov(st$htv_ov)
+      if (!is.null(hc)) { hc$labor_above <- shift_ov(hc$labor_above); hc$greens_above <- shift_ov(hc$greens_above) }
+      st$fm$conditional <- night_flow_shift_apply(st$fm$conditional, fshift)
+      st$fm$superset <- night_flow_shift_apply(st$fm$superset, fshift)
+      message(sprintf("NFS1  flow shift per pair (logit, toward the first): %s", paste(sprintf("%s %+.2f (%+.2f to %+.2f; %d seats)",
+        fshift$pair, fshift$shift, fshift$lo90, fshift$hi90, fshift$seats), collapse = "; ")))
+    }
+  }
   sim <- if (!is.null(hc) && is.finite(hc$p)) htv_mix_sims(run(hc$labor_above), run(hc$greens_above), hc$p) else run(st$htv_ov)
   n_tcp <- 0L
   # Lane B switches (R/night_flow.R, docs/plans/prereg-night-lane-b-2026-11-27.md), each OFF by default: off, the
@@ -649,6 +675,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     if (isTRUE(flow_pool)) { sim <- night_flow_pool(sim, obs, shares); fpool_det <- attr(sim, "flow_pool") }
     sim <- night_apply_tcp(sim, obs, center = tcp_center, flow_sd_floor = tcp_flow_floor, own_fp = tcp_own_fp, pair_r = tcp_pair_r, pair_cal = tcp_pair_cal)
   }
+  if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
        class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"))
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
@@ -1067,7 +1094,10 @@ night_cycle <- function(cfg) {
                             same_class = .night_lane_b_cfg(cfg$same_class, "same_class", cache$st$pair, cache),
                             flow_pool = isTRUE(.night_lane_b_cfg(cfg$flow_pool, "flow_pool")),
                             tcp_by_type = isTRUE(.night_lane_b_cfg(cfg$tcp_by_type, "tcp_by_type")),
-                            tcp_cand = .night_tcp_cand_cfg(cfg$tcp_cand)); stamp_t("update_simulate")
+                            tcp_cand = .night_tcp_cand_cfg(cfg$tcp_cand),
+                            # flow shift (R/night_flow_shift.R), OFF unless cfg$flow_shift is "on" or NIGHT_FLOW_SHIFT=1 (an
+                            # environment switch, so a replay can turn it on without editing the running loop script)
+                            flow_shift = identical(cfg$flow_shift, "on") || identical(Sys.getenv("NIGHT_FLOW_SHIFT"), "1")); stamp_t("update_simulate")
     if (!is.null(res$class_split)) message(sprintf("NW24  night class split: %d seat(s) counting 2+ candidates of one class separately", nrow(res$class_split)))
     res$denominator <- denom; res$n_placeholder <- conv$n_placeholder_booths; res$n_unlisted <- conv$n_unlisted_booths
     if (length(res$nu$fallback_projected)) message("NW12  ", length(res$nu$fallback_projected), " seat(s) fell back to the projected denominator (no usable expected votes): ", paste(res$nu$fallback_projected, collapse = ", "))
