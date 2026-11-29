@@ -10,9 +10,25 @@
   cc <- regmatches(r, gregexpr("(?s)<t[hd][^>]*>.*?</t[hd]>", r, perl = TRUE))[[1]]
   lapply(cc, function(x) {
     parts <- strsplit(gsub("(?s)<[^>]+>", "\u0001", x, perl = TRUE), "\u0001", fixed = TRUE)[[1]]
-    parts <- trimws(gsub("\\s+", " ", gsub("&#39;|&rsquo;", "'", gsub("&amp;", "&", gsub("&nbsp;", " ", parts)))))
+    parts <- trimws(gsub("\\s+", " ", gsub("&#39;|&rsquo;", "'", gsub("&amp;", "&", gsub("&nbsp;", " ", .vw_entities(parts))))))
     parts[nzchar(parts)]
   })
+}
+# Numeric character references to the characters they stand for ("DOLEJ&#352;&#205;" -> the real letters; 29 Nov 2026,
+# three candidate names reached the site with the entity in them). &#39; is left for the caller's own rule.
+.vw_entities <- function(x) {
+  hit <- grepl("&#[xX]?[0-9a-fA-F]+;", x)
+  if (!any(hit)) return(x)
+  x[hit] <- vapply(x[hit], function(s) {
+    m <- gregexpr("&#[xX]?[0-9a-fA-F]+;", s)[[1]]; ent <- regmatches(s, list(m))[[1]]
+    rep <- vapply(ent, function(e) {
+      body <- substr(e, 3L, nchar(e) - 1L)
+      code <- if (grepl("^[xX]", body)) strtoi(substring(body, 2L), 16L) else suppressWarnings(as.integer(body))
+      if (is.na(code) || code == 39L || code < 32L || code > 0x10FFFFL) e else intToUtf8(code)
+    }, "")
+    regmatches(s, list(m)) <- list(rep); s
+  }, "", USE.NAMES = FALSE)
+  x
 }
 .vw_num <- function(x) suppressWarnings(as.integer(gsub(",", "", x)))
 .vw_decl <- c("absent votes" = "absent", "postal votes" = "postal", "provisional votes" = "provisional",
