@@ -1,0 +1,186 @@
+<!doctype html>
+<!-- Share video for the Vic 2026 election (Pete, 28 Nov 2026): the map going from one set of seat
+     winners to another, one seat at a time, drawn on a canvas and recorded to MP4 by Chrome itself.
+     Run through scripts/election-video/make-video.mjs, which serves this page and its data.
+     It is the forecast page's "From 2022 to now" slider (politics/_swing-map.qmd) as a square video:
+     same seat list, colours, 2022 result and tally (politics/my-map-core.js), same step order. -->
+<meta charset="utf-8">
+<title>election video</title>
+<style>html,body{margin:0;background:#272320}canvas{display:block}</style>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script src="/core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+(async function () {
+  const Q = new URLSearchParams(location.search)
+  const W = 1080, H = 1080, BG = "#272320", FG = "#ede8e2", MUTED = "#9a9088"
+  const cv = document.getElementById("c"), g = cv.getContext("2d")
+  const fail = m => { window.__videoError = String(m); console.error(m) }
+  try {
+    const faces = [
+      ["Fraunces", "/fonts/fraunces-normal-latin.woff2", { weight: "400 900" }],
+      ["Libre Franklin", "/fonts/libre-franklin-normal-latin.woff2", { weight: "300 800" }],
+      ["IBM Plex Mono", "/fonts/ibm-plex-mono-normal-400-latin.woff2", { weight: "400" }],
+      ["IBM Plex Mono", "/fonts/ibm-plex-mono-normal-600-latin.woff2", { weight: "600" }],
+    ]
+    for (const [fam, url, d] of faces) { const f = new FontFace(fam, `url(${url})`, d); await f.load(); document.fonts.add(f) }
+    const C = window.myMapCore
+    const [doc, from, topo] = await Promise.all([
+      fetch("/doc").then(r => r.json()),
+      Q.get("from") === "doc" ? fetch("/from").then(r => r.json()) : null,
+      fetch("/topo").then(r => r.json()),
+    ])
+    const name = p => C.NAMES[p] || p, col = p => C.COLOURS[p] || "#999"
+    const favOf = d => Object.fromEntries(d.seats.map(s => {
+      let f = s.favourite, pr = s.favourite_prob
+      if (!f) { const b = (s.parties || []).filter(p => isFinite(p.win_prob)).sort((a, b) => b.win_prob - a.win_prob)[0]; if (b) { f = b.party; pr = b.win_prob } }
+      // projected margin: the favourite's median two-candidate share in the most likely final pair, minus 50
+      const ft = s.final_two, q = ft && ft.leader_tcp ? Number(ft.leader_tcp.q50) : NaN
+      const mg = !isFinite(q) ? NaN : ft.leader === f ? q - 50 : 50 - q
+      return [s.seat, { p: f, pr: Number(pr), mg }]
+    }))
+    const end = favOf(doc)
+    // Start state: the 2022 result, or (from=doc) another forecast document's favourites.
+    const start = from ? Object.fromEntries(Object.entries(favOf(from)).map(([s, v]) => [s, v.p])) : (C.decode(C.RESULT_2022) || {})
+    const flips = C.SEATS.filter(s => end[s] && end[s].p && start[s] && end[s].p !== start[s])
+      .sort((a, b) => Q.get("order") === "margin" ? (end[b].mg - end[a].mg || a.localeCompare(b)) : (end[b].pr - end[a].pr || a.localeCompare(b)))
+    const N = flips.length
+    const T = {
+      kicker: Q.get("kicker") || "VICTORIA 2026 · STATE ELECTION",
+      title: Q.get("title") || "From the 2022 result to our forecast",
+      startLabel: Q.get("start") || "2022 result",
+      endLabel: Q.get("end") || "Our 2026 favourites",
+      startLine: Q.get("startline") || "The 2022 result",
+      chance: Q.get("chance") !== "0",
+      endNote: Q.get("endnote") || "",
+      url: Q.get("url") || "inthegame.blog/politics/vic2026",
+    }
+    const pct = x => !isFinite(x) ? "" : x >= 0.995 ? ">99%" : x < 0.005 ? "<1%" : Math.round(100 * x) + "%"
+
+    // Maps: all of Victoria on the left, Melbourne enlarged on the right.
+    const all = topojson.feature(topo, topo.objects.districts)
+    const feats = all.features.filter(f => C.REGION_OF[(f.properties || {}).seat])
+    const metro = { type: "FeatureCollection", features: all.features.filter(f => /Metropolitan/.test((f.properties || {}).region || "")) }
+    const BOX_A = [[40, 372], [640, 800]], BOX_B = [[680, 372], [1040, 800]]
+    const pathA = d3.geoPath(d3.geoMercator().fitExtent(BOX_A, all), g)
+    const pathB = d3.geoPath(d3.geoMercator().fitExtent(BOX_B, metro), g)
+    const clip = (box, fn) => { g.save(); g.beginPath(); g.rect(box[0][0] - 6, box[0][1] - 6, box[1][0] - box[0][0] + 12, box[1][1] - box[0][1] + 12); g.clip(); fn(); g.restore() }
+
+    const font = (w, px, fam) => { g.font = `${w} ${px}px "${fam}"` }
+    // Draws a run of [text, bold?] pieces from x, wrapping at maxW; returns the y of the last line.
+    function rich(pieces, x, y, maxW, px, lh, colour, boldColour) {
+      let cx = x
+      for (const [txt, bold] of pieces) {
+        for (const word of String(txt).split(/(\s+)/)) {
+          if (!word) continue
+          font(bold ? 700 : 400, px, "Libre Franklin")
+          const w = g.measureText(word).width
+          if (cx + w > x + maxW && word.trim()) { cx = x; y += lh }
+          if (cx === x && !word.trim()) continue
+          g.fillStyle = bold ? (boldColour || FG) : colour
+          g.fillText(word, cx, y); cx += w
+        }
+      }
+      return y
+    }
+
+    function draw(k, hot) {
+      const picks = { ...start }
+      for (let i = 0; i < k; i++) picks[flips[i]] = end[flips[i]].p
+      const t = C.tally(picks)
+      g.fillStyle = BG; g.fillRect(0, 0, W, H)
+      g.textBaseline = "alphabetic"; g.textAlign = "left"
+      font(600, 22, "IBM Plex Mono"); g.fillStyle = MUTED; g.fillText(T.kicker, 60, 78)
+      font(600, T.title.length > 38 ? 46 : 54, "Fraunces"); g.fillStyle = FG; g.fillText(T.title, 60, 146)
+
+      // Seat counts, biggest first, then the 88-seat bar with the majority line in the middle.
+      const order = C.ORDER.filter(p => t.byParty[p]).sort((a, b) => t.byParty[b] - t.byParty[a])
+      let x = 60
+      for (const p of order) {
+        g.fillStyle = col(p); g.fillRect(x, 196, 22, 22)
+        font(400, 27, "Libre Franklin"); g.fillStyle = FG
+        g.fillText(name(p), x + 32, 217); x += 32 + g.measureText(name(p)).width + 10
+        font(600, 28, "IBM Plex Mono"); g.fillText(String(t.byParty[p]), x, 217); x += g.measureText(String(t.byParty[p])).width + 30
+      }
+      const BX = 60, BW = 960, BY = 248, BH = 40
+      g.fillStyle = "rgba(237,232,226,0.08)"; g.fillRect(BX, BY, BW, BH)
+      let bx = BX
+      for (const p of ["ALP", "GRN", "IND", "OTH", "OTH_RIGHT", "ONP", "LNP"]) {
+        const n = t.byParty[p] || 0; if (!n) continue
+        const w = BW * n / 88; g.fillStyle = col(p); g.fillRect(bx, BY, w, BH); bx += w
+      }
+      g.fillStyle = FG; g.fillRect(BX + BW / 2 - 1.5, BY - 8, 3, BH + 16)
+      font(400, 18, "IBM Plex Mono"); g.fillStyle = MUTED; g.textAlign = "center"
+      g.fillText("45 OF 88 SEATS TO GOVERN ALONE", BX + BW / 2, BY + BH + 34); g.textAlign = "left"
+
+      const hotSeat = hot && k > 0 ? flips[k - 1] : null
+      for (const [path, box] of [[pathA, BOX_A], [pathB, BOX_B]]) clip(box, () => {
+        for (const f of feats) {
+          const s = f.properties.seat
+          g.beginPath(); path(f); g.fillStyle = picks[s] ? col(picks[s]) : "#999"; g.fill()
+          g.lineWidth = 0.8; g.strokeStyle = BG; g.stroke()
+        }
+        if (hotSeat) for (const f of feats) if (f.properties.seat === hotSeat) { g.beginPath(); path(f); g.lineWidth = 4; g.strokeStyle = FG; g.stroke() }
+      })
+      font(400, 17, "IBM Plex Mono"); g.fillStyle = MUTED
+      g.fillText("VICTORIA", 60, 836); g.fillText("MELBOURNE, ENLARGED", 690, 836)
+
+      // What changed at this step; at the end, what the forecast itself says.
+      const tallyLine = order.map(p => `${name(p)} ${t.byParty[p]}`).join(", ")
+      if (k === 0) rich([[T.startLine + ": ", true], [tallyLine + "."]], 60, 898, 960, 31, 42, FG)
+      else if (k === N && !hot && T.endNote) rich([[T.endNote]], 60, 890, 960, 27, 37, FG)
+      else {
+        const s = flips[k - 1], e = end[s]
+        rich([[`Seat ${k} of ${N}: `], [s, true], [`, ${name(start[s])} to ${name(e.p)}`], [Q.get("order") === "margin" && isFinite(e.mg) ? ` (${e.mg < 0.05 ? "level" : "by " + e.mg.toFixed(1)})` : T.chance && isFinite(e.pr) ? ` (${pct(e.pr)} chance)` : ""]], 60, 898, 960, 31, 42, FG)
+      }
+      // Progress line between the two ends.
+      const PX = 60, PW = 960, PY = 990
+      g.fillStyle = "rgba(237,232,226,0.18)"; g.fillRect(PX, PY, PW, 4)
+      g.fillStyle = FG; g.fillRect(PX, PY, PW * (N ? k / N : 1), 4)
+      g.beginPath(); g.arc(PX + PW * (N ? k / N : 1), PY + 2, 9, 0, 7); g.fill()
+      font(400, 18, "IBM Plex Mono"); g.fillStyle = MUTED
+      g.fillText(T.startLabel.toUpperCase(), PX, PY + 42)
+      g.textAlign = "right"; g.fillText(T.endLabel.toUpperCase(), PX + PW, PY + 42)
+      g.textAlign = "center"; font(600, 18, "IBM Plex Mono"); g.fillStyle = FG; g.fillText(T.url, W / 2, PY + 42); g.textAlign = "left"
+    }
+    window.__draw = draw
+    window.__info = { N, flips, startTally: C.tally(start).byParty, endTally: C.tally(Object.fromEntries(Object.entries(end).map(([s, v]) => [s, v.p]))).byParty }
+
+    if (Q.get("still") != null) { const k = Math.min(N, Number(Q.get("still")) || 0); draw(k, Q.get("hot") === "1"); window.__poster = cv.toDataURL("image/png"); window.__videoDone = true; return }
+
+    // Encode frame by frame with exact timestamps (WebCodecs + mp4-muxer): hold on the start, step
+    // through the seats, hold on the end. Not a real-time capture: Chrome's MediaRecorder wrote a
+    // fragmented file at half the length with frozen frames (28 Nov).
+    const FPS = 30
+    const HOLD0 = 2.2, STEP = Math.max(0.2, Math.min(0.45, 10 / Math.max(1, N))), HOLD1 = 1.6, HOLD2 = T.endNote ? 6 : 2.5
+    const total = HOLD0 + N * STEP + HOLD1 + HOLD2, frames = Math.round(total * FPS)
+    const { Muxer, ArrayBufferTarget } = await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/+esm")
+    const target = new ArrayBufferTarget()
+    const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H, frameRate: FPS }, fastStart: "in-memory" })
+    let encErr = null
+    const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { encErr = e } })
+    const cfg = { codec: "avc1.640028", width: W, height: H, bitrate: 6e6, framerate: FPS, avc: { format: "avc" } }
+    if (!(await VideoEncoder.isConfigSupported(cfg)).supported) throw new Error("this Chrome cannot encode H.264 at 1080x1080")
+    enc.configure(cfg)
+    for (let i = 0; i < frames; i++) {
+      const t = i / FPS
+      if (t < HOLD0) draw(0, false)
+      else if (t < HOLD0 + N * STEP) draw(Math.min(N, Math.floor((t - HOLD0) / STEP) + 1), true)
+      else if (t < HOLD0 + N * STEP + HOLD1) draw(N, true)
+      else draw(N, false)
+      const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) })
+      enc.encode(vf, { keyFrame: i % FPS === 0 }); vf.close()
+      if (encErr) throw encErr
+      if (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 10))
+    }
+    await enc.flush(); if (encErr) throw encErr
+    muxer.finalize()
+    const buf = new Uint8Array(target.buffer)
+    let b64 = ""; for (let i = 0; i < buf.length; i += 0x8000) b64 += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000))
+    window.__video = btoa(b64); window.__poster = cv.toDataURL("image/png")
+    window.__videoMeta = { codec: cfg.codec, bytes: buf.length, seconds: total, frames, N, step: STEP }
+    window.__videoDone = true
+  } catch (e) { fail(e && e.stack || e) }
+})()
+</script>
