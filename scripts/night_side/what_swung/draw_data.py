@@ -60,7 +60,9 @@ allv = sum(int(f(r["votes"])) for r in RAW); day = sum(sum(r["v"]) for r in boot
 doc = dict(election="vic2026", kind="draw_data", counted_as_at=st, built_at=time.strftime("%Y-%m-%dT%H:%M:%S+1100"), provisional=True, parties=PARTY, gpo=[-37.8136, 144.9631],
            election_day_votes=day, all_votes_counted=allv, tcp_totals_as_at=TOT.get("built_at"),
            note="Election-day voting centres only (%.0f%% of all votes counted so far); early and postal votes have no location. v = first-preference votes by party in the order of 'parties'. s22 = the same centre's 2022 shares (per cent) and v22 its 2022 votes, where it existed. ta = ESTIMATED two-candidate votes for the seat pair's first-named candidate (pairs[district].a): the centre's own first preferences plus the seat's measured preference flow applied to its other votes; the commission publishes two-candidate counts by seat only." % (100 * day / allv),
-           pairs={d: {k: v for k, v in p.items() if k not in ("ai", "bi", "flow")} for d, p in pairs.items()}, booths=booths, districts=dist)
+           pairs={d: {k: v for k, v in p.items() if k not in ("ai", "bi", "flow")} for d, p in pairs.items()},
+           flows=(json.load(open(OUT + "/pair-flows.json", encoding="utf-8"))["pairs"] if os.path.exists(OUT + "/pair-flows.json") else {}),   # pair_flows.py: party-by-party flows, for a whole-area estimate
+           booths=booths, districts=dist)
 json.dump(doc, open(OUT + "/draw-data.json", "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print("DD1 snapshot", st, "| voting centres", len(booths), "| election-day votes", format(day, ","), "of", format(allv, ","), "| without coordinates", skipped, "| bytes", os.path.getsize(OUT + "/draw-data.json"))
 print("DD2 seats with a two-candidate estimate:", len(pairs), "of", len(seat), "| without:", sorted(set(seat) - set(pairs)))

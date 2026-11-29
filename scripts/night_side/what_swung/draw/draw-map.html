@@ -93,6 +93,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 .caveats ul{margin:6px 0 0;padding-left:18px}
 .caveats li{margin:3px 0}
 .loading{padding:30px;text-align:center;color:var(--muted)}
+#wholesel{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;margin:0 4px}
 </style>
 
 <div class="wrap">
@@ -131,6 +132,10 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
         <button type="button" id="vall">All of Victoria</button>
         <div class="legend" id="legend"></div>
       </div>
+      <div class="views">
+        <span class="small" id="cbl">Colour the dots by</span>
+        <div class="seg" role="group" aria-labelledby="cbl"><button type="button" id="cbfirst" aria-pressed="true">First preferences</button><button type="button" id="cbtcp" aria-pressed="false">Two-candidate winner</button></div>
+      </div>
     </div>
 
     <div>
@@ -144,6 +149,8 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 (function(){
 "use strict";
 var R=6371, D2R=Math.PI/180;
+var FLOWS={}, wholePair=lsGetSafe("dv-pair")||"Labor v Coalition", colourBy=lsGetSafe("dv-colour")||"first";
+function lsGetSafe(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 var DATA=null, B=[], PARTIES=[], LAT0=-37.8136, LON0=144.9631, COS0=Math.cos(LAT0*D2R);
 var GPO=[LAT0,LON0];
 var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
@@ -230,16 +237,27 @@ function areaFull(s){
       g.votes+=b.tot;g.ds[b.d]=1;
     }
   });
+  var whole={};
+  Object.keys(FLOWS).forEach(function(name){
+    var F=FLOWS[name], ia=PARTIES.indexOf(F.a), ib=PARTIES.indexOf(F.b), a=0, tot=0, own=0;
+    idx.forEach(function(i){
+      var b=B[i], pr=DATA.pairs[b.d], av;
+      if(pr&&b.ta!=null&&((pr.a===F.a&&pr.b===F.b)||(pr.a===F.b&&pr.b===F.a))){av=pr.a===F.a?b.ta:b.tot-b.ta;own+=b.tot;}
+      else{av=0;for(var k=0;k<nP;k++)av+=F.to_a[k]*b.v[k];}
+      a+=av;tot+=b.tot;
+    });
+    whole[name]={a:F.a,b:F.b,a_votes:a,b_votes:tot-a,votes:tot,own_pair_votes:own,seats_fitted:F.seats,typical_gap:F.typical_gap_points};
+  });
   var pairs={};
   Object.keys(groups).forEach(function(k){var g=groups[k];pairs[k]={a_votes:g.a_votes,b_votes:g.b_votes,votes:g.votes,districts:Object.keys(g.ds).length,first:g.first,second:g.second};});
   var matched={centres:m.centres,votes_2026:m.votes_2026,
     share_2022:m.v22>0?m.a22.map(function(v){return v/m.v22;}):null,
     share_2026:m.votes_2026>0?m.a26.map(function(v){return v/m.votes_2026*100;}):null};
-  var res={centres:idx.length,votes:votes,by_party:by,pairs:pairs,matched:matched,districts:dist};
+  var res={centres:idx.length,votes:votes,by_party:by,pairs:pairs,whole:whole,matched:matched,districts:dist};
   return {res:res,idx:idx,mask:mask};
 }
 window.__area=function(s){
-  var r=areaFull(s).res, out={centres:r.centres,votes:r.votes,by_party:r.by_party,matched:r.matched,pairs:{}};
+  var r=areaFull(s).res, out={centres:r.centres,votes:r.votes,by_party:r.by_party,matched:r.matched,whole:r.whole,pairs:{}};
   Object.keys(r.pairs).forEach(function(k){var p=r.pairs[k];out.pairs[k]={a_votes:p.a_votes,b_votes:p.b_votes,votes:p.votes,districts:p.districts};});
   return out;
 };
@@ -298,7 +316,7 @@ function draw(){
     if(s[0]<-10||s[1]<-10||s[0]>W+10||s[1]>H+10)continue;
     var inside=hasShape&&cur.mask[i];
     ctx.globalAlpha=hasShape&&!inside?0.4:1;
-    ctx.fillStyle=T["p"+b.top];
+    ctx.fillStyle=T["p"+(colourBy==="tcp"?b.tw:b.top)];
     var r=(1.3+Math.sqrt(b.tot)*0.06)*zf;
     ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.2832);ctx.fill();
   }
@@ -408,18 +426,27 @@ function renderResults(){
     });
     h+='<p class="small">Based on '+fmt(m.centres)+" of the area's "+fmt(r.centres)+" voting centres, "+pct(m.votes_2026/r.votes*100)+" of its votes."+(m.centres<r.centres?" The others did not exist in 2022.":"")+" Up means a gain since 2022.</p>";
   }
-  // two-candidate
-  var pk=Object.keys(r.pairs).sort(function(a,b){return r.pairs[b].votes-r.pairs[a].votes;});
+  // two-candidate: one estimate for the WHOLE area for a chosen pair, then the seats' own pairs folded away
   h+='<h2>Two-candidate estimate<span class="est">estimate</span></h2>';
-  if(!pk.length){h+='<p class="small">No two-candidate estimate is available for this area.</p>';}
-  else{
+  var wn=Object.keys(r.whole||{});
+  if(wn.length&&r.whole[wholePair]){
+    var wp=r.whole[wholePair], wt=wp.a_votes+wp.b_votes, wa=wt>0?wp.a_votes/wt*100:0, wb=100-wa, wia=PARTIES.indexOf(wp.a), wib=PARTIES.indexOf(wp.b);
+    h+='<p class="small"><label for="wholesel">If the final two were </label><select id="wholesel">'+wn.map(function(n){return "<option"+(n===wholePair?" selected":"")+">"+esc(n)+"</option>";}).join("")+"</select> across the whole area</p>";
+    h+='<div class="pair"><div class="split"><i style="width:'+wa.toFixed(2)+'%;background:var(--p'+wia+')"></i><i style="width:'+wb.toFixed(2)+'%;background:var(--p'+wib+')"></i></div>'+
+      '<div class="m"><span class="num">'+esc(wp.a)+" "+pct(wa)+"</span> &middot; <span class=\"num\">"+esc(wp.b)+" "+pct(wb)+"</span><br>All "+fmt(wp.votes)+" votes in the area. "+
+      (wp.votes>0?pct(wp.own_pair_votes/wp.votes*100):"0.0%")+" of them are in seats where this pair was the real final two.</div></div>";
+    h+='<p class="small">How this is worked out: in seats where this pair was the real contest, each voting centre uses that seat\u2019s counted preference flow. Everywhere else, each party\u2019s votes are split between the two at the rate measured across the '+wp.seats_fitted+" seats that did have this contest (typically within "+pts(wp.typical_gap)+" points of the counted seat result there). It is an estimate of a contest that was not held in every seat.</p>";
+  }else{h+='<p class="small">No two-candidate estimate is available for this area.</p>';}
+  var pk=Object.keys(r.pairs).sort(function(a,b){return r.pairs[b].votes-r.pairs[a].votes;});
+  if(pk.length){
+    h+='<details class="dlist"><summary>By each seat\u2019s own final two ('+pk.length+(pk.length===1?" pair":" pairs")+")</summary>";
     pk.forEach(function(k){
       var p=r.pairs[k], tot=p.a_votes+p.b_votes, sa=tot>0?p.a_votes/tot*100:0, sb=100-sa;
       var ia=PARTIES.indexOf(p.first), ib=PARTIES.indexOf(p.second);
       h+='<div class="pair"><div class="t">'+esc(k)+'</div><div class="split"><i style="width:'+sa.toFixed(2)+'%;background:var(--p'+ia+')"></i><i style="width:'+sb.toFixed(2)+'%;background:var(--p'+ib+')"></i></div>'+
-        '<div class="m"><span class="num">'+esc(p.first)+" "+pct(sa)+"</span> &middot; <span class=\"num\">"+esc(p.second)+" "+pct(sb)+'</span><br>'+fmt(p.votes)+" votes covered in "+p.districts+(p.districts===1?" district":" districts")+"</div></div>";
+        '<div class="m"><span class="num">'+esc(p.first)+" "+pct(sa)+"</span> &middot; <span class=\"num\">"+esc(p.second)+" "+pct(sb)+"</span><br>"+fmt(p.votes)+" votes covered in "+p.districts+(p.districts===1?" district":" districts")+"</div></div>";
     });
-    h+='<p class="small">The commission publishes two-candidate counts by seat only. Each centre\'s split here is its own first preferences plus its seat\'s measured preference flow. Seats with different final pairs are shown separately and are not added together.</p>';
+    h+='<p class="small">Each voting centre here is counted in its own seat\u2019s final two, so different pairs cover different parts of the area and are not added together.</p></details>';
   }
   // districts
   var dn=Object.keys(r.districts).sort(function(a,b){return r.districts[b]-r.districts[a];});
@@ -607,6 +634,10 @@ document.getElementById("rgpo").addEventListener("click",function(){ring.lat=GPO
 document.getElementById("zin").addEventListener("click",function(){zoomAt(W/2,H/2,1.5);draw();});
 document.getElementById("zout").addEventListener("click",function(){zoomAt(W/2,H/2,1/1.5);draw();});
 document.getElementById("vmel").addEventListener("click",function(){fitMel();draw();});
+function setColour(m){colourBy=m;lsSet("dv-colour",m);document.getElementById("cbfirst").setAttribute("aria-pressed",m==="first");document.getElementById("cbtcp").setAttribute("aria-pressed",m==="tcp");draw();}
+document.getElementById("cbfirst").addEventListener("click",function(){setColour("first");});
+document.getElementById("cbtcp").addEventListener("click",function(){setColour("tcp");});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="wholesel"){wholePair=e.target.value;lsSet("dv-pair",wholePair);renderResults();}});
 document.getElementById("vall").addEventListener("click",function(){fitAll();draw();});
 
 function resize(){
@@ -631,17 +662,18 @@ function stamp(s){
   return h+":"+m[5]+ap+", "+(+m[3])+" "+mon;
 }
 function init(d){
-  DATA=d;PARTIES=d.parties;
+  DATA=d;PARTIES=d.parties;FLOWS=d.flows||{};if(!FLOWS[wholePair])wholePair=Object.keys(FLOWS)[0]||"";
   if(d.gpo){GPO=d.gpo;LAT0=d.gpo[0];LON0=d.gpo[1];COS0=Math.cos(LAT0*D2R);}
   B=d.booths.map(function(b){
     var p=proj(b.la,b.lo), tot=0;for(var k=0;k<b.v.length;k++)tot+=b.v[k];
     return {d:b.d,n:b.n,la:b.la,lo:b.lo,v:b.v,tot:tot,s22:b.s22||null,v22:b.v22||0,ta:b.ta==null?null:b.ta,x:p[0],y:p[1],top:0};
   });
-  B.forEach(function(b){b.top=topParty(b);});
+  B.forEach(function(b){b.top=topParty(b);var pr=d.pairs[b.d];b.tw=(pr&&b.ta!=null)?PARTIES.indexOf(b.ta*2>=b.tot?pr.a:pr.b):b.top;});
   B.sort(function(a,b){return b.tot-a.tot;}); // small dots drawn last, on top
   ring.lat=GPO[0];ring.lon=GPO[1];
   document.getElementById("asat").textContent="Counted as at "+stamp(d.counted_as_at)+". Provisional.";
   document.getElementById("legend").innerHTML=PARTIES.map(function(n,i){return '<span><span class="sw" style="background:var(--p'+i+')"></span>'+esc(n)+"</span>";}).join("");
+  setColour(colourBy==="tcp"?"tcp":"first");
   var share=d.election_day_votes/d.all_votes_counted*100;
   document.getElementById("cav").innerHTML="<h2>Read this first</h2><ul>"+
     "<li>These are election-day voting centres only: "+Math.round(share)+"% of the votes counted so far ("+fmt(d.election_day_votes)+" of "+fmt(d.all_votes_counted)+"). Early and postal votes have no location, so they are left out.</li>"+
