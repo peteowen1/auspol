@@ -37,6 +37,7 @@ td.num{font-family:var(--mono)}
 .card .side{display:flex;flex-direction:column;gap:10px;min-width:0}
 .tweet{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:15.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dl{font:500 14px var(--sans);color:var(--fg);background:transparent;border:1px solid var(--fg);border-radius:6px;padding:7px 14px;cursor:pointer}.dl[hidden]{display:none}.dlmsg{font:400 13px var(--sans);opacity:.7;margin-left:10px}
 .copy{font:500 14px var(--sans);color:var(--bg);background:var(--fg);border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
 .copy:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.copy.done{background:var(--ok)}
 .count{font-family:var(--mono);font-size:13px;color:var(--mut)}
@@ -94,11 +95,11 @@ ul{margin:0;padding-left:20px;max-width:68ch}li{margin-bottom:6px}
   <p class="note">Square, 1080 by 1080, as at 11:38am Sunday (2.67 million votes). Seats flip in order of our projected two-candidate margin, biggest first, with the margin in brackets; the closest seats come last. Press play to check them here; the files to upload are the two sent in the chat (<span class="file">C:\night28\videos\</span>).</p>
   <article class="card">
     <video controls preload="metadata" poster="vic2026-2022-to-now.png" style="width:100%;border:1px solid var(--line);border-radius:6px;background:#262220"><source src="vic2026-2022-to-now.mp4" type="video/mp4"></video>
-    <div class="side"><h3>1. From 2022 to who is ahead now</h3><div class="tweet" id="v1">Watch Victoria change hands, biggest margins first. 50 of 88 seats flip between the 2022 result and who is ahead now. Labor goes from 56 seats to 7. The Coalition from 28 to 70. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="v1" id="cv1">Copy tweet</button><span class="count" data-count="v1"></span></div><div class="file">vic2026-2022-to-now.mp4</div></div>
+    <div class="side"><h3>1. From 2022 to who is ahead now</h3><div class="tweet" id="v1">Watch Victoria change hands, biggest margins first. 50 of 88 seats flip between the 2022 result and who is ahead now. Labor goes from 56 seats to 7. The Coalition from 28 to 70. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="v1" id="cv1">Copy tweet</button><span class="count" data-count="v1"></span></div><div class="row"><button class="dl" data-file="vic2026-2022-to-now.mp4" hidden>Download video</button><span class="dlmsg"></span></div><div class="file">vic2026-2022-to-now.mp4</div></div>
   </article>
   <article class="card">
     <video controls preload="metadata" poster="vic2026-forecast-to-now.png" style="width:100%;border:1px solid var(--line);border-radius:6px;background:#262220"><source src="vic2026-forecast-to-now.mp4" type="video/mp4"></video>
-    <div class="side"><h3>2. From our forecast to who is ahead now</h3><div class="tweet" id="v2">Where our forecast was wrong, biggest margins first. 34 of our 88 final favourites flip to the party actually ahead. Most are seats we gave Labor or One Nation that the Coalition is winning. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="v2" id="cv2">Copy tweet</button><span class="count" data-count="v2"></span></div><div class="file">vic2026-forecast-to-now.mp4</div></div>
+    <div class="side"><h3>2. From our forecast to who is ahead now</h3><div class="tweet" id="v2">Where our forecast was wrong, biggest margins first. 34 of our 88 final favourites flip to the party actually ahead. Most are seats we gave Labor or One Nation that the Coalition is winning. inthegame.blog/politics/vic2026/live?v=2</div><div class="row"><button class="copy" data-for="v2" id="cv2">Copy tweet</button><span class="count" data-count="v2"></span></div><div class="row"><button class="dl" data-file="vic2026-forecast-to-now.mp4" hidden>Download video</button><span class="dlmsg"></span></div><div class="file">vic2026-forecast-to-now.mp4</div></div>
   </article>
 </section>
 
@@ -187,7 +188,7 @@ const list=document.getElementById("list");
 const ORDER=[4,0,6,1,7,2,5,3];const EXTRA=[["","What if we had the vote right",document.getElementById("t0").textContent,"No image. The table for it is in the what-if section above."],["","How we scored against the others",document.getElementById("t9").textContent,"No image. The scoreboard table is above."]];
 const THREAD=ORDER.map(k=>CARDS[k]).concat(EXTRA);
 THREAD.forEach((c,i)=>{const id="th"+(i+1);const keep=i===0||i===THREAD.length-1;const el=document.createElement("article");el.className="card";
- el.innerHTML=`${c[0]?`<img src="${c[0]}" alt="${c[1]}" width="2400" height="1350" loading="lazy">`:""}<div class="side"><h3>${i+1} of ${THREAD.length}. ${c[1]}</h3><div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="cth${i+1}">Copy tweet</button><span class="count" data-count="${id}"></span></div>${c[3]?`<p class="note">${c[3]}</p>`:""}<div class="file">${c[0]}</div></div>`;
+ el.innerHTML=`${c[0]?`<img src="${c[0]}" alt="${c[1]}" width="2400" height="1350" loading="lazy">`:""}<div class="side"><h3>${i+1} of ${THREAD.length}. ${c[1]}</h3><div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="cth${i+1}">Copy tweet</button><span class="count" data-count="${id}"></span></div>${c[3]?`<p class="note">${c[3]}</p>`:""}${c[0]?`<div class="row"><button class="dl" data-file="${c[0]}" hidden>Download chart</button><span class="dlmsg"></span></div>`:""}<div class="file">${c[0]}</div></div>`;
  list.appendChild(el);document.getElementById(id).textContent=keep?c[2]:c[2].replace(" "+L,"")});
 const FACTS=["One Nation won 61.7% of the vote at Cohuna and 1.8% at Carlton Central. Same party, same day, 300 kilometres apart. "+L,
  "In Geelong, which Labor won with 63.8% of the two-party vote in 2022, our model's most likely final two is Coalition v Greens. Labor may not make the count. "+L,
@@ -216,4 +217,12 @@ document.querySelectorAll("[data-count]").forEach(s=>{const t=document.getElemen
 document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{const el=document.getElementById(b.dataset.for);const ok=()=>{b.textContent="Copied";b.classList.add("done");setTimeout(()=>{b.textContent="Copy tweet";b.classList.remove("done")},1600)};
  const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected, now copy"};
  try{navigator.clipboard.writeText(el.textContent).then(ok,sel)}catch(e){sel()}}));
+// Download buttons: shown only where the viewer can save files. Charts are fetched ahead so the save runs inside the click.
+(async()=>{const dls=window.claude&&window.claude.use?await window.claude.use("downloads"):null;if(!dls)return;
+ const blobs={};
+ document.querySelectorAll(".dl").forEach(b=>{const f=b.dataset.file,msg=b.parentNode.querySelector(".dlmsg");b.hidden=false;
+  const get=()=>blobs[f]||(blobs[f]=fetch(f).then(r=>{if(!r.ok)throw new Error("fetch");return r.blob()}));
+  if(/png$/.test(f))get().catch(()=>{delete blobs[f]});
+  b.addEventListener("click",async()=>{msg.textContent="";try{const data=await get();await dls.save({filename:f,data});msg.textContent="Saved"}
+   catch(e){delete blobs[f];const c=e&&e.code;msg.textContent=c==="declined"?"":c==="rate_limited"?"Wait a moment, then try again":c==="host_unavailable"?"Open this page in a browser to save the file":"Could not save here: right-click the image and choose Save image as"}})})})();
 </script>
