@@ -53,7 +53,7 @@ test_that("unusable entries and failed district pages are reported when the tota
   f <- withr::local_tempfile(fileext = ".json"); withr::local_envvar(NIGHT_TCP_SEAT_TOTALS = f); st_reset()
   st_write(f, list(Mildura = st_pair(), Lowan = list(list(votes = 900), list(party_class = "LNP", votes = 1100)),   # no class on one side
                    Euroa = list(list(party_class = "LNP", votes = 5))), failed = c("Geelong", "Sydenham"))            # one candidate
-  expect_message(v <- auspol:::.night_tcp_seat_totals(), "NTS4.*1 seat\\(s\\); 2 entry\\(ies\\) unusable \\(Lowan, Euroa\\); 2 district page\\(s\\) failed at the source \\(Geelong, Sydenham\\)")
+  expect_message(v <- auspol:::.night_tcp_seat_totals(), "NTS4.*1 seat\\(s\\); 2 entry\\(ies\\) unusable \\(Lowan, Euroa\\); 2 district page\\(s\\) failed at the source and dropped \\(Geelong, Sydenham\\); 0 carried")
   expect_identical(names(v), "mildura")
   st_reset()
 })

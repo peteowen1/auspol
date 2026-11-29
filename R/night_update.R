@@ -853,10 +853,11 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
       # when the totals were FETCHED: the writer's built_at if it gave one, else the file's time
       bt <- suppressWarnings(as.POSIXct(substr(as.character(d$built_at %||% ""), 1L, 19L), format = "%Y-%m-%dT%H:%M:%S", tz = "Australia/Sydney"))
       C$val <- out; C$built <- if (length(bt) == 1L && !is.na(bt)) bt else file.mtime(f); C$warned <- FALSE
-      failed <- unlist(d$failed)
-      if (length(odd) || length(failed)) message(sprintf("NTS4  seat totals read: %d seat(s); %d entry(ies) unusable%s; %d district page(s) failed at the source%s",
+      failed <- unlist(d$failed); kept <- unlist(d$carried)   # carried = last good totals kept for a page that failed (check_tcp.py)
+      if (length(odd) || length(failed) || length(kept)) message(sprintf("NTS4  seat totals read: %d seat(s); %d entry(ies) unusable%s; %d district page(s) failed at the source and dropped%s; %d carried from the last good read%s",
         length(out), length(odd), if (length(odd)) paste0(" (", paste(utils::head(odd, 6), collapse = ", "), ")") else "",
-        length(failed), if (length(failed)) paste0(" (", paste(utils::head(failed, 6), collapse = ", "), ")") else ""))
+        length(failed), if (length(failed)) paste0(" (", paste(utils::head(failed, 6), collapse = ", "), ")") else "",
+        length(kept), if (length(kept)) paste0(" (", paste(utils::head(kept, 6), collapse = ", "), ")") else ""))
     }
   }
   if (is.null(C$val)) return(NULL)

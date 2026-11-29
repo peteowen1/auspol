@@ -37,12 +37,27 @@ for s in night["seats"]:
     rows = re.findall(r"(.*?)\s*(" + SUR + r"(?: " + SUR + r")*, [A-Za-z'\- ]+?) ([\d,]+) ([\d.]+)%", " " + m.group(1))
     if len(rows) == 2:
         res[seat] = [{"party": r[0].strip(), "party_class": cls(r[0]), "candidate": r[1].strip(), "votes": int(r[2].replace(",", "")), "pct": float(r[3])} for r in rows]
+# A district page that did not answer this round keeps the seat's LAST GOOD totals, marked with how many rounds they
+# have been carried (at most 3, about 40 minutes), instead of dropping the seat (29 Nov 7:01pm: a two-minute internet
+# dropout lost 32 of 88 pages, the file was written with 56 seats, and Oakleigh and Prahran changed favourite on the
+# stale booth-level count for one cycle). A seat whose page answered WITHOUT a two-candidate table is not carried.
+carried = []
+try:
+    _old = json.load(open(os.path.join(out, "tcp-seat-totals.json"), encoding="utf-8")).get("seats", {})
+except Exception:
+    _old = {}
+for _seat, _code in fails:
+    _e = _old.get(_seat)
+    if _e and len(_e) == 2 and int(_e[0].get("carried", 0)) < 3:
+        _n = int(_e[0].get("carried", 0)) + 1
+        res[_seat] = [dict(x, carried=_n) for x in _e]; carried.append("%s (%d)" % (_seat, _n))
+if carried: print("TCP carried from the last good read (rounds):", ", ".join(carried[:40]))
 # written to a temporary file and moved into place, so the night model never reads half a file; "failed" names the
 # district pages that did not answer this round (their seats are simply absent from "seats") (review, 29 Nov 4:40pm)
 _tmp = os.path.join(out, "tcp-seat-totals.json.tmp")
 with open(_tmp, "w", encoding="utf-8") as _f:
     json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, seat-level two-candidate count", "seats": res,
-               "failed": [x[0] for x in fails]}, _f)
+               "failed": [x[0] for x in fails if x[0] not in res], "carried": carried}, _f)
 for _try in range(5):   # on Windows the move fails if the night model has the file open at that instant: wait and retry
     try:
         os.replace(_tmp, os.path.join(out, "tcp-seat-totals.json")); break
