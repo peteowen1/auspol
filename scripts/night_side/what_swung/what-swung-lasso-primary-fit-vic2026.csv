@@ -1,5 +1,5 @@
 target,party,n_seats,mean_swing,sd_swing,variables_selected,nonsense_selected,r2_in_sample,r2_held_out,r2_held_out_min,r2_held_out_max,rmse_held_out,noise_ceiling_stability,penalty,reading
-prim_alp,Labor,88,18.16,6.83,10,1,0.72,0.601,0.564,0.636,4.29,0.545,0.911,"Demographics explain about 60% of where Labor polled well, in seats the model had not seen."
-prim_lnp,the Coalition,88,35.14,10.47,17,0,0.814,0.746,0.721,0.776,5.25,0.085,1.19,"Demographics explain about 75% of where the Coalition polled well, in seats the model had not seen."
-prim_onp,One Nation,88,20.15,9.52,8,0,0.876,0.839,0.826,0.854,3.8,0.08,1.11,"Demographics explain about 84% of where One Nation polled well, in seats the model had not seen."
-prim_grn,the Greens,88,14.72,7.47,7,0,0.716,0.605,0.541,0.642,4.66,0.21,1.29,"Demographics explain about 61% of where the Greens polled well, in seats the model had not seen."
+prim_alp,Labor,88,18.13,6.82,7,0,0.684,0.594,0.557,0.625,4.32,0.385,1.15,"Demographics explain about 59% of where Labor polled well, in seats the model had not seen."
+prim_lnp,the Coalition,88,35.26,10.42,18,0,0.82,0.752,0.729,0.783,5.15,0.085,1.13,"Demographics explain about 75% of where the Coalition polled well, in seats the model had not seen."
+prim_onp,One Nation,88,20.17,9.51,8,0,0.875,0.842,0.829,0.856,3.76,0.07,1.17,"Demographics explain about 84% of where One Nation polled well, in seats the model had not seen."
+prim_grn,the Greens,88,14.67,7.45,7,0,0.716,0.603,0.538,0.64,4.66,0.22,1.29,"Demographics explain about 60% of where the Greens polled well, in seats the model had not seen."
