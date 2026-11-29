@@ -25,6 +25,15 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   only the final two (the 30 Nov night-model change did it by hand). Points v logit: tested on this count with
   `PF_COMPARE=1 python -I scripts/night_side/what_swung/pair_flows.py` -- a tie (leave-one-seat-out gaps 2.52 v 2.62,
   0.85 v 0.87, 3.42 v 3.41, 4.11 v 4.11 points); logit recommended because it cannot leave 0-100 and needs no cap.
+  **WALKED 30 Nov ~7:30am; Pete's calls (AskUserQuestion):** (1) shift: each pair its own, SHRUNK toward a party-pull
+  model (one pull per party per election, pair shift = gap; pulls alone fail: this count implies +0.54 logit for
+  Coalition v One Nation against +1.35 measured). (2) thin-cell baseline, his words: "Both? Test what works best -- weight
+  different types as well? Eg ... early greens to ON didn't predict future flows well (probably cause early elimination
+  is from less predictive voters or something?) Can weight off number of votes flowing as well ... come up with a good
+  system best you can": so fit, time-forward on past elections, a blend of direct / rescaled / iterated with weights
+  allowed to depend on the cell type (how early the exclusion, which party, how many votes flow) and on contest count.
+  (3) carry part of an election's shift into the next forecast, the fraction measured from consecutive elections we
+  hold. Build order: forecast pipeline first (NSW 2027), night model on the same code. BUILD NOT STARTED.
 
 - **ELECTION NIGHT STATE, 28 Nov 11:35pm (detail: DECISIONS, top entry).** Live run: `scripts/night_side/launchers/live_take5.sh`
   (`--proj-sd=max --flow-pool=on`, `NIGHT_TCP_SEAT_TOTALS` set), work folder `C:\night28\`, stays running through Sun 29 Nov
