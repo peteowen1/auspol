@@ -405,7 +405,20 @@ const FACTS=["One Nation won 61.7% of the vote at Cohuna and 1.8% at Carlton Cen
   "Labor got no votes at all at six Victorian voting centres. Kergunyah: 116 votes cast, none for Labor. Tallygaroopna: 164 cast, none. "+L,
   "One Nation's best word in a voting centre's name is Flat (26.9%). The Greens' is Saint (23.0%). The Coalition's is Mount (36.4%). Labor's is Springs (24.7%). A name causes nothing. We checked anyway. "+L,
   "Thirteen candidates at this election are called Paul. Four of them are leading their seat. "+L,
-  "In Lowan, sixth and seventh place are one vote apart: 583 to 582. "+L];
+  "In Lowan, sixth and seventh place are one vote apart: 583 to 582. "+L,
+  "One Nation has more votes than Labor in Victoria: 636,724 to 569,700 so far. One Nation is ahead in 1 seat. Labor is ahead in 7. "+L,
+  "Votes it takes to be ahead in one Victorian seat, so far. Coalition: 15,700. Greens: 56,700. Labor: 81,400. One Nation: 636,700. "+L,
+  "Labor's best seat in Victoria this time is Dandenong, on 35%. Last time Labor did better than that in 56 seats. Its best seat now is worse than its average seat then. "+L,
+  "In 2022 Labor won a majority of the vote at 117 Victorian voting centres. This time: none. It topped 40% at 582 then and at 5 now. "+L,
+  "On the votes counted so far, Labor is about 600,000 votes short of where its 2022 share would have it. That is six full MCGs. "+L,
+  "Draw circles around the Melbourne GPO. Inside 5 km: Greens 38%, One Nation 5%. Beyond 200 km: One Nation 35%, Greens 8%. One Nation passes the Greens and Labor about 30 km out. Labor does not top a single ring. "+L,
+  "The typical Labor voter on election day voted 25 km from the Melbourne GPO. The typical Green, 24 km. The typical One Nation voter, 49 km. "+L,
+  "The nearest voting centre to the Melbourne GPO that One Nation topped is 15 km out, at Campbellfield. The furthest one the Greens topped is 228 km out, at Halls Gap. Labor topped nothing beyond Bendigo. "+L,
+  "Victoria in one voting centre: Bayswater West. Coalition 35, One Nation 21, Labor 20, Greens 15. The state: 36, 20, 18, 14. "+L,
+  "The Greens topped more Victorian voting centres than Labor did: 187 to 163. One Nation topped 342. "+L,
+  "Postal voters and election-day voters were different electorates. Coalition: 44% of postals, 31% on the day. Greens: 9% of postals, 17% on the day. One Nation: 20%, 20% and 21% whichever way you voted. "+L,
+  "In 24 Victorian seats the party ahead has under 30% of the first-preference vote. In Preston the Greens are ahead on 19.5%. "+L,
+  "The two biggest election-day voting centres in Victoria were Cobram and Yarrawonga, both on the Murray. One Nation topped both. "+L];
 const fl=document.getElementById("facts-list");
 FACTS.forEach((t,i)=>{const id="f"+i;const el=document.createElement("div");el.className="side";el.style.marginBottom="16px";
  el.innerHTML=`<div class="tweet" id="${id}"></div><div class="row"><button class="copy" data-for="${id}" id="cf${i}">Copy tweet</button><span class="count" data-count="${id}"></span></div>`;fl.appendChild(el);document.getElementById(id).textContent=t});
