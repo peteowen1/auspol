@@ -63,7 +63,7 @@ for r in R:
 tot = {k: sum(v.values()) for k, v in RB.items()}; RB = {k: v for k, v in RB.items() if tot[k] > 0}
 heat = sorted(k for k, v in RB.items() if tot[k] >= 50 and v["LNP"] == v["ONP"] > 0 and v["LNP"] == max(v.values()))
 if heat:
-    add("%s voting centre%s dead heats for first between the Coalition and One Nation." % (Wc(len(heat)), " was a" if len(heat) == 1 else "s were"),
+    add("%s voting centre%s for first between the Coalition and One Nation." % (Wc(len(heat)), " was a dead heat" if len(heat) == 1 else "s were dead heats"),
         "%s: the two parties level to the vote at each." % ", ".join("%s (%s)" % (b, dd) for dd, b in heat), RAW + ": equal votes, voting centres with 50 or more")
 else: dropped.append("17 dead heats: none left")
 up = [b for b in M if f(b["swing_alp"]) > 0]; big = max(up, key=lambda b: f(b["swing_alp"])) if up else None

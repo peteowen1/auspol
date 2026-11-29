@@ -16,7 +16,7 @@ def cls(p):
     p = p.upper()
     return ("ALP" if "LABOR PARTY" in p else "LNP" if p.strip() == "LIBERAL" or "NATIONALS" in p else "GRN" if "GREENS" in p
             else "ONP" if "ONE NATION" in p else "IND" if p.strip() == "" else "OTH")
-res = {}; fails = []
+res = {}; fails = []; status = {}   # status: table2 / table_unread / no_table / three_pending / three_counting
 for s in night["seats"]:
     seat = s["seat"]; slug = seat.replace(" ", "-") + "-District-results"
     if seat == "South West Coast": slug = "South-West-Coast-District-results"
@@ -25,17 +25,27 @@ for s in night["seats"]:
     else: code = subprocess.run(["curl", "-s", "-o", f, "-w", "%{http_code}", "--max-time", "40", "-A", UA, B + slug], capture_output=True, text=True).stdout
     if os.environ.get("TCP_NO_FETCH") != "1": time.sleep(0.4)
     if code != "200": fails.append((seat, code)); continue
-    t = open(f, encoding="utf-8", errors="replace").read()
+    _raw = open(f, "rb").read()
+    try: t = _raw.decode("utf-8")
+    except UnicodeDecodeError: t = _raw.decode("cp1252", errors="replace")   # an accented surname (Caulfield's DOLEJ..., 30 Nov) is not always UTF-8
+    status[seat] = "no_table"
     t = re.sub(r"(?s)<script.*?</script>|<style.*?</style>", "", t); t = html.unescape(re.sub(r"<[^>]+>", " ", t)); t = re.sub(r"\s+", " ", t)
     m = re.search(r"Two candidate preferred results .*?Preferred votes % preferred votes (.*?) Two candidate preferred results by voting centre", t)
-    if not m: continue
+    if not m:
+        # a three-candidate count (30 Nov: Ivanhoe and Williamstown, "We will update this pairing with a 3-candidate-
+        # preferred count once recheck begins") has no two-candidate table; pending = the page still says it will start
+        if re.search(r"(?i)three.candidate.preferred|3.candidate.preferred", t):
+            status[seat] = "three_pending" if re.search(r"(?i)once recheck begins", t) else "three_counting"
+        continue
+    status[seat] = "table_unread"
     # an independent has no party text, so the first row can start with the name: the party part is optional (29 Nov:
     # Benambra, Hawthorn, Kew, Malvern, Ovens Valley and Ringwood were missing from the totals for this reason)
     # surnames are in capitals but can carry a mixed-case prefix (McKEEMAN, MacDONALD, O'BRIEN, de BRUYN): without it
     # "McKEEMAN, Lachie" was read as party "Mc", candidate "KEEMAN" (Benambra, 29 Nov)
-    SUR = r"(?:Mc|Mac|O'|D'|de |De |van |Van |von |di |Di |le |Le |la |La )?[A-Z][A-Z'\-]+"
+    SUR = r"(?:Mc|Mac|O'|D'|de |De |van |Van |von |di |Di |le |Le |la |La )?[A-ZÀ-Þ][A-ZÀ-ÞĀ-ſ�'\-]+"   # accented capitals too (Caulfield, 30 Nov)
     rows = re.findall(r"(.*?)\s*(" + SUR + r"(?: " + SUR + r")*, [A-Za-z'\- ]+?) ([\d,]+) ([\d.]+)%", " " + m.group(1))
     if len(rows) == 2:
+        status[seat] = "table2"
         res[seat] = [{"party": r[0].strip(), "party_class": cls(r[0]), "candidate": r[1].strip(), "votes": int(r[2].replace(",", "")), "pct": float(r[3])} for r in rows]
 # A district page that did not answer this round keeps the seat's LAST GOOD totals, marked with how many rounds they
 # have been carried (at most 3, about 40 minutes), instead of dropping the seat (29 Nov 7:01pm: a two-minute internet
@@ -61,16 +71,23 @@ if carried: print("TCP carried from the last good read (rounds):", ", ".join(car
 LG = os.path.join(out, "tcp-seat-totals.lastgood.json")
 try: lastgood = json.load(open(LG, encoding="utf-8"))
 except Exception: lastgood = {}
-superseded = []
+superseded = []; unread = []
+# The old pair is served ONLY when the page positively shows the reset: a two-candidate table read cleanly with a new
+# pair on zero votes, or a three-candidate count that has not begun. A page that answered but could not be read
+# (table_unread), or a three-candidate count already under way (which this reader cannot read), drops the seat and says
+# so loudly: serving a frozen count as current there is worse than no seat total (review, 30 Nov 10:30am).
 for _s in night["seats"]:
-    _seat = _s["seat"]; _e = res.get(_seat)
+    _seat = _s["seat"]; _e = res.get(_seat); _st = status.get(_seat)
     if _e and len(_e) == 2 and (_e[0]["votes"] + _e[1]["votes"]) > 0 and not _e[0].get("carried"):
         lastgood[_seat] = _e                                   # a live count with votes: remember it
-    elif _seat in lastgood and (_e is None or (len(_e) == 2 and _e[0]["votes"] + _e[1]["votes"] == 0)) and _seat not in [f[0] for f in fails]:
-        _new = [x.get("party_class") for x in _e] if _e else None
+    elif _seat in lastgood and ((_st == "table2" and _e[0]["votes"] + _e[1]["votes"] == 0) or _st == "three_pending"):
+        _new = [x.get("party_class") for x in _e] if _e else ["three-candidate count pending"]
         res[_seat] = [dict(x, superseded=True, new_pair=_new) for x in lastgood[_seat]]
-        superseded.append("%s (now %s)" % (_seat, " v ".join(_new) if _new else "no count shown"))
+        superseded.append("%s (now %s)" % (_seat, " v ".join(_new)))
+    elif _st in ("table_unread", "three_counting"):
+        res.pop(_seat, None); unread.append("%s (%s)" % (_seat, _st))
 if superseded: print("TCP reset by the Commission, last count with votes kept:", ", ".join(superseded[:40]))
+if unread: print("TCP! district page answered but its count could not be read; seat left out:", ", ".join(unread))
 _tl = LG + ".tmp"
 with open(_tl, "w", encoding="utf-8") as _f: json.dump(lastgood, _f)
 os.replace(_tl, LG)

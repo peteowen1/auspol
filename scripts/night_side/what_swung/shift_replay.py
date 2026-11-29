@@ -49,11 +49,11 @@ for p in PAIRS:
 rows = []; SPREAD = 1.5
 # MATCHED=1 (default): before seat totals existed (to 10:29pm 28 Nov) use booth_matched.R's files, so the first
 # preferences and the two-candidate count describe the same voters; MATCHED=0 reproduces the first prototype.
-MATCHED = os.environ.get("MATCHED", "1") == "1"; MB = {}
+MATCHED = os.environ.get("MATCHED", "1") == "1"; MB = {}; EARLY = float(os.environ.get("EARLY", "0"))
 for fm in glob.glob(OUT + "/matched/*.csv"):
     stm = os.path.basename(fm)[:-4]; dd = {}
     for r in csv.DictReader(open(fm, encoding="utf-8")):
-        k = nk(r["district"]); x = dd.setdefault(k, dict(a=r["tcp_a"], b=r["tcp_b"], ta=float(r["tcp_a_votes"] or 0), tb=float(r["tcp_b_votes"] or 0), fp={}))
+        k = nk(r["district"]); x = dd.setdefault(k, dict(a=r["tcp_a"], b=r["tcp_b"], ta=float(r["tcp_a_votes"] or 0), tb=float(r["tcp_b_votes"] or 0), fp={}, centres=max(1, int(float(r["centres"] or 1)))))
         x["fp"][r["kls"]] = x["fp"].get(r["kls"], 0.0) + float(r["fp_votes"])
     MB[stm] = dd
 print("SR1b booth-matched fetches loaded: %d (used: %s)" % (len(MB), MATCHED))
@@ -71,7 +71,9 @@ for st in stamps:
                 if n < 300 or fpn <= 0: continue
                 y = 100 * (m["ta"] if m["a"] == a_c else m["tb"]) / n
                 share = {q: sum(m["fp"].get(k, 0.0) for k in CLS[q]) / fpn for q in PARTY}
-                obs.append((y, share, math.sqrt(SPREAD ** 2 + (50 / math.sqrt(n)) ** 2)))
+                # EARLY: extra per-seat spread while few voting centres are in (the first centres are not typical of the
+                # seat): EARLY/sqrt(centres) points on top of SPREAD; 0 reproduces the booth-matched run of 30 Nov 10am
+                obs.append((y, share, math.sqrt(SPREAD ** 2 + (EARLY / math.sqrt(m["centres"])) ** 2 + (50 / math.sqrt(n)) ** 2)))
             TCPS = {}
         else:
             TCPS = TCP[st]
@@ -98,7 +100,7 @@ for st in stamps:
         lab = ex(lg(hist[0]) + mean) if hist[0] is not None else None
         rows.append(dict(stamp=st, pair=p, seats=len(obs), votes_counted=round(sum(sum(v.values()) for v in fp.values())), shift=round(mean, 3), lo90=lo, hi90=hi,
                          labor_rate=round(lab, 3) if lab is not None else None))
-with open(OUT + "/shift-replay.csv", "w", newline="", encoding="utf-8") as f:
+with open(os.environ.get("OUTCSV", OUT + "/shift-replay.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 print("SR3 shift through the night (logit; 90% interval). Coalition v One Nation: positive = toward the Coalition; final-count fit +1.35")
 WANT = ["20261128_1830", "20261128_1900", "20261128_1930", "20261128_2000", "20261128_2100", "20261128_2230", "20261129_0000", "20261129_0600", "20261129_1200", "20261129_2100"]

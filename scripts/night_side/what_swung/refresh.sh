@@ -38,8 +38,8 @@ pub rival-primaries rival_primaries "Each model's forecast first-preference vote
 python -I $D/build_story.py $D/story-vic2026.json "$FZ" C:/night28/forecast-night.json | head -1
 # fun facts 13 on, on the same count (ITG, 30 Nov: they sat on Sunday's figures); they read raw booth votes, so refresh those first
 Rscript $D/booth_raw.R 2>&1 | grep -E "^BR1 snap|Error" | head -2
-python -I $D/facts_later.py $D/story-vic2026.json
-( cd /c/night28 && timeout 90 wrangler r2 object put "inthegame-data/auspol/what-swung/vic2026-story.json" --file C:/dev/auspol/$D/story-vic2026.json --content-type application/json --cache-control "public, max-age=300" --remote 2>&1 | grep -qE "Upload complete" && echo "story uploaded" || echo "STORY UPLOAD FAILED" )
+python -I $D/facts_later.py $D/story-vic2026.json || { echo "STORY FACTS STALE: facts_later.py failed; story NOT uploaded (review, 30 Nov)"; STORY_SKIP=1; }
+[ "${STORY_SKIP:-0}" = 1 ] || ( cd /c/night28 && timeout 90 wrangler r2 object put "inthegame-data/auspol/what-swung/vic2026-story.json" --file C:/dev/auspol/$D/story-vic2026.json --content-type application/json --cache-control "public, max-age=300" --remote 2>&1 | grep -qE "Upload complete" && echo "story uploaded" || echo "STORY UPLOAD FAILED" )
 # the two swing videos on this count, for the top of the page (about 2 minutes; WS_NO_VIDEO=1 skips it)
 [ "${WS_NO_VIDEO:-0}" = 1 ] || bash $D/video_publish.sh "$FZ" | tail -2
 echo "REFRESH done: $STAMP | $V"
