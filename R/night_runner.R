@@ -317,7 +317,7 @@ night_booth_table <- function(feed, lookup, places = NULL, include_late = FALSE)
 #' @param conv [night_booth_table()] output.
 #' @param ref Booth table of the previous election (`district, booth, booth_type, party, votes`), for `sn`; `NULL` leaves
 #'   `sn` out.
-#' @return Named list by district of lists `{n, counted = TRUE, now = {ALP, LNP, GRN, OTH}, tn = [[party, votes], [party, votes]] | NULL, sn}`
+#' @return Named list by district of lists `{n, counted = TRUE, now = {ALP, LNP, GRN, [ONP], [IND], OTH}, c = [[candidate, class, votes], ...], tn = [[party, votes], [party, votes]] | NULL, sn}`
 #'   (`tn` classes are [classify_party()]'s, so `ONP` and `OTH_RIGHT` can appear there, unlike `now`),
 #'   `tn` larger first and `NULL` until the VEC posts that booth's two-candidate count (or when two candidates share a class).
 #'   `sn` is the booth's swing toward Labor ([night_seat_swing()] has the measure), `NULL` when the booth has no match last time.
@@ -327,7 +327,12 @@ night_booth_results <- function(conv, ref = NULL) {
   if (!nrow(lv)) return(stats::setNames(list(), character()))
   # a damaged reference table costs the swing (NW14), never the booths themselves
   prev <- if (is.null(ref)) NULL else tryCatch(.night_ref_four(ref), error = function(e) { message("NW14  booth swing skipped: ", conditionMessage(e)); NULL })
-  cls4 <- classify_party(lv$party); cls4[!cls4 %in% c("ALP", "LNP", "GRN")] <- "OTH"
+  # One Nation and independents get their own keys, and each booth lists its candidates, unless NIGHT_BOOTH_SPLIT=0
+  # (ITG for Pete, 29 Nov 2026: One Nation showed as "Other" on the booth map). OTH is then everything else.
+  split_on <- !identical(Sys.getenv("NIGHT_BOOTH_SPLIT", "1"), "0")
+  keep <- if (split_on) c("ALP", "LNP", "GRN", "ONP", "IND") else c("ALP", "LNP", "GRN")
+  cls4 <- classify_party(lv$party); cls4[!cls4 %in% keep] <- "OTH"
+  has <- split(cls4, lv$district)   # the classes standing in each district
   fp <- data.table::data.table(district = lv$district, booth = lv$booth, cls = cls4, votes = lv$votes)[, list(votes = sum(votes)), by = c("district", "booth", "cls")]
   tot <- fp[, list(tv = sum(votes)), by = c("district", "booth")]
   tot <- tot[tot$tv > 0, ]
@@ -337,15 +342,22 @@ night_booth_results <- function(conv, ref = NULL) {
   tcls <- if (length(tkey)) classify_party(tc$party_raw) else character()
   fkey <- paste(fp$district, fp$booth, sep = "\r")
   by_f <- split(seq_len(nrow(fp)), fkey); by_t <- split(seq_along(tkey), tkey)
+  by_c <- split(seq_len(nrow(lv)), paste(lv$district, lv$booth, sep = "\r")); cls_all <- classify_party(lv$party)
   rows <- lapply(seq_len(nrow(tot)), function(i) {
     k <- paste(tot$district[i], tot$booth[i], sep = "\r"); r <- by_f[[k]]
-    now <- lapply(c(ALP = "ALP", LNP = "LNP", GRN = "GRN", OTH = "OTH"), function(p) sum(fp$votes[r][fp$cls[r] == p]))
+    extra <- intersect(c("ONP", "IND"), has[[tot$district[i]]])
+    kk <- c("ALP", "LNP", "GRN", extra, "OTH")
+    now <- lapply(stats::setNames(kk, kk), function(p) sum(fp$votes[r][fp$cls[r] == p]))
     tn <- NULL; hit <- by_t[[k]]
     if (length(hit)) {
       v <- tapply(tc$votes[hit], tcls[hit], sum)
       if (length(v) == 2L && sum(v) > 0) { v <- sort(v, decreasing = TRUE); tn <- lapply(seq_along(v), function(j) list(names(v)[j], unname(v[[j]]))) }
     }
     out <- list(n = tot$booth[i], counted = TRUE, now = now, tn = tn)
+    if (split_on && "candidate" %in% names(lv)) {
+      cr <- by_c[[k]]; cr <- cr[order(-lv$votes[cr])]
+      out$c <- lapply(cr, function(q) list(lv$candidate[q], cls_all[q], lv$votes[q]))
+    }
     if (!is.null(prev)) {
       j <- match(paste(.night_dkey(tot$district[i]), .night_norm(tot$booth[i]), sep = "\r"), prev$key4)
       out["sn"] <- list(if (is.na(j)) NULL else round(.night_gap(now$ALP, now$LNP, tot$tv[i]) - .night_gap(prev$alp[j], prev$lnp[j], prev$tot[j]), 2))

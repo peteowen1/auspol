@@ -521,7 +521,17 @@ test_that("per-booth results for the map: reported ordinary booths only, four fi
   expect_length(b$Hawthorn, 1L)
   a <- b$Hawthorn[[1]]
   expect_identical(a$n, "Auburn"); expect_true(a$counted)
-  expect_identical(unlist(a$now), c(ALP = 100, LNP = 300, GRN = 0, OTH = 270))   # independent + One Nation pooled as OTH
+  # One Nation and the independent have their own keys (they stand in this district); OTH is everything else
+  expect_identical(unlist(a$now), c(ALP = 100, LNP = 300, GRN = 0, ONP = 20, IND = 250, OTH = 0))
+  expect_identical(sum(unlist(a$now)), 670)
+  expect_null(a[["c"]])                                          # no candidate column: no rows ([[ ]] because $c would partial-match `counted`)
+  conv_c <- conv; conv_c$live$candidate <- paste0("C", seq_len(nrow(conv_c$live)))
+  ac <- night_booth_results(conv_c)$Hawthorn[[1]]
+  expect_identical(ac[["c"]], list(list("C2", "LNP", 300), list("C3", "IND", 250), list("C1", "ALP", 100), list("C4", "ONP", 20)))
+  withr::with_envvar(c(NIGHT_BOOTH_SPLIT = "0"), {             # the switch restores the four pooled keys and drops the rows
+    a0 <- night_booth_results(conv_c)$Hawthorn[[1]]
+    expect_identical(unlist(a0$now), c(ALP = 100, LNP = 300, GRN = 0, OTH = 270)); expect_null(a0[["c"]])
+  })
   expect_identical(a$tn, list(list("IND", 340), list("LNP", 330)))               # larger first, class kept, postal 2CP not mixed in
   js <- jsonlite::fromJSON(jsonlite::toJSON(b, auto_unbox = TRUE, null = "null"), simplifyVector = FALSE)
   expect_identical(js$Hawthorn[[1]]$tn[[1]], list("IND", 340L))
