@@ -54,7 +54,7 @@ for i, (val, nm) in enumerate(v):
 svg += f'<text x="{x0 + bw + 6}" y="{top - v[0][0] * sc + 4}" font-size="15" font-weight="600">← {v[0][1]} {sgn(v[0][0])}</text>'
 svg += f'<text x="{W - 2}" y="{top - 14}" text-anchor="end" font-size="15" font-weight="600">{v[-1][1]} {sgn(v[-1][0])} ↓</text>'
 svg += f'<text x="{(x0 + W) / 2}" y="{H - 2}" text-anchor="middle" class="mono mut" font-size="13">each bar is one of the 88 seats, biggest fall on the left · points</text></svg>'
-page("A-labor-every-seat", "Labor’s vote fell in all 88 seats", "Change in Labor’s first-preference vote since 2022. Not one seat went up. In 68, it fell by 15 points or more.", svg, PROV)
+page("A-labor-every-seat", "Labor’s vote fell in all 88 seats", "Change in Labor’s first-preference vote since 2022. " + ("Not one seat went up." if all(f(s_["mswing_alp"]) < 0 for s_ in S) else "It rose in %d." % sum(1 for s_ in S if f(s_["mswing_alp"]) >= 0)) + " In %d, it fell by 15 points or more." % sum(1 for s_ in S if f(s_["mswing_alp"]) <= -15), svg, PROV)
 
 # B. by seat type
 ty = ["Inner Melbourne", "Outer Melbourne", "Regional city or town", "Rural"]
