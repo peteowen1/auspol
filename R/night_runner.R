@@ -1129,7 +1129,7 @@ night_cycle <- function(cfg) {
                             flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls"),
                             flow_shift_mode = if (identical(Sys.getenv("NIGHT_FLOW_SHIFT"), "pulls")) "pulls" else "pair"); stamp_t("update_simulate")
     # names a reader knows for each class in each seat (R/night_labels.R), for the page; display only
-    res$class_labels <- tryCatch(night_class_labels(conv$live), error = function(e) { message("NW25! class labels skipped: ", conditionMessage(e)); NULL })
+    res$class_labels <- tryCatch(night_class_labels(conv$live, split = res$class_split), error = function(e) { message("NW25! class labels skipped: ", conditionMessage(e)); NULL })
     if (!is.null(res$class_split)) message(sprintf("NW24  night class split: %d seat(s) counting 2+ candidates of one class separately", nrow(res$class_split)))
     res$denominator <- denom; res$n_placeholder <- conv$n_placeholder_booths; res$n_unlisted <- conv$n_unlisted_booths
     if (length(res$nu$fallback_projected)) message("NW12  ", length(res$nu$fallback_projected), " seat(s) fell back to the projected denominator (no usable expected votes): ", paste(res$nu$fallback_projected, collapse = ", "))

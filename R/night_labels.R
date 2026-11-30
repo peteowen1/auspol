@@ -9,9 +9,14 @@
 #'
 #' @param live Booth table with `district`, `candidate`, `party` (the registered party name, "" for an independent),
 #'   `votes`.
+#' @param split `NULL`, or the night class split's detail (columns `seat`, `cls`; [night_run_update()]'s `class_split`):
+#'   in those seats that class's second-largest candidate runs SEPARATELY in the count (R/night_class_split.R), so the
+#'   class's label counts one candidate fewer (Brunswick 30 Nov: Victorian Socialists and Animal Justice are split, so
+#'   the Socialists' bar is the Socialists, not "Victorian Socialists +1").
 #' @return Named list by seat of named character vectors (class -> label).
 #' @export
-night_class_labels <- function(live) {
+night_class_labels <- function(live, split = NULL) {
+  spl <- if (!is.null(split) && nrow(split) && all(c("seat", "cls") %in% names(split))) paste(split$seat, split$cls, sep = "\r") else character()
   if (is.null(live) || !nrow(live) || !all(c("district", "candidate", "party", "votes") %in% names(live))) return(list())
   L <- data.table::as.data.table(live)[, list(votes = sum(as.numeric(votes), na.rm = TRUE)), by = c("district", "candidate", "party")]
   L <- L[!is.na(L$candidate) & nzchar(L$candidate)]
@@ -29,7 +34,8 @@ night_class_labels <- function(live) {
           paste0("Independent (", sur, ")")
         } else pn
       }
-      if (!k %in% names(.NIGHT_MAJOR_NAMES) && nrow(y) > 1L) nm <- paste0(nm, " +", nrow(y) - 1L)
+      extra <- nrow(y) - 1L - (paste(s, k, sep = "\r") %in% spl)   # the split-off junior is not in this bar
+      if (!k %in% names(.NIGHT_MAJOR_NAMES) && extra > 0L) nm <- paste0(nm, " +", extra)
       lab[[k]] <- nm
     }
     out[[s]] <- lab
