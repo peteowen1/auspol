@@ -185,12 +185,6 @@
    "kind": "odd"
   },
   {
-   "fact": "Mornington East counted 1,661 votes, which reads the same backwards.",
-   "numbers": "Also Karoo (Rowville) 1,441, Langwarrin Hall (Hastings) 1,221. 3 election-day voting centres of 1,000 or more votes have a palindrome total.",
-   "source": "raw votes, 4:41pm 30 Nov fetch",
-   "kind": "odd"
-  },
-  {
    "fact": "The candidate with the fewest votes in Victoria has 41; the most has 21,828.",
    "numbers": "Fewest: Bhasker Reddy Bethi (Sunbury). Most: Brad Battin (Berwick). Footscray has the most crowded ballot, 15 candidates; Sandringham the fewest, 5.",
    "source": "raw votes, 4:41pm 30 Nov fetch",
@@ -258,7 +252,7 @@
   "Only lasso variables marked 'solid' in vic2026-lasso-variables are findings; a variable can move between 'solid' and 'weak' from one refresh to the next (the Indigenous share for One Nation has done so). Seats with a higher Indigenous share are mostly rural seats; it says nothing about how Indigenous people voted.",
   "Only lasso variables marked 'solid' in vic2026-lasso-variables are findings; a variable can move between 'solid' and 'weak' from one refresh to the next (the Indigenous share for One Nation has done so). Seats with a higher Indigenous share are mostly rural seats; it says nothing about how Indigenous people voted."
  ],
- "built_at": "2026-11-30T20:37:39+1100",
+ "built_at": "2026-11-30T20:39:53+1100",
  "correction": "29 Nov 9am: 2022 seats corrected to the declared result (Labor 56, Coalition 28, Greens 4). An earlier version said 55 and 29: Pakenham was misread as a Coalition seat from a booth file. 29 Nov noon: Bendigo East is the FORMER Premier's seat (Jacinta Allan did not stand again); the three facts that were 'from memory' are now sourced; booth facts and a 'kind: odd' group added, each checked on the files or on raw votes.",
  "fun_facts_note": "All facts are recomputed on every refresh (1 to 12 by build_story.py, the rest by facts_later.py); each carries the count it was computed on in its source."
 }

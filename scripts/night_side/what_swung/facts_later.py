@@ -108,10 +108,7 @@ if mt:
 else:
     add("%s is the lowest-scoring seat name in Scrabble, %d points%s." % (sn[0][1], sn[0][0], tail), "The highest is %s, %d." % (sn[-1][1], sn[-1][0]), RAW, "odd")
 # NEW odd facts (Pete via ITG, 30 Nov: "get creative with others"), each from the raw votes
-pal = sorted(((tot[k], k[1], k[0]) for k in RB if tot[k] >= 1000 and str(tot[k]) == str(tot[k])[::-1] and len(set(str(tot[k]))) > 1), reverse=True)   # repdigits (1,111) are the fact above
-if pal:
-    add("%s counted %s votes, which reads the same backwards." % (pal[0][1], n_(pal[0][0])), "%s%d election-day voting centres of 1,000 or more votes have a palindrome total." % (
-        ("Also " + ", ".join("%s (%s) %s" % (b, dd, n_(t)) for t, b, dd in pal[1:4]) + ". ") if len(pal) > 1 else "", len(pal)), RAW, "odd")
+# (palindrome totals dropped: Pete, 30 Nov, 'this is rubbish')
 allc = sorted(((v, c, dd) for dd in CAND for c, v in CAND[dd].items() if v > 0))
 ncand = sorted(((len([c for c in CAND[dd] if CAND[dd][c] > 0]), dd) for dd in CAND))
 person = lambda c: (c.split(",")[1].strip() + " " + c.split(",")[0].strip().title()) if "," in c else c
