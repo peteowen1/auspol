@@ -278,3 +278,7 @@
 "FCA2","scripts/fit_seats_full.R","same_meaning","flow carry cells moved (AUSPOL_FLOW_CARRY): flow_carry_args() for the harnesses and the live block in fit_seats_full.R"
 "FCA9","R/flow_carry.R","same_meaning","flow carry refusals (AUSPOL_FLOW_CARRY): bad input in R/flow_carry.R, and the vic harness's AUSPOL_FLOW_UNC branch it cannot reach"
 "FCA9","scripts/backtest_candidate_vic.R","same_meaning","flow carry refusals (AUSPOL_FLOW_CARRY): bad input in R/flow_carry.R, and the vic harness's AUSPOL_FLOW_UNC branch it cannot reach"
+"NFS3","R/night_flow_pulls2.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
+"NFS3","R/night_runner.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
+"NT3C","R/night_runner.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
+"NT3C","R/night_three_cp.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
