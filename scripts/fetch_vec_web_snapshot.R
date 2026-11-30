@@ -89,8 +89,13 @@ discover <- function() {
   fp <- unique(v$fp); tcp <- unique(v$tcp)
   m <- data.table(district = districts, s = slug(districts))
   m[, fp_url := fp[match(s, link_slug(fp))]][, tcp_url := tcp[match(s, link_slug(tcp))]]
-  miss <- m[is.na(fp_url) | is.na(tcp_url)]
-  cat(sprintf("VWF2 %d of %d districts have both pages linked\n", nrow(m) - nrow(miss), nrow(m)))
+  # A district with its first-preference page but NO by-booth two-candidate page is kept, without that page (30 Nov
+  # 2026: Ivanhoe and Williamstown went to a three-candidate recount and their two-candidate links disappeared; the
+  # fetcher stopped at start-up and the live model froze). Only a missing first-preference page stops the fetcher.
+  no_tcp <- m[!is.na(fp_url) & is.na(tcp_url)]
+  if (nrow(no_tcp)) cat(sprintf("VWF2! no by-booth two-candidate page for %d district(s), fetched without it: %s\n", nrow(no_tcp), paste(no_tcp$district, collapse = ", ")))
+  miss <- m[is.na(fp_url)]
+  cat(sprintf("VWF2 %d of %d districts have both pages linked\n", nrow(m) - nrow(miss) - nrow(no_tcp), nrow(m)))
   if (nrow(miss)) stop("VWF2! no voting-centre pages found for: ", paste(utils::head(miss$district, 10), collapse = ", "),
                        if (nrow(miss) > 10) sprintf(" (+%d more)", nrow(miss) - 10) else "")
   m
@@ -105,7 +110,7 @@ one_snapshot <- function(m) {
   # answered 404 since 7:48pm, so every round sent 88 requests plus 88 retries for nothing (half of all our requests),
   # and at 11:23pm the VEC stopped answering this machine altogether. Skipped pages take the carry-over / placeholder
   # path below, exactly as a failed page does. Unset: unchanged.
-  skip <- identical(Sys.getenv("VEC_SKIP_TCP"), "1") & jobs$k == "tcp"
+  skip <- (identical(Sys.getenv("VEC_SKIP_TCP"), "1") & jobs$k == "tcp") | is.na(jobs$u)   # no link: skipped, as above
   pages <- rep(NA_character_, nrow(jobs))
   pages[!skip] <- get_many(jobs$u[!skip])
   # RETRY ONLY THE FAILED PAGES (22 Nov 2026): one failed page of 174 voids the whole snapshot, and the VEC site

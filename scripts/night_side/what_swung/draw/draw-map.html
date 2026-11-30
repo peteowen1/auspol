@@ -562,8 +562,13 @@ function startPinch(){
   var a=Array.from(ptrs.values());
   pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};
 }
+// put the area back as it was before the gesture; a ring drag also moved ring.lat/lon, which applyRing builds from
+function restoreBackup(gg){
+  if(gg.rlat!=null){ring.lat=gg.rlat;ring.lon=gg.rlon;applyRing();}
+  else{shape=gg.backup;scheduleUpdate();}
+}
 function abortGesture(){
-  if(g&&g.backup!==undefined){shape=g.backup;scheduleUpdate();}
+  if(g&&g.backup!==undefined)restoreBackup(g);
   g=null;
 }
 // the circle's centre and edge handles, and the ring's centre, can be dragged in every tool but Shape,
@@ -575,7 +580,7 @@ function grabAt(sx,sy,hr){
     var hp=dest(shape.lat,shape.lon,shape.km,90), hs=ll2s(hp[0],hp[1]);
     if(Math.hypot(sx-hs[0],sy-hs[1])<=hr)return {kind:"resize",backup:shape};
   }
-  if(Math.hypot(sx-cs[0],sy-cs[1])<=hr+4){var w=s2w(sx,sy),c=proj(shape.lat,shape.lon);return {kind:"movec",ox:c[0]-w[0],oy:c[1]-w[1],backup:shape};}
+  if(Math.hypot(sx-cs[0],sy-cs[1])<=hr+4){var w=s2w(sx,sy),c=proj(shape.lat,shape.lon);return {kind:"movec",ox:c[0]-w[0],oy:c[1]-w[1],backup:shape,rlat:shape.type==="ring"?ring.lat:null,rlon:ring.lon};}
   return null;
 }
 function nearPlace(la,lo){
@@ -657,7 +662,7 @@ function endPtr(e){
   if(wasTwo){pinch=null;g=null;if(ptrs.size===1){var r=Array.from(ptrs.values())[0];g={kind:"pan",lx:r.x,ly:r.y,sx:r.x,sy:r.y,moved:99,backup:undefined};}return;}
   if(!g)return;
   var gg=g;g=null;
-  if(e.type==="pointercancel"){if(gg.backup!==undefined){shape=gg.backup;scheduleUpdate();}return;}
+  if(e.type==="pointercancel"){if(gg.backup!==undefined)restoreBackup(gg);return;}
   var p=pos(e);
   if(gg.kind==="pan"&&gg.moved<8){
     if(tool==="ring"){
@@ -690,7 +695,11 @@ function slideRingbar(on){
   if(on){
     rb.classList.add("on");
     // measure a frame later, once the centre label is filled in, so the slide ends exactly at the row's height
-    requestAnimationFrame(function(){if(rb.classList.contains("on"))rb.style.maxHeight=rb.scrollHeight+"px";});
+    requestAnimationFrame(function(){
+      if(!rb.classList.contains("on"))return;
+      var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      rb.style.maxHeight=still?"none":rb.scrollHeight+"px";   // no transition, so no transitionend to release it later
+    });
   }else{
     rb.style.maxHeight=rb.scrollHeight+"px";void rb.offsetHeight;rb.style.maxHeight="0px";   // from its height, so closing animates too
     rb.classList.remove("on");
