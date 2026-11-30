@@ -1,0 +1,13 @@
+block,party,features,seats,tested_el,better_el,rmse_base,d_mse,pct,vs_placebo,se,placebo_p,pass
+PRE (all 6 pre-election),ALP,5,1875,19,6,4.086,0.3347,2,0.2439,0.1907,1,FALSE
+ORACLE (pre + 6 counted),ALP,11,1875,19,5,4.086,1.1809,7.07,0.7424,0.7177,0.98,FALSE
+PRE (all 6 pre-election),LNP,6,1875,19,8,4.386,0.2192,1.14,0.0709,0.1726,0.831,FALSE
+ORACLE (pre + 6 counted),LNP,12,1875,19,6,4.386,0.4176,2.17,-0.0031,0.1795,0.632,FALSE
+PRE (all 6 pre-election),GRN,6,1875,19,9,2.31,-0.0053,-0.1,-0.0808,0.1334,0.005,FALSE
+ORACLE (pre + 6 counted),GRN,12,1875,19,6,2.31,0.0354,0.66,-0.1951,0.2044,0.01,FALSE
+PRE (all 6 pre-election),IND,6,1875,19,9,3.931,0.3792,2.45,0.1628,0.3526,0.866,FALSE
+ORACLE (pre + 6 counted),IND,12,1875,19,6,3.931,1.2558,8.13,0.6699,0.9001,0.93,FALSE
+PRE (all 6 pre-election),ONP,6,1573,15,4,2.332,0.0328,0.6,0.02,0.0135,0.975,FALSE
+ORACLE (pre + 6 counted),ONP,12,1573,15,3,2.332,0.0611,1.12,0.0211,0.0211,0.831,FALSE
+PRE (all 6 pre-election),OTH_RIGHT,6,1875,19,9,2.837,0.0617,0.77,0.0207,0.1034,0.841,FALSE
+ORACLE (pre + 6 counted),OTH_RIGHT,12,1875,19,5,2.837,0.1665,2.07,0.0652,0.085,0.915,FALSE

@@ -268,6 +268,34 @@ if (DRY) {
   quit(save = "no")
 }
 
+if ("--checks" %in% args) {
+  # Addendum checks (after the result, so diagnostics, never a pass): can the joint fit hear a known effect at gate size?
+  cat("\nVTS10 CHECKS. (a) Labor, NO baseline, all six pre features including last election's early share (the known effect):\n")
+  print(score_block("ALP", character(0), paste0("z_", PRE), label = "known effect inside 6 columns"))
+  cat("VTS10 (b) oracle features alone and the oracle block alone (no pre features), every party:\n")
+  ob <- rbindlist(lapply(TARGETS, function(tg) rbind(
+    score_block(tg, base_for(tg), paste0("z_", ORA), label = "ORACLE block alone (6)"),
+    rbindlist(lapply(paste0("z_", ORA), function(f) score_block(tg, base_for(tg), f, label = f, n_perm = 100))))))
+  print(ob[order(d_mse)], nrows = 100)
+  cat("VTS10 (c) the three single-feature passes at 200 shuffles:\n")
+  print(rbind(score_block("IND", character(0), "z_p_postal", label = "z_p_postal"),
+              score_block("IND", character(0), "z_p_absent", label = "z_p_absent"),
+              score_block("OTH_RIGHT", character(0), "z_p_absent", label = "z_p_absent")))
+  cat("VTS10 (d) joint pre block, independents: training elections and kept share b^2/(b^2+se^2) per coefficient:\n")
+  d <- D[party == "IND" & has_pre]; cols <- paste0("z_", PRE)
+  X <- centre(as.matrix(d[, cols, with = FALSE]), d$election)
+  for (e in unique(d[order(when)]$election)) {
+    tr <- d$when < d[election == e]$when[1]
+    if (length(unique(d$election[tr])) < 2 || sum(tr) < 100) next
+    Xt <- X[tr, , drop = FALSE]; y <- d$r[tr]; g <- d$election[tr]
+    A <- solve(crossprod(Xt)); b <- drop(A %*% crossprod(Xt, y)); res <- drop(y - Xt %*% b); G <- length(unique(g))
+    meat <- Reduce(`+`, lapply(split(seq_along(y), g), function(i) { s <- crossprod(Xt[i, , drop = FALSE], res[i]); s %*% t(s) }))
+    se2 <- pmax(diag(A %*% meat %*% A * G / (G - 1)), 0)
+    cat(sprintf("  %s: %d training elections; kept %s\n", e, G, paste(sprintf("%s %.2f", sub("z_", "", cols), b^2 / (b^2 + se2)), collapse = ", ")))
+  }
+  quit(save = "no")
+}
+
 # ---- Q2: the pre-registered family ------------------------------------------------------------
 cat(sprintf("\nVTS6 Q2 screen, %d shuffles per test. d_mse = change in squared miss (points^2) from the block, fitted on\n", N_PERM),
     "earlier elections only; NEGATIVE IS BETTER. pct = that as %% of the baseline squared miss. vs_placebo = d_mse minus\n",

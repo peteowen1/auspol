@@ -198,3 +198,43 @@ Greens) predict how the declaration votes still to be counted will split. Two le
 any build: (1) independents and OTH_RIGHT on last election's postal and absent share (a single-feature extension of
 `early_share_adjust()`, harness-screened with a shuffle arm); (2) the change in late pre-poll share as a two-party
 signal, once a fourth election with daily counts exists (vic2026's weekly counts, after the count is final).
+
+## ADDENDUM, 1 December 2026, after the result (diagnostics only; the original text above is unedited)
+
+A review of the result pointed out that the joint block penalised a shuffled block (+0.08 to +0.22 points^2 for the
+pre blocks, more for the oracle) by more than the size of the one known real effect (-0.21), and that the dry run had
+tested the gate at one column, not six. Checks, `Rscript scripts/vote_type_screen.R --checks --perm=200`:
+
+1. **The joint six-column fit cannot hear the known effect.** Labor, no baseline, all six pre features INCLUDING last
+   election's early share: change +0.123 points^2, vs placebo -0.013 (SE 0.304), placebo p 0.50. Alone, the same
+   column passes (-0.212). So the joint verdict in RESULT is **"the instrument cannot hear at six columns"**, not
+   "refused on the merits". The words "the strongest cheap version" in RESULT's recommendation are withdrawn.
+2. **Why:** the shrink factor's clustered SE is unreliable with 2 to 4 training elections. For independents the first
+   scored elections keep 85 to 100% of the previous-early and early-lean coefficients (fed2010: 2 training elections;
+   vic2010: 3), and the vic2010 fit alone costs +9.2 points^2.
+3. **The oracle claim is withdrawn.** The oracle block fails jointly for the same reason, but each oracle column alone
+   (100 shuffles) gives: independents on this election's postal share -1.37% of squared miss (vs placebo -0.221,
+   SE 0.114, 11 of 19, PASSES the five conditions) and absent share -0.60% (PASSES); OTH_RIGHT early and postal share
+   -0.86% and -0.78% (fail clause 2 only). Every other oracle column is within noise. So this election's counted mix
+   carries the same small signal as last election's, no more.
+4. **The three single-feature leads hold at 200 shuffles** (placebo p 0.005 each): independents on last election's
+   postal share -0.87% (vs placebo -0.142, SE 0.075, 13 of 19), absent share -0.67% (-0.114, SE 0.061, 12 of 19);
+   OTH_RIGHT on absent share -0.53% (-0.045, SE 0.043, 13 of 19).
+
+**Verdict unchanged under this prereg:** 0 of 6 joint blocks pass, so no switch is built here. **What the data says:**
+a seat's postal and absent share (last election's, or this one's) carries a small, consistent signal about the miss for
+independents (and weaker for OTH_RIGHT): where postal voting is high, independents do worse than we predict. Sized at
+under 1.4% of their squared miss (about 0.13 points^2 on a 3.9-point RMSE). That is a follow-up prereg (single
+features, no joint fit), not a pass here.
+
+**Available and NOT used in this screen** (so "6 of 6 built" is the screen's own design, not all vote-type data):
+provisional and other declaration types; NSW iVote as its own type; federal declaration pre-poll as its own type (in
+"other"); two-candidate counts by vote type; candidate-keyed leans (the 30 Oct review found person-keyed leans slightly
+more stable for independents); the booth `early_gap` feature (`AUSPOL_XGB_BOOTH`, refused 2 Oct). Scored: 19 of the 35
+backtest elections (the rest have no previous election with a split: all NT and SA before 2026, nsw2011/15, qld2012/15,
+wa2001/05). The xgb primary model's 52 columns include no vote-type column.
+
+**Correction:** commit 4a0a4d97's message says it fixes a data.table warning in the placebo shuffle; that fix was
+already in 3a7aa206, before scoring.
+
+Tables: `docs/reviews/vote-type-2026-12-01/*.csv` (Q1 by jurisdiction, Q2 joint and single, Q3).
