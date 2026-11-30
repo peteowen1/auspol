@@ -17,7 +17,8 @@ project_seat_from_booths(
   type_pool_k = NULL,
   diag = FALSE,
   type_sd = NULL,
-  booth_knn = NULL
+  booth_knn = NULL,
+  booth_hist = NULL
 )
 }
 \arguments{
@@ -89,6 +90,12 @@ whose type has no counted unit takes the reference-vote-weighted swing of ALL th
 own; uncounted: guessed) in place of the all-types counted swing, keeping its type gap. \code{types = "knn"}: such a unit
 instead adds the deviation of the counted polling booths whose reference shares look most like its own (the same
 kernel, no size term) to its all-types swing plus type gap. Not with \code{booth_reg}.}
+
+\item{booth_hist}{Lane E (\verb{docs/plans/prereg-night-booth-history-2026-12-01.md}). \code{NULL} (default) is byte-identical. A
+data.table \verb{unit, cls, h} for ONE seat, keyed to the live unit names: each ordinary booth's expected swing deviation
+from its seat from earlier elections (\code{\link[=night_booth_history]{night_booth_history()}}, fraction). The counted ordinary booths' \code{h} (weighted
+by this year's booth totals, missing = 0) is netted out of the swing of every uncounted ordinary booth with a
+reference, and that booth's own \code{h} added. Applied after every other swing rule (lane F's per-booth guess included).}
 }
 \value{
 data.table \verb{cls, projected, counted_share}, or \code{NULL} if no

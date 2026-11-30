@@ -29,7 +29,8 @@ night_booth_update(
   booth_reg_all = FALSE,
   type_sd = NULL,
   proj_tails = c("normal", "t"),
-  booth_knn = NULL
+  booth_knn = NULL,
+  booth_hist = NULL
 )
 }
 \arguments{
@@ -119,6 +120,9 @@ the same variance (\code{\link[=combine_prior_projection_t]{combine_prior_projec
 
 \item{booth_knn}{Lane F, the per-booth best guess: \code{NULL} (default, byte-identical) or \code{list(h, k, size_w, types)}, passed to
 \code{\link[=project_seat_from_booths]{project_seat_from_booths()}} (\verb{docs/plans/prereg-night-booth-guess-2026-11-28.md}). Cannot be combined with \code{booth_reg_k}.}
+
+\item{booth_hist}{Lane E, booth history: \code{NULL} (default, byte-identical) or \code{\link[=night_booth_history]{night_booth_history()}}'s table (\verb{district, unit, cls, h}, keyed to \code{ref}'s names). Carried onto this year's units through the same booth match as the reference
+and passed per seat to \code{\link[=project_seat_from_booths]{project_seat_from_booths()}} (\verb{docs/plans/prereg-night-booth-history-2026-12-01.md}).}
 }
 \value{
 List: \code{shares} (posterior means, rows renormalised to 100), \code{sd} (posterior sds),

@@ -1,0 +1,66 @@
+# Lane E (docs/plans/prereg-night-booth-history-2026-12-01.md): booth history in the night projection.
+
+mk <- function(alp, n = 1000, booths = paste0("B", seq_along(alp)), district = "Seat") {
+  data.table::rbindlist(lapply(seq_along(alp), function(i) data.table::data.table(
+    district = district, booth = booths[i], booth_type = "ordinary", candidate = c("A, Al", "L, Lu"),
+    party = c("Australian Labor Party", "Liberal National Party"), votes = round(n * c(alp[i], 1 - alp[i])))))
+}
+rho_flat <- function(r1 = -0.3, a1 = -0.3, a2 = -0.1)
+  data.frame(cls = c("ALP", "LNP"), lag1 = r1, l2_e1 = a1, l2_e2 = a2, stringsAsFactors = FALSE)
+
+# A planted booth effect: B1, B2 swung 10 points to Labor more than their seat last time, B3, B4 10 points less, and
+# tonight each reverts by rho = -0.3 of that (Labor +2 seat-wide). B1, B2 report first.
+hist2 <- mk(c(0.3, 0.3, 0.5, 0.5))   # two elections ago
+ref   <- mk(c(0.4, 0.4, 0.4, 0.4))   # the reference election: residuals +0.1, +0.1, -0.1, -0.1
+live  <- mk(0.4 + 0.02 - 0.3 * c(0.1, 0.1, -0.1, -0.1))   # 0.39, 0.39, 0.45, 0.45: final Labor 42.0%
+
+test_that("night_booth_history recovers the planted residuals as h = rho e", {
+  bh <- night_booth_history(ref, list(hist2), rho_flat())
+  alp <- bh[bh$cls == "ALP"][order(unit)]
+  expect_equal(alp$h, -0.3 * c(0.1, 0.1, -0.1, -0.1), tolerance = 1e-9)
+  expect_equal(bh[bh$cls == "LNP"][order(unit)]$h, 0.3 * c(0.1, 0.1, -0.1, -0.1), tolerance = 1e-9)
+  expect_equal(unname(attr(bh, "coverage")[["one"]]), 1)
+  expect_equal(unname(attr(bh, "coverage")[["two"]]), 0)
+})
+
+shares <- matrix(c(40, 60), 1, dimnames = list("Seat", c("ALP", "LNP")))
+psd <- matrix(5, 1, 2, dimnames = dimnames(shares))
+rep <- data.table::data.table(district = "Seat", unit = c("B1", "B2"))
+proj_of <- function(nu) { p <- nu$proj_detail; stats::setNames(p$proj, p$cls) }
+
+test_that("with the history the planted effect is projected exactly; without it the first booths' reversion leaks in", {
+  base <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE)
+  bh <- night_booth_history(ref, list(hist2), rho_flat())
+  arm <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE, booth_hist = bh)
+  expect_equal(unname(proj_of(base)["ALP"]), 39, tolerance = 1e-6)   # uniform swing of the counted booths (-1)
+  expect_equal(unname(proj_of(arm)["ALP"]), 42, tolerance = 1e-6)    # the true final
+  expect_equal(arm$booth_hist_units, 4L)
+})
+
+test_that("no history reproduces today's projection exactly", {
+  base <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE)
+  expect_null(night_booth_history(ref, list()))
+  off <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE, booth_hist = NULL)
+  expect_identical(off, base)
+  zero <- night_booth_history(ref, list(hist2), rho_flat(0, 0, 0))   # history present, every h = 0
+  z <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE, booth_hist = zero)
+  expect_identical(z$shares, base$shares); expect_identical(z$sd, base$sd); expect_identical(z$proj_detail, base$proj_detail)
+  # a reference with no matching history booth (renamed) gives no h at all, so the same projection
+  far <- mk(c(0.3, 0.3, 0.5, 0.5), booths = paste0("X", 1:4), district = "Elsewhere")
+  bh_far <- night_booth_history(ref, list(far), rho_flat())
+  expect_equal(nrow(bh_far), 0L)
+  f <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE, booth_hist = bh_far)
+  expect_identical(f$shares, base$shares)
+})
+
+test_that("two earlier swings use the lag-2 slopes", {
+  hist3 <- mk(c(0.25, 0.35, 0.45, 0.55))   # hist2 - hist3: +0.05, -0.05, +0.05, -0.05 around a zero seat swing
+  bh <- night_booth_history(ref, list(hist2, hist3), rho_flat(-0.3, -0.4, -0.2))
+  alp <- bh[bh$cls == "ALP"][order(unit)]
+  expect_equal(alp$h, -0.4 * c(0.1, 0.1, -0.1, -0.1) - 0.2 * c(0.05, -0.05, 0.05, -0.05), tolerance = 1e-9)
+  expect_equal(unname(attr(bh, "coverage")[["two"]]), 1)
+})
+
+test_that("bad slopes are refused", {
+  expect_error(night_booth_history(ref, list(hist2), data.frame(cls = "ALP", lag1 = NA, l2_e1 = 0, l2_e2 = 0)), "NBH1!")
+})

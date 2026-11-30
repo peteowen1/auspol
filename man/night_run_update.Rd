@@ -32,7 +32,8 @@ night_run_update(
   tcp_cand = FALSE,
   flow_shift = FALSE,
   flow_shift_prior = list(),
-  flow_shift_mode = "pair"
+  flow_shift_mode = "pair",
+  booth_hist = NULL
 )
 }
 \arguments{
@@ -117,6 +118,9 @@ finalist class's senior candidate (\code{\link[=night_tcp_obs]{night_tcp_obs()}}
 \item{flow_shift_mode}{\code{"pair"} (default: one logit shift per pair of parties) or \code{"pulls"} (party pulls,
 \code{\link[=night_flow_pulls_est]{night_flow_pulls_est()}}; measured worse, kept off) or \code{"pulls2"} (\code{\link[=night_flow_pulls2_est]{night_flow_pulls2_est()}}: priors from past
 elections, pair departures at every cell, three-candidate counts as observations; \code{NIGHT_FLOW_SHIFT=pulls2}).}
+
+\item{booth_hist}{Lane E: \code{NULL} (default, unchanged) or \code{\link[=night_booth_history]{night_booth_history()}}'s table, passed to \code{\link[=night_booth_update]{night_booth_update()}}
+(\verb{docs/plans/prereg-night-booth-history-2026-12-01.md}; live switch \code{NIGHT_BOOTH_HISTORY}).}
 }
 \value{
 List: \code{sim}, \code{nu} (the update), \code{shares}, \code{sd}, \code{matched} (seats in both state and feed),

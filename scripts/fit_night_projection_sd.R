@@ -57,11 +57,34 @@ num_or_null <- function(x) if (is.null(x)) NULL else as.numeric(x)
 BREG <- num_or_null(flag("booth-reg")); TPOOL <- num_or_null(flag("type-pool")); RDIAG <- identical(flag("rep-diag", "0"), "1")
 BALL <- identical(flag("booth-reg-all", "0"), "1")   # A1b: the booth offset on early / postal blocks too
 cat(sprintf("NPSD0A lane A: booth_reg_k %s (all units %s), type_pool_k %s, proj_diag %s\n", if (is.null(BREG)) "off" else BREG, BALL, if (is.null(TPOOL)) "off" else TPOOL, RDIAG))
+# Lane E (docs/plans/prereg-night-booth-history-2026-12-01.md), off by default: --booth-knn=h,k,size_w,types (lane F, the live
+# night's default "10,1,10,2"); --booth-hist=<dir of scripts/night_booth_history_prep.R tables> with --booth-rho=<rho-wide.csv
+# from scripts/night_booth_history_analysis.R> (the night's own time-forward slopes, target = the night).
+BKNN <- if (is.null(flag("booth-knn"))) NULL else night_lane_a_args(booth_knn = flag("booth-knn"))$booth_knn
+BHDIR <- flag("booth-hist"); BHRHO <- flag("booth-rho")
+if (!is.null(BHDIR) && is.null(BHRHO)) stop("NPSD9! --booth-hist needs --booth-rho")
+HIST_OF <- list(vic2022 = c("vic2014", "vic2010"), fed2022 = "fed2016", fed2025 = c("fed2019", "fed2016"))
+cat(sprintf("NPSD0E lane E: booth-knn %s, booth-hist %s, rho %s\n", if (is.null(BKNN)) "off" else paste(unlist(BKNN), collapse = ","),
+            if (is.null(BHDIR)) "off" else BHDIR, if (is.null(BHRHO)) "-" else BHRHO))
+BHIST <- NULL
+bh_for <- function(nm, ref) {
+  if (is.null(BHDIR)) return(NULL)
+  rw <- fread(BHRHO, showProgress = FALSE); rw <- rw[rw$target == nm]
+  if (!nrow(rw)) stop("NPSD9! no slopes for target ", nm, " in ", BHRHO)
+  hs <- lapply(HIST_OF[[nm]], function(e) fread(file.path(BHDIR, sprintf("%s.csv", e)), showProgress = FALSE))
+  bh <- night_booth_history(ref, hs, as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]))
+  cv <- attr(bh, "coverage")
+  cat(sprintf("NPSD9 %s booth history from %s: %d reference booths, %.1f%% of reference ordinary votes with one earlier swing, %.1f%% with two; |h| mean %.2f points (slopes ALP lag1 %.3f)\n",
+              nm, paste(HIST_OF[[nm]], collapse = ","), uniqueN(paste(bh$district, bh$unit)), 100 * cv[["one"]], 100 * cv[["two"]],
+              100 * mean(abs(bh$h)), rw$lag1[rw$cls == "ALP"]))
+  bh
+}
 one_update <- function(st, live, ref, reported, expected, cr) {
   shares <- st$shares
   nu <- night_booth_update(shares, night_prior_sd(shares, st$level_sd, st$level_mult, st$sdo), 1, live, ref,
                            gap_k = 5, reported = reported, total = "expected", expected = expected, cand_ref = cr, keep_proj = TRUE,
-                           booth_reg_k = BREG, type_pool_k = TPOOL, proj_diag = RDIAG, booth_reg_all = BALL)
+                           booth_reg_k = BREG, type_pool_k = TPOOL, proj_diag = RDIAG, booth_reg_all = BALL,
+                           booth_knn = BKNN, booth_hist = BHIST)
   nu$proj_detail
 }
 fin <- function(X, tr) {
@@ -79,6 +102,7 @@ if ("vic2022" %in% NIGHTS && (redo || !file.exists(night_f("vic2022")))) {
   ref <- fread(dp(sprintf("output/booths-vic%d.csv", st$from)), showProgress = FALSE)
   turn <- fread(dp(sprintf("output/council-district-stats-%d.csv", st$from)), showProgress = FALSE)
   ref$district <- .night_seat_names(ref$district, seats); turn$district <- .night_seat_names(turn$district, seats)
+  BHIST <- bh_for("vic2022", ref)
   setup <- file.path(runs, "setup"); pl <- night_polling_places(setup); lk <- night_party_lookup(setup)
   if (!is.null(pl) && "district" %in% names(pl)) pl$district <- .night_seat_names(pl$district, seats)
   rb <- fread(dp(sprintf("output/booths-vic%d.csv", st$to)), showProgress = FALSE)
@@ -122,8 +146,10 @@ for (nm in intersect(c("fed2022", "fed2025"), NIGHTS)) {
   day <- as.Date(c(`2022` = "2022-05-21", `2025` = "2025-05-03")[[as.character(yr)]])
   tm <- c(sprintf("%02d:%02d", rep(18:23, each = 4), c(0, 15, 30, 45)), "24:00", "25:00", "26:00", "27:00")
   tm <- tm[tm <= max_time]
+  if (!is.null(flag("fed-times"))) tm <- intersect(tm, strsplit(flag("fed-times"), ",")[[1]])   # lane E: a coarser clock grid (e.g. 19:00,20:00,...)
   at <- vapply(tm, function(x) { p <- as.integer(strsplit(x, ":")[[1]]); as.numeric(as.POSIXct(day, tz = "UTC") + p[1] * 3600 + p[2] * 60) }, numeric(1))
   L <- fread(dp(sprintf("output/booths-fed%d.csv", yr)), showProgress = FALSE); R0 <- fread(dp(sprintf("output/booths-fed%d.csv", st$from)), showProgress = FALSE)
+  BHIST <- bh_for(nm, R0)
   B <- fread(dp(sprintf("output/night-feed/booth-returns-fed%d.csv", yr)), showProgress = FALSE)
   D <- fread(dp(sprintf("output/night-feed/division-progress-fed%d.csv", yr)), showProgress = FALSE)
   tsec <- function(x) as.numeric(as.POSIXct(x, tz = "UTC"))

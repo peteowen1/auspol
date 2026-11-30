@@ -595,6 +595,8 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 #' @param flow_shift_mode `"pair"` (default: one logit shift per pair of parties) or `"pulls"` (party pulls,
 #'   [night_flow_pulls_est()]; measured worse, kept off) or `"pulls2"` ([night_flow_pulls2_est()]: priors from past
 #'   elections, pair departures at every cell, three-candidate counts as observations; `NIGHT_FLOW_SHIFT=pulls2`).
+#' @param booth_hist Lane E: `NULL` (default, unchanged) or [night_booth_history()]'s table, passed to [night_booth_update()]
+#'   (`docs/plans/prereg-night-booth-history-2026-12-01.md`; live switch `NIGHT_BOOTH_HISTORY`).
 #' @return List: `sim`, `nu` (the update), `shares`, `sd`, `matched` (seats in both state and feed),
 #'   `n_updated`, `class_split` (the split seats, or `NULL`); with any lane B switch on, also `same_class`,
 #'   `flow_pool` and `tcp_by_type` (their per-seat detail, or `NULL`).
@@ -603,7 +605,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
                              lean = NULL, early_frac = NULL, surge_fade = TRUE, tcp_center = "median", tcp_flow_floor = 0.01, tcp_own_fp = FALSE,
                              tcp_pair_r = NULL, tcp_pair_cal = NULL, cand_ref = FALSE, class_split = NULL, proj_sd = "old", lane_a = NULL,
                              same_class = FALSE, flow_pool = FALSE, flow_group = NULL, tcp_by_type = FALSE, tcp_cand = FALSE,
-                             flow_shift = FALSE, flow_shift_prior = list(), flow_shift_mode = "pair") {
+                             flow_shift = FALSE, flow_shift_prior = list(), flow_shift_mode = "pair", booth_hist = NULL) {
   total <- match.arg(total)
   la_ok <- c("booth_reg_k", "booth_reg_all", "type_pool_k", "rep_sd", "type_sd", "proj_tails", "booth_knn")
   if (!is.null(lane_a) && (!is.list(lane_a) || !all(names(lane_a) %in% la_ok)))
@@ -617,7 +619,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   shares <- st$shares; sdo <- st$sdo; swd <- st$swd
   nu <- do.call(night_booth_update, c(list(shares, night_prior_sd(shares, st$level_sd, st$level_mult, sdo), 1, conv$live, ref,
                            gap_k = gap_k, reported = conv$counted, total = total, expected = expected, lean = lean,
-                           early_frac = early_frac, cand_ref = cand_ref, proj_sd = proj_sd), lane_a))
+                           early_frac = early_frac, cand_ref = cand_ref, proj_sd = proj_sd, booth_hist = booth_hist), lane_a))
   if (nu$n_updated > 0L) {
     shares <- nu$shares; sdo <- nu$sd; swd <- night_shrink_draws(swd, 1 - nu$resolved)
   }
@@ -1221,7 +1223,9 @@ night_cycle <- function(cfg) {
                             # flow shift (R/night_flow_shift.R), OFF unless cfg$flow_shift is "on" or NIGHT_FLOW_SHIFT=1 (an
                             # environment switch, so a replay can turn it on without editing the running loop script)
                             flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls", "pulls2"),
-                            flow_shift_mode = if (Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("pulls", "pulls2")) Sys.getenv("NIGHT_FLOW_SHIFT") else "pair"); stamp_t("update_simulate")
+                            flow_shift_mode = if (Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("pulls", "pulls2")) Sys.getenv("NIGHT_FLOW_SHIFT") else "pair",
+                            # lane E (docs/plans/prereg-night-booth-history-2026-12-01.md): booth history, OFF unless NIGHT_BOOTH_HISTORY=1
+                            booth_hist = .night_booth_hist_cfg(cache)); stamp_t("update_simulate")
     # names a reader knows for each class in each seat (R/night_labels.R), for the page; display only
     res$class_labels <- tryCatch(night_class_labels(conv$live, split = res$class_split), error = function(e) { message("NW25! class labels skipped: ", conditionMessage(e)); NULL })
     if (!is.null(res$class_split)) message(sprintf("NW24  night class split: %d seat(s) counting 2+ candidates of one class separately", nrow(res$class_split)))
@@ -1237,6 +1241,29 @@ night_cycle <- function(cfg) {
                   paste(sprintf("%s %.1fs", names(tm), unlist(tm)), collapse = ", "))
     list(status = "ok", stamp = stamp, timings = tm, message = "", summary = sm, doc = doc, res = res)
   }, error = function(e) fail(e, stamp))
+}
+
+# Lane E booth history (docs/plans/prereg-night-booth-history-2026-12-01.md): NIGHT_BOOTH_HISTORY unset or "0" -> off
+# (NULL, the update exactly as before). "1" -> NIGHT_BOOTH_HISTORY_FILES, comma-separated night-schema booth tables of the
+# elections BEFORE the reference one, newest first (for vic2026: vic2018, then vic2014), turned once into each reference
+# booth's expected deviation (night_booth_history(), slopes .NIGHT_BOOTH_RHO) and kept in the cycle cache. A file that
+# cannot be read is reported (NBH2!) and the night runs without the history, as before.
+.night_booth_hist_cfg <- function(cache) {
+  v <- Sys.getenv("NIGHT_BOOTH_HISTORY", "0")
+  if (v %in% c("", "0")) return(NULL)
+  if (!identical(v, "1")) stop("NBH2! NIGHT_BOOTH_HISTORY must be 0 or 1 (got ", v, ")", call. = FALSE)
+  if (!is.null(cache$booth_hist) || isTRUE(cache$booth_hist_failed)) return(cache$booth_hist)
+  fl <- trimws(strsplit(Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), ",", fixed = TRUE)[[1]])
+  bh <- tryCatch({
+    if (!length(fl) || !all(nzchar(fl)) || !all(file.exists(fl))) stop("NIGHT_BOOTH_HISTORY_FILES must list existing booth tables (got '", Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), "')")
+    night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE))
+  }, error = function(e) { message("NBH2! booth history could not be built (", conditionMessage(e), "): running WITHOUT it"); NULL })
+  if (is.null(bh)) { cache$booth_hist_failed <- TRUE; return(NULL) }
+  cv <- attr(bh, "coverage")
+  message(sprintf("NBH3  booth history from %s: %d reference booths, %.0f%% of the reference ordinary vote with one earlier swing, %.0f%% with two",
+                  paste(basename(fl), collapse = ", "), data.table::uniqueN(paste(bh$district, bh$unit)), 100 * cv[["one"]], 100 * cv[["two"]]))
+  cache$booth_hist <- bh
+  bh
 }
 
 #' Seat -> region for the cross-seat flow pooling ([night_flow_pool()] `group`), from the base forecast; NULL when
