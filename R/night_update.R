@@ -417,6 +417,7 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
       x <- data.table::data.table(cls = c(z0$a, z0$b), v = c(z0$a_share, 1 - z0$a_share) * z0$votes); seat_only <- TRUE
     }
     x <- x[order(cls)]
+    x_raw <- x   # the VEC's own counted totals: what the page shows as the raw count (review 30 Nov: the flow block below adjusts x)
     a <- x$cls[1]; b <- x$cls[2]
     if (!all(c(a, b) %in% colnames(post))) next
     # first preferences in the SAME counted units the 2CP covers
@@ -540,7 +541,7 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
         pa2 <- if (identical(z$a, a)) z$a_share else 1 - z$a_share
         flow <- min(1, max(0, (pa2 - fa_all / tall) / (rest_all / tall)))
         se <- 0.01 + 0.04 * max(0, 1 - min(1, cover))   # 0.027 at 58% cover, 0.014 at 90%
-        x <- data.table::data.table(cls = c(a, b), v = c(pa2, 1 - pa2) * z$votes)
+        x <- data.table::data.table(cls = c(a, b), v = c(pa2, 1 - pa2) * z$votes); x_raw <- x
       } else {
         # totals were there and NOT used: say which seat and why (review, 29 Nov 4:40pm; before this the seat fell back
         # to the frozen booth count, or lost its 2CP reading altogether, with nothing in the log)
@@ -556,7 +557,7 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     pa <- post[s, a] * ra; pb <- post[s, b] * rb
     out[[s]] <- data.table::data.table(seat = s, a = a, b = b, flow = flow, flow_se = max(se, if (used_seat) 0.01 else 0.02),
                                        fp_a = pa, fp_b = pb,
-                                       share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x$v[1] / sum(x$v), votes = sum(x$v))
+                                       share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x_raw$v[1] / sum(x_raw$v), votes = sum(x_raw$v))
   }
   if (length(not_used)) message(sprintf("NTS2! seat-level two-candidate totals present but NOT used in %d seat(s): %s", length(not_used),
                                         paste(utils::head(not_used, 12), collapse = "; ")), if (length(not_used) > 12) " ..." else "")

@@ -24,3 +24,14 @@ test_that("a part-counted unit's two-candidate share is scaled to its first pref
   expect_equal(o_full$flow, o$flow, tolerance = 1e-9)
   expect_message(night_tcp_obs(tp_tcp(), tp_fp(), u, tp_post), "NTS5 Narre: 1 unit")
 })
+
+test_that("the raw count stays the VEC's own count when the flow is adjusted (review 30 Nov)", {
+  withr::local_envvar(NIGHT_TCP_SEAT_TOTALS = "", NIGHT_TCP_TYPE_OFFSET = "0")
+  u <- list(Narre = c("B1", "B2", "postal"))
+  # postal's first preferences differ from the booths' and only 40 of its 100 votes are in the two-candidate count
+  fp <- tp_fp(); fp[fp$booth_type == "postal", votes := c(55, 25, 20)]
+  o <- night_tcp_obs(tp_tcp(), fp, u, tp_post)
+  # the VEC counted ALP 40 + 40 + 16 = 96 of 240 two-candidate votes
+  expect_equal(o$votes, 240)
+  expect_equal(o$raw_share_a, 96 / 240, tolerance = 1e-9)
+})

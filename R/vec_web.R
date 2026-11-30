@@ -256,6 +256,11 @@ night_web_read <- function(snap) {
     pm <- key$party[match(paste(fp$district[split], full), paste(key$district, key$candidate))]
     fp[split, `:=`(candidate = full, party = pm)]
   }
+  # EVERY PARSED CANDIDATE AGAINST THE VEC CANDIDATE LIST (30 Nov 2026, Pete: "Why didn't we catch this before when
+  # matching candidates?"). Oakleigh's Greens candidate was parsed as "HSIEH, Hsiang" of a party called "Han" from Saturday
+  # to Monday 9pm and her 20% was filed as Other; nothing compared the parse with the list we already held. A name not
+  # on the list, or on it under a different party, is now said every cycle (VWB9!), so a mis-parse cannot be silent.
+  .vw_list_check(fp)
   list(fp = fp, tcp = tcp, districts = m$district)
 }
 
@@ -270,4 +275,24 @@ night_web_read <- function(snap) {
   }
   nk <- function(x) gsub("[^a-z]", "", tolower(x))
   paste(nk(district), nk(name)) %in% .vw_cand_cache$keys
+}
+
+# VWB9!: parsed candidates (and their parties) that do not match the VEC candidate list. Silent when the list is missing.
+.vw_list_check <- function(fp) {
+  cl <- file.path(getOption("auspol.root", "."), "external", "reference", "vec", "2026", "vec-candidates-2026.csv")
+  if (!file.exists(cl) || !nrow(fp) || !all(c("district", "candidate", "party") %in% names(fp))) return(invisible(NULL))
+  cc <- data.table::fread(cl, showProgress = FALSE, encoding = "UTF-8")
+  nk <- function(x) gsub("[^a-z]", "", tolower(x))
+  u <- unique(data.table::as.data.table(fp)[, c("district", "candidate", "party"), with = FALSE])
+  u <- u[!is.na(u$candidate) & nzchar(u$candidate)]
+  hit <- match(paste(nk(u$district), nk(u$candidate)), paste(nk(cc$district), nk(cc$name)))
+  bad_name <- u[is.na(hit)]
+  lp <- cc$registered_name[hit]; lp[is.na(lp)] <- ""
+  bad_party <- u[!is.na(hit) & nk(u$party) != nk(lp) & !(nzchar(u$party) == FALSE & nzchar(lp) == FALSE)]
+  if (nrow(bad_name)) message("VWB9! ", nrow(bad_name), " parsed candidate(s) not on the VEC candidate list (a mis-parse?): ",
+                              paste(sprintf("%s %s [%s]", bad_name$district, bad_name$candidate, bad_name$party), collapse = "; "))
+  if (nrow(bad_party)) message("VWB9! ", nrow(bad_party), " parsed candidate(s) under a different party from the VEC list: ",
+                               paste(sprintf("%s %s [%s, list says %s]", bad_party$district, bad_party$candidate, bad_party$party,
+                                             lp[!is.na(hit) & nk(u$party) != nk(lp) & !(nzchar(u$party) == FALSE & nzchar(lp) == FALSE)]), collapse = "; "))
+  invisible(list(bad_name = bad_name, bad_party = bad_party))
 }

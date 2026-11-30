@@ -1164,7 +1164,8 @@ night_cycle <- function(cfg) {
                                                        vapply(cache$base$seats, function(z) as.character(z$seat), "")) else NULL
   gf <- Sys.getenv("NIGHT_FLOW_GROUP_FILE")   # a CSV with district and region (the upper-house region: tested best, 30 Nov)
   if ((is.null(g) || all(is.na(g))) && nzchar(gf) && file.exists(gf)) {
-    rg <- unique(data.table::fread(gf, select = c("district", "region"))); g <- stats::setNames(rg$region, rg$district)
+    rg <- tryCatch(unique(data.table::fread(gf, select = c("district", "region"))), error = function(e) { message("NFG2! ", gf, " not read: ", conditionMessage(e)); NULL })
+    if (!is.null(rg)) g <- stats::setNames(rg$region, rg$district)
   }
   if (is.null(g) || all(is.na(g))) {   # no base forecast and no file: the seat files' own (14 local) region labels
     lab <- tryCatch(seat_region_labels("vic", 2026), error = function(e) NULL)
