@@ -7,7 +7,11 @@
 # tier-1 base extraction, night-proj-errors-<night>.csv), so the same seat-times as the projection score. Log loss of the
 # declared winner's probability (output/published-predictions.csv won), floored at 1e-6 as the replays' own summaries.
 # dLL = arm minus base, SE clustered on seat. Check codes NBHT1-NBHT3.
-suppressMessages(library(data.table))
+# Also the two-candidate share: the replay's posterior share of `a` in the counted pair (<night>-<label>-tcp.csv, post_a)
+# against the declared final two-candidate share of that class in output/booths/<night>-booth-tcp.csv, where the counted
+# pair's classes are the declared pair's; at every checkpoint seat-time present in both arms' files.
+options(auspol.root = normalizePath("."))
+suppressMessages({ library(data.table); devtools::load_all(quiet = TRUE) })
 a <- commandArgs(trailingOnly = TRUE)
 flag <- function(name, default = NULL) { h <- grep(paste0("^--", name, "="), a, value = TRUE); if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 dd <- flag("dir"); lb <- flag("base"); la <- flag("arm"); t1 <- flag("tier1")
@@ -15,7 +19,7 @@ nights <- strsplit(flag("nights", "vic2022,fed2022,fed2025"), ",")[[1]]
 P <- fread("output/published-predictions.csv", select = c("pair", "seat", "party", "won"))
 clock <- function(x) ifelse(grepl("^[0-9]{8}_", x), { h <- as.integer(substr(x, 10, 11)); d <- substr(x, 1, 8)
   sprintf("%02d:%s", ifelse(d > "20221126", 24L + h, h), substr(x, 12, 13)) }, x)
-rows <- list(); allrows <- list()
+rows <- list(); allrows <- list(); tcprows <- list()
 for (n0 in nights) {
   fb <- file.path(dd, sprintf("%s-%s-seats.csv", n0, lb)); fa <- file.path(dd, sprintf("%s-%s-seats.csv", n0, la))
   if (!file.exists(fb) || !file.exists(fa)) { cat(sprintf("NBHT1 %s: replay files missing, skipped\n", n0)); next }
@@ -36,6 +40,19 @@ for (n0 in nights) {
     m[is.na(prob), prob := 0]; m }
   AB <- allp(fb); AA <- allp(fa)
   XA <- merge(AB[, list(seat, time, pb = prob)], AA[, list(seat, time, pa = prob)], by = c("seat", "time"))
+  tb <- file.path(dd, sprintf("%s-%s-tcp.csv", n0, lb)); ta <- file.path(dd, sprintf("%s-%s-tcp.csv", n0, la))
+  tf <- file.path("output", "booths", sprintf("%s-booth-tcp.csv", n0))
+  if (file.exists(tb) && file.exists(ta) && file.exists(tf)) {
+    TT <- fread(tf, showProgress = FALSE); TT[, cls := classify_party(party_raw, code = party_raw)]
+    TT <- TT[, list(v = sum(votes, na.rm = TRUE)), by = list(seat = district, cls)][, fin := v / sum(v), by = "seat"]
+    two <- TT[, list(ok = .N == 2L), by = "seat"]; TT <- TT[TT$seat %in% two$seat[two$ok]]
+    rd2 <- function(f) { Z <- fread(f, showProgress = FALSE); Z[, time := clock(as.character(time))]; Z[, list(seat, a, b, time, post_a)] }
+    TB <- rd2(tb); TA <- rd2(ta)
+    Y <- merge(merge(CP, TB, by = c("seat", "time")), TA[, list(seat, a, b, time, post_a_arm = post_a)], by = c("seat", "a", "b", "time"))
+    Y <- merge(Y, TT[, list(seat, a = cls, fin_a = fin)], by = c("seat", "a"))
+    Y <- merge(Y, TT[, list(seat, b = cls, fin_b = fin)], by = c("seat", "b"))
+    tcprows[[n0]] <- Y[, list(night = n0, seat, cp, eb = 100 * (post_a - fin_a), ea = 100 * (post_a_arm - fin_a))]
+  } else cat(sprintf("NBHT1 %s: two-candidate files missing, two-candidate share not scored\n", n0))
   allrows[[n0]] <- XA[, list(seat, cp = time, time, pb, pa, night = n0, llb = -log(pmax(pb, 1e-6)), lla = -log(pmax(pa, 1e-6)))]
 }
 X <- rbindlist(rows); X[, cl := paste(night, seat)]
@@ -49,6 +66,18 @@ R <- rbind(R, sc(XA)[, scope := "every seat, every snapshot (reported)"], XA[, s
 R[, z := dll / se]; setcolorder(R, "scope")
 cat("NBHT2 seat-winner log loss at the checkpoints (lower is better); dll = arm minus base, se clustered on seat; right = seats with the winner above 0.5\n")
 print(R[, lapply(.SD, function(z) if (is.numeric(z)) round(z, 4) else z)])
+TC <- rbindlist(tcprows)
+if (nrow(TC)) {
+  TC[, cl := paste(night, seat)]
+  tsc <- function(D) { S <- D[, list(d = sum(ea^2 - eb^2), n = .N, b2 = sum(eb^2)), by = "cl"]; dm <- sum(S$d) / sum(S$n)
+    data.table(cells = nrow(D), seats = nrow(S), rmse_base = sqrt(sum(S$b2) / sum(S$n)), rmse_arm = sqrt((sum(S$b2) + sum(S$d)) / sum(S$n)),
+               dmse = dm, se = sqrt(sum((S$d - dm * S$n)^2)) / sum(S$n)) }
+  RT <- rbind(tsc(TC)[, scope := "POOLED"], TC[, tsc(.SD), by = "night"][, scope := night][, night := NULL],
+              TC[, tsc(.SD), by = "cp"][, scope := paste("checkpoint", cp)][, cp := NULL], fill = TRUE)
+  RT[, z := dmse / se]; setcolorder(RT, "scope")
+  cat("NBHT4 two-candidate share of the declared pair at the checkpoints (points; seats with a counted pair equal by class to the declared one); dmse arm minus base, points^2\n")
+  print(RT[, lapply(.SD, function(z) if (is.numeric(z)) round(z, 4) else z)])
+}
 M <- X[, list(d = sum(lla - llb)), by = c("night", "seat")][order(d)]
 cat("NBHT3 most helped:", paste(sprintf("%s %s %.3f", M$night, M$seat, M$d)[1:min(5, nrow(M))], collapse = "; "), "\n")
 cat("NBHT3 most hurt:", paste(sprintf("%s %s %+.3f", rev(M$night), rev(M$seat), rev(M$d))[1:min(5, nrow(M))], collapse = "; "), "\n")
