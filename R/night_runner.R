@@ -681,6 +681,14 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
         fshift$pair, fshift$shift, fshift$lo90, fshift$hi90, fshift$seats), collapse = "; ")))
     }
   }
+  # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
+  three <- .night_three_cp_file(); t3det <- NULL
+  if (!is.null(three)) {
+    keep_attr <- function(new, old) { attributes(new) <- c(attributes(old)[setdiff(names(attributes(old)), "three_cp")], list(three_cp = attr(new, "three_cp"))); new }
+    st$htv_ov <- keep_attr(night_three_cp_apply(st$htv_ov, shares, three), st$htv_ov); t3det <- attr(st$htv_ov, "three_cp")
+    if (!is.null(hc)) { hc$labor_above <- night_three_cp_apply(hc$labor_above, shares, three); hc$greens_above <- night_three_cp_apply(hc$greens_above, shares, three) }
+    if (!is.null(t3det) && nrow(t3det)) message("NT3C three-candidate counts used: ", paste(t3det[, sprintf("%s %s model %.2f count %.2f used %.2f", seat, party, model_split, count_split, used_split)], collapse = "; "))
+  }
   sim <- if (!is.null(hc) && is.finite(hc$p)) htv_mix_sims(run(hc$labor_above), run(hc$greens_above), hc$p) else run(st$htv_ov)
   n_tcp <- 0L
   # Lane B switches (R/night_flow.R, docs/plans/prereg-night-lane-b-2026-11-27.md), each OFF by default: off, the
