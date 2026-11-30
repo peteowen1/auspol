@@ -115,7 +115,8 @@ finalist class's senior candidate (\code{\link[=night_tcp_obs]{night_tcp_obs()}}
 \item{flow_shift_prior}{Named list of per-pair prior centres and scales for \code{\link[=night_flow_shift_est]{night_flow_shift_est()}}; \code{list()} uses its defaults.}
 
 \item{flow_shift_mode}{\code{"pair"} (default: one logit shift per pair of parties) or \code{"pulls"} (party pulls,
-\code{\link[=night_flow_pulls_est]{night_flow_pulls_est()}}; measured worse, kept off).}
+\code{\link[=night_flow_pulls_est]{night_flow_pulls_est()}}; measured worse, kept off) or \code{"pulls2"} (\code{\link[=night_flow_pulls2_est]{night_flow_pulls2_est()}}: priors from past
+elections, pair departures at every cell, three-candidate counts as observations; \code{NIGHT_FLOW_SHIFT=pulls2}).}
 }
 \value{
 List: \code{sim}, \code{nu} (the update), \code{shares}, \code{sd}, \code{matched} (seats in both state and feed),

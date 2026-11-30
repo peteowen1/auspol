@@ -593,7 +593,8 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 #'   ([night_flow_shift_est()]) applied to the flow tables before the simulation (`docs/plans/flows-baseline-shift-2026-11-30.md`).
 #' @param flow_shift_prior Named list of per-pair prior centres and scales for [night_flow_shift_est()]; `list()` uses its defaults.
 #' @param flow_shift_mode `"pair"` (default: one logit shift per pair of parties) or `"pulls"` (party pulls,
-#'   [night_flow_pulls_est()]; measured worse, kept off).
+#'   [night_flow_pulls_est()]; measured worse, kept off) or `"pulls2"` ([night_flow_pulls2_est()]: priors from past
+#'   elections, pair departures at every cell, three-candidate counts as observations; `NIGHT_FLOW_SHIFT=pulls2`).
 #' @return List: `sim`, `nu` (the update), `shares`, `sd`, `matched` (seats in both state and feed),
 #'   `n_updated`, `class_split` (the split seats, or `NULL`); with any lane B switch on, also `same_class`,
 #'   `flow_pool` and `tcp_by_type` (their per-seat detail, or `NULL`).
@@ -656,7 +657,35 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       }
       NA_real_
     }
-    if (identical(flow_shift_mode, "pulls")) {
+    if (identical(flow_shift_mode, "pulls2")) {
+      # version 2 (R/night_flow_pulls2.R): data-based priors, the pair departure at every cell where both survive, and
+      # the three-candidate counts as observations; posterior mode applied (no draw propagation)
+      cellf <- function(s, o, S) {
+        k <- paste0(o, "|", paste(sort(S), collapse = "+"))
+        for (src in list(st$htv_ov[[s]], st$fm$conditional, st$fm$superset)) {
+          v <- src[[k]]
+          if (is.numeric(v) && all(S %in% names(v)) && sum(v[S]) > 0) return(v[S] / sum(v[S]))
+        }
+        NULL
+      }
+      three0 <- .night_three_cp_file()
+      cap <- Sys.getenv("NIGHT_FLOW_CAPTURE")   # scratch evaluation only: the fit's inputs, as this cycle saw them
+      if (nzchar(cap)) saveRDS(list(obs = obs0, shares = shares, htv_ov = st$htv_ov, conditional = st$fm$conditional,
+                                    superset = st$fm$superset, three = three0), cap)
+      pf <- night_flow_pulls2_est(obs0, shares, cellf, three = three0)
+      if (!is.null(pf)) {
+        shift_ov2 <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_pulls2_apply, fit = pf); attributes(o2) <- attributes(ov); o2 }
+        st$htv_ov <- shift_ov2(st$htv_ov)
+        if (!is.null(hc)) { hc$labor_above <- shift_ov2(hc$labor_above); hc$greens_above <- shift_ov2(hc$greens_above) }
+        st$fm$conditional <- night_flow_pulls2_apply(st$fm$conditional, pf); st$fm$superset <- night_flow_pulls2_apply(st$fm$superset, pf)
+        sdp <- if (is.null(pf$cov)) rep(NA_real_, length(pf$p)) else sqrt(diag(pf$cov))[paste0("p:", names(pf$p))]
+        message(sprintf("NFS3  party pulls v2 (logit, against Labor; %d two-candidate seats, %d three-candidate, optim %d): %s | class departures over 0.2: %s | pair departures: %s",
+          pf$n2, pf$n3, pf$conv, paste(sprintf("%s %+.2f (sd %.2f)", names(pf$p_rel), pf$p_rel, sdp), collapse = ", "),
+          { big <- pf$q[abs(pf$q) > 0.2]; if (length(big)) paste(sprintf("%s %+.2f", names(big), big), collapse = ", ") else "none" },
+          paste(sprintf("%s %+.2f", names(pf$d), pf$d), collapse = ", ")))
+        fshift <- data.table::data.table(mode = "pulls2", party = names(pf$p_rel), pull = unname(pf$p_rel))
+      }
+    } else if (identical(flow_shift_mode, "pulls")) {
       # party pulls + class departures + pair departures (R/night_flow_shift.R, night_flow_pulls_est)
       pf <- night_flow_pulls_est(obs0, shares, base)
       if (!is.null(pf)) {
@@ -671,7 +700,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
         fshift <- data.table::data.table(mode = "pulls", party = names(pf$p), pull = unname(pf$p))
       }
     } else fshift <- night_flow_shift_est(obs0, shares, base, prior = flow_shift_prior)
-    if (!identical(flow_shift_mode, "pulls") && nrow(fshift)) {
+    if (!flow_shift_mode %in% c("pulls", "pulls2") && nrow(fshift)) {
       shift_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_shift_apply, est = fshift); attributes(o2) <- attributes(ov); o2 }
       st$htv_ov <- shift_ov(st$htv_ov)
       if (!is.null(hc)) { hc$labor_above <- shift_ov(hc$labor_above); hc$greens_above <- shift_ov(hc$greens_above) }
@@ -1143,8 +1172,8 @@ night_cycle <- function(cfg) {
                             tcp_cand = .night_tcp_cand_cfg(cfg$tcp_cand),
                             # flow shift (R/night_flow_shift.R), OFF unless cfg$flow_shift is "on" or NIGHT_FLOW_SHIFT=1 (an
                             # environment switch, so a replay can turn it on without editing the running loop script)
-                            flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls"),
-                            flow_shift_mode = if (identical(Sys.getenv("NIGHT_FLOW_SHIFT"), "pulls")) "pulls" else "pair"); stamp_t("update_simulate")
+                            flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls", "pulls2"),
+                            flow_shift_mode = if (Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("pulls", "pulls2")) Sys.getenv("NIGHT_FLOW_SHIFT") else "pair"); stamp_t("update_simulate")
     # names a reader knows for each class in each seat (R/night_labels.R), for the page; display only
     res$class_labels <- tryCatch(night_class_labels(conv$live, split = res$class_split), error = function(e) { message("NW25! class labels skipped: ", conditionMessage(e)); NULL })
     if (!is.null(res$class_split)) message(sprintf("NW24  night class split: %d seat(s) counting 2+ candidates of one class separately", nrow(res$class_split)))
