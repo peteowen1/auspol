@@ -55,7 +55,7 @@ h1{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:44px;l
 svg text{font-family:"Libre Franklin",system-ui,sans-serif;fill:#1c1917}svg .mono{font-family:"IBM Plex Mono",monospace}svg .mut{fill:#7a6f63}svg .w{fill:#fff;font-weight:600}"""
 W = 1088; LX, BX, BW = 0, 186, 606; AX, BX2 = 812, 980; y0, ph, bh = 38, 38, 28
 svg = f'<svg width="{W}" height="{y0 + 10 * ph + 36}">'
-svg += f'<text x="{LX}" y="16" class="mono mut" font-size="13">RING FROM THE GPO</text>'
+svg += f'<text x="{LX}" y="16" class="mono mut" font-size="13">KM FROM MELBOURNE CBD</text>'
 svg += f'<text x="{BX}" y="16" class="mono mut" font-size="13">SHARE OF FIRST-PREFERENCE VOTES, 2026 (%)</text>'
 svg += f'<text x="{AX}" y="16" class="mono mut" font-size="13">FIRST, 2026 (LEAD)</text><text x="{BX2}" y="16" class="mono mut" font-size="13">FIRST, 2022*</text>'
 for i, r in enumerate(out):
@@ -77,13 +77,22 @@ lx = BX; ly = y0 + 10 * ph + 22
 for p in ORDER:
     svg += f'<rect x="{lx}" y="{ly - 12}" width="14" height="14" fill="{COL[p]}"/><text x="{lx + 20}" y="{ly}" font-size="15">{p}</text>'; lx += 20 + 9 * len(p) + 22
 svg += "</svg>"
-sub = "Election-day voting centres by distance from the Melbourne GPO, in ten rings of roughly equal votes. The outlined party is first."
+sub = "Election-day voting centres by distance from the centre of Melbourne, in ten rings of roughly equal votes. The outlined party is first."
 foot = "Provisional. Election-day voting centres only (%.0f%% of votes counted). *The same centres in 2022." % (100 * day / ALL)
 html = ('<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Libre+Franklin:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"><style>'
         + CSS + '</style></head><body><div class="top"></div><div class="wrap"><div class="eyebrow">Victoria 2026 · count as at ' + ASAT + '</div>'
         + f'<h1>Ten rings around Melbourne</h1><p class="sub">{sub}</p>{svg}</div>'
         + f'<div class="foot"><span>{foot}</span><span class="brand">In The Game<b>.</b> &nbsp;inthegame.blog</span></div></body></html>')
-hp = OUT + "/I-rings.html"; open(hp, "w", encoding="utf-8").write(html); png = OUT + "/I-rings.png"
+# RINGS_DARK=1: the same card in dark mode (Pete, 30 Nov: "without GPO ... and in dark mode"), written beside the light one
+# as I-rings-dark.html/.png; party colours are the site's dark-theme ones (Draw the Vote), labels inside bars go dark
+DARK = os.environ.get("RINGS_DARK") == "1"
+if DARK:
+    for a, b in (("#fdf0e0", "#171412"), ("#1c1917", "#f3ece2"), ("#7a6f63", "#a89c8f"), ("#57504a", "#c9bfb2"), ("#d9cbb8", "#3a332d"), ("#e3d6c3", "#3a332d"),
+                 (COL["Labor"], "#f07a74"), (COL["Coalition"], "#7d96f2"), (COL["Greens"], "#5cc878"), (COL["One Nation"], "#f2a14a"),
+                 (COL["Independent"], "#9aa3b2"), (COL["Other"], "#7d7266"), ("fill:#fff;font-weight:600", "fill:#171412;font-weight:600")):
+        html = html.replace(a, b)
+    html = html.replace('<div class="top"></div>', '<div class="top" style="background:#c2410c"></div>')
+hp = OUT + ("/I-rings-dark.html" if DARK else "/I-rings.html"); open(hp, "w", encoding="utf-8").write(html); png = OUT + ("/I-rings-dark.png" if DARK else "/I-rings.png")
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", "--window-size=1200,675",
                 "--virtual-time-budget=4000", "--screenshot=" + png, "file:///" + hp], check=True, capture_output=True)
 print("wrote", png, os.path.getsize(png), "bytes; election-day votes", format(day, ","), "of", format(ALL, ","))
