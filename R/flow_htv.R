@@ -113,8 +113,9 @@ flow_htv_cards <- function(election, dir = file.path("external", "reference", "h
 flow_htv_beta_for <- function(target, path = file.path("external", "reference", "htv", "flow-htv-beta.csv")) {
   z <- c(GRN = 0, IND = 0, MINOR = 0)
   if (!file.exists(path)) return(z)
-  b <- data.table::fread(path, showProgress = FALSE)
-  b <- b[b$target == target]
+  b <- as.data.frame(data.table::fread(path, showProgress = FALSE))
+  want <- target   # never a bare `target` inside [ ]: the table has a column of that name (data.table NSE)
+  b <- b[b$target == want, , drop = FALSE]
   if (!nrow(b)) return(z)
   z[intersect(names(z), b$group)] <- b$beta[match(intersect(names(z), b$group), b$group)]
   z
@@ -137,8 +138,13 @@ flow_htv_beta_for <- function(target, path = file.path("external", "reference", 
 flow_htv_override <- function(ov, fm, target_election, seats, cards = NULL, beta = NULL) {
   cd <- if (is.null(cards)) flow_htv_cards(target_election) else data.table::as.data.table(cards)
   b <- if (is.null(beta)) flow_htv_beta_for(target_election) else beta
-  if (is.null(cd) || !nrow(cd) || all(b == 0)) {
-    cat(sprintf("CHV0 %s: no parsed cards or zero card effect -- flow cells unchanged\n", target_election))
+  if (is.null(cd) || !nrow(cd)) {
+    cat(sprintf("CHV0! %s: no parsed card file (external/reference/htv/%s/card-orders.csv, gitignored: run scripts/parse_htv_cards_vec.py) -- AUSPOL_FLOW_HTV does NOTHING this run\n",
+                target_election, target_election))
+    return(ov)
+  }
+  if (all(b == 0)) {
+    cat(sprintf("CHV0 %s: card effect is zero for this target (no earlier card election in flow-htv-beta.csv) -- flow cells unchanged\n", target_election))
     return(ov)
   }
   cd <- cd[!cd$from %in% c("ALP", "LNP")]
@@ -158,14 +164,18 @@ flow_htv_override <- function(ov, fm, target_election, seats, cards = NULL, beta
     here <- cd[cd$district == s]
     L <- if (!is.null(out[[s]])) out[[s]] else fm$conditional
     touched <- FALSE
-    for (i in seq_len(nrow(here))) {
-      k <- here$from[i]; bk <- b[[grp_of(k)]]
+    # Cells are keyed by CLASS, so two candidates of one class in a seat (the Socialists and the West Party are both
+    # OTH) share one cell: their cards' scores are averaged, unweighted (first preferences are not known here). The
+    # flow-level score measured each candidate on its own pile, so this is coarser than what was scored.
+    for (k in unique(here$from)) {
+      bk <- b[[grp_of(k)]]
       if (!is.finite(bk) || bk == 0) next
+      rk_list <- here$ranks[here$from == k]
       for (key in names(L)[startsWith(names(L), paste0(k, "|"))]) {
         r <- L[[key]]
         alive <- names(r)
         if (length(alive) < 2L) next
-        s_j <- flow_htv_scores(here$ranks[[i]], alive)
+        s_j <- Reduce(`+`, lapply(rk_list, flow_htv_scores, alive = alive)) / length(rk_list)
         if (all(s_j == 0)) next
         ck <- paste(k, paste(sort(alive), collapse = "+"))
         if (is.null(sb_cache[[ck]])) sb_cache[[ck]] <- sbar_for(k, alive)

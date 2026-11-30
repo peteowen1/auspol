@@ -16,7 +16,7 @@ data.table \code{district}, \code{from} (the recommending candidate's class), \c
 NULL when the election has no card file.
 }
 \description{
-Reads \verb{external/reference/htv/<election>/card-orders.csv} (\link{scripts/parse_htv_cards_vec.py}); keeps cards whose
+Reads \verb{external/reference/htv/<election>/card-orders.csv} (\code{scripts/parse_htv_cards_vec.py}); keeps cards whose
 numbers ran exactly 1..n ("full"), and within each card only classes with one candidate in the district. Several
 cards from one candidate are averaged rank by rank.
 }

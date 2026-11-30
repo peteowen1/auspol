@@ -35,10 +35,23 @@ test_that("flow_htv_override moves only the carded seat's own-class cells, centr
   expect_null(out[["Kew"]])                                                                   # no card: no entry
   # zero effect or no cards: the caller's value comes back unchanged
   expect_null(flow_htv_override(NULL, fm, "vic2026", "Williamstown", cards = cards, beta = c(GRN = 0, IND = 0, MINOR = 0)))
+  # two candidates of one class in a seat share the class's cell: their cards average, never compound
+  two <- data.table::data.table(district = c("W", "W"), from = "OTH",
+                                ranks = list(c(GRN = 1, ALP = 2, LNP = 3), c(GRN = 1, LNP = 2, ALP = 3)))
+  o3 <- flow_htv_override(NULL, fm, "x", "W", cards = two, beta = b)
+  expect_equal(o3[["W"]][["OTH|ALP+GRN+LNP"]], fm$conditional[["OTH|ALP+GRN+LNP"]])   # centred on their own mean
   # every class's cards identical: centring leaves nothing to move
   same <- data.table::data.table(district = c("A", "B"), from = "OTH", ranks = list(c(GRN = 1, ALP = 2, LNP = 3), c(GRN = 1, ALP = 2, LNP = 3)))
   o2 <- flow_htv_override(NULL, fm, "x", c("A", "B"), cards = same, beta = b)
   expect_equal(o2[["A"]][["OTH|ALP+GRN+LNP"]], fm$conditional[["OTH|ALP+GRN+LNP"]])
+})
+
+test_that("flow_htv_beta_for returns the target's own row, not the first rows of the table", {
+  f <- tempfile(fileext = ".csv")
+  data.table::fwrite(data.table::data.table(target = c("a2020", "a2020", "a2020", "b2024", "b2024", "b2024"), n_train = 1,
+                                            group = rep(c("GRN", "IND", "MINOR"), 2), beta = c(0, 0, 0, 0.7, 0.1, 0.3)), f)
+  expect_equal(flow_htv_beta_for("b2024", f), c(GRN = 0.7, IND = 0.1, MINOR = 0.3))
+  expect_equal(flow_htv_beta_for("zz", f), c(GRN = 0, IND = 0, MINOR = 0))
 })
 
 test_that("flow_htv_beta recovers a planted card effect and shrinks a thin one", {

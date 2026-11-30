@@ -125,7 +125,11 @@ without sa2026 the change is 0.0000, so the entire gain is the six sa2026 Greens
 MacKillop, Narungga, and Adelaide with an open card, so unchanged; Labor v independent pairs, from Poll Bludger's
 12 Mar 2026 summary of the Greens' cards). Finniss alone, where the Greens put the independent above Labor, carries
 most of it (history 56% to Labor, card 31%, actual 33%). (4) two largest-gain seats dropped
-(Finniss, Kavel): -0.0001 (SE 0.0001), sign kept: passes. **So the rule passes on its letter, on 8 scored rows.**
+(Finniss, Kavel): -0.0001 (SE 0.0001), sign kept: passes. **So the rule passes on its letter, but only 5 rows moved
+at all** (both fed2025 rows and Adelaide have centred direction 0), all from one Poll Bludger paragraph (12 Mar 2026,
+before polling day; re-read against the saved page 1 Dec: Labor ahead of the independents in Narungga, MacKillop,
+Kavel, Hammond; independents higher in Finniss and Flinders; no recommendation in Adelaide). Not testable
+time-forward yet: one card election before the scored ones, five rows, one source.
 vic2022, the one election with every candidate's card (665 rows), is scored with beta = 0, because no election before
 it has enough card variation to fit one. Arm U (uncentred) is worse: +0.0074 (SE 0.0038), vic2022 +0.0114 (SE 0.0018).
 
@@ -153,11 +157,33 @@ Party put the Greens first; One Nation and Family First the Liberal); in Ivanhoe
 step, cards move Labor's share by about one point; the counted 14% needs a far larger shift. Our history here is
 24-25% (events with exactly Labor, Coalition and Greens receiving), not the brief's 21-22% (a different history).
 
+**On the model's own cells** (`build_flow_matrix()` on the published recipe's transfers, before the XGBoost flow override
+and the Liberal card; `flow_htv_override()` with the vic2026 beta; 46 cells moved in the two seats): Labor's share of the
+others Williamstown 21.0% -> 21.1%, Ivanhoe 21.3% -> 21.4%. These cells are the brief's 21-22% history. Cards move it a
+tenth of a point because the others' cards are typical of their class (Socialists and the West Party share the OTH
+cell and their cards average; One Nation's is One Nation's usual order) and centring leaves typical cards alone.
+
+### Wiring facts (for the lead)
+
+- Call `flow_htv_override(ov, fm, TGT, rownames(shares))` on `.htv_ov` right after the Liberal card override in
+  `fit_seats_full.R` (and each harness's equivalent), when `flow_htv_on()`; add `AUSPOL_FLOW_HTV = "0"` to
+  `scripts/published_flags.R`. Cells are per CLASS, so two same-class candidates in a seat get the average of their
+  cards (unweighted); the flow-level score measured each candidate on its own pile.
+- Its inputs are `external/reference/htv/<election>/card-orders.csv`, which are gitignored (3 MB each, rebuilt from
+  the raw PDFs by `scripts/parse_htv_cards_vec.py`), so another checkout or the daily runner has none: `CHV0!` says so
+  and nothing changes. `flow-htv-beta.csv` (committed) is written by `scripts/score_flow_htv.R` with
+  `FLOW_HTV_WRITE_BETA=1`, outside `rebuild_forecasts.sh`, so it goes stale when a card or transfers file is added.
+- Backtests: beta is 0 for every target but fed2025 and sa2026, which have no parsed card files, so every harness run
+  would be byte-identical. Only the live vic2026 forecast would move, by about a tenth of a point on minor splits.
+- The comparison is against class history, not the production flow model (XGBoost flow trees and cells).
+- Not yet in `docs/CONSTANTS.md` (prior SDs 1 and 0.5, history shrink n/(n+3)), `published_flags.R` or the model
+  registry: left for the lead, since other lanes have uncommitted edits to those files.
+
 ### Recommendation
 
 Built behind `AUSPOL_FLOW_HTV` (default 0) in `R/flow_htv.R` with tests, beta table
 `external/reference/htv/flow-htv-beta.csv`. Not worth wiring ahead of other lanes: in backtests it acts only on
-sa2026/fed2025 (beta is 0 for every earlier target) and the live vic2026 effect is about a point on minor-party
-splits. The real test needs a second election with every candidate's card and a full distribution: vic2026 once the
+elections with no parsed card files (so backtests would not move) and the live vic2026 effect is about a tenth of
+a point on the model's own cells. The real test needs a second election with every candidate's card and a full distribution: vic2026 once the
 VEC publishes its distributions (vic2022 -> vic2026 time-forward; Pete's call under rule 1), or SA (cards displayed
 in the booth; sa2022 cards are summarised on disk but no sa2022 transfers file exists) or NSW registered material.
