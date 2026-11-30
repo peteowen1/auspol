@@ -18,8 +18,13 @@ st_pair <- function(a = "IND", b = "LNP", va = 1300, vb = 1700) list(list(party_
 test_that("fresh seat totals for the model's pair are used, and a read that is not used says which seat and why", {
   f <- withr::local_tempfile(fileext = ".json"); withr::local_envvar(NIGHT_TCP_SEAT_TOTALS = f); st_reset()
   st_write(f, list(Mildura = st_pair()))
-  o <- night_tcp_obs(st_tcp(), st_fp(), st_u, st_post)
+  # the booth pages hold only two of the three booths (2,000 votes): the totals hold more, so they are used
+  tcp2 <- st_tcp(); tcp2[tcp2$booth == "B3", votes := 0]
+  o <- night_tcp_obs(tcp2, st_fp(), st_u, st_post)
   expect_equal(o$votes, 3000); expect_equal(o$raw_share_a[o$a == "IND"], 1300 / 3000)   # the totals, not the booths' 48%
+  # 30 Nov: when the booth pages hold as many votes as the totals, the booth count (matched to its own units) is kept
+  expect_message(o1 <- night_tcp_obs(st_tcp(), st_fp(), st_u, st_post), "NTS2!.*not 5% more than the booth-level")
+  expect_equal(o1$raw_share_a[o1$a == "IND"], 0.48)
   st_reset(); st_write(f, list(Mildura = st_pair(a = "ALP")))                               # the commission counts another pair
   expect_message(o2 <- night_tcp_obs(st_tcp(), st_fp(), st_u, st_post), "NTS2!.*Mildura.*pair ALP v LNP.*booth-level count kept")
   expect_equal(o2$raw_share_a[o2$a == "IND"], 0.48)                                          # and the booth-level count stands

@@ -420,6 +420,22 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     tu0 <- TT[TT$district == s & TT$unit %in% u, list(tv = sum(votes)), by = "unit"]
     tu <- tu0$unit[tu0$tv > 0]
     if (seat_only) tu <- unique(FF$unit[FF$district == s & FF$unit %in% u])   # every counted unit: the seat totals are not by booth
+    # PARTLY RE-COUNTED UNITS (30 Nov 6:40pm, Pete, after @rippinghottakes on Narre Warren South: "is it comparing the larger
+    # postal batch counted to primary and the smaller postal batch counted to LIB vs ALP?"). After the VEC's 22-seat re-count
+    # a unit's two-candidate count can cover only part of its first preferences (Narre Warren South postal: 1,376 of 3,049).
+    # Each unit's two-candidate SHARE is scaled to its first-preference total, so a part-counted batch reads as a sample of
+    # that unit, never as if the uncounted votes had all gone to the other side. Units fully counted are unchanged.
+    if (!seat_only && length(tu)) {
+      tt_u <- TT[TT$district == s & TT$unit %in% tu, list(ta = sum(votes[cls == a]), tv = sum(votes)), by = "unit"]
+      ff_u <- FF[FF$district == s & FF$unit %in% tu, list(fv = sum(votes)), by = "unit"]
+      sc <- merge(tt_u, ff_u, by = "unit"); sc <- sc[sc$tv > 0 & sc$fv > 0]
+      part <- sc[sc$tv < 0.95 * sc$fv]
+      if (nrow(part)) message(sprintf("NTS5 %s: %d unit(s) only partly in the two-candidate count, scaled to their first preferences: %s", s, nrow(part),
+                                      paste(sprintf("%s %s of %s", part$unit, format(part$tv, big.mark = ","), format(part$fv, big.mark = ",")), collapse = "; ")))
+      xa <- sum(sc$ta / sc$tv * sc$fv); xt <- sum(sc$fv)
+      x <- data.table::data.table(cls = c(a, b), v = c(xa, xt - xa))
+      tu <- sc$unit
+    }
     f <- FF[FF$district == s & FF$unit %in% tu, list(v = sum(votes)), by = "cls"]
     tot <- sum(f$v); fa <- sum(f$v[f$cls == a]); fb <- sum(f$v[f$cls == b])
     # cand_level (same_class, B1): only the class's SENIOR candidate is in the pair; its other candidates' votes join
@@ -440,7 +456,12 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     # heterogeneity is what an early count does not pin down. Unbiased weighted form (divides by
     # 1 - sum(w^2)); under 3 booths the spread cannot be measured, so the flow is held loosely (0.25).
     # Review of #161: the biased form gave 0.01 for two equal booths and the flow ~99% weight.
-    pb_t <- TT[TT$district == s & TT$unit %in% tu & TT$cls == a, list(ta = sum(votes)), by = "unit"]
+    pb_t <- TT[TT$district == s & TT$unit %in% tu, list(ta = sum(votes[cls == a]), tv = sum(votes)), by = "unit"]
+    if (!seat_only) {   # the per-unit spread on the same scaled basis as above
+      fvu <- FF[FF$district == s & FF$unit %in% tu, list(fv = sum(votes)), by = "unit"]
+      pb_t <- merge(pb_t, fvu, by = "unit"); pb_t[, ta := ifelse(tv > 0, ta / tv * fv, ta)]
+    }
+    pb_t <- pb_t[, list(unit, ta)]
     pb_f <- if (!is.null(sen_a) && !is.na(sen_a) && !is.na(sen_b)) {
       sa_ <- sen_a; sb_ <- sen_b
       FF[FF$district == s & FF$unit %in% tu, list(fa = sum(votes[cls == a & candidate %in% sa_]), fb = sum(votes[cls == b & candidate %in% sb_]), tot = sum(votes)), by = "unit"]
@@ -470,7 +491,14 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
       fall <- FF[FF$district == s & FF$unit %in% u, list(v = sum(votes)), by = "cls"]; tall <- sum(fall$v)
       fa_all <- sum(fall$v[fall$cls == a]) * ra; fb_all <- sum(fall$v[fall$cls == b]) * rb; rest_all <- tall - fa_all - fb_all
       cover <- if (tall > 0) z$votes / tall else 0
-      if (identical(sort(c(z$a, z$b)), sort(c(a, b))) && z$votes >= 1000 && cover >= (if (seat_only) 0.25 else 0.4) && cover <= 1.05 && rest_all > 0) {
+      # NO COVER CLIFF (30 Nov 6:40pm, Pete: "Surely we should use it?"). Was: used only at 40%+ cover (25%+ with no booth
+      # count), a threshold set in a 10:35pm election-night fix and never tested. Now a booth-level count, which matches
+      # its own units' first preferences, is preferred whenever it covers more votes; otherwise the seat totals are used at
+      # any cover, with a standard error that widens as cover falls (0.046 at 12%, 0.014 at 90%).
+      # 'More votes' means 5% more: the by-booth page and the seat total come from the same VEC count, and the booth
+      # count is the one matched to its own units, so it wins a near-tie.
+      booth_votes <- if (seat_only) 0 else sum(TT$votes[TT$district == s & TT$unit %in% tu])
+      if (identical(sort(c(z$a, z$b)), sort(c(a, b))) && z$votes >= 1000 && z$votes > 1.05 * booth_votes && cover <= 1.05 && rest_all > 0) {
         # cover <= 1.05 (review, 29 Nov 3:45am): totals holding MORE votes than the counted first preferences are from
         # a later moment than this snapshot, and the difference in booth mix would be read as flow at the smallest SE
         used_seat <- TRUE
@@ -485,7 +513,7 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
                else if (z$votes < 1000) sprintf("%.0f votes, under 1,000", z$votes)
                else if (cover > 1.05) sprintf("covers %.0f%% of counted first preferences: newer than this snapshot", 100 * cover)
                else if (rest_all <= 0) "no votes for other candidates"
-               else sprintf("covers %.0f%% of counted first preferences, under %d%%", 100 * cover, if (seat_only) 25L else 40L)
+               else sprintf("%s votes, not 5%% more than the booth-level count's %s, which matches its own units", format(z$votes, big.mark = ","), format(booth_votes, big.mark = ","))
         not_used <- c(not_used, sprintf("%s (%s; %s)", s, why, if (seat_only) "no 2CP reading for the seat" else "booth-level count kept"))
       }
     }
