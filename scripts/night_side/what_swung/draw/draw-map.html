@@ -42,7 +42,9 @@ button{min-height:44px;padding:0 14px;background:var(--panel);color:var(--text);
 button:hover{border-color:var(--muted)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .spacer{flex:1}
-.hint{margin:8px 2px 8px;color:var(--muted);font-size:14px;min-height:21px}
+.hint{margin:8px 2px 8px;color:var(--muted);font-size:14px;line-height:1.45;min-height:2.9em}
+@media (max-width:600px){.hint{min-height:4.35em}}
+#rcen{flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint b{color:var(--text);font-weight:600}
 .ringbar{display:none;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 8px}
 .ringbar.on{display:flex}
@@ -117,7 +119,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
       <div class="ringbar" id="ringbar">
         <label>Inner <input type="number" id="rin" min="0" step="0.5" value="10" inputmode="decimal"> km</label>
         <label>Outer <input type="number" id="rout" min="0.5" step="0.5" value="20" inputmode="decimal"> km</label>
-        <button type="button" id="rgpo">Centre on the GPO</button>
+        <button type="button" id="rgpo">Centre on Melbourne CBD</button>
         <span class="small" id="rcen" style="margin:0"></span>
       </div>
       <div class="mapbox" id="mapbox">
@@ -503,10 +505,10 @@ function renderResults(){
 }
 function updateHint(){
   var el=document.getElementById("hint"),t="";
-  if(tool==="move")t="<b>Move:</b> drag to pan, pinch or scroll to zoom. Tap a dot to see that voting centre.";
-  else if(tool==="circle")t=shape&&shape.type==="circle"?"<b>Circle:</b> radius "+shape.km.toFixed(1)+" km. Drag the middle to move it, the edge handle to resize, or press elsewhere to draw a new one.":"<b>Circle:</b> press at the centre and drag out.";
+  if(tool==="move")t=shape&&shape.type==="circle"?"<b>Move:</b> drag to pan, scroll or pinch to zoom. Drag the circle\u2019s middle to move it, its edge to resize.":shape&&shape.type==="ring"?"<b>Move:</b> drag to pan, scroll or pinch to zoom. Drag the ring\u2019s middle to move it.":"<b>Move:</b> drag to pan, pinch or scroll to zoom. Tap a dot to see that voting centre.";
+  else if(tool==="circle")t=shape&&shape.type==="circle"?"<b>Circle:</b> "+shape.km.toFixed(1)+" km. Drag the middle to move it, the edge to resize, or press elsewhere for a new one.":"<b>Circle:</b> press at the centre and drag out.";
   else if(tool==="shape")t="<b>Shape:</b> press and drag to draw an outline. It closes when you let go.";
-  else t="<b>Ring:</b> set the inner and outer radius, then tap the map to move the centre.";
+  else t="<b>Ring:</b> set the inner and outer radius, then tap the map or drag the middle to move the centre.";
   el.innerHTML=t;
 }
 
@@ -557,6 +559,23 @@ function abortGesture(){
   if(g&&g.backup!==undefined){shape=g.backup;scheduleUpdate();}
   g=null;
 }
+// the circle's centre and edge handles, and the ring's centre, can be dragged in every tool but Shape,
+// so Move can move them too (Pete, 30 Nov: "i want to move the circle but i cant it just moves the map")
+function grabAt(sx,sy,hr){
+  if(!shape||tool==="shape"||(shape.type!=="circle"&&shape.type!=="ring"))return null;
+  var cs=ll2s(shape.lat,shape.lon);
+  if(shape.type==="circle"){
+    var hp=dest(shape.lat,shape.lon,shape.km,90), hs=ll2s(hp[0],hp[1]);
+    if(Math.hypot(sx-hs[0],sy-hs[1])<=hr)return {kind:"resize",backup:shape};
+  }
+  if(Math.hypot(sx-cs[0],sy-cs[1])<=hr+4){var w=s2w(sx,sy),c=proj(shape.lat,shape.lon);return {kind:"movec",ox:c[0]-w[0],oy:c[1]-w[1],backup:shape};}
+  return null;
+}
+function nearPlace(la,lo){
+  var best=null,bd=1e9;
+  for(var i=0;i<B.length;i++){var d=hav(la,lo,B[i].la,B[i].lo);if(d<bd){bd=d;best=B[i];}}
+  return best?best.n:la.toFixed(3)+", "+lo.toFixed(3);
+}
 cv.addEventListener("pointerdown",function(e){
   if(e.pointerType==="mouse"&&e.button!==0)return;
   try{cv.setPointerCapture(e.pointerId);}catch(x){}
@@ -566,12 +585,9 @@ cv.addEventListener("pointerdown",function(e){
   if(ptrs.size>2)return;
   tip.hidden=true;
   var hr=e.pointerType==="mouse"?14:24;
+  var grab=grabAt(p.x,p.y,hr);
+  if(grab){g=grab;cv.style.cursor=grab.kind==="resize"?"ew-resize":"move";return;}
   if(tool==="circle"){
-    if(shape&&shape.type==="circle"){
-      var cs=ll2s(shape.lat,shape.lon), hp=dest(shape.lat,shape.lon,shape.km,90), hs=ll2s(hp[0],hp[1]);
-      if(Math.hypot(p.x-hs[0],p.y-hs[1])<=hr){g={kind:"resize",backup:shape};cv.style.cursor="ew-resize";return;}
-      if(Math.hypot(p.x-cs[0],p.y-cs[1])<=hr+4){var w=s2w(p.x,p.y),c=proj(shape.lat,shape.lon);g={kind:"movec",ox:c[0]-w[0],oy:c[1]-w[1],backup:shape};cv.style.cursor="move";return;}
-    }
     var ll=s2ll(p.x,p.y);
     g={kind:"newc",lat:ll[0],lon:ll[1],backup:shape,sx:p.x,sy:p.y};
   }else if(tool==="shape"){
@@ -585,10 +601,8 @@ cv.addEventListener("pointermove",function(e){
   if(!rec){
     // over the circle's middle or its edge handle the cursor says what a drag will do (Pete, 29 Nov)
     var over="";
-    if(tool==="circle"&&shape&&shape.type==="circle"){
-      var c0=ll2s(shape.lat,shape.lon), h0=dest(shape.lat,shape.lon,shape.km,90), e0=ll2s(h0[0],h0[1]);
-      if(Math.hypot(p.x-e0[0],p.y-e0[1])<=14)over="ew-resize";else if(Math.hypot(p.x-c0[0],p.y-c0[1])<=18)over="move";
-    }
+    var hv=grabAt(p.x,p.y,14);
+    if(hv)over=hv.kind==="resize"?"ew-resize":"move";
     cv.style.cursor=over;
     if(over){tip.hidden=true;return;}
     if(e.pointerType==="mouse"&&!tipPinned){var i=nearest(p.x,p.y,10);showTip(i,p.x,p.y);}
@@ -617,7 +631,8 @@ cv.addEventListener("pointermove",function(e){
     setShape({type:"circle",lat:shape.lat,lon:shape.lon,km:Math.max(0.1,hav(shape.lat,shape.lon,l2[0],l2[1]))});
   }else if(g.kind==="movec"){
     var w=s2w(p.x,p.y), c=unproj(w[0]+g.ox,w[1]+g.oy);
-    setShape({type:"circle",lat:c[0],lon:c[1],km:shape.km});
+    if(shape.type==="ring"){ring.lat=c[0];ring.lon=c[1];applyRing();}
+    else setShape({type:"circle",lat:c[0],lon:c[1],km:shape.km});
   }else if(g.kind==="poly"){
     var last=g.pts[g.pts.length-1];
     if(Math.hypot(p.x-last[0],p.y-last[1])>=5){
@@ -676,7 +691,7 @@ function applyRing(){
   if(!isFinite(b)||b<=a)b=a+0.5;
   ring.km_in=a;ring.km_out=b;
   var near=hav(ring.lat,ring.lon,GPO[0],GPO[1])<0.05;
-  document.getElementById("rcen").textContent="Centre: "+(near?"the GPO":ring.lat.toFixed(4)+", "+ring.lon.toFixed(4));
+  document.getElementById("rcen").textContent="Centre: "+(near?"Melbourne CBD":"near "+nearPlace(ring.lat,ring.lon));
   setShape({type:"ring",lat:ring.lat,lon:ring.lon,km_in:a,km_out:b});
 }
 Array.prototype.forEach.call(document.querySelectorAll("#tools button"),function(b){b.addEventListener("click",function(){setTool(b.dataset.tool);});});
