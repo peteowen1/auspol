@@ -96,12 +96,31 @@ SC = dict(zip("abcdefghijklmnopqrstuvwxyz", [1, 3, 3, 2, 1, 4, 2, 4, 1, 8, 5, 1,
 P4U = ["ALP", "LNP", "GRN", "ONP"]
 mt = sorted([(scr(k[1]), k[1], k[0], c, v[c]) for k, v in RB.items() if tot[k] >= 50 for c in P4U if v[c] == scr(k[1]) and v[c] > 0], reverse=True)
 pairs = 4 * sum(1 for k in RB if tot[k] >= 50)
-if mt:
-    h = mt[0]; add("%s is worth %d points in Scrabble. %s got %d votes there." % (h[1], h[0], ("The " if h[3] == "GRN" else "") + NM[h[3]], h[4]),
-        "%sThere are %d such matches in %s booth-and-party pairs, which is about what chance gives." % ("Also " + "; ".join("%s (%s): %d points, %s %d votes" % (b, dd, s_, NM[c], v) for s_, b, dd, c, v in mt[1:4]) + ". " if len(mt) > 1 else "", len(mt), n_(pairs)), RAW, "odd")
+# ONE Scrabble card (Pete via ITG, 30 Nov: "2 scrabble fun facts feels weird - put all the scrabble ones in one card")
 sn = sorted((scr(x), x) for x in d)
-tail = (", and the one seat One Nation is ahead in" if onp_fav == [sn[0][1]] else (", and one of the %s seats One Nation is ahead in" % W(len(onp_fav))) if sn[0][1] in onp_fav else "")
-add("%s is the lowest-scoring seat name in Scrabble%s." % (sn[0][1], tail), "%s. The highest is %s, %d." % (", ".join("%s %d points" % (x, s_) if i == 0 else "%s %d" % (x, s_) for i, (s_, x) in enumerate(sn[:3])), sn[-1][1], sn[-1][0]), RAW, "odd")
+tail = (", the one seat One Nation is ahead in" if onp_fav == [sn[0][1]] else (", one of the %s seats One Nation is ahead in" % W(len(onp_fav))) if sn[0][1] in onp_fav else "")
+if mt:
+    h = mt[0]
+    add("%s is worth %d points in Scrabble, and %s got exactly %d votes there." % (h[1], h[0], ("the " if h[3] == "GRN" else "") + NM[h[3]], h[4]),
+        "%sThe lowest-scoring seat name is %s, %d points%s; the highest is %s, %d. %d voting centres' votes for a party match their Scrabble score, out of %s booth-and-party pairs: about what chance gives." % (
+            ("Also " + "; ".join("%s (%s): %d points, %s %d votes" % (b, dd, s_, NM[c], v) for s_, b, dd, c, v in mt[1:3]) + ". ") if len(mt) > 1 else "",
+            sn[0][1], sn[0][0], tail, sn[-1][1], sn[-1][0], len(mt), n_(pairs)), RAW, "odd")
+else:
+    add("%s is the lowest-scoring seat name in Scrabble, %d points%s." % (sn[0][1], sn[0][0], tail), "The highest is %s, %d." % (sn[-1][1], sn[-1][0]), RAW, "odd")
+# NEW odd facts (Pete via ITG, 30 Nov: "get creative with others"), each from the raw votes
+pal = sorted(((tot[k], k[1], k[0]) for k in RB if tot[k] >= 1000 and str(tot[k]) == str(tot[k])[::-1] and len(set(str(tot[k]))) > 1), reverse=True)   # repdigits (1,111) are the fact above
+if pal:
+    add("%s counted %s votes, which reads the same backwards." % (pal[0][1], n_(pal[0][0])), "%s%d election-day voting centres of 1,000 or more votes have a palindrome total." % (
+        ("Also " + ", ".join("%s (%s) %s" % (b, dd, n_(t)) for t, b, dd in pal[1:4]) + ". ") if len(pal) > 1 else "", len(pal)), RAW, "odd")
+allc = sorted(((v, c, dd) for dd in CAND for c, v in CAND[dd].items() if v > 0))
+ncand = sorted(((len([c for c in CAND[dd] if CAND[dd][c] > 0]), dd) for dd in CAND))
+person = lambda c: (c.split(",")[1].strip() + " " + c.split(",")[0].strip().title()) if "," in c else c
+add("The candidate with the fewest votes in Victoria has %s; the most has %s." % (n_(allc[0][0]), n_(allc[-1][0])),
+    "Fewest: %s (%s). Most: %s (%s). %s has the most crowded ballot, %d candidates; %s the fewest, %d." % (
+        person(allc[0][1]), allc[0][2], person(allc[-1][1]), allc[-1][2], ncand[-1][1], ncand[-1][0], ncand[0][1], ncand[0][0]), RAW, "odd")
+lone = sorted(((tot[k], k[1], k[0]) for k in RB if 0 < tot[k] < 50))
+if lone:
+    add("The smallest voting centre in Victoria counted %s vote%s." % (n_(lone[0][0]), "" if lone[0][0] == 1 else "s"), "%s (%s). %d election-day voting centres counted fewer than 50." % (lone[0][1], lone[0][2], len(lone)), RAW, "odd")
 cl = sorted(((max(v[c] for c in P4U) - min(v[c] for c in P4U)) / tot[k] * 100, k) for k, v in RB.items() if tot[k] >= 300)[0]
 v = RB[cl[1]]; o4 = sorted(P4U, key=lambda c: -v[c])
 add("At %s, four parties finished inside %s." % (cl[1][1], "a point" if cl[0] <= 1 else "a point and a half" if cl[0] <= 1.5 else "%.1f points" % cl[0]),
@@ -140,7 +159,7 @@ add("%s candidates are called %s, and %s of them lead%s their seat." % (Wc(k1) i
 one = sorted((a[1], dd, i + 1, a[1], b[1]) for dd in CAND for i, (a, b) in enumerate(zip(CAND[dd].most_common(), CAND[dd].most_common()[1:])) if a[1] - b[1] <= 1 and a[1] >= 100)
 if one:
     _, dd, pos, a_, b_ = one[-1]; ordn = {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth"}
-    add("In %s, %s and %s place are %s apart." % (dd, ordn.get(pos, str(pos)), ordn.get(pos + 1, str(pos + 1)), "one vote" if a_ - b_ == 1 else "level" if a_ == b_ else ""), "%s votes to %s." % (n_(a_), n_(b_)), RAW, "odd")
+    add(("In %s, %s and %s place are one vote apart." if a_ - b_ == 1 else "In %s, %s and %s place are level.") % (dd, ordn.get(pos, str(pos)), ordn.get(pos + 1, str(pos + 1))), "%s votes to %s." % (n_(a_), n_(b_)), RAW, "odd")
 else: dropped.append("31 one-vote gap: none left")
 bn = sorted(set(k[1] for k in RB), key=lambda s: (len(s), s)); sh3 = [x for x in bn if len(x) == len(bn[0])]
 add("The shortest voting centre names in Victoria are %s." % (", ".join(sh3[:-1]) + " and " + sh3[-1] if len(sh3) > 1 else sh3[0]), "The longest: %s." % sorted(bn, key=len)[-1], RAW, "odd")

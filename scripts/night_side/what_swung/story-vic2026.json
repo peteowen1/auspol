@@ -143,9 +143,9 @@
    "source": "vic2026-booths, 7:56am 30 Nov"
   },
   {
-   "fact": "Eleven voting centres were dead heats for first between the Coalition and One Nation.",
-   "numbers": "Gateway (Bellarine), Lalor East (Bundoora), Leongatha North (Gippsland South), Hazelwood North (Morwell), Dingwall (Murray Plains), Buln Buln (Narracan), Cora Lynn (Narracan), Ellinbank (Narracan), Warragul East (Narracan), Dederang (Ovens Valley), St James (Ovens Valley): the two parties level to the vote at each.",
-   "source": "raw votes, 7:56am 30 Nov fetch: equal votes, voting centres with 50 or more"
+   "fact": "Nine voting centres were dead heats for first between the Coalition and One Nation.",
+   "numbers": "Gateway (Bellarine), Lalor East (Bundoora), Leongatha North (Gippsland South), Dingwall (Murray Plains), Buln Buln (Narracan), Cora Lynn (Narracan), Ellinbank (Narracan), Warragul East (Narracan), St James (Ovens Valley): the two parties level to the vote at each.",
+   "source": "raw votes, 4:41pm 30 Nov fetch: equal votes, voting centres with 50 or more"
   },
   {
    "fact": "Labor's vote rose at 18 of 1,325 voting centres.",
@@ -175,55 +175,73 @@
   {
    "fact": "Meadow Heights took exactly 2,000 votes. Reservoir West took 1,111, Stawell took 999, Syndal South took 888.",
    "numbers": "Meadow Heights (Greenvale) 2,000; Reservoir West (Preston) 1,111; Stawell (Lowan) 999; Syndal South (Ashwood) 888; Mernda Park (Yan Yean) 666; Cheltenham South (Clarinda) 666. Counts can still change on a recheck.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
-   "fact": "Hampton Park East is worth 28 points in Scrabble. One Nation got 28 votes there.",
-   "numbers": "Also Mt Eliza Central (Frankston): 27 points, Greens 27 votes; Westmeadows (Sunbury): 20 points, Labor 20 votes; Woolsthorpe (South-West Coast): 19 points, Greens 19 votes. There are 33 such matches in 7,252 booth-and-party pairs, which is about what chance gives.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "fact": "Hampton Park East is worth 28 points in Scrabble, and One Nation got exactly 28 votes there.",
+   "numbers": "Also Mt Eliza Central (Frankston): 27 points, Greens 27 votes; Tanjil South (Narracan): 21 points, Coalition 21 votes. The lowest-scoring seat name is Lara, 4 points, the one seat One Nation is ahead in; the highest is Gippsland South, 23. 34 voting centres' votes for a party match their Scrabble score, out of 7,268 booth-and-party pairs: about what chance gives.",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
-   "fact": "Lara is the lowest-scoring seat name in Scrabble, and the one seat One Nation is ahead in.",
-   "numbers": "Lara 4 points, Euroa 5, Bass 6. The highest is Gippsland South, 23.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "fact": "Mornington East counted 1,661 votes, which reads the same backwards.",
+   "numbers": "Also Karoo (Rowville) 1,441, Langwarrin Hall (Hastings) 1,221. 3 election-day voting centres of 1,000 or more votes have a palindrome total.",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
+   "kind": "odd"
+  },
+  {
+   "fact": "The candidate with the fewest votes in Victoria has 41; the most has 21,828.",
+   "numbers": "Fewest: Bhasker Reddy Bethi (Sunbury). Most: Brad Battin (Berwick). Footscray has the most crowded ballot, 15 candidates; Sandringham the fewest, 5.",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
+   "kind": "odd"
+  },
+  {
+   "fact": "The smallest voting centre in Victoria counted 12 votes.",
+   "numbers": "Tirhatuan (Dandenong). 32 election-day voting centres counted fewer than 50.",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
    "fact": "At Kananook, four parties finished inside a point and a half.",
    "numbers": "Kananook (Frankston), 1,052 votes: Greens 225, Labor 220, One Nation 214, Coalition 210. The tightest four-way finish at any voting centre with 300 or more votes.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
    "fact": "At the easternmost voting centre in Victoria, one vote separates first and second.",
-   "numbers": "Mallacoota: One Nation 159, Greens 158, of 574. The other corners: Merbein in the north, One Nation 49.2%; Nelson in the west, Coalition 49.5%; Sandy Point in the south, Coalition 42.5%.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "numbers": "Mallacoota: One Nation 159, Greens 158, of 574. The other corners: Merbein in the north, One Nation 49.2%; Nelson in the west, Coalition 50.0%; Sandy Point in the south, Coalition 42.5%.",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
    "fact": "Labor got no votes at all at six voting centres.",
    "numbers": "Cullulleraine (Mildura, 58 cast), Kergunyah (Benambra, 116 cast), Koyuga (Murray Plains, 63 cast), Tallangatta Valley (Benambra, 61 cast), Tallygaroopna (Shepparton, 164 cast), Wyuna (Murray Plains, 101 cast). The Greens got none at 29, One Nation none at 2, and the Coalition got votes everywhere. Voting centres with 50 or more votes.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
    "fact": "One Nation's best word in a voting centre's name is Flat. The Greens' is Saint.",
-   "numbers": "Share of the vote at voting centres whose name has the word, against everywhere: Labor 24.7% at 'Springs' (7 centres) against 17.9%; Coalition 36.4% at 'Mount' (26 centres) against 31.4%; Greens 23.0% at 'Saint' (23 centres) against 16.9%; One Nation 26.5% at 'Flat' (5 centres) against 21.0%. Words on 4 or more voting centres. For fun: a name causes nothing.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "numbers": "Share of the vote at voting centres whose name has the word, against everywhere: Labor 24.7% at 'Springs' (7 centres) against 17.9%; Coalition 36.4% at 'Mount' (26 centres) against 31.4%; Greens 21.6% at 'Saint' (23 centres) against 16.8%; One Nation 26.9% at 'Flat' (6 centres) against 21.0%. Words on 4 or more voting centres. For fun: a name causes nothing.",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
    "fact": "Thirteen candidates are called Paul, and four of them lead their seat.",
    "numbers": "733 candidates: 13 Pauls, 12 Johns, 11 Tims, 10 Davids. First-preference leaders: 4 Paul, 3 David, 2 Andrew.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
+   "kind": "odd"
+  },
+  {
+   "fact": "In Yan Yean, sixth and seventh place are level.",
+   "numbers": "756 votes to 756.",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   },
   {
    "fact": "The shortest voting centre names in Victoria are Kew, Moe and Yea.",
    "numbers": "The longest: Warrnambool Education Centre.",
-   "source": "raw votes, 7:56am 30 Nov fetch",
+   "source": "raw votes, 4:41pm 30 Nov fetch",
    "kind": "odd"
   }
  ],
@@ -240,7 +258,7 @@
   "Only lasso variables marked 'solid' in vic2026-lasso-variables are findings; a variable can move between 'solid' and 'weak' from one refresh to the next (the Indigenous share for One Nation has done so). Seats with a higher Indigenous share are mostly rural seats; it says nothing about how Indigenous people voted.",
   "Only lasso variables marked 'solid' in vic2026-lasso-variables are findings; a variable can move between 'solid' and 'weak' from one refresh to the next (the Indigenous share for One Nation has done so). Seats with a higher Indigenous share are mostly rural seats; it says nothing about how Indigenous people voted."
  ],
- "built_at": "2026-11-30T08:53:09+1100",
+ "built_at": "2026-11-30T20:37:39+1100",
  "correction": "29 Nov 9am: 2022 seats corrected to the declared result (Labor 56, Coalition 28, Greens 4). An earlier version said 55 and 29: Pakenham was misread as a Coalition seat from a booth file. 29 Nov noon: Bendigo East is the FORMER Premier's seat (Jacinta Allan did not stand again); the three facts that were 'from memory' are now sourced; booth facts and a 'kind: odd' group added, each checked on the files or on raw votes.",
  "fun_facts_note": "All facts are recomputed on every refresh (1 to 12 by build_story.py, the rest by facts_later.py); each carries the count it was computed on in its source."
 }
