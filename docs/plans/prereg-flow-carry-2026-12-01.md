@@ -118,6 +118,29 @@ calls lost"; he called 60-70% to the Coalition before the election). Original cl
 - Applying 0.65 to past elections (2007-2025) tests his number as a standing level; he stated it for vic2026. Elections
   before 2024 are therefore reported apart from 2024 onward (qld2024, fed2025, sa2026), which is the era his call is about.
 
+## AMENDMENT 2 (1 Dec, ~8:40am, after the flow-level screen, before any seat screen)
+
+Two things the flow-level screen (`scripts/flow_carry_screen.R`) showed, and what they change. Clauses above unedited.
+
+1. **Bug found and fixed before any seat screen**: the recency-weighted baseline (mode "2") recycled its weight vector
+   inside grouped sums (data.table: a free vector in a grouped `j`). Mode "1" was unaffected (weights all 1). Rerun after
+   the fix: flow-level secondary, per-election mean change in bits per vote (negative = better), 31 elections:
+   mode "1" -0.00054 (SE 0.00142, 18 better); mode "2" -0.00016 (SE 0.00100, 20 better). By amendment 1's rule, **arm P
+   is built on mode "1"**.
+2. **Arm P as written in amendment 1 is nearly inert, for a reason that matters**: measured on the final two only (the
+   quantity Pete's 65% describes), the HISTORY already gives the Coalition 62.7% (pooled) / 65.9% (2-year) of
+   LNP+ONP at vic2026, while the flows the forecast used gave about 50-57%. A prior on the shift relative to history
+   therefore moved vic2026 by +0.10 logit only. The gap is in the production flows (per-seat trees), not in history.
+   So arm P now targets the flows USED: the target level L = precision combination of logit(0.65) (sd 0.33) and
+   history + carried shift (sd = carry residual); then one logit shift d per election, found so that the
+   final-two composite of the flows the simulation will use (each seat's own cell, else the shared table; classes
+   weighted by first preferences; seats by others' share x Coalition share x One Nation share) equals L; d applied to
+   every cell where both survive, like the carry. `flow_carry_level_shift()`; prints FCA3 (before, after, history).
+   Other pairs in arm P keep the carry shift of mode "1".
+
+FCA3 also prints, for every pair and every election under any carry arm, the final-two composite of the flows used
+against the history share: the direct measure of how far production flows sit from their own history.
+
 ## RESULT
 
 (filled after the screens)
