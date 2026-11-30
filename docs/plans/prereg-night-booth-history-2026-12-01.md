@@ -103,6 +103,25 @@ this session, the recommendation says "screen pass only, not shippable" rather t
    slopes (targets vic2022, fed2022, fed2025). fed2022's history is fed2016 only, which covers NSW, VIC, QLD and SA
    (ordinary votes); its coverage is printed (NPSD9).
 
+## Amendment 1 (1 Dec 2026, about 10:25am, coordinator relaying lanes F and B; written BEFORE either arm below is fitted or scored; nothing above edited)
+
+1. **H3, seat vote-type gap reversion** (from lane F's Q1, `docs/plans/prereg-vote-type-2026-12-01.md`: each party's
+   seat lean by vote type carries over between elections, correlation 0.57-0.76 for the majors and Greens). The LEVEL of
+   that lean is already in today's projection: every uncounted early / postal / absent / provisional block is projected
+   from its OWN reference block's shares. What is not used is how the lean MOVES: our Q2 found a seat's type gap (type
+   swing minus ordinary swing) at one election correlates -0.20 to -0.34 with its gap at the next. H3: each uncounted
+   non-ordinary block of a seat gets `h = rho_type(type) x` its seat's type gap at the swing into the reference election
+   (class by class), added to its projected swing (no netting: the counted ordinary booths do not carry it). `rho_type`
+   per vote type = slope of gap on previous gap, ALP/LNP/GRN/others pooled, partial-pooled across types toward the
+   all-type slope as for H1; fitted time-forward per night (pairs ended before it), "live" on all. Arms: H3 alone and
+   H1+H3, against the same base, same Tier 1 criterion and guards, then Tier 2 if Tier 1 passes. Default off
+   (`NIGHT_BOOTH_HISTORY_TYPES=1` beside `NIGHT_BOOTH_HISTORY`). The federal replays count no declaration vote on the
+   night, so there H3 acts on every declaration block all night.
+2. **Census flows for booths not yet in the two-candidate count** (lane B, `R/flow_census.R`): NOT built in this lane
+   this session. It is a flow model, not a primary projection: it needs the booth-to-SA1 joins (lane B's scratch) for all
+   three replayed nights, a per-booth flow inside `night_tcp_obs()`, and its own scoring on two-candidate shares. Reported
+   as open with that reason, not as tested.
+
 ## RESULT (1 Dec 2026)
 
 Code: this branch (`R/night_booth_history.R`; `night_booth_update(booth_hist =)`, `project_seat_from_booths(booth_hist =)`;
@@ -209,5 +228,22 @@ the prepared tables and are left out (pre-existing; cause not traced).
 | 10% / 25% / 50% | 4,610 / 4,627 / 4,627 | 856 | 2.220 / 1.479 / 1.241 | 2.205 / 1.468 / 1.239 | -0.067 / -0.033 / -0.005 | -2.4 / -3.8 / -1.6 |
 
 Only wa2021 is worse (+0.073, 0.9 SE). Passes: pooled better by 3.1 SE, no jurisdiction worse.
+
+### Which booth files this lane reads
+
+| file(s) | used? | why |
+|---|---|---|
+| `output/booths/{nsw2011-23, qld2015-24, sa2018-26, vic2006-22, wa2005-25}-booth-fp.csv` (22 files) | USED | Q1, Q2, slopes, sim-order guard, replay history (converted by the prep script) |
+| `output/booths-fed2019.csv`, `-fed2022.csv`, `-fed2025.csv` | USED | federal Q1/Q2 and the federal nights' history |
+| `external/reference/aec/booths/fed2016-{NSW,QLD,SA,VIC}.csv` | USED (ordinary votes only) | the earliest federal swing; no other states or vote types on disk |
+| `output/booths/*-booth-tcp.csv` (12 files: fed2022/25, qld2020/24, sa2018-26, vic2006-22) | NOT for history; read only to score the two-candidate share | booth two-candidate history belongs to lane B (booth 2CP x Census, refused) and lane D (three-candidate counts) |
+| `pp-fed*` polling-place lists, `tpp-fed*` | NOT | no first preferences by candidate |
+
+Two notes found on the way. **Prahran vic2014** has no booth votes in the booth file (every booth 0; one "All votes" row
+of 37,003, filed `provisional` by the prep), so any projection using vic2014 as its reference divides by zero there:
+the 28 NaN cells above are this kind of source gap (checked for Prahran; qld2020 Thuringowa and wa2017 Hillarys not
+traced). **`booths-vic2026-ref.csv`** holds 225 rows from 2018 (seats with no usable 2022 booth); their history residual
+is 0 (they are compared with themselves), so they are simply untreated. Live coverage on that file with vic2018 and
+vic2014 as history: 1,635 reference booths, 93.8% of its ordinary vote with one earlier swing, 91.7% with two.
 
 ### Q3, Tier 2: seat winners (TIER2_PENDING)
