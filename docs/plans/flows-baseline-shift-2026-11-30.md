@@ -105,6 +105,27 @@ Coalition v One Nation is now +1.31 (+1.05 to +1.59) at 7:31pm and +1.35 from 7:
 Labor v Coalition is still too sure early (61%): the first booths in are not typical; widen the per-seat spread while
 few booths are in, before building it in.
 
+## Step 3 built: `flow_shift` switch in the night model (30 Nov 10:45am, OFF by default)
+
+`R/night_flow_shift.R` + `night_run_update(flow_shift=)` (on with `NIGHT_FLOW_SHIFT=1`); tests
+`tests/testthat/test-night-flow-shift.R`. Replayed on all 47 saved fetches (6:12pm 28 Nov to 9:04pm 29 Nov) from the
+ORIGINAL pre-election state, no hand edit (`replay70/replay_fs.sh`, `compare_fs.py`; 0 failures). Score: per fetch, the
+sum over seats of -log(chance given to the live model's 30 Nov favourite), averaged over the 46 fetches all three have
+(lower is better; the reference is itself a flow-corrected model, so this flatters both corrected versions):
+
+| Version | Mean score |
+|---|---|
+| Published on the night | 32.0 |
+| Today's code, Coalition v One Nation set to 70/30 by hand | 14.1 |
+| Today's code, flow_shift on, no hand edit | 14.1 |
+
+From 6:46pm 28 Nov the switch matches the hand edit. Final fetch: switch 74/4/9/1, hand 74/5/8/1. Disagreement with the
+live model at the end: Williamstown (switch Greens 67%; live Labor 90%) and Murray Plains (switch more sure). The
+Williamstown flip comes from the Labor v Greens shift (-0.57 from 7 inner-city seats, mostly Liberal voters'
+preferences) being applied to Socialist, independent and West Party votes: the case for per-party deviations (Pete's
+party-pull call). Not yet built: early per-seat spread fitted on past elections, party pulls, the forecast-pipeline
+side. Not merged; not live.
+
 ## Step 1 result: thin-cell baseline blend (30 Nov ~8:45am, `scripts/flow_baseline_blend.py`, 47 s)
 
 10,920 exclusion events, 29 target elections wa2005 to sa2026, each predicted from earlier elections only; settings chosen
