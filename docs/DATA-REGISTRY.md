@@ -140,7 +140,7 @@ cannot pass as a working one.
   - e.g. election-cycles-extra.csv, poll-data-act.csv, poll-data-nt.csv, poll-data-tas.csv
 - **antonygreen-vic2022-early/** -- 41 files, 299 KB
   - e.g. 2022-victorian-election-early-voting-by-district.html, datawrapper/GPdbH-v1.csv, datawrapper/GPdbH-v2.csv, datawrapper/gZEYU-v1.csv
-- **benchmarks/** -- 2807 files, 353.7 MB. **2 ZERO-BYTE: loop.err, watch.err**
+- **benchmarks/** -- 2834 files, 356.2 MB. **2 ZERO-BYTE: loop.err, watch.err**
   - e.g. vic2026-extra/2026-10-24/betfair/markets-1.240828208-113207.json, vic2026-extra/2026-10-24/manifest.tsv, vic2026-extra/2026-10-24/sportsbet/event-10277242-markets-113206.json, vic2026-extra/2026-10-24/sportsbet/event-10952080-markets-113206.json
 - **boundaries/** -- 85 files, 849.9 MB
   - e.g. AEC-2025-esri.zip, AEC_2025/AUS_ELB_region.dbf, AEC_2025/AUS_ELB_region.prj, AEC_2025/AUS_ELB_region.shp
@@ -164,7 +164,7 @@ cannot pass as a working one.
   - e.g. raw/2020/BallotPaperVersions.txt, raw/2020/BrindabellaTotal.txt, raw/2020/Candidates.txt, raw/2020/DataDescriptions.pdf
 - **historical-odds/** -- 34 files, 784 KB
   - e.g. afe2025/betr_electorate_data.json, afe2025/betr_wide.csv, afe2025/market_odds.json, afe2025/sportsbet_wide.csv
-- **htv/** -- 2609 files, 8087.1 MB. **1 ZERO-BYTE: 2b7e9487_liberal_single_wendouree_1.pdf.notpdf**
+- **htv/** -- 2608 files, 8087.1 MB. **1 ZERO-BYTE: 2b7e9487_liberal_single_wendouree_1.pdf.notpdf**
   - e.g. coalition-card-order-researched.csv, flow-htv-beta.csv, liberal-alp-grn-order.csv, news-recommendations.csv
 - **leaders/** -- 2 files, 66 KB
   - e.g. leaders-supplement.csv, leaders.csv
@@ -184,7 +184,7 @@ cannot pass as a working one.
   - e.g. raw/tec/2018/2018-Bass-first-prefs-by-polling-places.xlsx, raw/tec/2018/2018-Braddon-first-prefs-by-polling-places.xlsx, raw/tec/2018/2018-Denison-first-prefs-by-polling-places.xlsx, raw/tec/2018/2018-Franklin-first-prefs-by-polling-places.xlsx
 - **trends/** -- 6270 files, 4.8 MB
   - e.g. 2019_anch2_Adrian_Wone_Susie_Beveridge_Will_Landers_Ammar_Khan.rds, 2019_anch2_Bill_Chandler_Susan_Moylan_Dave_Blake_Tim_Bohm.rds, 2019_anch2_Robert_Oakeshott_Helen_Haines_Zali_Steggall_Kerryn_Phelps.rds, 2019_anch2_Trevor_Jones_Colin_Butland_David_Norman_Thor_Prohaska.rds
-- **upper-house/** -- 108 files, 547.4 MB
+- **upper-house/** -- 140 files, 550.2 MB
   - e.g. build-log-26nov.txt, derived/flow-polls-uh-scores-by-election.csv, derived/flow-polls-uh-scores-poll-readings.csv, derived/flow-polls-uh-scores-senate-state.csv
 - **vec/** -- 4598 files, 463.1 MB
   - e.g. 2006/vc/fpv-albertpark.html, 2006/vc/fpv-altona.html, 2006/vc/fpv-ballarateast.html, 2006/vc/fpv-ballaratwest.html
