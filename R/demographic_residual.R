@@ -327,6 +327,13 @@ demographic_residual_apply <- function(shares, pair,
                   100 * sum(abs(deliv)) / sum(abs(es$adj))))
     shipped[["ALP:early"]] <- data.table::data.table(seat = rownames(shares), class = "ALP", adj = es$adj)
   }
+  # Independents' and OTH_RIGHT's shift on last election's postal and absent share (AUSPOL_VOTE_TYPE_FEAT, default
+  # off; R/vote_type_adjust.R, plans/prereg-vote-type-followup-2026-12-01.md): same position and delivery as above.
+  vt <- if (mode2) vote_type_adjust(shares, pair, oof, census, feats) else NULL
+  for (cl in names(vt)) {
+    shares[, cl] <- pmax(0, shares[, cl] + vt[[cl]])
+    shipped[[paste0(cl, ":votetype")]] <- data.table::data.table(seat = rownames(shares), class = cl, adj = vt[[cl]])
+  }
   shares <- .demo_rebalance(shares, tot, intersect(classes, colnames(shares)))
   if (isTRUE(write_table)) {
     # one row per seat and class: the daily run adds `adj` by matrix index, where a repeated cell would keep only
