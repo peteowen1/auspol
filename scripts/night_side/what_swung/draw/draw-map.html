@@ -63,6 +63,15 @@ canvas.draw{cursor:crosshair}
 .tip b{display:block;font-weight:600;font-size:13.5px}
 .tip .t-sub{color:var(--muted)}
 .tip .t-row{display:flex;justify-content:space-between;gap:10px}
+.tip{max-width:330px}
+.tip .tt{border-collapse:collapse;margin-top:5px;width:100%;font-size:12px}
+.tip .tt td{padding:1px 0;white-space:nowrap}
+.tip .tt td+td{text-align:right;padding-left:10px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.tip .tt tr.h td{color:var(--muted);font-size:10.5px;font-family:inherit}
+.tip .tt td.c{color:var(--muted)}
+.tip .tt td.nm{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.tip .t-f2{margin-top:6px;padding-top:5px;border-top:1px solid var(--line);color:var(--muted)}
+.tip .t-f2 b{display:inline;font-size:inherit;color:var(--text)}
 .tip .sw,.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .views{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:13px;margin-left:auto}
@@ -107,12 +116,17 @@ details[open]>summary::before{transform:rotate(90deg)}
 .mix{font-size:13px;color:var(--muted);margin:2px 0 12px}
 .mix b{color:var(--text);font-weight:600}
 .bt-card{margin-top:16px}
+.mcol{min-width:0}
 .bt-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
 .bt-head h2{margin:0}
 .bt-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bt-ctl input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;width:230px;max-width:100%}
 .bt-ctl .seg button{min-height:40px;min-width:0;padding:0 12px;font-size:13px}
 .bt-ctl>button{min-height:40px;font-size:13px}
+.bt-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
+.bt-flt select{min-height:38px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;max-width:200px}
+.bt-flt select.on{border-color:var(--text)}
+.bt-flt button{min-height:38px;font-size:13px}
 .bt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
 table.bt{border-collapse:collapse;table-layout:fixed;font-size:13px}
 table.bt th{text-align:right;font-weight:600;font-size:12px;color:var(--muted);padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -147,6 +161,7 @@ table.bt .tk.est{border-style:dashed}
   <p class="asat" id="asat"></p>
 
   <div class="main">
+    <div class="mcol">
     <div class="card">
       <div class="toolbar">
         <div class="seg" role="group" aria-label="Tool" id="tools">
@@ -163,6 +178,10 @@ table.bt .tk.est{border-style:dashed}
         <label>Outer <input type="number" id="rout" min="0.5" step="0.5" value="20" inputmode="decimal"> km</label>
         <button type="button" id="rgpo">Centre on Melbourne CBD</button>
         <span class="small" id="rcen" style="margin:0"></span>
+      </div>
+      <div class="ringbar" id="circbar">
+        <label>Radius <input type="number" id="crad" min="0.1" step="0.5" value="10" inputmode="decimal"> km</label>
+        <button type="button" id="cgpo">Centre on Melbourne CBD</button>
       </div>
       <div class="mapbox" id="mapbox">
         <canvas id="cv" role="img" aria-label="Map of Victoria with voting centres coloured by the party with most first preferences. Draw an area on it."></canvas>
@@ -182,13 +201,14 @@ table.bt .tk.est{border-style:dashed}
         <div class="seg" role="group" aria-labelledby="cbl"><button type="button" id="cbfirst" aria-pressed="true">First preferences</button><button type="button" id="cbtcp" aria-pressed="false">Two-candidate winner</button></div>
       </div>
     </div>
+    <div class="card bt-card" id="btab"></div>
+    </div>
 
     <div>
       <div class="card res" id="res"><div class="loading">Loading the results...</div></div>
       <div class="caveats card" id="cav" style="margin-top:16px"></div>
     </div>
   </div>
-  <div class="card bt-card" id="btab"></div>
 </div>
 
 <script>
@@ -383,10 +403,11 @@ function draw(){
     var s=w2s(b.x,b.y);
     if(s[0]<-10||s[1]<-10||s[0]>W+10||s[1]>H+10)continue;
     if(!vtOn(b.t))continue;
+    if(b.grp&&!b.gLead)continue;   // a joint early centre is drawn once, from all its rows
     var inside=hasShape&&cur.mask[i];
     ctx.globalAlpha=hasShape&&!inside?0.4:1;
-    ctx.fillStyle=T["p"+(colourBy==="tcp"?b.tw:b.top)];
-    var r=dotR(b,zf);
+    ctx.fillStyle=T["p"+(colourBy==="tcp"?b.tw:(b.grp?b.grp.top:b.top))];
+    var r=dotR(b.grp||b,zf);
     if(b.t==="early"){ctx.beginPath();ctx.rect(s[0]-r*0.9,s[1]-r*0.9,r*1.8,r*1.8);ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=T.mapbg;ctx.stroke();}
     else{ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.2832);ctx.fill();}
   }
@@ -479,7 +500,7 @@ function scheduleUpdate(){
 }
 function update(){
   cur=shape?areaFull(shape):null;
-  draw();renderResults();updateHint();renderTable();
+  draw();renderResults();updateHint();renderTable();syncRadius();
 }
 function shapeTitle(){
   if(!shape)return "";
@@ -488,6 +509,8 @@ function shapeTitle(){
   return "Freehand shape";
 }
 function nameOf(i){return PARTIES[i];}
+var LABELS={}, CLS={"Independent":"IND","Other":"OTH"};
+function labelOf(i,d){var c=CLS[PARTIES[i]], L=d&&LABELS[d];return c&&L&&typeof L[c]==="string"&&L[c]?L[c].replace(/\s*\+(\d+)$/,function(m,n){return " and "+n+(n==="1"?" other":" others");}):PARTIES[i];}
 function typeChips(){
   var ks=VT_ALL.filter(function(k){return VT_TOT[k]>0;});
   if(ks.length<2)return "";
@@ -504,7 +527,7 @@ function mixLine(r){
   return '<p class="mix">'+(a.length?"<b>Counted at centres inside:</b> "+a.join(", ")+". ":"")+(b.length?'<b>Shared out by district</b><span class="est">estimate</span> '+b.join(", ")+".":"")+"</p>";
 }
 /* ---------- the table under the map ---------- */
-var BT=null, btSort={k:"tot",dir:-1}, btLimit=50, btQ="", btMode="share";
+var BT=null, btSort={k:"tot",dir:-1}, btLimit=25, btQ="", btMode="share", btFT="", btFD="", btFL="";
 function btRows(){
   var rows=[];
   function addB(b){var pr=DATA.pairs[b.d], tcp=null;
@@ -541,10 +564,28 @@ function btSign(x){var t=pts(Math.abs(x));return t==="0.0"?"0.0":(x>0?"+":String
 function renderTable(){
   if(!BT||!DATA)return;
   var all=btRows(), q=btQ.trim().toLowerCase();
-  var rows=q?all.filter(function(r){return r.n.toLowerCase().indexOf(q)>=0||r.d.toLowerCase().indexOf(q)>=0;}):all;
+  // the filter lists offer only what these rows hold; a choice that no longer matches anything is dropped
+  function fill(sel,cur,first,opts){
+    if(!opts.some(function(o){return o[0]===cur;}))cur="";
+    sel.innerHTML='<option value="">'+esc(first)+"</option>"+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===cur?" selected":"")+">"+esc(o[1])+"</option>";}).join("");
+    sel.classList.toggle("on",!!cur);return cur;
+  }
+  var tset={},dset={},lset={};all.forEach(function(r){tset[r.t+(r.est||r.o?"~":"")]=1;dset[r.d]=1;lset[btLead(r).i]=1;});
+  btFT=fill(BT.querySelector(".bt-ft"),btFT,"Every type",Object.keys(tset).sort().map(function(k){var t=k.replace("~","");return [k,(VT_NAME[t]||t)+(k.indexOf("~")>0?(t==="early"?", not placed":", no place"):t==="early"?" centres":"")];}));
+  btFD=fill(BT.querySelector(".bt-fd"),btFD,"Every district",Object.keys(dset).sort().map(function(d){return [d,d];}));
+  btFL=fill(BT.querySelector(".bt-fl"),btFL,"Anyone ahead",Object.keys(lset).map(Number).sort(function(a,b){return a-b;}).map(function(i){return [String(i),PARTIES[i]+" ahead"];}));
+  var rows=all.filter(function(r){
+    if(q&&r.n.toLowerCase().indexOf(q)<0&&r.d.toLowerCase().indexOf(q)<0)return false;
+    if(btFT&&r.t+(r.est||r.o?"~":"")!==btFT)return false;
+    if(btFD&&r.d!==btFD)return false;
+    if(btFL&&String(btLead(r).i)!==btFL)return false;
+    return true;
+  });
+  var filtered=!!(q||btFT||btFD||btFL);
+  BT.querySelector(".bt-clr").hidden=!filtered;
   rows=btSorted(rows);
   var nEst=all.filter(function(r){return r.est;}).length;
-  BT.querySelector(".bt-n").textContent=(shape?"In this area":"All of Victoria")+": "+fmt(all.length)+(all.length===1?" row":" rows")+(q?", "+fmt(rows.length)+" match":"");
+  BT.querySelector(".bt-n").textContent=(shape?"In this area":"All of Victoria")+": "+fmt(all.length)+(all.length===1?" row":" rows")+(filtered?", "+fmt(rows.length)+" shown":"");
   var cols=[["n","Centre","l"],["d","District","l"],["t","Type","l"],["tot","Votes",""]]
     .concat(PARTIES.map(function(p,i){return ["p"+i,p,""];})).concat([["lead","Ahead",""],["tcp","Seat\u2019s final two",""]]);
   // fixed column widths: predictable at every screen size, and the centre name truncates rather than stretching
@@ -570,7 +611,7 @@ function renderTable(){
   BT.querySelector(".bt-scroll").innerHTML=h;
   var foot="";
   if(rows.length>btLimit)foot+='<button type="button" data-bt="more">Show all '+fmt(rows.length)+"</button>";
-  else if(btLimit>50&&rows.length>50)foot+='<button type="button" data-bt="less">Show the first 50</button>';
+  else if(btLimit>25&&rows.length>25)foot+='<button type="button" data-bt="less">Show the first 25</button>';
   foot+='<p class="small">Party columns are '+(btMode==="chg"?"the change in first-preference share since 2022, in points, at centres that also took votes in 2022 (\u2014 for the rest)":"each centre\u2019s first-preference share, in per cent")+'. "Seat\u2019s final two" is that centre\u2019s count between its own seat\u2019s final two.'+(nEst?" Rows in italics are shared out to the area by district, so they are estimates.":"")+"</p>";
   BT.querySelector(".bt-foot").innerHTML=foot;
 }
@@ -592,8 +633,12 @@ function initTable(){
   BT.innerHTML='<div class="bt-head"><h2>Every voting centre and vote type</h2><div class="bt-ctl">'+
     '<input type="search" class="bt-q" placeholder="Find a centre or district" aria-label="Find a centre or district">'+
     '<div class="seg" role="group" aria-label="Party columns"><button type="button" data-bm="share" aria-pressed="true">2026 share</button><button type="button" data-bm="chg" aria-pressed="false">Change since 2022</button></div>'+
-    '<button type="button" data-bt="csv">Download CSV</button></div></div><p class="small bt-n"></p><div class="bt-scroll"></div><div class="bt-foot"></div>';
-  BT.querySelector(".bt-q").addEventListener("input",function(e){btQ=e.target.value;btLimit=50;renderTable();});
+    '<button type="button" data-bt="csv">Download CSV</button></div></div>'+
+    '<div class="bt-flt"><select class="bt-ft" aria-label="Vote type"></select><select class="bt-fd" aria-label="District"></select><select class="bt-fl" aria-label="Who is ahead"></select><button type="button" class="bt-clr" data-bt="clr" hidden>Clear filters</button></div><p class="small bt-n"></p><div class="bt-scroll"></div><div class="bt-foot"></div>';
+  BT.querySelector(".bt-q").addEventListener("input",function(e){btQ=e.target.value;btLimit=25;renderTable();});
+  BT.querySelector(".bt-ft").addEventListener("change",function(e){btFT=e.target.value;btLimit=25;renderTable();});
+  BT.querySelector(".bt-fd").addEventListener("change",function(e){btFD=e.target.value;btLimit=25;renderTable();});
+  BT.querySelector(".bt-fl").addEventListener("change",function(e){btFL=e.target.value;btLimit=25;renderTable();});
   BT.addEventListener("click",function(e){
     var t=e.target&&e.target.closest?e.target:null;if(!t)return;
     var th=t.closest("th[data-k]");
@@ -601,7 +646,7 @@ function initTable(){
     var bm=t.closest("[data-bm]");
     if(bm){btMode=bm.getAttribute("data-bm");BT.querySelectorAll("[data-bm]").forEach(function(x){x.setAttribute("aria-pressed",x===bm?"true":"false");});renderTable();return;}
     var bt=t.closest("[data-bt]");
-    if(bt){var a=bt.getAttribute("data-bt");if(a==="more")btLimit=1e9;else if(a==="less")btLimit=50;else if(a==="csv"){btCsv();return;}renderTable();}
+    if(bt){var a=bt.getAttribute("data-bt");if(a==="more")btLimit=1e9;else if(a==="less")btLimit=25;else if(a==="clr"){btQ="";btFT="";btFD="";btFL="";BT.querySelector(".bt-q").value="";btLimit=25;}else if(a==="csv"){btCsv();return;}renderTable();}
   });
 }
 function renderResults(){
@@ -690,7 +735,7 @@ function renderResults(){
 function updateHint(){
   var el=document.getElementById("hint"),t="";
   if(tool==="move")t=shape&&shape.type==="circle"?"<b>Move:</b> drag to pan, scroll or pinch to zoom. Drag the circle\u2019s middle to move it, its edge to resize.":shape&&shape.type==="ring"?"<b>Move:</b> drag to pan, scroll or pinch to zoom. Drag the ring\u2019s middle to move it.":"<b>Move:</b> drag to pan, pinch or scroll to zoom. Tap a dot to see that voting centre.";
-  else if(tool==="circle")t=shape&&shape.type==="circle"?"<b>Circle:</b> "+shape.km.toFixed(1)+" km. Drag the middle to move it, the edge to resize, or press elsewhere for a new one.":"<b>Circle:</b> press at the centre and drag out.";
+  else if(tool==="circle")t=shape&&shape.type==="circle"?"<b>Circle:</b> "+shape.km.toFixed(1)+" km. Drag the middle to move it, the edge to resize, or press elsewhere for a new one.":"<b>Circle:</b> press at the centre and drag out, or type a radius below.";
   else if(tool==="shape")t="<b>Shape:</b> press and drag to draw an outline. It closes when you let go.";
   else t="<b>Ring:</b> set the inner and outer radius, then tap the map or drag the middle to move the centre.";
   el.innerHTML=t;
@@ -700,15 +745,28 @@ function updateHint(){
 var tip=document.getElementById("tip"), mapbox=document.getElementById("mapbox");
 function nearest(sx,sy,maxd){
   var best=-1,bd=maxd*maxd;
-  for(var i=0;i<B.length;i++){if(!vtOn(B[i].t))continue;var s=w2s(B[i].x,B[i].y);var dx=s[0]-sx,dy=s[1]-sy,d=dx*dx+dy*dy;if(d<=bd){bd=d;best=i;}}
+  for(var i=0;i<B.length;i++){if(!vtOn(B[i].t)||(B[i].grp&&!B[i].gLead))continue;var s=w2s(B[i].x,B[i].y);var dx=s[0]-sx,dy=s[1]-sy,d=dx*dx+dy*dy;if(d<=bd){bd=d;best=i;}}
   return best;
 }
 function showTip(i,sx,sy){
   if(i<0){tip.hidden=true;return;}
-  var b=B[i], rows="";
-  var ord=PARTIES.map(function(_,k){return k;}).sort(function(a,c){return b.v[c]-b.v[a];});
-  ord.forEach(function(k){rows+='<div class="t-row"><span><span class="sw" style="background:var(--p'+k+')"></span>'+esc(PARTIES[k])+'</span><span class="num">'+pct(b.v[k]/b.tot*100)+"</span></div>";});
-  tip.innerHTML="<b>"+esc(b.n)+'</b><span class="t-sub">'+(b.t==="early"?"Early voting centre &middot; "+esc(b.d)+" voters":esc(b.d))+" &middot; "+fmt(b.tot)+" votes</span>"+rows;
+  var b=B[i], G=b.grp, v=G?G.v:b.v, tot=G?G.tot:b.tot, one=!G, d1=one?b.d:null;
+  var has22=one&&b.s22&&b.v22>0, sub;
+  if(b.t==="early")sub="Early voting centre &middot; "+(one?esc(b.d)+" voters":"voters from "+G.m.length+" districts");
+  else sub="Election day &middot; "+esc(b.d);
+  var ord=PARTIES.map(function(_,k){return k;}).sort(function(a,c){return v[c]-v[a];});
+  var rows='<tr class="h"><td></td><td>share</td>'+(has22?"<td>on 2022</td>":"")+"<td>votes</td></tr>";
+  ord.forEach(function(k){
+    if(!(v[k]>0))return;
+    var sh=tot>0?v[k]/tot*100:0, dl=has22?sh-b.s22[k]:null;
+    rows+='<tr><td class="nm"><span class="sw" style="background:var(--p'+k+')"></span>'+esc(labelOf(k,d1))+"</td><td>"+pts(sh)+"%</td>"+
+      (has22?'<td class="c">'+(Math.abs(dl)<0.05?"0.0":(dl>0?"+":String.fromCharCode(8722))+pts(Math.abs(dl)))+"</td>":"")+"<td>"+fmt(v[k])+"</td></tr>";
+  });
+  var foot="";
+  if(G)foot='<div class="t-f2">Votes by voter district: '+G.m.slice().sort(function(a,c){return c.tot-a.tot;}).map(function(m){return esc(m.d)+" <b>"+fmt(m.tot)+"</b>";}).join(" &middot; ")+"</div>";
+  else{var pr=DATA.pairs[b.d];if(pr&&b.ta!=null&&pr.a!==pr.b&&b.tot>0)foot='<div class="t-f2">Final two in '+esc(b.d)+": <b>"+esc(pr.a)+" "+pts(b.ta/b.tot*100)+"%</b> &middot; <b>"+esc(pr.b)+" "+pts(100-b.ta/b.tot*100)+"%</b></div>";}
+  if(one&&!has22)foot+='<div class="t-f2">'+(b.t==="early"?"No 2022 match for early voting centres.":"New voting centre: no 2022 result here.")+"</div>";
+  tip.innerHTML="<b>"+esc(b.n)+'</b><span class="t-sub">'+sub+" &middot; "+fmt(tot)+' votes</span><table class="tt">'+rows+"</table>"+foot;
   tip.hidden=false;
   var tw=tip.offsetWidth,th=tip.offsetHeight;
   var x=sx+14,y=sy+14;
@@ -866,8 +924,8 @@ cv.addEventListener("wheel",function(e){
 cv.addEventListener("contextmenu",function(e){e.preventDefault();});
 
 /* ---------- controls ---------- */
-function slideRingbar(on){
-  var rb=document.getElementById("ringbar");
+function slideRingbar(on){slideBar(document.getElementById("ringbar"),on);}
+function slideBar(rb,on){
   if(on===rb.classList.contains("on"))return;
   if(on){
     rb.classList.add("on");
@@ -883,14 +941,26 @@ function slideRingbar(on){
   }
 }
 // once open, let the row grow or wrap freely (a narrower screen, a longer centre label)
-document.getElementById("ringbar").addEventListener("transitionend",function(e){
+[document.getElementById("ringbar"),document.getElementById("circbar")].forEach(function(rb){rb.addEventListener("transitionend",function(e){
   if(e.propertyName==="max-height"&&this.classList.contains("on"))this.style.maxHeight="none";
+});});
+// typing a radius sets the circle; with no circle yet, one starts in the middle of the map
+var CRAD=document.getElementById("crad");
+function typedKm(){var k=parseFloat(CRAD.value);return isFinite(k)&&k>0?Math.min(k,500):null;}
+CRAD.addEventListener("input",function(){
+  var k=typedKm();if(k==null)return;
+  if(shape&&shape.type==="circle")setShape({type:"circle",lat:shape.lat,lon:shape.lon,km:k});
+  else{var c=s2ll(W/2,H/2);setShape({type:"circle",lat:c[0],lon:c[1],km:k});}
 });
+document.getElementById("cgpo").addEventListener("click",function(){
+  setShape({type:"circle",lat:GPO[0],lon:GPO[1],km:typedKm()||(shape&&shape.type==="circle"?shape.km:10)});
+});
+function syncRadius(){if(shape&&shape.type==="circle"&&CRAD!==CRAD.getRootNode().activeElement)CRAD.value=(Math.round(shape.km*10)/10).toString();}
 function setTool(t,quiet){
   tool=t;tipPinned=false;tip.hidden=true;cv.style.cursor="";
   Array.prototype.forEach.call(document.querySelectorAll("#tools button"),function(b){b.setAttribute("aria-pressed",b.dataset.tool===t?"true":"false");});
   cv.classList.toggle("draw",t==="circle"||t==="shape");
-  slideRingbar(t==="ring");
+  slideRingbar(t==="ring");slideBar(document.getElementById("circbar"),t==="circle");
   if(t!=="ring")lsSet("draw-tool",t);
   if(t==="ring"&&!quiet)applyRing();else updateHint();
 }
@@ -959,6 +1029,10 @@ function init(d){
   });
   B.forEach(function(b){b.top=topParty(b);var pr=d.pairs[b.d];b.tw=(pr&&b.ta!=null)?PARTIES.indexOf(b.ta*2>=b.tot?pr.a:pr.b):b.top;});
   B.sort(function(a,b){return b.tot-a.tot;}); // small dots drawn last, on top
+  LABELS=d.labels&&typeof d.labels==="object"?d.labels:{};
+  (function(){var g={};B.forEach(function(b){if(b.t!=="early")return;var k=b.la.toFixed(5)+","+b.lo.toFixed(5);(g[k]||(g[k]=[])).push(b);});
+    Object.keys(g).forEach(function(k){var m=g[k];if(m.length<2)return;var v=PARTIES.map(function(_,i){return m.reduce(function(a,b){return a+b.v[i];},0);}), tot=m.reduce(function(a,b){return a+b.tot;},0);
+      var grp={t:"early",m:m,v:v,tot:tot,top:topParty({v:v})};m.forEach(function(b,j){b.grp=grp;b.gLead=j===0;});});})();   // B is largest first, so m[0] is the biggest row
   DAYTOT={};VT_TOT={};OTHER={};
   B.forEach(function(b){VT_TOT[b.t]=(VT_TOT[b.t]||0)+b.tot;if(b.t==="day")DAYTOT[b.d]=(DAYTOT[b.d]||0)+b.tot;});
   (d.district_other||[]).forEach(function(o){var tot=0;for(var k=0;k<o.v.length;k++)tot+=o.v[k];(OTHER[o.d]||(OTHER[o.d]=[])).push({type:o.type,v:o.v,tot:tot});VT_TOT[o.type]=(VT_TOT[o.type]||0)+tot;});
