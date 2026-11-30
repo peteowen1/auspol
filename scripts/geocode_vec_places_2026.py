@@ -32,6 +32,13 @@ RAW = os.path.join(ROOT, 'geocode-raw')
 UA = 'auspol-geocode/1.0 (election research; one-off batch)'
 if len(sys.argv) != 4: sys.exit(__doc__)
 hist_f, ref_f, geo_f = sys.argv[1:4]
+# GEO_SET=early (30 Nov 2026, Draw the Vote early-voting dots): the early voting centres instead, early-centres-2026.csv ->
+# early-centres-2026-geo.csv. Every centre is looked up (their EVC n names match no 2022 booth); a guest joint centre is
+# JEVC, its host HJEVC, tested against the host district as JVC/HJVC are. Hand-placed points: early-centres-2026-manual.csv.
+EARLY = os.environ.get('GEO_SET') == 'early'
+IN_F, OUT_F, MANUAL = (('early-centres-2026.csv', 'early-centres-2026-geo.csv', 'early-centres-2026-manual.csv') if EARLY
+                       else ('places-2026.csv', 'places-2026-geo.csv', 'places-2026-manual.csv'))
+GUEST = ('JVC', 'JEVC')
 
 
 def norm(s):   # as build-booths-2026.py and the night runner
@@ -46,7 +53,7 @@ for f in (hist_f, ref_f):
     for d, bs in json.load(open(f, encoding='utf-8'))['districts'].items():
         H.setdefault(norm(d), {norm(b['n']) for b in bs if b.get('la') is not None})
 D = {norm(ft['properties']['name']): shape(ft['geometry']) for ft in json.load(open(geo_f, encoding='utf-8'))['features']}
-rows = list(csv.DictReader(open(os.path.join(ROOT, 'places-2026.csv'), encoding='utf-8')))
+rows = list(csv.DictReader(open(os.path.join(ROOT, IN_F), encoding='utf-8')))
 print('GV0 %d centres, %d districts with booth history, %d district boundaries' % (len(rows), len(H), len(D)))
 assert len(D) == 88, 'expected 88 district boundaries'
 assert not (set(norm(r['district']) for r in rows) - set(D)), 'a places-2026 district has no boundary'
@@ -54,8 +61,8 @@ assert not (set(norm(r['district']) for r in rows) - set(D)), 'a places-2026 dis
 addr = lambda r: (r['Address Line 1'].strip(), r['Suburb'].strip(), r['Post Code'].strip())
 host = {}   # venue address -> the district where it is a host or ordinary centre
 for r in rows:
-    if r['joint'] != 'JVC': host.setdefault(addr(r), norm(r['district']))
-need = [r for r in rows if norm(r['booth']) not in H.get(norm(r['district']), set())]
+    if r['joint'] not in GUEST: host.setdefault(addr(r), norm(r['district']))
+need = rows if EARLY else [r for r in rows if norm(r['booth']) not in H.get(norm(r['district']), set())]
 print('GV1 %d centres have no positioned 2022/2018 booth of the same name; %d distinct addresses' % (len(need), len({addr(r) for r in need})))
 
 os.makedirs(RAW, exist_ok=True)
@@ -96,13 +103,13 @@ def named_ok(x, a, venue):
 
 
 # Hand-placed positions for centres no lookup could place: district, booth, la, lo, source (where the point was read).
-MAN_F = os.path.join(ROOT, 'places-2026-manual.csv')
+MAN_F = os.path.join(ROOT, MANUAL)
 M = {(norm(m['district']), norm(m['booth'])): m for m in csv.DictReader(open(MAN_F, encoding='utf-8'))} if os.path.exists(MAN_F) else {}
 print('GV5 %d hand-placed positions in %s' % (len(M), MAN_F))
 cache, fetched, out = {}, 0, []
 for r in need:
     a = addr(r)
-    dist_key = host.get(a, norm(r['district'])) if r['joint'] == 'JVC' else norm(r['district'])
+    dist_key = host.get(a, norm(r['district'])) if r['joint'] in GUEST else norm(r['district'])
     ck = (a, dist_key, r['Venue Name'].strip())   # the venue forms and named_ok() read the venue name, so it is part of the key
     if ck not in cache:
         # Next form whenever the last gave no point INSIDE the district, not only when it gave nothing (review 12 Nov).
@@ -175,7 +182,7 @@ for r in rows:
     m = M.get(k)
     if not m or k in need_keys: continue
     a = addr(r)
-    dist_key = host.get(a, norm(r['district'])) if r['joint'] == 'JVC' else norm(r['district'])
+    dist_key = host.get(a, norm(r['district'])) if r['joint'] in GUEST else norm(r['district'])
     la, lo = float(m['la']), float(m['lo'])
     inside = dist_key in D and D[dist_key].contains(Point(lo, la))
     out.append(dict(out[0], district=r['district'], booth=r['booth'], joint=r['joint'], venue=r['Venue Name'].strip(),
@@ -184,12 +191,12 @@ for r in rows:
                     reason='moved venue: hand-placed over the 2022 booth position' if inside else 'manual point outside its district (%s)' % dist_key))
     print('GV6 moved venue %s / %s: hand-placed %.5f, %.5f, inside its district: %s' % (r['district'], r['booth'], la, lo, inside))
 
-with open(os.path.join(ROOT, 'places-2026-geo.csv') + '.tmp', 'w', encoding='utf-8', newline='') as o:
+with open(os.path.join(ROOT, OUT_F) + '.tmp', 'w', encoding='utf-8', newline='') as o:
     w = csv.DictWriter(o, fieldnames=list(out[0].keys())); w.writeheader(); w.writerows(out)
-os.replace(os.path.join(ROOT, 'places-2026-geo.csv') + '.tmp', os.path.join(ROOT, 'places-2026-geo.csv'))
+os.replace(os.path.join(ROOT, OUT_F) + '.tmp', os.path.join(ROOT, OUT_F))
 ok = sum(x['ok'] for x in out)
 print('GV2 %d new requests this run (%d raw replies on disk)' % (fetched, len(os.listdir(RAW))))
 print('GV3 %d of %d placed inside their district; %d not; %d flagged postcode differs (by method: %s)' % (
     ok, len(out), len(out) - ok, sum(x['reason'].startswith('postcode') for x in out), {m: sum(1 for x in out if x['method'] == m and x['ok']) for m in ('street', 'venue', 'freetext', 'street_nounit', 'venue_only', 'manual')}))
 for x in [x for x in out if not x['ok']][:30]: print('GV4 not placed:', x['district'], '|', x['booth'], '|', x['address'], '|', x['reason'])
-print('wrote', os.path.join(ROOT, 'places-2026-geo.csv'))
+print('wrote', os.path.join(ROOT, OUT_F))
