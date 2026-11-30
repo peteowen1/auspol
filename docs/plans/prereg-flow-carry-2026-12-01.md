@@ -207,6 +207,29 @@ overstated. Like for like (Labor excluded, two left, vic2026): 56.4% used, 61.8%
 Arm P aimed its level at the composite, so its +0.0022 is not a test of Pete's 0.65; arms L and LP aimed at the same
 composite and are NOT run.
 
+## AMENDMENT 6 (1 Dec, ~10:15am, Pete via the parent, before any measurement of these): recency in the One Nation flows
+
+Pete: "is there recency weighting ... SA26 is really relevant as ON has become a major party in only the past year ...
+some form of decay would help". Two arms, each screened on AEF-7 against the Senate-anchor baseline (the ACT/NT-fixed
+`AUSPOL_ONP_FLOW_SENATE=1` pinned with `--base`), per election with sa2026 and fed2025 shown, plus the vic2026
+after-the-fact Labor-excluded Coalition v One Nation cell.
+
+- **Arm N, `AUSPOL_ONP_FLOW_CAL_NEFF=1`**: in `onp_flow_cal()` the history rate r_hist is already recency-weighted
+  (half-life `AUSPOL_FLOW_RATE_HL`, 2 years) but its shrink weight w = E/(E+k) counts elections undecayed. Arm N uses
+  the DECAYED effective count, E_eff = sum over elections of 0.5^(age/2), one weight per election (not per vote or per
+  exclusion: an election's count is one draw of how that electorate splits, and sa2026's 29 One Nation final counts
+  would otherwise swamp the rest). So sa2026 (age 0.7 y at vic2026) counts ~0.8 of an election, fed2016 ~0.06.
+  Note the direction: with the Senate anchor on, a SMALLER E_eff moves the split toward the Senate rate, a larger one
+  toward history. "0" = the shipped undecayed count, byte-identical.
+- **Arm T, flow trees trained with recency weights**: the per-seat flow trees (`scripts/fit_xgb_flows_tf.R`, tag tf2)
+  are trained with NO sample weights; its half-life 2 applies only to the rate FEATURES. `AUSPOL_TRAIN_DECAY_H` (8 y)
+  is the primary-vote trees' weight and does not reach the flow trees. Arm T retrains the as-at flow trees with sample
+  weight 0.5^(age/2) on every row whose survivors include One Nation (One Nation pair rows), weight 1 elsewhere, as a
+  new tag, written to a scratch copy of the inputs (never `output/`), screened with `AUSPOL_FLOW_MODEL_TAG=<new tag>`.
+
+Decision: both are Pete's direction; reported as information with the same rule as the Senate arm (a screen within or
+beyond 1 SE goes to him with the per-election split; neither refuses on its own).
+
 ## RESULT
 
 ### Flow-level secondary (`scripts/flow_carry_screen.R`, 31 elections with an earlier baseline, 1 Dec)
