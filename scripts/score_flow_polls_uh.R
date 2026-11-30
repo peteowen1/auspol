@@ -217,6 +217,9 @@ s6c <- score_pair(copy(cells6)[, base := last], "FPS4 source 6, secondary: Senat
 s6k <- score_pair(copy(cells6)[keyed == TRUE][, base := mean5], "FPS4 source 6, clause 4 check: key-backed cells only, vs B-mean5")
 cells6[, blend := (senate + fedstate) / 2]
 s6d <- score_pair(copy(cells6)[, `:=`(arm = blend, base = fedstate)], "FPS4 source 6, secondary: half Senate, half House-by-state vs B-fedstate")
+# Not a registered arm: the two baselines against each other on the same cells (B-fedstate is what the existing,
+# off-by-default AUSPOL_STATE_FLOWS_AEC switch does), reported because the Senate arm's comparison depends on it.
+s6h <- score_pair(copy(cells6)[, `:=`(arm = fedstate, base = mean5)], "FPS4 (unregistered, reported): B-fedstate vs B-mean5, same cells")
 fwrite(cells6, file.path(OUT, "flow-polls-uh-scores-senate-state.csv"))
 
 # T-fed: House by state at E from Senate at E-1
@@ -295,7 +298,7 @@ cellsD <- rbindlist(lapply(seq_len(nrow(d22)), function(j) {
 }))
 s6g <- score_pair(cellsD, "FPS7 6c time-forward: vic2018 Legislative Council transfers vs B-mean5, vic2022")
 
-all_pe <- rbindlist(lapply(list(s5a, s5b, s5c, s5d, s6a, s6b, s6c, s6k, s6d, s6f, s6e, s6g), `[[`, "pe"), fill = TRUE)
+all_pe <- rbindlist(lapply(list(s5a, s5b, s5c, s5d, s6a, s6b, s6c, s6k, s6d, s6h, s6f, s6e, s6g), `[[`, "pe"), fill = TRUE)
 fwrite(all_pe, file.path(OUT, "flow-polls-uh-scores-by-election.csv"))
 
 # =====================================================================================================================

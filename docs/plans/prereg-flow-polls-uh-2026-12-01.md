@@ -126,3 +126,157 @@ election held. Both are added as SECONDARY source-6 arms under the same metrics 
 ## RESULT
 
 (written after scoring, below this line; nothing above is edited after commit)
+
+Scored 1 Dec 2026 by `scripts/score_flow_polls_uh.R` (log tables FPS0-FPS8; per-election rows in
+`external/reference/upper-house/derived/flow-polls-uh-scores-by-election.csv`). Targets: 44 elections, 200 class cells.
+All numbers below: **d_ce = arm minus baseline cross-entropy per minor-party vote, lower is better; SE clustered on
+election; MAE in flow points, lower is better.**
+
+### Verdicts (short)
+
+| Source | Registered test | Elections | d_ce (SE) | Better in | Verdict |
+|---|---|---:|---|---:|---|
+| 5 polls, respondent-allocated | B-mean5 + poll shift vs B-mean5 (primary) | 11 | +0.0062 (0.0096) | 4 of 11 | no help; not wired |
+| 6 Senate ballots | Senate vs B-mean5, state elections (primary) | 13 | -0.0117 (0.0105) | 9 of 13 | passes clause 1 only; **fails** leave-one-out and the key-backed check; loses to B-fedstate |
+| 6 Senate ballots | Senate vs B-fedstate (House by state, same federal election) | 13 | +0.0098 (0.0066) | 7 of 13 | worse |
+| 6b district first preferences | previous election's reading vs B-mean5 | 2 | +0.0922 (0.0835) | 0 of 2 | worse; mostly unusable (slopes negative) |
+| 6c Vic LC distributions | vic2018 transfers vs B-mean5 on vic2022 | 1 | +0.0155 | 0 of 1 | worse; ticket-driven |
+| unregistered, reported | B-fedstate vs B-mean5, same cells | 13 | **-0.0219 (0.0156)** | **11 of 13** | the strongest reading here (see below) |
+
+**Recommendation: wire neither source.** The one clear positive in this lane is not a new source: the AEC House flow
+for the same state at the latest federal election (B-fedstate, already built as `AUSPOL_STATE_FLOWS_AEC`, off,
+prereg `prereg-state-flows-aec-2026-10-30.md`) beats today's mean-of-five in 11 of 13 state elections, and every
+leave-one-out stays better by more than 1 SE (t -1.23 to -1.65). The Senate reading's gain over mean-of-five is that same
+federal-state signal, delivered less precisely. Recommended next step for the coordinator: screen
+`AUSPOL_STATE_FLOWS_AEC=1` at seat level under its own prereg (flow-level evidence only here; not a shipping result).
+
+### Source 5: inventory (what exists, per election) and what was used
+
+Respondent-allocated (RA) readings found on disk, by the election they precede (fieldwork date against
+`election-cycles.csv`); "180 d" = within 180 days of polling day (the primary window):
+
+| election | readings (180 d) | source |
+|---|---|---|
+| fed2007 | 97 (22) | Roy Morgan archive 2004-07, both measures + primaries (`polls/archive/morgan_rows.csv`) |
+| fed2010 | 2 (1) | Poll Bludger text / extracted poll |
+| fed2013 | 47 (17) | Poll Bludger text (both measures quoted; Morgan mostly) |
+| fed2016 | 47 (9) | Poll Bludger text |
+| fed2019 | 5 (1) | Poll Bludger text |
+| fed2022 | 0 | none found |
+| fed2025 | 234 (57) | BludgerTrack poll table (RA + primaries; 50 also last-election) + 1 text |
+| fed2028 | 104 | BludgerTrack + text (not scorable yet) |
+| nsw2015 | 3 (3) | Poll Bludger extracted polls labelled RA |
+| qld2017 | 5 (3) | text + extracted |
+| qld2024 | 1 (1) | text |
+| vic2014 | 2 (2) | text + extracted |
+| wa2017 | 2 (1) | extracted |
+| vic2026 | 4 (report only) | Poll Bludger posts: Resolve Dec 2025, RedBridge Feb and Sep 2026, Freshwater Mar 2026 |
+
+Every other state election: no RA figure found in the poll files (AE's `poll-data-*.csv` carry one unlabelled `@TPP`;
+BludgerTrack's vic2026 table has no RA column; Wikipedia's poll pages label the method only in a handful of footnotes,
+not parsed). Direct "where will your preference go" questions: 3 usable mentions in 4,935 posts (Galaxy 2011 Greens,
+an LNP internal 2020 at 65% of One Nation to the LNP), not enough to score.
+
+The text parser (`fpu_parse_ra_sentence()`) was checked against the structured sources where the same poll appears
+in both: 28 matched pairs, gap identical in 24, sign agreeing in 26 (PRX2); a sign-flipped sentence flips the leader
+(PRX3). Unused: the pollster's own last-election figure as the base (clause-4 check, below), Morgan's Victorian 2026
+figures (Wikipedia does not say how Morgan allocated; not used), DemosAU's Victorian two-party (a stated formula, 75% of
+One Nation to the Coalition, not respondents).
+
+### Source 5: scores
+
+Pooled shift `D` (flow points, + = more minor-party preferences to Labor than at the previous election) against what
+happened (`D_act`); err = D180 - D_act, closer to 0 is better; err_zero is the error of assuming no shift:
+
+| election | n180 | D180 | D_act | err180 | err_zero |
+|---|---:|---:|---:|---:|---:|
+| fed2007 | 22 | 7.8 | -0.7 | 8.5 | 0.7 |
+| fed2010 | 1 | 5.3 | -1.3 | 6.6 | 1.3 |
+| fed2013 | 17 | 2.3 | 6.0 | -3.7 | -6.0 |
+| fed2016 | 9 | -1.0 | -1.5 | 0.5 | 1.5 |
+| fed2019 | 1 | 0.0 | -2.3 | 2.3 | 2.3 |
+| fed2025 | 57 | -0.9 | -0.4 | -0.5 | 0.4 |
+| nsw2015 | 3 | 12.5 | 4.5 | 8.0 | -4.5 |
+| qld2017 | 3 | -20.0 | -17.6 | -2.4 | 17.6 |
+| qld2024 | 1 | -3.7 | 0.6 | -4.3 | -0.6 |
+| vic2014 | 2 | -0.5 | 6.6 | -7.1 | -6.6 |
+| wa2017 | 1 | -2.4 | -2.7 | 0.4 | 2.7 |
+
+The poll reading beats "no shift" in 4 of 11 (fed2013, fed2016 marginally, qld2017 by 15 points, wa2017) and loses
+badly where the readings come from one firm with a house lean (fed2007 Morgan face-to-face, +7.8 against -0.7) or from
+one to three polls. At class level (primary, B-mean5 + D vs B-mean5): d_ce +0.0062 (SE 0.0096), better in 4 of 11,
+MAE 8.33 vs 7.84; leave-one-out t from -1.14 (drop nsw2015) to +0.90. Secondary: B-last + D vs B-last -0.0012
+(SE 0.0092), 4 of 11; whole-cycle readings +0.0128 (SE 0.0099), worse. Clause 4: with the pollster's own last-election
+figure as the base, 8 elections, -0.0013 (SE 0.0018), 2 of 8 better: same direction, so the result is the polls, not our
+flow table. Eleven elections clears the ten-election floor; it is a no, from 11 elections, not an undecided.
+
+What it would take to be useful: a correction for each firm's lean in its RA figure (Morgan's 2007 face-to-face RA was
+about 8 points too kind to Labor) fitted time-forward, which needs more labelled readings than exist for any firm but
+Morgan. The one case where it clearly worked is a party re-entering (One Nation, Queensland 2017): a single minor party
+dominating the change makes the one equation nearly identify that party's flow.
+
+### Source 6: inventory
+
+- **AEC Senate formal preferences, every ballot:** 2016, 2019, 2022, 2025 x all 8 states and territories = 32 files,
+  fetched as received to `external/reference/upper-house/raw/aec-senate/` (MANIFEST.csv with sha256; plus the four
+  `SenateFirstPrefsByStateByVoteTypeDownload` files for group names). Parsed by `scripts/senate_major_order.py`
+  (2016 and 2019+ layouts); every file's ballot count equals the AEC's formal total. Before 2016 (group tickets) most ballots
+  were ticket votes; whether the AEC published below-the-line files for 2013 and earlier was NOT checked.
+- **State upper houses on disk (first preferences only, no orders):** NSW 2019/2023 by district (ATL groups),
+  SA 2022 statewide only and 2026 by district, WA 2021/2025 by district: already parsed by
+  `scripts/build_other_upper_houses.R` into `output/other-upper-house-fp.csv` (the coordinator's note that they were
+  unparsed was out of date; read here, not rebuilt). Victorian LC 2018/2022 distributions (`output/council-dist-*`)
+  are group-ticket counts.
+- **Ballot-level state upper-house files: NOT CHECKED beyond one search.** NSWEC publishes LC preference data per ballot
+  (confirmed for 2015 on data.nsw.gov.au; 2019/2023 not located or fetched). VEC 2026 (first count without tickets),
+  WAEC 2025 and ECSA: not checked. These are the natural next fetch if a ballot-order source is wanted for state
+  elections.
+
+### Source 6: scores
+
+Validity (same election, House flow by state vs Senate share ranking Labor over the Coalition; bias = House minus
+Senate, points): GRN 32 cells bias -4.4, MAE 4.4, r 0.81; ONP 21 cells +3.8, 4.4, r 0.88; OTH 28 cells -4.6, 5.6,
+r 0.18; OTH_RIGHT 31 cells +2.6, 5.2, r 0.33; IND 31 cells +0.9, 7.9, r 0.46. The Senate tracks the House well for the
+Greens and One Nation and poorly for the mixed classes, whose membership differs between the two ballots.
+
+State elections (13; F = latest federal election before each), Senate level-corrected by the national House-minus-Senate
+gap at F:
+- vs B-mean5 (primary): -0.0117 (SE 0.0105), better in 9 of 13, MAE 11.55 vs 12.34. Clause 2 (leave-one-out stays
+  better by > 1 SE) FAILS: dropping qld2017, vic2018 or sa2026 leaves t -0.90, -0.90, -0.45. Clause 4 key-backed cells
+  only: -0.0108 (SE 0.0137), within 1 SE. So not a pass under the registered rule.
+- vs B-fedstate: +0.0098 (SE 0.0066), worse; nsw2023 worse by more than 2 of its own SEs.
+- half Senate, half B-fedstate vs B-fedstate: +0.0038 (SE 0.0030), worse.
+- Federal (Senate at E-1 for House by state at E, 103 cells over fed2019/2022/2025): +0.0033 (SE 0.0022), worse;
+  3 elections, cannot decide.
+
+6b (district ecological): only 4 of 25 class cells gave positive slopes for both majors; nsw2023 and wa2025 worse
+(+0.0922, SE 0.0835). 6c (Victorian LC exclusions): transfers follow tickets, e.g. vic2022 One Nation 0.3% to Labor
+and other-right 3.4% against House flows of 23.9 and 31.1; vic2022 worse (+0.0155).
+
+### Victoria 2026, from pre-election data only (report; nothing fitted on it)
+
+Flow to Labor, percent of the Labor+Coalition part. The count: One Nation about 20 (80 to the Coalition); our
+forecast used 50.
+
+| reading | One Nation | others |
+|---|---:|---|
+| B-mean5 as at polling day (today's history-only) | 34.6 | OTH 45.6, OTH_RIGHT 34.6, IND 62.6 |
+| House, Victoria, 2025 federal (B-fedstate) | 25.0 | OTH 71.5, OTH_RIGHT 35.2, IND 70.4 |
+| Senate, Victoria 2025, 182,228 One Nation ballots | **21.2** raw (27.2 level-corrected); 24.8% ranked neither major | OTH 73.4, OTH_RIGHT 36.2 |
+| Victorian polls, RA, 3 naming One Nation (RedBridge Feb, Freshwater Mar, RedBridge Sep 2026) | **23.6** (30.6, 24.6, 15.7), with Greens held at 86.8 and others at 43.8 | pooled minors 42.6-48.9 |
+| vic2022 LC transfers (tickets) | 0.3 | not usable |
+
+All three pre-election readings that are measurements (House by state, Senate ballots, respondent-allocated polls)
+put One Nation's preferences 75-79% to the Coalition, against the 50% the forecast used. The data to get this right
+was on disk before polling day; the gap is in which reading the forecast used, not in data. The "Labor about 14% of
+others' votes in Williamstown/Ivanhoe" pattern is seat-level and no statewide reading here speaks to it: the Senate
+others classes give 36 (right) to 73 (other), i.e. no source predicts 14 for a whole class.
+
+### Wiring, if anyone wants it (not done; another agent owns the flow code)
+
+Nothing from this lane is recommended for wiring. If a Senate fallback for thin cells were wanted later (a class with
+Senate groups but too few House candidates in that state for an AEC state flow), the pieces are
+`fpu_senate_class_flows()` over `external/reference/upper-house/derived/senate-major-order-<year>-<STATE>.csv`, applied
+inside `state_flows_aec()` (`R/flow_model.R`) only for classes the AEC state table lacks, behind a new switch in
+`scripts/published_flags.R`, read by `fit_seats_full.R` and all six harnesses. Untested: no cell in the 13 elections
+lacked a B-fedstate value where the Senate had one except wa2017 (One Nation), too few to score.
