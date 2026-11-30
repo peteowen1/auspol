@@ -92,7 +92,9 @@ out[, `:=`(flow = 100 * F[cbind(from, to)], lo = 100 * lo[cbind(from, to)], hi =
 out[, share_of_from := flow / sum(flow), by = from]
 dir.create("C:/night28/swung/flows", showWarnings = FALSE)
 fwrite(out, "C:/night28/swung/flows/vote-flows-vic2026.csv")
-jsonlite::write_json(list(snapshot = snap, units = nrow(U), share22 = as.list(round(100 * S22, 2)), share26 = as.list(round(100 * S26, 2)),
+mv <- sapply(bs, function(m) 100 - 100 * sum(diag(m)))
+jsonlite::write_json(list(snapshot = snap, units = nrow(U), moved = round(100 - 100 * sum(diag(F)), 2),
+                          moved_lo = round(unname(quantile(mv, 0.05)), 2), moved_hi = round(unname(quantile(mv, 0.95)), 2), share22 = as.list(round(100 * S22, 2)), share26 = as.list(round(100 * S26, 2)),
                           flows = out), "C:/night28/swung/flows/vote-flows-vic2026.json", auto_unbox = TRUE, digits = 4)
 changed <- 100 - sum(diag(F)) * 100
 cat(sprintf("VF3 changed party: %.1f%% of 2022 votes (90%% range %.1f to %.1f)\n", changed,
