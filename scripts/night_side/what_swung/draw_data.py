@@ -89,6 +89,23 @@ for ft in G["features"]:
         r = poly[0]; step = max(1, len(r) // 140); pts = r[::step]
         if len(pts) >= 4: rings.append([[round(x, 4), round(y, 4)] for x, y in pts])
     dist.append(dict(name=ft["properties"].get("name") or ft["properties"].get("elect_div"), rings=rings))
+# labels (Pete via ITG, 30 Nov): per district, the name readers know for each small-party class, from the count's own
+# candidates (as R/night_labels.R, but WITHOUT the night class split: these first preferences keep every candidate of a
+# class together, so "Victorian Socialists and 1 other" is what the bar here holds). Big four keep their usual names.
+cv = collections.defaultdict(lambda: collections.Counter()); cparty = {}
+for r in RAW:
+    if r["kls"] in ("IND", "OTH", "OTH_RIGHT") and r["candidate"]:
+        # this file's "Other" column holds OTH and OTH_RIGHT together, so one label covers both
+        k2 = "IND" if r["kls"] == "IND" else "OTH"
+        cv[(r["district"], k2)][r["candidate"]] += int(f(r["votes"] or 0)); cparty[(r["district"], r["candidate"])] = (r["party"] or "").strip()
+labels = collections.defaultdict(dict)
+for (d, k), c in sorted(cv.items()):
+    top, n = c.most_common(1)[0][0], len(c); pn = cparty.get((d, top), "")
+    if k == "IND" or not pn:
+        sur = top.split(",")[0].strip(); nm = "Independent (%s)" % (sur[:1] + sur[1:].lower())
+    else: nm = pn
+    if n > 1: nm += " and %d other%s" % (n - 1, "" if n == 2 else "s")
+    labels[d][k] = nm
 allv = sum(int(f(r["votes"])) for r in RAW); day = sum(sum(r["v"]) for r in booths if "t" not in r)
 early_placed = sum(sum(r["v"]) for r in booths if r.get("t") == "early")
 votes_by_type = {"day": by_type.get("ordinary", 0), "early": by_type.get("early", 0), **{t: by_type.get(t, 0) for t in TYPES}}
@@ -100,7 +117,7 @@ doc = dict(election="vic2026", kind="draw_data", counted_as_at=st, built_at=time
            note="Election-day voting centres only (%.0f%% of all votes counted so far); early and postal votes have no location. v = first-preference votes by party in the order of 'parties'. s22 = the same centre's 2022 shares (per cent) and v22 its 2022 votes, where it existed. ta = ESTIMATED two-candidate votes for the seat pair's first-named candidate (pairs[district].a): the centre's own first preferences plus the seat's measured preference flow applied to its other votes; the commission publishes two-candidate counts by seat only." % (100 * day / allv),
            pairs={d: {k: v for k, v in p.items() if k not in ("ai", "bi", "flow")} for d, p in pairs.items()},
            flows=(json.load(open(OUT + "/pair-flows.json", encoding="utf-8"))["pairs"] if os.path.exists(OUT + "/pair-flows.json") else {}),   # pair_flows.py: party-by-party flows, for a whole-area estimate
-           booths=booths, district_other=district_other, evc=evc, districts=dist)
+           booths=booths, district_other=district_other, evc=evc, labels=labels, districts=dist)
 json.dump(doc, open(OUT + "/draw-data.json", "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print("DD1 snapshot", st, "| voting centres", len(booths), "| election-day votes", format(day, ","), "of", format(allv, ","), "| without coordinates", skipped, "| bytes", os.path.getsize(OUT + "/draw-data.json"))
 print("DD5 vote types", votes_by_type, "| early centres placed", len([r for r in booths if r.get("t") == "early"]), "rows of", len(evc), "|", format(early_placed, ","), "of", format(by_type.get("early", 0), ","), "early votes")
