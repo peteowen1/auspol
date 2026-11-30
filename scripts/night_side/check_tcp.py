@@ -47,9 +47,10 @@ for s in night["seats"]:
             if m3:
                 seg = m3.group(1); n = [int(x.replace(",", "")) for x in m3.groups()[1:]]
                 cands = sorted(((seg.find(c["name"]), c) for c in CANDS.get(lk(seat), []) if seg.find(c["name"]) >= 0), key=lambda z: z[0])
-                if len(cands) == 3:
+                ok3 = len(cands) == 3 and len({z[0] for z in cands}) == 3 and all(n[i] + n[3 + i] == n[6 + i] for i in range(3))   # three distinct columns; each fp + flow = total
+                if ok3:
                     THREE[seat] = [{"candidate": c["name"], "party": c["party"], "fp": n[i], "flow": n[3 + i], "total": n[6 + i]} for i, (_, c) in enumerate(cands)]
-                else: print("TCP3! %s: three-candidate table read but %d of 3 candidates matched the VEC list" % (seat, len(cands)))
+                else: print("TCP3! %s: three-candidate table NOT used (%d candidates matched, or a column's first preferences plus flows do not equal its total)" % (seat, len(cands)))
         continue
     status[seat] = "table_unread"
     # an independent has no party text, so the first row can start with the name: the party part is optional (29 Nov:
