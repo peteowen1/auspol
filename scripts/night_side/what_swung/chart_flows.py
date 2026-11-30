@@ -5,10 +5,11 @@ real 2022 and 2026 statewide first-preference shares."""
 import json, os, sys, subprocess
 out = sys.argv[1] if len(sys.argv) > 1 else "C:/night28/charts"; os.makedirs(out, exist_ok=True)
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
-d = json.load(open("C:/night28/swung/flows/vote-flows-vic2026.json", encoding="utf-8"))
-ORDER = ["VSOC", "GRN", "ALP", "OTH", "LNP", "ONP"]
-NAME = {"VSOC": "Victorian Socialists", "GRN": "Greens", "ALP": "Labor", "OTH": "Others and independents", "LNP": "Coalition", "ONP": "One Nation"}
-COL = {"VSOC": "#9b1239", "GRN": "#2b8a3e", "ALP": "#d6202b", "OTH": "#8a8f98", "LNP": "#1f4fa8", "ONP": "#e07000"}
+SUF = "-split" if os.environ.get("FLOW_SPLIT") == "1" else ""   # FLOW_SPLIT=1: the Liberal/Nationals version
+d = json.load(open("C:/night28/swung/flows/vote-flows-vic2026%s.json" % SUF, encoding="utf-8"))
+ORDER = [k for k in ["VSOC", "GRN", "ALP", "OTH", "LNP", "LIB", "NAT", "ONP"] if any(r["from"] == k for r in d["flows"])]
+NAME = {"VSOC": "Victorian Socialists", "GRN": "Greens", "ALP": "Labor", "OTH": "Others and independents", "LNP": "Coalition", "LIB": "Liberal", "NAT": "Nationals", "ONP": "One Nation"}
+COL = {"VSOC": "#9b1239", "GRN": "#2b8a3e", "ALP": "#d6202b", "OTH": "#8a8f98", "LNP": "#1f4fa8", "LIB": "#1f4fa8", "NAT": "#5b8fd6", "ONP": "#e07000"}
 F = {}
 for r in d["flows"]: F[(r["from"], r["to"])] = r["flow"]
 s22 = {k: sum(F.get((k, t), 0) for t in ORDER) for k in ORDER}; s26 = {k: sum(F.get((f, k), 0) for f in ORDER) for k in ORDER}
@@ -65,10 +66,10 @@ svg{position:absolute;top:0;left:0}svg text{font-family:"Libre Franklin",system-
 .brand{font-family:"DM Serif Display",Georgia,serif;font-size:20px;color:#1c1917;white-space:nowrap}.brand b{color:#c2410c;font-weight:400}
 </style></head><body><div class="top"></div>%s<div class="wrap"><div class="eyebrow">Victoria 2026 &middot; first preferences &middot; count as at %s</div>
 <h1>Where the 2022 vote went</h1><p class="sub">An estimated <b>%.0f%% of 2022 votes changed party</b>. Labor kept %.0f%% of its own. Shares of the 2022 vote.</p></div>
-<div class="foot"><span>An estimate, not a survey: %s voting centres and district early and postal votes counted in both years, each set against its own 2022 result, assuming the same people vote there. Average of three fits (statewide, by region, by seat type), scaled to the real totals. The big flows are firmer than the small ones.</span><span class="brand">In The Game<b>.</b> &nbsp;inthegame.blog</span></div></body></html>""" % (
+<div class="foot"><span>An estimate, not a survey: %s voting centres and district early and postal votes counted in both years, each set against its own 2022 result, assuming the same people vote there. Three fits (statewide, by region, by seat type) blended by how well each predicts districts left out of it, scaled to the real totals. The big flows are firmer than the small ones.</span><span class="brand">In The Game<b>.</b> &nbsp;inthegame.blog</span></div></body></html>""" % (
     W, H, "".join(svg), asat, changed, alp_keep, format(d["units"], ","))
-hp = os.path.join(out, "M-flows.html"); open(hp, "w", encoding="utf-8").write(html)
-png = os.path.join(out, "M-flows.png")
+hp = os.path.join(out, "M-flows%s.html" % SUF); open(hp, "w", encoding="utf-8").write(html)
+png = os.path.join(out, "M-flows%s.png" % SUF)
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2", "--window-size=%d,%d" % (W, H),
                 "--virtual-time-budget=4000", "--screenshot=" + png, "file:///" + hp], check=True, capture_output=True)
 print("wrote", png, os.path.getsize(png), "| changed %.1f%%, Labor kept %.0f%%" % (changed, alp_keep))
