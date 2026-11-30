@@ -103,6 +103,26 @@ What each source would have said for One Nation (count: about 80% to the Coaliti
 minor parties (Labor about 14% of others' votes in Williamstown/Ivanhoe; history 21-22%): source 5 from Victorian
 state polls with an RA figure before 28 Nov 2026; source 6 from the 2025 Victorian Senate ballots.
 
+## AMENDMENT 1 (added before either is measured; the clauses above are unedited)
+
+The coordinator asked (1 Dec, after the commit above) for two more upper-house readings so the test covers every state
+election held. Both are added as SECONDARY source-6 arms under the same metrics and rule; neither replaces the Senate arm.
+
+- **6b. State upper-house first preferences against lower-house ones, by district** (`output/other-upper-house-fp.csv`,
+  read only: NSW 2019/2023, SA 2026, WA 2021/2025 have district rows; SA 2022 is statewide only and drops out). These
+  are first preferences, not preference orders. Reading: in districts where class c ran no lower-house candidate,
+  regress `share_lower(k) - share_upper(k)` on `share_upper(c)` across districts (district formal votes as weights),
+  for k = Labor and Coalition; `r_c = b_ALP / (b_ALP + b_LNP)` when both slopes are positive, else not usable. It is
+  "where c's voters go when c is absent from the ballot", an ecological proxy for the flow. Uses: same-election
+  validity; time-forward arm `r_c` from the previous election in that state (nsw2019 -> nsw2023, wa2021 -> wa2025)
+  against B-mean5 and B-last.
+- **6c. Victorian Legislative Council distributions of preferences** (`output/council-dist-2018.csv`, `-2022.csv`,
+  read only). For each count that excludes a candidate of class c while at least one Labor and one Coalition candidate
+  are still in, the ballot papers passed to Labor against Coalition candidates, pooled per class. **These elections used
+  group voting tickets, so most transfers follow the party's lodged ticket, not its voters' own orders**; it is a
+  reading of party deals, reported as such. Uses: vic2018 reading -> vic2022 flows (time-forward arm), vic2022 reading
+  for the Victoria 2026 report.
+
 ## RESULT
 
 (written after scoring, below this line; nothing above is edited after commit)
