@@ -91,6 +91,73 @@ Fit beta on every scored election through sa2026. For Williamstown and Ivanhoe, 
 between Labor, Liberal and Greens (multinomial form of the same model: `u_j = log h_j + beta s~_j`, weighted by each
 other candidate's first preferences), with and without cards, against the counted 14%.
 
-## RESULT
+## RESULT (1 Dec 2026, `scripts/score_flow_htv.R`, log codes CHV1-CHV23)
 
-(written after the scoring run)
+### Data actually built
+
+- **vic2022:** all 1,392 cards fetched from the VEC archive (raw PDFs in `external/reference/htv/raw/vic2022/vec-cards/`,
+  outside the brief's named approval, which covered vic2026; same public VEC site). Parsed full order (numbers exactly
+  1..n) on 1,719 of 2,304 card x district rows. Coverage is NOT random: the Freedom Party (0 of 59) and One Nation (0
+  of 23) cards are image-only, with no text layer and no OCR here; Victorian Socialists 16 of 42 (text layer prints the
+  party name over the candidate's). Greens 135/224, Animal Justice 70/90, Family First 84/87.
+- **vic2026:** every non-Labor, non-Liberal card (2,163 card x district rows; 1,585 full). Labor and Liberal cards
+  were not downloaded (never applied: the Liberal card ships via `R/htv_flow.R`).
+- **Distributions matched:** vic2022 per-candidate exclusions from the VEC distribution pages, 452 in 76 seats; a card
+  for the excluded candidate on 235 of them. News rows matched to a distribution: 25 (sa2026 10, the rest 1-3 each).
+- Image spot-checks: two parsed-full cards (Socialists Bendigo East 2026, One Nation statewide card, Brunswick block)
+  read correctly against the rendered page; one Socialists card whose text layer puts a number on the wrong line
+  (Ivanhoe 2026) came out "partial" and was not used.
+
+### Scores (primary arm C against class history; log loss in nats per vote, lower is better; MAE in points)
+
+| Election | card pairs scored | events (candidates) | seats | beta used (MINOR / GRN) | log loss history | log loss card | change (SE) | MAE history | MAE card |
+|---|---|---|---|---|---|---|---|---|---|
+| wa2013 | 1 | 1 | 1 | 0 / 0 | 1.1555 | 1.1555 | 0 | 53.9 | 53.9 |
+| nsw2019 | 2 | 2 | 2 | 0 / 0 | 0.6263 | 0.6263 | 0 | 5.7 | 5.7 |
+| fed2022 | 1 | 1 | 1 | 0 / 0 | 0.6545 | 0.6545 | 0 | 3.3 | 3.3 |
+| vic2022 | 665 | 227 | 73 | 0 / 0 (no earlier card election) | 0.5897 | 0.5897 | 0 | 10.6 | 10.6 |
+| fed2025 | 2 | 2 | 2 | 0.30 / 0.67 | 0.6721 | 0.6721 | 0 | 26.9 | 26.9 |
+| sa2026 | 6 | 6 | 6 | 0.30 / 0.67 | 0.5335 | 0.5099 | -0.0236 (0.0165) | 14.4 | 8.7 |
+| **Pooled** | 677 | 239 | 85 | | 0.5938 | 0.5934 | **-0.0004 (0.0003)** | 11.1 | 11.0 |
+
+Clause by clause: (1) pooled better by 1.5 SE: passes. (2) no election worse: passes. (3) leave-one-election-out:
+without sa2026 the change is 0.0000, so the entire gain is the six sa2026 Greens rows (Finniss, Hammond, Kavel,
+MacKillop, Narungga, and Adelaide with an open card, so unchanged; Labor v independent pairs, from Poll Bludger's
+12 Mar 2026 summary of the Greens' cards). Finniss alone, where the Greens put the independent above Labor, carries
+most of it (history 56% to Labor, card 31%, actual 33%). (4) two largest-gain seats dropped
+(Finniss, Kavel): -0.0001 (SE 0.0001), sign kept: passes. **So the rule passes on its letter, on 8 scored rows.**
+vic2022, the one election with every candidate's card (665 rows), is scored with beta = 0, because no election before
+it has enough card variation to fit one. Arm U (uncentred) is worse: +0.0074 (SE 0.0038), vic2022 +0.0114 (SE 0.0018).
+
+Beta fitted on everything through sa2026 (what vic2026 gets): MINOR 0.30, GRN 0.68, IND 0.12 log-odds per rank step
+(common 0.28, SE 0.04 before shrinkage, 659 pair rows, almost all vic2022).
+
+**POST-HOC, descriptive, not preregistered (CHV21):** vic2022 leave-one-seat-out, beta from the other 72 seats:
+log loss 0.5897 -> 0.5870, change -0.0027 (SE 0.0012), MAE 10.56 -> 10.19 points over 665 pairs in 73 seats.
+Minor-party and Greens cards help; independents' cards slightly hurt (0.6963 -> 0.6990). Same-election fitting shares
+that election's mood, so this is an upper bound, not a time-forward result.
+
+### Victoria 2026 after-the-fact check (chooses nothing)
+
+Others' votes at the three-candidate stage, Labor's share. Cards hand-read from the PDFs for every other candidate
+(`external/reference/htv/vic2026/hand-read-cards.csv`), weighted by each one's first preferences:
+
+| Seat | history | + centred cards | + uncentred cards | counted (partial three-candidate count) |
+|---|---|---|---|---|
+| Williamstown | 25.1% | 23.8% | 23.2% | 14.3% |
+| Ivanhoe | 24.7% | 25.3% | 23.7% | 13.7% |
+
+Cards do not explain the 14%. No other candidate put Labor first of the three in Williamstown (Socialists and the West
+Party put the Greens first; One Nation and Family First the Liberal); in Ivanhoe Family First put Labor first
+(Carbines marked pro-life), which moves the centred arm the wrong way. With a card effect of 0.3 log-odds per rank
+step, cards move Labor's share by about one point; the counted 14% needs a far larger shift. Our history here is
+24-25% (events with exactly Labor, Coalition and Greens receiving), not the brief's 21-22% (a different history).
+
+### Recommendation
+
+Built behind `AUSPOL_FLOW_HTV` (default 0) in `R/flow_htv.R` with tests, beta table
+`external/reference/htv/flow-htv-beta.csv`. Not worth wiring ahead of other lanes: in backtests it acts only on
+sa2026/fed2025 (beta is 0 for every earlier target) and the live vic2026 effect is about a point on minor-party
+splits. The real test needs a second election with every candidate's card and a full distribution: vic2026 once the
+VEC publishes its distributions (vic2022 -> vic2026 time-forward; Pete's call under rule 1), or SA (cards displayed
+in the booth; sa2022 cards are summarised on disk but no sa2022 transfers file exists) or NSW registered material.

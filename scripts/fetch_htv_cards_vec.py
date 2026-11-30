@@ -27,6 +27,7 @@ import urllib.request
 ROOT = os.path.join("external", "reference", "htv", "raw")
 UA = "Mozilla/5.0 (research script; election forecast)"
 PAUSE = 0.3
+SKIP = None  # --skip=REGEX: registrants not downloaded (status "skipped"); manifest goes to manifest-skip.csv
 
 
 def get(url, headers=None):
@@ -97,6 +98,8 @@ def vic2022(only=None):
     status = {}
     for r in rows:
         u = r["url"]
+        if u not in status and SKIP and re.search(SKIP, r["registered_by"]):
+            status[u] = ("", "skipped")
         if u not in status:
             q = u.replace("\\", "/")
             tail = urllib.parse.unquote(q.rsplit("/", 2)[-1])
@@ -111,7 +114,7 @@ def vic2022(only=None):
                 st = "error: " + str(e)[:80]
             status[u] = (fname, st)
         r["file"], r["status"] = status[u]
-    write_manifest(os.path.join(out_dir, "manifest.csv"), rows)
+    write_manifest(os.path.join(out_dir, "manifest-skip.csv" if SKIP else "manifest.csv"), rows)
 
 
 def vic2026(only=None):
@@ -146,7 +149,14 @@ def vic2026(only=None):
             with open(tp, "wb") as f:
                 f.write(get(base + turl + "?" + q, {"X-Requested-With": "XMLHttpRequest"}))
         tt = open(tp, encoding="utf-8").read()
-        hdr = [re.sub(r"\s+", " ", x).strip().lower() for x in re.findall(r"(?s)<th(?:\s[^>]*)?>(.*?)</th>", tt)]
+        if "Registration date" not in tt:   # empty or cut short (another run writing it): fetch it again
+            q = urllib.parse.urlencode({"areaType": "district", "areaItemId": aid,
+                                        "category": "District cards by registration date"})
+            body = get(base + turl + "?" + q, {"X-Requested-With": "XMLHttpRequest"})
+            with open(tp, "wb") as f:
+                f.write(body)
+            tt = body.decode("utf-8")
+        hdr =[re.sub(r"\s+", " ", x).strip().lower() for x in re.findall(r"(?s)<th(?:\s[^>]*)?>(.*?)</th>", tt)]
         col = {k: hdr.index(k) for k in ("registration date", "registered by", "registration number", "htvc type")}
         n_here = 0
         for tr in re.findall(r"(?s)<tr>(.*?)</tr>", tt.split("<tbody>", 1)[-1]):
@@ -157,6 +167,8 @@ def vic2026(only=None):
                 continue
             url = base + html.unescape(a.group(1))
             n_here += 1
+            if url not in status and SKIP and re.search(SKIP, tds[col["registered by"]]):
+                status[url] = ("", "skipped")
             if url not in status:
                 blob = urllib.parse.parse_qs(urllib.parse.urlparse(url).query).get("blobPath", [""])[0]
                 fname = safe_name(blob.replace("/", "_"))
@@ -171,7 +183,7 @@ def vic2026(only=None):
                          "registration": tds[col["registration number"]], "card_type": tds[col["htvc type"]], "url": url, "file": status[url][0], "status": status[url][1]})
         if d in counts and counts[d] != n_here:
             print(f"  HTVF1! {d}: index says {counts[d]} cards, table gave {n_here}")
-    write_manifest(os.path.join(out_dir, "manifest.csv"), rows)
+    write_manifest(os.path.join(out_dir, "manifest-skip.csv" if SKIP else "manifest.csv"), rows)
 
 
 def write_manifest(path, rows):
@@ -188,9 +200,12 @@ def write_manifest(path, rows):
 
 
 if __name__ == "__main__":
+    global_skip = None
     which = sys.argv[1]
     only = None
     for a in sys.argv[2:]:
+        if a.startswith("--skip="):
+            SKIP = a.split("=", 1)[1]
         if a.startswith("--districts="):
             only = set(x.strip() for x in a.split("=", 1)[1].split(","))
     {"vic2022": vic2022, "vic2026": vic2026}[which](only)

@@ -46,6 +46,32 @@ def find_numbers(text, cands):
                + r"\s*,")
         hits = [int(m.group(1)) for m in re.finditer(pat, text, flags=re.I)]
         found[nm] = hits[0] if len(set(hits)) == 1 else (None if not hits else ("AMBIG", sorted(set(hits))))
+    # Second pass for cards whose text layer interleaves the name with the party name printed over it ("2 PE A R u E
+    # str Y ali R an A G , re E en l s ena" is PEREYRA, Elena / Australian Greens): a line segment starting with a
+    # number belongs to the one still-unmatched candidate whose surname letters appear in it, in order, within a
+    # window at most three times the surname's length. Used only for names the first pass did not place, only with a
+    # number the first pass did not use, and only when exactly one candidate fits.
+    used = {v for v in found.values() if isinstance(v, int)}
+    segs = []
+    for line in text.split("\n"):
+        for m in re.finditer(r"(?<![\d/])(\d{1,2})[ \t]{1,2}((?:(?!\s{3}).)+)", line):
+            segs.append((int(m.group(1)), re.sub(r"[^A-Z]", "", m.group(2).upper())))
+    for num, letters in segs:
+        if num in used:
+            continue
+        fits = []
+        for nm in cands:
+            if found[nm] is not None:
+                continue
+            s = re.sub(r"[^A-Z]", "", surname(nm).upper())
+            if len(s) < 3:
+                continue
+            m = re.search(".{0,0}" + ".*?".join(map(re.escape, s)), letters)
+            if m and len(m.group(0)) <= 3 * len(s):
+                fits.append(nm)
+        if len(fits) == 1:
+            found[fits[0]] = num
+            used.add(num)
     return found
 
 
@@ -89,10 +115,18 @@ def card_dir(election):
 def parse(election):
     base, sub = card_dir(election)
     cands = load_candidates(election)
-    with open(os.path.join(base, "manifest.csv"), encoding="utf-8") as fh:
-        man = list(csv.DictReader(fh))
+    # manifest.csv (full fetch) or manifest-skip.csv (Labor and Liberal cards skipped); take the one with more rows
+    mans = []
+    for mf in ("manifest.csv", "manifest-skip.csv"):
+        if os.path.exists(os.path.join(base, mf)):
+            with open(os.path.join(base, mf), encoding="utf-8") as fh:
+                mans.append((mf, list(csv.DictReader(fh))))
+    mf, man = max(mans, key=lambda x: len(x[1]))
+    print(f"manifest {mf}: {len(man)} rows ({sum(r['status'] == 'skipped' for r in man)} skipped, not downloaded)")
     by_file = {}
     for r in man:
+        if not r["file"]:
+            continue
         by_file.setdefault(r["file"], []).append(r)
     orders, status = [], []
     for fname, rows in sorted(by_file.items()):
@@ -176,7 +210,11 @@ def selftest():
     # a column gap between a number and a name must not join them
     st, rk = resolve(find_numbers("7                SMITH, A\n", names), 4)
     assert "SMITH, Ann" not in rk, rk
-    print("selftest ok: good cards full, three broken cards refused, column gap respected")
+    # an interleaved name/party text layer is placed by the second pass; the remaining blank takes the missing number
+    garbled = "2 LE A E u E str Y ali R an A G , re E en\n1 SMITH, A\n3 JO N E S lib eral, Bob\n"
+    st, rk = resolve(find_numbers(garbled, names), 4)
+    assert st == "full" and rk["LEE, Di"] == 2 and rk["JONES, Bob"] == 3 and rk["DE VRIES, Cy"] == 4, (st, rk)
+    print("selftest ok: good cards full, three broken cards refused, column gap respected, interleaved names placed")
 
 
 if __name__ == "__main__":
