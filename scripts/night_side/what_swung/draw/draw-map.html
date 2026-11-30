@@ -91,7 +91,11 @@ h2{font-size:15px;margin:0 0 6px;font-weight:600}
 .pair .m{font-size:13px;color:var(--muted)}
 .pair .m .num{color:var(--text)}
 .est{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;font-weight:500;margin-left:6px;vertical-align:middle}
-details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:500}
+details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";flex:none;width:0;height:0;border-style:solid;border-width:5px 0 5px 7px;border-color:transparent transparent transparent var(--muted);transition:transform .15s ease}
+details[open]>summary::before{transform:rotate(90deg)}
+.pair .m .sep{margin:0 .5em;color:var(--muted)}
 .dl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
 .empty{padding:18px 6px;text-align:center;color:var(--muted)}
 .caveats{margin-top:16px;color:var(--muted);font-size:13px}
@@ -466,7 +470,7 @@ function renderResults(){
     var wp=f.p, wt=wp.a_votes+wp.b_votes, xa=wt>0?(f.flip?wp.b_votes:wp.a_votes)/wt*100:0, xb=100-xa, ix=PARTIES.indexOf(x), iy=PARTIES.indexOf(y);
     return "<div class=\"pair\">"+(big?"":"<div class=\"t\">"+esc(x)+" v "+esc(y)+(wp.rough?" <span class=\"est\">rough</span>":"")+"</div>")+
       "<div class=\"split\"><i style=\"width:"+xa.toFixed(2)+"%;background:var(--p"+ix+")\"></i><i style=\"width:"+xb.toFixed(2)+"%;background:var(--p"+iy+")\"></i></div>"+
-      "<div class=\"m\"><span class=\"num\">"+esc(x)+" "+pct(xa)+"</span> &middot; <span class=\"num\">"+esc(y)+" "+pct(xb)+"</span>"+
+      "<div class=\"m\"><span class=\"num\">"+esc(x)+" "+pct(xa)+"</span><span class=\"sep\">&middot;</span><span class=\"num\">"+esc(y)+" "+pct(xb)+"</span>"+
       (big?"<br>All "+fmt(wp.votes)+" votes in the area. "+(wp.votes>0?pct(wp.own_pair_votes/wp.votes*100):"0.0%")+" of them are in seats where this pair was the real final two.":"")+"</div></div>";
   }
   var opt=function(sel){return PICK.map(function(n){return "<option"+(n===sel?" selected":"")+">"+esc(n)+"</option>";}).join("");};
@@ -494,7 +498,7 @@ function renderResults(){
       var p=r.pairs[k], tot=p.a_votes+p.b_votes, sa=tot>0?p.a_votes/tot*100:0, sb=100-sa;
       var ia=PARTIES.indexOf(p.first), ib=PARTIES.indexOf(p.second);
       h+='<div class="pair"><div class="t">'+esc(k)+'</div><div class="split"><i style="width:'+sa.toFixed(2)+'%;background:var(--p'+ia+')"></i><i style="width:'+sb.toFixed(2)+'%;background:var(--p'+ib+')"></i></div>'+
-        '<div class="m"><span class="num">'+esc(p.first)+" "+pct(sa)+"</span> &middot; <span class=\"num\">"+esc(p.second)+" "+pct(sb)+"</span><br>"+fmt(p.votes)+" votes covered in "+p.districts+(p.districts===1?" district":" districts")+"</div></div>";
+        '<div class="m"><span class="num">'+esc(p.first)+" "+pct(sa)+"</span><span class=\"sep\">&middot;</span><span class=\"num\">"+esc(p.second)+" "+pct(sb)+"</span><br>"+fmt(p.votes)+" votes covered in "+p.districts+(p.districts===1?" district":" districts")+"</div></div>";
     });
     h+='<p class="small">Each voting centre here is counted in its own seat\u2019s final two, so different pairs cover different parts of the area and are not added together.</p></details>';
   }
