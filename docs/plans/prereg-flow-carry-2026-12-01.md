@@ -183,7 +183,7 @@ before the target (targets on or before 2 July 2016) or no rate for the class: t
 run and reported as information, with the count of elections it touches; the vic2026 after-the-fact Labor-excluded
 cell is reported (Pete expects about 75%). Run BEFORE the remaining carry arms (L, LP).
 
-## AMENDMENT 5 (1 Dec, ~9:35am): the first Senate-anchor screen tested a defective arm; fixed and rescreened
+## AMENDMENT 5 (1 Dec, ~9:20am): the first Senate-anchor screen tested a defective arm; fixed and rescreened
 
 **What went wrong, in order.** The arm's first unit test failed: in a cell where Labor, the Coalition and One Nation all
 survive (Greens excluded), Labor's share went from 0.60 to 0.23. I changed the test's expectation instead of the code.
@@ -278,4 +278,38 @@ Labor 74.5% (663,077), Greens 84.6% (154,691), other 53.0% (193,872), small righ
 Fallback: targets on or before 2 July 2016 have no ballot-level Senate file before them (fed2016 is the first); they keep
 the trees + calibration, and the run prints OFS1 saying so.
 
-AEF-7 screen: (to come)
+**Flow only, actual primaries** (`scripts/score_onp_flow_senate.R`, the metric the One Nation calibration shipped on:
+each seat's ACTUAL primaries counted with the per-seat flows, Senate anchor off v on, calibration on in both; error of
+One Nation's share of the final two, points, lower is better). 36 One Nation final counts in fed2019, fed2025, qld2020,
+qld2024, sa2026, nsw2023; 28 scored (actual pair reproduced under both arms):
+
+| Election, final two | Seats | Error off | Error on | Bias off | Bias on | Better |
+|---|---|---|---|---|---|---|
+| sa2026 Labor v One Nation | 23 | 3.99 | 3.79 | -1.18 | -1.61 | 14 of 23 |
+| sa2026 Coalition v One Nation | 4 | 4.98 | 2.86 | -0.07 | -2.71 | 2 of 4 |
+| qld2020 Labor v One Nation (Mirani) | 1 | 23.31 | 23.31 | | | |
+| **pooled** | **28** | **4.82** | **4.35** | -1.81 | -2.54 | |
+
+Change -0.47 points (SE 0.03 clustered on 2 elections, not meaningful; effectively an sa2026 measurement). Winners
+reproduced from actual primaries 32 -> 34 of 36 (MacKillop now Coalition, as happened). With actual primaries,
+Ngadjuri (One Nation 57.9 -> 57.5, actual 57.1) and Hammond (56.2 -> 55.9, actual 54.9) stay One Nation wins.
+
+**AEF-7 seat screen of the FIXED arm** (`quick_arm.R "AUSPOL_ONP_FLOW_SENATE=1"`, 1,000 sims, 7 elections, 681 seats;
+seat-winner log loss, lower is better): 0.2392 -> 0.2402, **change +0.0010 (SE 0.0013, clustered on election), within
+1 SE.** Per election: sa2026 +0.0160 (47 seats), qld2024 +0.0009, nsw2023 +0.0002, wa2025 +0.0002, vic2022 +0.0000,
+fed2022 -0.0005, fed2025 -0.0006.
+
+The whole sa2026 loss is the four seats One Nation WON, chance given to the actual winner, baseline -> arm:
+Ngadjuri 0.915 -> 0.494, Hammond 0.559 -> 0.343, MacKillop 0.356 -> 0.308, Narungga 0.310 -> 0.291. Labor seats are
+untouched now (Hartley 0.790 -> 0.789, Morphett 0.804 -> 0.802; the defective first version had 0.683 and 0.718).
+With ACTUAL primaries the same flows keep Ngadjuri and Hammond One Nation and fix MacKillop (flow-only table above),
+so the seat-model loss comes from the forecast's One Nation primaries in those seats being too low, which flows that
+under-sent preferences to the Coalition were partly offsetting: the same pattern as the refused 24 Nov One Nation-keys
+arms. The Senate flows are the better flows; the primary under-call is a separate fault.
+
+Decision (amendment 4): Pete's call, it ships; the screen does not refuse it (7 past exact contests; the AEF-7 change is
+within 1 SE and comes from 4 seats of one election). Switch left at "0" in `published_flags.R` for the parent to flip,
+because the derived Senate files must first be available to the daily run (see the deployment note in the report).
+
+AEF-7 seat screen of the FIRST (defective, amendment 5) arm, kept as the record only: +0.0035 (SE 0.0034); sa2026
++0.0359, fed2025 +0.0085, nsw2023 +0.0012, wa2025 +0.0008, vic2022 -0.0001, qld2024 -0.0006, fed2022 -0.0047.
