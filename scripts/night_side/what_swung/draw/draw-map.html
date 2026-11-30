@@ -106,6 +106,31 @@ details[open]>summary::before{transform:rotate(90deg)}
 .vt .mk.est{border-style:dashed}
 .mix{font-size:13px;color:var(--muted);margin:2px 0 12px}
 .mix b{color:var(--text);font-weight:600}
+.bt-card{margin-top:16px}
+.bt-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.bt-head h2{margin:0}
+.bt-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bt-ctl input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;width:230px;max-width:100%}
+.bt-ctl .seg button{min-height:40px;min-width:0;padding:0 12px;font-size:13px}
+.bt-ctl>button{min-height:40px;font-size:13px}
+.bt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+table.bt{border-collapse:collapse;table-layout:fixed;font-size:13px}
+table.bt th{text-align:right;font-weight:600;font-size:12px;color:var(--muted);padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none}
+table.bt th:hover{color:var(--text)}
+table.bt th[aria-sort]{color:var(--text)}
+table.bt th.l,table.bt td.l{text-align:left}
+table.bt td{text-align:right;padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+table.bt td.l{font-family:inherit}
+table.bt td{overflow:hidden;text-overflow:ellipsis}
+/* the centre name stays put while the figures scroll sideways (phones) */
+table.bt th:first-child,table.bt td:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}
+
+table.bt tr.est td{color:var(--muted);font-style:italic}
+table.bt .tk{display:inline-block;width:8px;height:8px;border:1.5px solid currentColor;border-radius:1px;margin-right:5px;vertical-align:baseline}
+table.bt .tk.day{border-radius:50%}
+table.bt .tk.est{border-style:dashed}
+.bt-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.bt-foot .small{margin:0}
 .dl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
 .empty{padding:18px 6px;text-align:center;color:var(--muted)}
 .caveats{margin-top:16px;color:var(--muted);font-size:13px}
@@ -163,6 +188,7 @@ details[open]>summary::before{transform:rotate(90deg)}
       <div class="caveats card" id="cav" style="margin-top:16px"></div>
     </div>
   </div>
+  <div class="card bt-card" id="btab"></div>
 </div>
 
 <script>
@@ -272,7 +298,7 @@ function areaFull(s){
     (OTHER[dn]||[]).forEach(function(o){
       if(!vtOn(o.type)||!(o.tot>0))return;
       var v=o.v.map(function(x){return x*f;}), tot=o.tot*f;
-      est.push({v:v,tot:tot});
+      est.push({v:v,tot:tot,d:dn,o:o,f:f});
       for(var k=0;k<nP;k++)by[k]+=v[k];
       votes+=tot;estVotes+=tot;dist[dn]=(dist[dn]||0)+tot;shared[o.type]=(shared[o.type]||0)+tot;
     });
@@ -295,7 +321,7 @@ function areaFull(s){
     share_2022:m.v22>0?m.a22.map(function(v){return v/m.v22;}):null,
     share_2026:m.votes_2026>0?m.a26.map(function(v){return v/m.votes_2026*100;}):null};
   var res={centres:idx.length,votes:votes,by_party:by,pairs:pairs,whole:whole,matched:matched,districts:dist,est_votes:estVotes,placed:placed,shared:shared};
-  return {res:res,idx:idx,mask:mask};
+  return {res:res,idx:idx,mask:mask,est:est};
 }
 window.__area=function(s){
   var r=areaFull(s).res, out={centres:r.centres,votes:r.votes,by_party:r.by_party,matched:r.matched,whole:r.whole,pairs:{}};
@@ -453,7 +479,7 @@ function scheduleUpdate(){
 }
 function update(){
   cur=shape?areaFull(shape):null;
-  draw();renderResults();updateHint();
+  draw();renderResults();updateHint();renderTable();
 }
 function shapeTitle(){
   if(!shape)return "";
@@ -476,6 +502,107 @@ function mixLine(r){
   Object.keys(sh).forEach(function(k){if(sh[k]>=0.5)b.push(esc((k==="early"?"early (mobile and other)":VT_NAME[k]||k).toLowerCase())+" "+fmt(sh[k]));});
   if(!b.length&&Object.keys(pl).length<2)return "";
   return '<p class="mix">'+(a.length?"<b>Counted at centres inside:</b> "+a.join(", ")+". ":"")+(b.length?'<b>Shared out by district</b><span class="est">estimate</span> '+b.join(", ")+".":"")+"</p>";
+}
+/* ---------- the table under the map ---------- */
+var BT=null, btSort={k:"tot",dir:-1}, btLimit=50, btQ="", btMode="share";
+function btRows(){
+  var rows=[];
+  function addB(b){var pr=DATA.pairs[b.d], tcp=null;
+    if(pr&&b.ta!=null&&pr.a!==pr.b&&b.tot>0)tcp={a:pr.a,b:pr.b,sa:b.ta/b.tot*100};
+    rows.push({n:b.n,d:b.d,t:b.t,est:false,tot:b.tot,v:b.v,s22:b.s22&&b.v22>0?b.s22:null,tcp:tcp});}
+  function addO(dn,o,f){rows.push({n:(o.type==="early"?"Early voting, not placed: ":(VT_NAME[o.type]||o.type)+" votes: ")+dn+(f<1?" (share)":""),d:dn,t:o.type,o:true,est:f<1,tot:o.tot*f,v:o.v.map(function(x){return x*f;}),s22:null,tcp:null});}
+  if(shape&&cur){cur.idx.forEach(function(i){addB(B[i]);});(cur.est||[]).forEach(function(e){addO(e.d,e.o,e.f);});}
+  else{B.forEach(function(b){if(vtOn(b.t))addB(b);});Object.keys(OTHER).forEach(function(dn){OTHER[dn].forEach(function(o){if(vtOn(o.type)&&o.tot>0)addO(dn,o,1);});});}
+  return rows;
+}
+function btShare(r,i){return r.tot>0?r.v[i]/r.tot*100:0;}
+function btLead(r){var o=r.v.map(function(_,i){return i;}).sort(function(a,b){return r.v[b]-r.v[a];});return {i:o[0],m:r.tot>0?(r.v[o[0]]-r.v[o[1]])/r.tot*100:0};}
+function btVal(r,k){
+  if(k==="n")return r.n.toLowerCase();
+  if(k==="d")return r.d.toLowerCase();
+  if(k==="t")return String(VT_NAME[r.t]||r.t)+(r.est?"~":"");
+  if(k==="tot")return r.tot;
+  if(k==="lead"){var L=btLead(r);return L.i*1000+L.m;}
+  if(k==="tcp")return r.tcp?r.tcp.sa:null;
+  var i=+k.slice(1);
+  if(btMode==="chg")return r.s22?btShare(r,i)-r.s22[i]:null;
+  return btShare(r,i);
+}
+function btSorted(rows){
+  var k=btSort.k, dir=btSort.dir;
+  return rows.slice().sort(function(a,b){
+    var x=btVal(a,k), y=btVal(b,k);
+    if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1;   // blanks always last
+    return (x<y?-1:x>y?1:0)*dir;
+  });
+}
+function btType(r){var mk=r.t==="day"?"day":r.t==="early"&&!r.o?"":"est";return '<span class="tk '+mk+'"></span>'+esc(VT_NAME[r.t]||r.t);}
+function btSign(x){var t=pts(Math.abs(x));return t==="0.0"?"0.0":(x>0?"+":String.fromCharCode(8722))+t;}
+function renderTable(){
+  if(!BT||!DATA)return;
+  var all=btRows(), q=btQ.trim().toLowerCase();
+  var rows=q?all.filter(function(r){return r.n.toLowerCase().indexOf(q)>=0||r.d.toLowerCase().indexOf(q)>=0;}):all;
+  rows=btSorted(rows);
+  var nEst=all.filter(function(r){return r.est;}).length;
+  BT.querySelector(".bt-n").textContent=(shape?"In this area":"All of Victoria")+": "+fmt(all.length)+(all.length===1?" row":" rows")+(q?", "+fmt(rows.length)+" match":"");
+  var cols=[["n","Centre","l"],["d","District","l"],["t","Type","l"],["tot","Votes",""]]
+    .concat(PARTIES.map(function(p,i){return ["p"+i,p,""];})).concat([["lead","Ahead",""],["tcp","Seat\u2019s final two",""]]);
+  // fixed column widths: predictable at every screen size, and the centre name truncates rather than stretching
+  var narrow=window.matchMedia&&window.matchMedia("(max-width:600px)").matches;
+  var cw=cols.map(function(c){return c[0]==="n"?(narrow?150:220):c[0]==="d"?130:c[0]==="t"?124:c[0]==="tot"?72:c[0]==="lead"?150:c[0]==="tcp"?296:66;});
+  var tw=cw.reduce(function(a,b){return a+b;},0);
+  var h='<table class="bt" style="width:'+tw+'px"><colgroup>'+cw.map(function(x){return '<col style="width:'+x+'px">';}).join("")+"</colgroup><thead><tr>"+cols.map(function(c){
+    var on=btSort.k===c[0], ar=on?(btSort.dir<0?" \u2193":" \u2191"):"";
+    return '<th class="'+c[2]+'" data-k="'+c[0]+'"'+(on?' aria-sort="'+(btSort.dir<0?"descending":"ascending")+'"':"")+' scope="col">'+esc(c[1])+ar+"</th>";
+  }).join("")+"</tr></thead><tbody>";
+  rows.slice(0,btLimit).forEach(function(r){
+    var L=btLead(r);
+    h+='<tr'+(r.est?' class="est"':"")+'><td class="l nm"><span class="nmx" title="'+esc(r.n)+'">'+esc(r.n)+'</span></td><td class="l">'+esc(r.d)+'</td><td class="l">'+btType(r)+"</td><td>"+fmt(r.tot)+"</td>";
+    PARTIES.forEach(function(_,i){
+      var sh=btShare(r,i);
+      if(btMode==="chg"){h+="<td>"+(r.s22?btSign(sh-r.s22[i]):"\u2014")+"</td>";}
+      else h+='<td style="background:color-mix(in srgb,var(--p'+i+') '+Math.round(Math.min(55,sh*0.9))+'%,transparent)">'+pts(sh)+"</td>";
+    });
+    h+='<td><span class="sw" style="background:var(--p'+L.i+')"></span>'+esc(PARTIES[L.i])+" +"+pts(L.m)+"</td>";
+    h+="<td>"+(r.tcp?esc(r.tcp.a)+" "+pts(r.tcp.sa)+" \u00b7 "+esc(r.tcp.b)+" "+pts(100-r.tcp.sa):"\u2014")+"</td></tr>";
+  });
+  h+="</tbody></table>";
+  BT.querySelector(".bt-scroll").innerHTML=h;
+  var foot="";
+  if(rows.length>btLimit)foot+='<button type="button" data-bt="more">Show all '+fmt(rows.length)+"</button>";
+  else if(btLimit>50&&rows.length>50)foot+='<button type="button" data-bt="less">Show the first 50</button>';
+  foot+='<p class="small">Party columns are '+(btMode==="chg"?"the change in first-preference share since 2022, in points, at centres that also took votes in 2022 (\u2014 for the rest)":"each centre\u2019s first-preference share, in per cent")+'. "Seat\u2019s final two" is that centre\u2019s count between its own seat\u2019s final two.'+(nEst?" Rows in italics are shared out to the area by district, so they are estimates.":"")+"</p>";
+  BT.querySelector(".bt-foot").innerHTML=foot;
+}
+function btCsv(){
+  var rows=btSorted(btRows()), q=function(x){x=String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
+  var head=["centre","district","type","estimated","votes"].concat(PARTIES.map(function(p){return p+" votes";})).concat(PARTIES.map(function(p){return p+" %";})).concat(PARTIES.map(function(p){return p+" change since 2022";})).concat(["final two","first of final two %"]);
+  var lines=[head.map(q).join(",")];
+  rows.forEach(function(r){
+    lines.push([r.n,r.d,VT_NAME[r.t]||r.t,r.est?"yes":"no",Math.round(r.tot)].concat(r.v.map(function(x){return Math.round(x);}))
+      .concat(PARTIES.map(function(_,i){return pts(btShare(r,i));})).concat(PARTIES.map(function(_,i){return r.s22?pts(btShare(r,i)-r.s22[i]):"";}))
+      .concat([r.tcp?r.tcp.a+" v "+r.tcp.b:"",r.tcp?pts(r.tcp.sa):""]).map(q).join(","));
+  });
+  var blob=new Blob([lines.join("\n")],{type:"text/csv"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="draw-the-vote-"+(shape?"area":"victoria")+".csv";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+function initTable(){
+  BT=document.getElementById("btab");
+  BT.innerHTML='<div class="bt-head"><h2>Every voting centre and vote type</h2><div class="bt-ctl">'+
+    '<input type="search" class="bt-q" placeholder="Find a centre or district" aria-label="Find a centre or district">'+
+    '<div class="seg" role="group" aria-label="Party columns"><button type="button" data-bm="share" aria-pressed="true">2026 share</button><button type="button" data-bm="chg" aria-pressed="false">Change since 2022</button></div>'+
+    '<button type="button" data-bt="csv">Download CSV</button></div></div><p class="small bt-n"></p><div class="bt-scroll"></div><div class="bt-foot"></div>';
+  BT.querySelector(".bt-q").addEventListener("input",function(e){btQ=e.target.value;btLimit=50;renderTable();});
+  BT.addEventListener("click",function(e){
+    var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+    var th=t.closest("th[data-k]");
+    if(th){var k=th.getAttribute("data-k");btSort=btSort.k===k?{k:k,dir:-btSort.dir}:{k:k,dir:(k==="n"||k==="d"||k==="t")?1:-1};renderTable();return;}
+    var bm=t.closest("[data-bm]");
+    if(bm){btMode=bm.getAttribute("data-bm");BT.querySelectorAll("[data-bm]").forEach(function(x){x.setAttribute("aria-pressed",x===bm?"true":"false");});renderTable();return;}
+    var bt=t.closest("[data-bt]");
+    if(bt){var a=bt.getAttribute("data-bt");if(a==="more")btLimit=1e9;else if(a==="less")btLimit=50;else if(a==="csv"){btCsv();return;}renderTable();}
+  });
 }
 function renderResults(){
   var el=document.getElementById("res"), h="";
@@ -847,6 +974,7 @@ function init(d){
     cavTypes(d,share)+
     "<li>People vote at a centre near where they are on the day, which is not always where they live.</li>"+
     "<li>Provisional count as at "+stamp(d.counted_as_at)+". The numbers will change as counting continues.</li></ul>";
+  initTable();
   readTheme();
   resize();
   fitMel();
