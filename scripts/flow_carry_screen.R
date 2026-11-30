@@ -28,20 +28,20 @@ for (arm in arms) {
 }
 P <- rbindlist(per); SH <- rbindlist(shifts)
 P[, d := arm_bits - base_bits]
-cat("FCS1 change in bits per vote of the pair split (arm minus baseline; negative = better), per election mean, SE across elections\n")
+cat("FCR1 change in bits per vote of the pair split (arm minus baseline; negative = better), per election mean, SE across elections\n")
 el <- P[, list(d = sum(d * votes) / sum(votes), n_train = n_train[1]), by = c("arm", "election")]
 summ <- function(x) x[, list(elections = .N, mean_change = round(mean(d), 5), se = round(sd(d) / sqrt(.N), 5), better = sum(d < 0)), by = "arm"]
 print(summ(el), row.names = FALSE)
-cat("FCS1b the same, only elections whose weights rest on 30+ earlier rows\n"); print(summ(el[el$n_train >= 30]), row.names = FALSE)
-cat("FCS2 by pair (vote-weighted over every election; negative = better)\n")
+cat("FCR1b the same, only elections whose weights rest on 30+ earlier rows\n"); print(summ(el[el$n_train >= 30]), row.names = FALSE)
+cat("FCR2 by pair (vote-weighted over every election; negative = better)\n")
 print(dcast(P[, list(d = round(sum(d * votes) / sum(votes), 5)), by = c("arm", "pair")], pair ~ arm, value.var = "d"), row.names = FALSE)
-cat("FCS3 by election, LNP|ONP pair: change in bits, carried shift, history share -> starting share\n")
+cat("FCR3 by election, LNP|ONP pair: change in bits, carried shift, history share -> starting share\n")
 lo <- merge(P[P$pair == "LNP|ONP", list(arm, election, d = round(d, 4), votes)],
             SH[SH$pair == "LNP|ONP", list(arm, election, shift = round(shift, 3), hist = round(100 * hist_share, 1),
                                           start = round(100 * plogis(qlogis(hist_share) + shift), 1))], by = c("arm", "election"))
 lo[, day := auspol:::.fc_dates(election)]; setorder(lo, arm, day)
 print(lo[, list(arm, election, votes, d, shift, hist, start)], row.names = FALSE)
-cat("FCS4 time-forward error of the predicted shift against the measured one (precision-weighted RMS, logit; lower is better)\n")
+cat("FCR4 time-forward error of the predicted shift against the measured one (precision-weighted RMS, logit; lower is better)\n")
 for (hl in c(0, 2)) {
   S <- auspol:::.fc_history_cached(hl)$S
   for (nm in grep(if (hl == 0) "pooled" else "2-year", unique(SH$arm), value = TRUE)) {
@@ -51,12 +51,12 @@ for (hl in c(0, 2)) {
                 sqrt(sum(w * m$shift_actual^2) / sum(w))))
   }
 }
-cat("FCS5 Coalition v One Nation (LNP|ONP) history: measured shift per election (pooled baseline), seats and votes\n")
+cat("FCR5 Coalition v One Nation (LNP|ONP) history: measured shift per election (pooled baseline), seats and votes\n")
 S0 <- auspol:::.fc_history_cached(0)$S; S2 <- auspol:::.fc_history_cached(2)$S
 lh <- merge(S0[S0$pair == "LNP|ONP", list(election, day, shift_pooled = round(shift, 3), se = round(se, 3), seats, votes)],
             S2[S2$pair == "LNP|ONP", list(election, shift_2y = round(shift, 3))], by = "election", all = TRUE)
 setorder(lh, day); print(lh, row.names = FALSE)
-cat("FCS6 vic2026 and nsw2027 starting flows from each arm (share to the first-named; history = the baseline's own share)\n")
+cat("FCR6 vic2026 and nsw2027 starting flows from each arm (share to the first-named; history = the baseline's own share)\n")
 for (tg in c("vic2026", "nsw2027")) for (arm in arms) {
   est <- flow_carry_shifts(tg, hl = arm$hl, history = auspol:::.fc_history_cached(arm$hl), prior_level = arm$prior)
   cat(sprintf("  %s | %-40s | %s\n", tg, arm$name, paste(sprintf("%s %.1f%%->%.1f%% (carry %+.2f%s)", est$pair, 100 * est$hist_share,

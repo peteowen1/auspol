@@ -1,0 +1,39 @@
+# AUSPOL_ONP_FLOW_SENATE (R/onp_flow_senate.R, R/onp_flow_cal.R): Senate-ballot anchor for the Coalition v One Nation split.
+
+sen_fixture <- function(dir, year, state, rows) {
+  f <- file.path(dir, sprintf("senate-four-order-%d-%s.csv", year, state))
+  data.table::fwrite(data.table::data.table(state = state, first_group = "A", first_name = rows$name, kind = "ATL",
+                                            order = rows$order, n = rows$n), f)
+  f
+}
+
+test_that("Senate rate: Coalition above One Nation among ballots ranking either, latest federal election BEFORE the target", {
+  d <- withr::local_tempdir()
+  sen_fixture(d, 2022, "VIC", list(name = c("Australian Labor Party", "Australian Labor Party", "Australian Labor Party", "Liberal"),
+                                   order = c("ALP>COAL>ONP", "ALP>ONP>COAL", "ALP", "COAL>ONP"), n = c(75, 25, 100, 50)))
+  r <- senate_onp_rates("vic2022", dir = d)          # fed2022 (May) precedes vic2022 (Nov)
+  expect_equal(r$r_sen[r$from == "ALP" & r$x == "LNP"], 0.75)
+  expect_equal(r$ballots[r$from == "ALP" & r$x == "LNP"], 100)   # the 100 ranking neither are not counted
+  expect_false("LNP" %in% r$from)                                  # Coalition's own voters are not a class to split
+  expect_equal(unique(r$senate), "fed2022")
+  expect_equal(nrow(senate_onp_rates("fed2016", dir = d)), 0L)     # no ballot-level Senate file before 2 July 2016
+  expect_error(senate_onp_rates("vic2018", dir = d), "senate-four-order-2016-VIC")   # needs fed2016's file, absent here
+})
+
+test_that("anchor: cells start from the Senate rate, move toward history by E/(E+k), totals kept; off is unchanged", {
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.55, ONP = 0.45), "GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2)))
+  rates <- data.table::data.table(from = c("ALP", "GRN"), x = "LNP", r_hist = c(0.6, 0.5), n_elec = c(5L, 0L),
+                                  n_excl = 1L, r_min = 0, r_max = 1)
+  anchor <- data.table::data.table(from = c("ALP", "GRN"), x = "LNP", r_sen = c(0.75, 0.9))
+  out <- onp_flow_cal_apply(ov, rates, 20, "test", anchor = anchor)
+  v <- out[[1]][["ALP|LNP+ONP"]]
+  expect_equal(v[["LNP"]] / (v[["LNP"]] + v[["ONP"]]), 0.75 + 5 / 25 * (0.6 - 0.75))
+  expect_equal(sum(v), 1)
+  g <- out[[1]][["GRN|ALP+LNP+ONP"]]
+  # three left: the pairwise Coalition:One Nation ratio is the Senate rate (no history elections), and Labor, the
+  # Coalition and One Nation together keep their total (the shipped calibration's rescaling)
+  expect_equal(g[["LNP"]] / (g[["LNP"]] + g[["ONP"]]), 0.9)
+  expect_equal(sum(g), 1)
+  # no anchor argument: the shipped calibration exactly
+  expect_identical(onp_flow_cal_apply(ov, rates, 20, "test"), onp_flow_cal_apply(ov, rates, 20, "test", anchor = NULL))
+})

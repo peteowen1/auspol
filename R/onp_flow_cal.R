@@ -57,8 +57,12 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
 #' @param target_election For the log line.
 #' @return `ov`, adjusted.
 #' @keywords internal
-onp_flow_cal_apply <- function(ov, rates, k, target_election) {
-  if (!nrow(rates)) { cat(sprintf("ONC1! %s: no history rates for One Nation pairs, flows unchanged\n", target_election)); return(ov) }
+onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL) {
+  # ANCHOR (AUSPOL_ONP_FLOW_SENATE, R/onp_flow_senate.R): where `anchor` has a rate for (from, x) the split starts there
+  # instead of at the tree, then moves toward history by the same w: r = r_anchor + w (r_hist - r_anchor); no history
+  # row for the pair = the anchor itself. NULL = the shipped calibration exactly.
+  if (!nrow(rates) && is.null(anchor)) { cat(sprintf("ONC1! %s: no history rates for One Nation pairs, flows unchanged\n", target_election)); return(ov) }
+  akey <- if (is.null(anchor)) character(0) else paste(anchor$from, anchor$x)
   rkey <- paste(rates$from, rates$x)
   n_cells <- 0L; d_log <- list()
   for (si in seq_along(ov)) {
@@ -75,10 +79,12 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election) {
       changed <- FALSE
       for (x_cls in xs) {
         j <- match(paste(f_cls, x_cls), rkey)
-        if (is.na(j) || !(v[[x_cls]] > 0)) next
+        a <- match(paste(f_cls, x_cls), akey)
+        if ((is.na(j) && is.na(a)) || !(v[[x_cls]] > 0)) next
         r_tree <- v[[x_cls]] / (v[[x_cls]] + v[["ONP"]])
-        w <- rates$n_elec[j] / (rates$n_elec[j] + k)
-        r_new <- r_tree + w * (rates$r_hist[j] - r_tree)
+        r_base <- if (is.na(a)) r_tree else anchor$r_sen[a]
+        r_new <- if (is.na(j)) r_base else r_base + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_base)
+        if (!is.na(a)) r_new <- min(max(r_new, 1e-4), 1 - 1e-4)   # a Senate rate of exactly 0 or 1 cannot be an odds ratio
         v[[x_cls]] <- v[[x_cls]] * (r_new / (1 - r_new)) / (r_tree / (1 - r_tree))
         changed <- TRUE
         d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
@@ -108,7 +114,8 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election) {
 onp_flow_cal <- function(ov, hist, target_election) {
   mode <- Sys.getenv("AUSPOL_ONP_FLOW_CAL", "1")   # SHIPPED 2026-11-27 at k = 20 (prereg amendment 2)
   if (!mode %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_CAL must be \"0\" or \"1\", not '", mode, "'", call. = FALSE)
-  if (identical(mode, "0")) return(ov)
+  sen_on <- onp_flow_senate_on()   # AUSPOL_ONP_FLOW_SENATE (R/onp_flow_senate.R): acts even with the calibration off
+  if (identical(mode, "0") && !sen_on) return(ov)
   k <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_ONP_FLOW_CAL_K", "20")))
   if (!is.finite(k) || k < 0) stop("AUSPOL_ONP_FLOW_CAL_K must be a non-negative number", call. = FALSE)
   hl <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_RATE_HL", "2")))
@@ -118,5 +125,18 @@ onp_flow_cal <- function(ov, hist, target_election) {
     cat(sprintf("ONC0 %s history: %-9s between %s and ONP: %.1f%% to %s (%d elections, %d exclusions, range %.1f-%.1f)\n",
                 target_election, rates$from[i], rates$x[i], 100 * rates$r_hist[i], rates$x[i], rates$n_elec[i],
                 rates$n_excl[i], 100 * rates$r_min[i], 100 * rates$r_max[i]))
-  onp_flow_cal_apply(ov, rates, k, target_election)
+  anchor <- NULL
+  if (sen_on) {
+    anchor <- senate_onp_rates(target_election)
+    if (!nrow(anchor)) {
+      cat(sprintf("OFS1 %s: no ballot-level Senate file before this election (they start with fed2016): Coalition v One Nation splits stay on the trees + calibration\n", target_election))
+      anchor <- NULL
+    } else {
+      a1 <- anchor[anchor$x == "LNP"]
+      cat(sprintf("OFS1 %s: Senate anchor from %s (%s), Coalition above One Nation: %s\n", target_election, a1$senate[1], a1$state[1],
+                  paste(sprintf("%s %.1f%% (%s ballots)", a1$from, 100 * a1$r_sen, format(a1$ballots, big.mark = ",")), collapse = ", ")))
+    }
+    if (identical(mode, "0")) rates <- rates[0]   # calibration off: the anchor alone, no history pull
+  }
+  onp_flow_cal_apply(ov, rates, k, target_election, anchor = anchor)
 }

@@ -4,7 +4,7 @@
 \alias{onp_flow_cal_apply}
 \title{Apply the One Nation pairwise calibration to a per-seat conditional override list}
 \usage{
-onp_flow_cal_apply(ov, rates, k, target_election)
+onp_flow_cal_apply(ov, rates, k, target_election, anchor = NULL)
 }
 \arguments{
 \item{ov}{Per-seat override list from \code{\link[=xgb_flow_conditional_override_for]{xgb_flow_conditional_override_for()}}.}

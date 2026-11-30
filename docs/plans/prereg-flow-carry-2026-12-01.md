@@ -164,6 +164,25 @@ relative shift. Arm P stays as amendment 2 defined it (already queued); **arm LP
 added. Both scored on the same rule as the original arms; the
 decision rule and unacceptable clauses above apply unchanged.
 
+## AMENDMENT 4 (1 Dec, ~8:35am, Pete's decision via AskUserQuestion, before any screen of it): Senate-ballot anchor
+
+Trace (sent to the parent 8:25am): Labor voters' split between the Coalition and One Nation in the vic2026 flows used
+was set by the per-seat trees at 55.1% (`R/xgb_flow_override.R:430`) and moved only to 56.4% by the One Nation
+calibration (`R/onp_flow_cal.R:80`, w = 5/(5+20) with k = 20 from `scripts/published_flags.R:367`) toward a history
+rate of 61.8% resting on 5 elections and 11 exclusions. The transfer corpus holds 7 exact Labor-excluded Coalition v One
+Nation final twos in total. The count said about 80%.
+
+**Arm S, `AUSPOL_ONP_FLOW_SENATE=1`** (`R/onp_flow_senate.R`, `scripts/senate_four_order.py`): every per-seat cell where
+the Coalition (LNP or NAT) and One Nation both survive, excluded class f, starts from the Senate rate r_sen(f) (share of
+the target state's Senate ballots, all states for a federal target, with first preference f ranking the Coalition above
+One Nation, among those ranking either) at the latest federal election BEFORE the target, then moves toward the past
+contests' history: r = r_sen + w (r_hist - r_sen), w = E/(E+k), E and k as in the shipped calibration. No Senate file
+before the target (targets on or before 2 July 2016) or no rate for the class: the shipped tree + calibration.
+
+**Decision: Pete's call, it ships** (CLAUDE.md global rule; 7 past exact contests cannot refuse it). The AEF-7 screen is
+run and reported as information, with the count of elections it touches; the vic2026 after-the-fact Labor-excluded
+cell is reported (Pete expects about 75%). Run BEFORE the remaining carry arms (L, LP).
+
 ## RESULT
 
 ### Flow-level secondary (`scripts/flow_carry_screen.R`, 31 elections with an earlier baseline, 1 Dec)

@@ -274,3 +274,7 @@
 "NX9","scripts/backtest_candidate_sa.R","same_meaning","night-state save (AUSPOL_NIGHT_DUMP): the same check copied from the Victorian harness into the federal and state harnesses for the night replays (2026-10-30)"
 "NX9","scripts/backtest_candidate_vic.R","same_meaning","night-state save (AUSPOL_NIGHT_DUMP): the same check copied from the Victorian harness into the federal and state harnesses for the night replays (2026-10-30)"
 "NX9","scripts/backtest_candidate_wa.R","same_meaning","night-state save (AUSPOL_NIGHT_DUMP): the same check copied from the Victorian harness into the federal and state harnesses for the night replays (2026-10-30)"
+"FCA2","R/flow_carry.R","same_meaning","flow carry cells moved (AUSPOL_FLOW_CARRY): flow_carry_args() for the harnesses and the live block in fit_seats_full.R"
+"FCA2","scripts/fit_seats_full.R","same_meaning","flow carry cells moved (AUSPOL_FLOW_CARRY): flow_carry_args() for the harnesses and the live block in fit_seats_full.R"
+"FCA9","R/flow_carry.R","same_meaning","flow carry refusals (AUSPOL_FLOW_CARRY): bad input in R/flow_carry.R, and the vic harness's AUSPOL_FLOW_UNC branch it cannot reach"
+"FCA9","scripts/backtest_candidate_vic.R","same_meaning","flow carry refusals (AUSPOL_FLOW_CARRY): bad input in R/flow_carry.R, and the vic harness's AUSPOL_FLOW_UNC branch it cannot reach"
