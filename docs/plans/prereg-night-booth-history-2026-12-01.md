@@ -84,6 +84,25 @@ this session, the recommendation says "screen pass only, not shippable" rather t
 - Coverage: the share of each night's live ordinary votes with at least one history swing is printed; an arm "winning"
   with coverage under 20% on a night is reported as untested there, not as a win.
 
+## Additions (written 1 Dec 2026 after Q1 and Q2 ran, BEFORE any replay arm was scored; clauses above unedited)
+
+1. **Lag 2 is used** by the rule above: on the same 48,716 booth-class rows (627 seats), lag 2 held-out dMSE -0.061
+   points^2 (SE 0.052) against lag 1. A booth with two earlier swings takes the lag-2 slopes, one with only one takes
+   the lag-1 slope (both fitted time-forward per night; `rho-wide.csv`).
+2. **H2 is not run as an arm.** Its prior was scored directly, time-forward, on the seat type gaps it would predict
+   (`scripts/night_booth_history_analysis.R`, NBHA10): the historical mean gap is WORSE than today's 0 on every type
+   (all types dMSE +1.02 points^2, SE 0.08, 15,213 seat-type cells over 1,465 seats; absent +0.39, early +0.63,
+   postal +1.66, provisional +2.69). Consecutive elections' mean gaps are uncorrelated or negatively correlated
+   (absent +0.06, early -0.14, postal -0.54). H2 replaces 0 with that prior wherever nothing of a type is counted, so it
+   can only move the projection the wrong way; refused from the strongest version available (every jurisdiction's
+   earlier pairs, shrunk), not from a subset.
+3. **Base and arm both run lane F's per-booth guess** (`--booth-knn=10,1,10,2`), the live night's default since 28 Nov,
+   so the comparison measures the arm on top of what ships. Applied after lane F in the code. The knn-off pair is
+   reported beside it, not decisive.
+4. Live slopes (`.NIGHT_BOOTH_RHO`, vic2026) are fitted on every pair; each replayed night uses its own time-forward
+   slopes (targets vic2022, fed2022, fed2025). fed2022's history is fed2016 only, which covers NSW, VIC, QLD and SA
+   (ordinary votes); its coverage is printed (NPSD9).
+
 ## RESULT
 
 (written after scoring; the clauses above stay unedited)
