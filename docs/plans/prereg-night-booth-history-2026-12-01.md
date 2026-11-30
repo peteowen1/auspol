@@ -103,6 +103,111 @@ this session, the recommendation says "screen pass only, not shippable" rather t
    slopes (targets vic2022, fed2022, fed2025). fed2022's history is fed2016 only, which covers NSW, VIC, QLD and SA
    (ordinary votes); its coverage is printed (NPSD9).
 
-## RESULT
+## RESULT (1 Dec 2026)
 
-(written after scoring; the clauses above stay unedited)
+Code: this branch (`R/night_booth_history.R`; `night_booth_update(booth_hist =)`, `project_seat_from_booths(booth_hist =)`;
+live switch `NIGHT_BOOTH_HISTORY` in `R/night_runner.R`). Data: `scripts/night_booth_history_prep.R` (26 booth sets into
+the night schema, class from candidacies for 94-100% of votes), `scripts/night_booth_history_analysis.R` (Q1, Q2, slopes).
+All outputs in the session scratchpad; nothing under `output/`.
+
+### Q1. How much of a booth's swing is the state, the seat, the booth, and does it persist?
+
+Share of the vote-weighted sum of squared booth swings (percent), ordinary booths matched between consecutive
+elections of one jurisdiction. RMS booth residual = the spread of a booth's swing around its seat's swing (points).
+
+| jurisdiction | pairs | seats | booths (ALP rows) | ALP state / seat / booth | LNP state / seat / booth | GRN state / seat / booth | RMS booth residual ALP / LNP / GRN |
+|---|---:|---:|---:|---|---|---|---|
+| fed | 3 | 449 | 20,915 | 4 / 61 / 35 | 35 / 37 / 28 | 13 / 50 / 37 | 3.7 / 4.0 / 2.4 |
+| nsw | 3 | 279 | 7,188 | 39 / 42 / 19 | 31 / 50 / 19 | 2 / 57 / 41 | 3.9 / 4.4 / 2.2 |
+| qld | 3 | 279 | 7,167 | 16 / 48 / 36 | 41 / 34 / 25 | 11 / 51 / 38 | 4.7 / 4.8 / 2.4 |
+| sa | 2 | 94 | 1,339 | 31 / 49 / 19 | 62 / 29 / 10 | 46 / 37 / 17 | 4.1 / 4.6 / 1.9 |
+| vic | 4 | 348 | 6,790 | 48 / 32 / 19 | 34 / 42 / 24 | 13 / 50 / 37 | 3.7 / 4.0 / 2.1 |
+| wa | 5 | 295 | 3,200 | 73 / 17 / 10 | 72 / 18 / 11 | 52 / 31 / 17 | 3.9 / 4.1 / 1.9 |
+
+Matched share of the later election's ordinary votes: 55-99% by pair (wa2021->25 55%, fed2016->19 70% as fed2016 is
+four states only; most state pairs 84-98%).
+
+**Persistence: booth residuals REVERT.** Slope of a booth's residual on its residual at the previous swing (vote-weighted,
+SE clustered on seat; 111,870 booth-class rows, 25,876 booths, 1,210 seat-elections): all classes -0.281 (SE 0.012); ALP
+-0.236, LNP -0.241, GRN -0.347, ONP -0.345, IND -0.316, OTH -0.402. By jurisdiction (ALP+LNP+GRN) -0.22 (fed) to -0.32
+(vic), every one negative. The level term (lane A1's, booth share minus seat share at the previous election) gives
+-0.274: the same reversion seen another way. Part of the reversion is noise in the middle election's booth share (it
+enters both swings with opposite sign); that part predicts just as well, so it is usable.
+
+**Time-forward held-out** (each swing set scored with slopes fitted only on sets that ended before it). Booth residual
+RMSE, points, lower is better; dMSE points^2, negative = history better, SE clustered on seat:
+
+| scope | rows | seats | RMSE uniform swing | RMSE with history | dMSE (SE) |
+|---|---:|---:|---:|---:|---:|
+| lag 1, all targets | 109,955 | 1,156 | 3.310 | 3.180 | -0.843 (0.071) |
+| lag 2, all targets with two earlier swings | 48,716 | 627 | 3.526 | 3.380 | -1.008 (0.130) |
+| lag 2 vs lag 1, same rows | 48,716 | 627 | 3.389 | 3.380 | -0.061 (0.052) |
+
+Every jurisdiction better at lag 1 (fed -0.71, nsw -1.22, qld -1.43, sa -0.71, vic -0.91, wa -0.57). Two previous
+swings beat one by 1.2 SE: small; used per the rule.
+
+### Q2. Vote types (early, postal, absent, provisional) against ordinary booths
+
+Gap = a type's swing minus the seat's ordinary swing (points, + = the type swung more toward the class); per pair the
+vote-weighted mean over seats, with its spread across seats. Full table `q2-mean-gaps.csv` (138 rows for ALP/LNP/GRN).
+Examples: vic postal ALP +2.0, -1.4, -3.5, **+6.4** (2006->10 ... 2018->22); vic early ALP +1.4, +0.1, -2.2, +4.3; wa postal
+ALP +5.7, -3.9, -3.8, +6.5, -1.4; qld postal ALP -3.1, +4.1, -4.0. Seat spread 2-4 points within a pair.
+
+**Not stable.** Correlation of consecutive pairs' mean gaps over (jurisdiction, class) cells: absent +0.06 (33 cells),
+early -0.14 (27), postal -0.54 (33), provisional -0.17 (39). Same seat, consecutive pairs: absent -0.20 (2,448), early
+-0.28 (2,040), postal -0.34 (2,448), provisional -0.33 (2,547): like booths, a seat's type gap reverts. The historical
+mean gap as a prior (H2) is worse than 0 time-forward on every type (addition 2), so it was not built. The live model's
+type gaps measured on the night (`gap_k`) remain the right source for the mean; history carries no level for it.
+
+### Q3, Tier 1: projection on the three real replayed nights (base and arm both with lane F, live settings)
+
+Projection error of final first preferences, points, cells = (night, checkpoint, seat, class) at the first snapshot each
+seat reaches 10 / 25 / 50% counted. dMSE = arm minus base, points^2, negative better, SE clustered on night x seat.
+Snapshots: vic2022 hourly 7-11pm; federal 7:00, 7:30, 8:00, 8:30, 9:00, 9:30, 10:00, 11pm. Arm changed 14,565 of 15,647
+cells, at most 2.5 points. History coverage of the reference ordinary vote: vic2022 97.7% (91.3% with two swings),
+fed2022 70.2% (fed2016 four states only; none with two), fed2025 83.0% (58.4%).
+
+| scope | cells | seats | RMSE base | RMSE arm | dMSE (SE) | z |
+|---|---:|---:|---:|---:|---:|---:|
+| **pooled (primary)** | 6,329 | 388 | 1.0470 | 1.0432 | -0.0080 (0.0074) | -1.08 |
+| vic2022 | 1,422 | 87 | 1.2666 | 1.2537 | -0.0324 (0.0191) | -1.70 |
+| fed2022 | 2,518 | 151 | 0.9701 | 0.9647 | -0.0104 (0.0086) | -1.21 |
+| fed2025 | 2,389 | 150 | 0.9784 | 0.9830 | +0.0091 (0.0131) | +0.70 |
+| 10% counted | 2,345 | 388 | 1.2028 | 1.1957 | -0.0170 (0.0109) | -1.56 |
+| 25% counted | 2,321 | 384 | 1.0428 | 1.0389 | -0.0080 (0.0095) | -0.85 |
+| 50% counted | 1,663 | 276 | 0.7837 | 0.7867 | +0.0047 (0.0062) | +0.77 |
+| majors (ALP, LNP) | 2,096 | 388 | 1.3627 | 1.3592 | -0.0095 (0.0176) | -0.54 |
+| posterior (prior combined) | 6,329 | 388 | 0.9913 | 0.9925 | +0.0025 (0.0054) | +0.47 |
+| leave out vic2022 | 4,907 | 301 | 0.9741 | 0.9737 | -0.0009 (0.0078) | -0.12 |
+| leave out fed2022 | 3,811 | 237 | 1.0948 | 1.0919 | -0.0064 (0.0109) | -0.58 |
+| leave out fed2025 | 3,940 | 238 | 1.0865 | 1.0780 | -0.0184 (0.0088) | -2.08 |
+
+Seats reaching each checkpoint: vic2022 87 / 87 / 70, fed2022 151 / 151 / 104, fed2025 150 / 146 / 102.
+Mildura vic2022 (known answer): Coalition 34.1 -> 34.3 at 7pm, 42.3 -> 42.3 at 8pm (final 45.0): unchanged, as lane F's
+trace predicted (Mildura's miss is its early vote, which the booth history does not touch). The arm did run (93% of
+cells moved). Most helped: Lingiari fed2025, Greenvale and Mulgrave vic2022, Cooper fed2022; most hurt: Melbourne vic2022,
+Whitlam and Cowper fed2025.
+
+Clauses: primary below zero by 1.08 SE (passes, barely); leave-one-night-out stays below zero each time (passes); no night
+worse by 2 SE of its own (fed2025 +0.7 SE: passes). The gain is small: 0.4% of projection RMSE.
+
+### Generalisation guard: simulated report order, 11 state elections (`scripts/night_booth_history_simorder.R`)
+
+Projection RMSE, points; dMSE points^2 (negative better), SE clustered on seat; fractions 10 / 25 / 50% of each seat's
+night vote in `.night_order()`'s order, lane F on in both. wa2013 has no time-forward slopes (no lagged pair ended before
+it): not testable. 28 cells (vic2018 Prahran, qld2020 Thuringowa, wa2017 Hillarys) project NaN in BASE and arm alike from
+the prepared tables and are left out (pre-existing; cause not traced).
+
+| scope | cells | seats | RMSE base | RMSE arm | dMSE (SE) | z |
+|---|---:|---:|---:|---:|---:|---:|
+| **pooled** | 13,864 | 856 | 1.6980 | 1.6877 | -0.0348 (0.0113) | -3.08 |
+| vic (2014, 2018, 2022) | 3,969 | 260 | 1.5612 | 1.5517 | -0.0296 (0.0129) | -2.30 |
+| nsw (2019, 2023) | 2,820 | 186 | 1.3589 | 1.3585 | -0.0012 (0.0185) | -0.06 |
+| qld (2020, 2024) | 3,151 | 186 | 1.8484 | 1.8395 | -0.0326 (0.0185) | -1.76 |
+| sa (2026) | 894 | 47 | 1.6039 | 1.5924 | -0.0366 (0.0194) | -1.89 |
+| wa (2017, 2021, 2025) | 3,030 | 177 | 1.9922 | 1.9734 | -0.0747 (0.0409) | -1.83 |
+| 10% / 25% / 50% | 4,610 / 4,627 / 4,627 | 856 | 2.220 / 1.479 / 1.241 | 2.205 / 1.468 / 1.239 | -0.067 / -0.033 / -0.005 | -2.4 / -3.8 / -1.6 |
+
+Only wa2021 is worse (+0.073, 0.9 SE). Passes: pooled better by 3.1 SE, no jurisdiction worse.
+
+### Q3, Tier 2: seat winners (TIER2_PENDING)
