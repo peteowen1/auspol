@@ -1,0 +1,33 @@
+# More data for preference flows (Pete, 1 Dec 2026)
+
+Pete: "let's test these while we do it -- let's make the model better in general by using more data!!! Not just hacking
+to improve for this election."
+
+## Rules every lane keeps (read before anything else)
+
+1. **General, not Victoria-2026.** Every feature is built for every election that has the data, and is judged on past
+   elections only (time-forward: fitted on earlier elections, scored on the later one). Victoria 2026 is reported only
+   as an after-the-fact check, never used to fit or choose.
+2. **One heavy R job on this machine at a time.** Before any harness screen: no other `quick_arm.R` / harness Rscript
+   running (read the process list; never kill anything), and at least 3 GB free. Otherwise wait.
+3. **Never write under `output/`, never move git HEAD, never kill a process.** Everything behind an `AUSPOL_*` switch,
+   default off, added to `scripts/published_flags.R` (still off) and read by `fit_seats_full.R` and all six harnesses.
+4. **A pre-registration is committed before the first measurement** (`docs/plans/prereg-<name>-2026-12-01.md`), with the
+   metric order from `docs/PRE-REGISTRATION-RULES.md`. A negative result is only reportable from the strongest version
+   (CLAUDE.md), with the feature count named.
+
+## Lanes
+
+| # | Source | Where it acts | Lane |
+|---|---|---|---|
+| 0 | Carry-over starting flows (history + recent shifts) | pre-election | agent, started 1:45am |
+| 2 | Registered how-to-vote cards, every candidate | pre-election starting flows | agent A |
+| 3 | Booth two-candidate counts x Census profile | pre-election and night: seat-specific flows | agent B |
+| 5 | Pollsters' preference questions (respondent-allocated two-party) | pre-election starting flows | agent C |
+| 6 | Upper-house ballots by booth (how voters rank parties) | pre-election starting flows | agent C |
+| 1 | The Commission's full distributions of preferences | night: exact flows per seat as published | agent D |
+| 4 | The Commission's three-candidate counts by booth | night: reweight a partial three-candidate sample | agent D |
+
+## Status
+
+Live in this table; each lane writes its result into its prereg's RESULT section.
