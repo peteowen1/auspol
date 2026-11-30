@@ -583,6 +583,8 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 #' @param tcp_cand `FALSE` (default here, unchanged) or `TRUE`: switch B1c, the counted 2CP flow read against each
 #'   finalist class's senior candidate ([night_tcp_obs()] `cand_level`). [night_cycle()] turns it on unless
 #'   `cfg$tcp_cand` is `"off"`.
+#' @param flow_group `NULL` (default) or a named seat -> region vector: [night_flow_pool()] also pulls each seat
+#'   toward its own region's seats, by how much regions differ (30 Nov 2026).
 #' @param flow_pool `FALSE` (default, unchanged) or `TRUE`: switch B2, counted flow errors pooled across seats of
 #'   one final-pair type ([night_flow_pool()]) before each seat's own count is applied.
 #' @param tcp_by_type `FALSE` (default, unchanged) or `TRUE`: switch B3, the counted flow mixed by vote type
@@ -599,7 +601,7 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "table", "expected"), expected = NULL, sims = NULL, use_tcp = TRUE,
                              lean = NULL, early_frac = NULL, surge_fade = TRUE, tcp_center = "median", tcp_flow_floor = 0.01, tcp_own_fp = FALSE,
                              tcp_pair_r = NULL, tcp_pair_cal = NULL, cand_ref = FALSE, class_split = NULL, proj_sd = "old", lane_a = NULL,
-                             same_class = FALSE, flow_pool = FALSE, tcp_by_type = FALSE, tcp_cand = FALSE,
+                             same_class = FALSE, flow_pool = FALSE, flow_group = NULL, tcp_by_type = FALSE, tcp_cand = FALSE,
                              flow_shift = FALSE, flow_shift_prior = list(), flow_shift_mode = "pair") {
   total <- match.arg(total)
   la_ok <- c("booth_reg_k", "booth_reg_all", "type_pool_k", "rep_sd", "type_sd", "proj_tails", "booth_knn")
@@ -693,7 +695,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares) else
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
-    if (isTRUE(flow_pool)) { sim <- night_flow_pool(sim, obs, shares); fpool_det <- attr(sim, "flow_pool") }
+    if (isTRUE(flow_pool)) { sim <- night_flow_pool(sim, obs, shares, group = flow_group); fpool_det <- attr(sim, "flow_pool") }
     sim <- night_apply_tcp(sim, obs, center = tcp_center, flow_sd_floor = tcp_flow_floor, own_fp = tcp_own_fp, pair_r = tcp_pair_r, pair_cal = tcp_pair_cal)
   }
   if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
@@ -1127,6 +1129,8 @@ night_cycle <- function(cfg) {
                             # B1c cfg$tcp_cand ON by default (.NIGHT_TCP_CAND), "off" turns it off (--loop=--tcp-cand=off).
                             same_class = .night_lane_b_cfg(cfg$same_class, "same_class", cache$st$pair, cache),
                             flow_pool = isTRUE(.night_lane_b_cfg(cfg$flow_pool, "flow_pool")),
+                            # seats grouped by region for the cross-seat flow pooling (NIGHT_FLOW_GROUP=0 turns it off)
+                            flow_group = .night_flow_group(cache),
                             tcp_by_type = isTRUE(.night_lane_b_cfg(cfg$tcp_by_type, "tcp_by_type")),
                             tcp_cand = .night_tcp_cand_cfg(cfg$tcp_cand),
                             # flow shift (R/night_flow_shift.R), OFF unless cfg$flow_shift is "on" or NIGHT_FLOW_SHIFT=1 (an
@@ -1148,4 +1152,27 @@ night_cycle <- function(cfg) {
                   paste(sprintf("%s %.1fs", names(tm), unlist(tm)), collapse = ", "))
     list(status = "ok", stamp = stamp, timings = tm, message = "", summary = sm, doc = doc, res = res)
   }, error = function(e) fail(e, stamp))
+}
+
+#' Seat -> region for the cross-seat flow pooling ([night_flow_pool()] `group`), from the base forecast; NULL when
+#' NIGHT_FLOW_GROUP=0 or the base has no regions.
+#' @keywords internal
+.night_flow_group <- function(cache) {
+  if (identical(Sys.getenv("NIGHT_FLOW_GROUP"), "0")) return(NULL)
+  if (!is.null(cache$flow_group)) return(cache$flow_group)
+  g <- if (!is.null(cache$base$seats)) stats::setNames(vapply(cache$base$seats, function(z) if (is.null(z$region)) NA_character_ else as.character(z$region), ""),
+                                                       vapply(cache$base$seats, function(z) as.character(z$seat), "")) else NULL
+  gf <- Sys.getenv("NIGHT_FLOW_GROUP_FILE")   # a CSV with district and region (the upper-house region: tested best, 30 Nov)
+  if ((is.null(g) || all(is.na(g))) && nzchar(gf) && file.exists(gf)) {
+    rg <- unique(data.table::fread(gf, select = c("district", "region"))); g <- stats::setNames(rg$region, rg$district)
+  }
+  if (is.null(g) || all(is.na(g))) {   # no base forecast and no file: the seat files' own (14 local) region labels
+    lab <- tryCatch(seat_region_labels("vic", 2026), error = function(e) NULL)
+    seats <- if (!is.null(cache$st$shares)) rownames(cache$st$shares) else character()
+    if (!is.null(lab) && nrow(lab) && length(seats)) g <- stats::setNames(lab$seat_region[match(.seat_key(seats), lab$skey)], seats)
+  }
+  g <- if (is.null(g) || all(is.na(g))) NULL else g
+  message(sprintf("NFG1 cross-seat flow pooling by region: %s", if (is.null(g)) "no regions found, pair only" else sprintf("%d seats in %d regions", sum(!is.na(g)), length(unique(stats::na.omit(g))))))
+  cache$flow_group <- g
+  g
 }

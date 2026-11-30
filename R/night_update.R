@@ -396,6 +396,14 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
   FF[, cls := classify_party(party)]
   FF[, unit := ifelse(booth_type == "ordinary", booth, .vt(booth_type))]
   out <- list(); not_used <- character()
+  # VOTE-TYPE OFFSETS (30 Nov 2026 7:45pm, Pete: "does it adjust by vote type? ... let the data decide"). Other parties'
+  # postal and early voters send preferences differently from the same seat's election-day voters, by pair: tonight
+  # postals gave Labor 14 points less in Labor v Liberal seats. Estimated from this count across seats, each pair's
+  # offset shrunk toward its type's mean by how much pairs differ (scripts/night_side/what_swung/type_flow_test.R:
+  # postal 2CP error 4.96 -> 2.36 points tonight, 1.36 -> 1.20 on 2022's final count; early 2.48 -> 2.22).
+  # NIGHT_TCP_TYPE_OFFSET=0 turns it off.
+  tofs <- if (identical(Sys.getenv("NIGHT_TCP_TYPE_OFFSET"), "0")) NULL else
+    tryCatch(.night_type_offsets(TT, FF, units, FF$booth[FF$booth_type == "ordinary"]), error = function(e) { message("NTO1! vote-type offsets skipped: ", conditionMessage(e)); NULL })
   for (s in intersect(names(units), rownames(post))) {
     u <- units[[s]]
     if (!length(u)) next
@@ -442,6 +450,22 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
         sc[, f_u := (ta / tv - fa_u / fv) / (rst_u / fv)]   # not clamped here: a fully counted unit must give back its exact count (the flow is clamped below)
         wu <- sc$tv * sc$rst_u / sc$fv
         fhat <- sum(wu * sc$f_u) / sum(wu)
+        # vote types: read each unit as an election-day flow (minus its type's offset), then apply the seat's own mix
+        # of types among ALL its counted first preferences, so a count that is short of postals is not read as the seat
+        if (!is.null(tofs)) {
+          pk <- paste(a, b, sep = "|"); ord_b <- FF$booth[FF$district == s & FF$booth_type == "ordinary"]
+          dl <- function(ty) { z <- tofs$delta[tofs$delta$pair == pk & tofs$delta$type == ty]; if (nrow(z)) z$delta[1] else 0 }
+          sc[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]
+          dd <- vapply(sc$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)
+          f_ord <- sum(wu * (sc$f_u - dd)) / sum(wu)
+          mix <- FF[FF$district == s & FF$unit %in% u, list(rs = sum(votes) - sum(votes[cls == a]) - sum(votes[cls == b])), by = "unit"]
+          mix[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]; mix <- mix[mix$rs > 0, list(rs = sum(rs)), by = "ty"]
+          if (nrow(mix)) {
+            fhat_t <- f_ord + sum(mix$rs * vapply(mix$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)) / sum(mix$rs)
+            if (abs(fhat_t - fhat) > 0.005) message(sprintf("NTO2 %s %s: flow to %s %.3f from the count as it stands, %.3f with each vote type's offset and the seat's own type mix", s, pk, a, fhat, fhat_t))
+            fhat <- fhat_t
+          }
+        }
         xt <- sum(sc$fv); xa <- sum(sc$fa_u) + fhat * sum(sc$rst_u)
         x <- data.table::data.table(cls = c(a, b), v = c(xa, xt - xa))
         tu <- sc$unit
@@ -908,4 +932,57 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
     if (!isTRUE(C$warned)) { message(sprintf("NTS1! the totals in %s are %.0f minutes old (limit %.0f): seat-level two-candidate totals ignored", f, age, max_age)); C$warned <- TRUE }
     return(NULL) }
   C$val
+}
+
+#' Vote-type offsets to the counted preference flow, by pair, shrunk (internal)
+#'
+#' For each seat whose two-candidate count has election-day booths and another vote type: the flow (share of the votes
+#' for neither of the pair reaching the first-named class) per type, read from the units the count covers and those
+#' units' own first preferences. d = type flow - election-day flow. Per type, the precision-weighted mean of d with a
+#' between-seat spread tau^2 (method of moments); per pair, its own mean shrunk toward the type mean by the estimated
+#' spread between pairs. Everything from tonight's count: no fitted constant.
+#' @param TT,FF The two-candidate and first-preference tables of [night_tcp_obs()] (with `cls`, `unit`).
+#' @param units Named list, seat -> counted units.
+#' @param ord_booths Election-day booth names.
+#' @return list(delta = data.table(pair, type, delta, n_seats), detail = per seat and type).
+#' @keywords internal
+.night_type_offsets <- function(TT, FF, units, ord_booths) {
+  rows <- list()
+  for (s in names(units)) {
+    t <- TT[TT$district == s & TT$votes > 0]
+    if (!nrow(t)) next
+    pr <- t[, list(v = sum(votes)), by = "cls"]
+    if (nrow(pr) != 2L) next
+    ab <- sort(pr$cls); a1 <- ab[1]; b1 <- ab[2]
+    t[, ty := ifelse(t$unit %in% ord_booths, "ordinary", t$unit)]
+    tu <- t[, list(ta = sum(votes[cls == a1]), tv = sum(votes)), by = c("unit", "ty")]
+    fu <- FF[FF$district == s & FF$unit %in% tu$unit, list(fa = sum(votes[cls == a1]), fb = sum(votes[cls == b1]), fv = sum(votes)), by = "unit"]
+    m <- merge(tu, fu, by = "unit"); m <- m[m$tv > 0 & m$fv > 0]; m[, rst := fv - fa - fb]; m <- m[m$rst > 0]
+    if (!nrow(m)) next
+    # per type: each unit read from its own batch, units weighted by counted votes times others' share
+    m[, f := (ta / tv - fa / fv) / (rst / fv)]; m[, w := tv * rst / fv]
+    g <- m[, list(f = sum(w * f) / sum(w), n = sum(tv * rst / fv)), by = "ty"]
+    if (!"ordinary" %in% g$ty) next
+    o <- g[g$ty == "ordinary"]
+    for (k in which(g$ty != "ordinary")) if (g$n[k] >= 50)
+      rows[[length(rows) + 1]] <- data.table::data.table(seat = s, pair = paste(a1, b1, sep = "|"), type = g$ty[k], d = g$f[k] - o$f,
+                                                          se2 = 0.25 / g$n[k] + 0.25 / o$n)
+  }
+  if (!length(rows)) return(NULL)
+  D <- data.table::rbindlist(rows); D <- D[is.finite(D$d)]
+  out <- list()
+  for (ty in unique(D$type)) {
+    x <- D[D$type == ty]
+    tau2 <- if (nrow(x) >= 3) max(0, stats::var(x$d) - mean(x$se2)) else 0
+    w <- 1 / (tau2 + x$se2); mu_type <- sum(w * x$d) / sum(w)
+    pm <- x[, list(mu_pair = sum(d / (tau2 + se2)) / sum(1 / (tau2 + se2)), v = 1 / sum(1 / (tau2 + se2)), n_seats = .N), by = "pair"]
+    t2p <- if (nrow(pm) >= 2) max(0, stats::var(pm$mu_pair) - mean(pm$v)) else 0
+    if (!is.finite(t2p)) t2p <- 0
+    shrink_w <- if (t2p > 0) t2p / (t2p + pm$v) else rep(0, nrow(pm))   # computed outside [ ]: no NSE (CLAUDE.md)
+    out[[ty]] <- data.table::data.table(pair = pm$pair, type = ty, delta = mu_type + shrink_w * (pm$mu_pair - mu_type), n_seats = pm$n_seats)
+  }
+  dl <- data.table::rbindlist(out)
+  message(sprintf("NTO3 vote-type offsets (flow to the first-named party, type minus election day), %d seats: %s", data.table::uniqueN(D$seat),
+                  paste(sprintf("%s %s %+.3f (%d)", dl$type, dl$pair, dl$delta, dl$n_seats), collapse = "; ")))
+  list(delta = dl, detail = D)
 }

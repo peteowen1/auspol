@@ -4,6 +4,7 @@
 exec >> /c/night28/run.log 2>&1
 cd /c/dev/auspol || exit 1
 # export VEC_SKIP_TCP=1   # OFF from 30 Nov 6:50pm: the VEC serves the by-booth 2CP pages again (re-counted pairs; Pete)
+export NIGHT_FLOW_GROUP_FILE=C:/dev/auspol/scripts/night_side/district-region-vic2026.csv   # 30 Nov 8pm: cross-seat flow pooling by upper-house region
 export NIGHT_STATE_FILE=C:/night28/replay70/night-state-shift271.rds
 export NIGHT_COUNTED_EXPECTED=1
 export NIGHT_TCP_SEAT_TOTALS=C:/night28/tcpcheck/tcp-seat-totals.json

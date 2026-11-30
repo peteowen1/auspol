@@ -171,9 +171,11 @@ night_same_class_shift <- function(sim, cv, shares, g, cs0 = NULL, ncs = NULL) {
 #' @param sim Output of [simulate_seat_contests()].
 #' @param obs [night_tcp_obs()] output.
 #' @param shares Seat x class matrix of updated first preferences (percent).
+#' @param group `NULL` (default, unchanged) or a named seat -> region vector: each seat's pair mean is also pulled toward
+#'   its region's seats, by the between-region spread estimated tonight (0 when regions do not differ).
 #' @return `sim`, moved, with attribute `flow_pool` (one row per seat and type moved; attribute `hyper`: tau, sigma).
 #' @export
-night_flow_pool <- function(sim, obs, shares) {
+night_flow_pool <- function(sim, obs, shares, group = NULL) {
   if (is.null(obs) || !nrow(obs)) return(sim)
   seats <- colnames(sim$tcp_winner)
   res_rows <- list()
@@ -208,6 +210,19 @@ night_flow_pool <- function(sim, obs, shares) {
   tn <- vapply(ty, function(t) sum(Rs$type == t), 0)
   sigma2 <- max(0, sum(tn * (tm^2 - tv)) / sum(tn))
   hyper <- c(tau = sqrt(tau2), sigma = sqrt(sigma2), n_seats = nrow(Rs), n_types = length(ty))
+  # SIMILAR SEATS (30 Nov 2026 7:55pm, Pete): between-region spread of the residuals per pair type (method of moments;
+  # 0 when regions do not differ, and then nothing changes)
+  t2g <- stats::setNames(rep(0, length(ty)), ty)
+  if (!is.null(group)) {
+    Rs$grp <- unname(group[Rs$seat])
+    for (t in ty) {
+      x <- Rs[Rs$type == t & !is.na(Rs$grp)]
+      if (nrow(x) < 4) next
+      gm <- data.table::data.table(g = x$grp, w = 1 / (tau2 + x$se^2), dd = x$d)[, list(mu_g = sum(w * dd) / sum(w), v = 1 / sum(w)), by = "g"]
+      if (nrow(gm) >= 2) t2g[t] <- max(0, stats::var(gm$mu_g) - mean(gm$v))
+    }
+    hyper <- c(hyper, region_tau = sqrt(max(t2g)))
+  }
   rep <- list()
   if (sigma2 > 0) {
     for (j in seq_along(seats)) {
@@ -218,6 +233,13 @@ night_flow_pool <- function(sim, obs, shares) {
         m <- Rs$type == t & Rs$seat != s
         if (!any(m)) next
         mu <- sum(w_all[m] * Rs$d[m]) / (1 / sigma2 + sum(w_all[m]))
+        # the pair's mean moved toward the same-region seats' mean by how much regions differ for this pair; own seat
+        # left out as above (type_flow_test.R TF5: 10.70 -> 9.62 on 2022's final count, 8.37 -> 8.08 tonight)
+        if (!is.null(group) && s %in% names(group) && !is.na(group[[s]]) && t2g[[t]] > 0) {
+          mg <- m & !is.na(Rs$grp) & Rs$grp == group[[s]]
+          if (any(mg)) { mu_g <- sum(w_all[mg] * Rs$d[mg]) / sum(w_all[mg]); v_g <- 1 / sum(w_all[mg])
+            mu <- mu + t2g[[t]] / (t2g[[t]] + v_g) * (mu_g - mu) }
+        }
         ab <- strsplit(t, "|", fixed = TRUE)[[1]]; a <- ab[1]; b <- ab[2]
         ko <- which(obs$seat == s & obs$a == a & obs$b == b)
         rest <- if (length(ko)) (100 - obs$fp_a[ko[1]] - obs$fp_b[ko[1]]) / 100 else
