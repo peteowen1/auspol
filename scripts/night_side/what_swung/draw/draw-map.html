@@ -96,6 +96,16 @@ details summary::-webkit-details-marker{display:none}
 details summary::before{content:"";flex:none;width:0;height:0;border-style:solid;border-width:5px 0 5px 7px;border-color:transparent transparent transparent var(--muted);transition:transform .15s ease}
 details[open]>summary::before{transform:rotate(90deg)}
 .pair .m .sep{margin:0 .5em;color:var(--muted)}
+.vt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.vt .small{margin:0 4px 0 0}
+.vt button{min-height:36px;padding:0 11px;font-size:13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.vt button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-text)}
+.vt button[aria-pressed="false"]{color:var(--muted);text-decoration:line-through}
+.vt .mk{display:inline-block;width:9px;height:9px;border:1.5px solid currentColor;border-radius:1px}
+.vt .mk.day{border-radius:50%}
+.vt .mk.est{border-style:dashed}
+.mix{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.mix b{color:var(--text);font-weight:600}
 .dl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
 .empty{padding:18px 6px;text-align:center;color:var(--muted)}
 .caveats{margin-top:16px;color:var(--muted);font-size:13px}
@@ -172,6 +182,11 @@ var shape=null;
 var ring={lat:LAT0,lon:LON0,km_in:10,km_out:20};
 var cur=null; // {res, idx, mask}
 var tipPinned=false;
+var VT_ALL=["day","early","postal","absent","provisional"];
+var VT_NAME={day:"Election day",early:"Early voting",postal:"Postal",absent:"Absent",provisional:"Provisional"};
+var VT_ON=(function(){var o={};try{var sv=JSON.parse(lsGetSafe("dv-types")||"null");if(sv)Object.keys(sv).forEach(function(k){if(sv[k]===false)o[k]=false;});}catch(e){}return o;})();
+var OTHER={}, DAYTOT={}, VT_TOT={};   // district -> [{type,v,tot}]; district -> its election-day votes; type -> votes in the file
+function vtOn(t){return VT_ON[t]!==false;}
 
 function proj(lat,lon){return [R*(lon-LON0)*D2R*COS0, R*(lat-LAT0)*D2R];}
 function unproj(x,y){return [LAT0+y/R/D2R, LON0+x/(R*COS0)/D2R];}
@@ -221,7 +236,8 @@ function makeTest(s){
 }
 function areaFull(s){
   var test=makeTest(s), idx=[], mask=new Uint8Array(B.length);
-  for(var i=0;i<B.length;i++){if(test(B[i])){idx.push(i);mask[i]=1;}}
+  var dayIn={};   // election-day votes inside, by district: the weights for sharing out votes with no place
+  for(var i=0;i<B.length;i++){if(test(B[i])){if(B[i].t==="day")dayIn[B[i].d]=(dayIn[B[i].d]||0)+B[i].tot;if(vtOn(B[i].t)){idx.push(i);mask[i]=1;}}}
   var nP=PARTIES.length;
   var by=new Array(nP).fill(0), votes=0;
   var groups={}, dist={};
@@ -247,6 +263,20 @@ function areaFull(s){
       g.votes+=b.tot;g.ds[b.d]=1;
     }
   });
+  // votes with no place: each district's share is the part of its election-day vote that falls inside the area.
+  // An estimate, so it is kept apart (est, shared) and labelled wherever it is shown.
+  var est=[], estVotes=0, placed={}, shared={};
+  idx.forEach(function(i){var b=B[i];placed[b.t]=(placed[b.t]||0)+b.tot;});
+  Object.keys(dayIn).forEach(function(dn){
+    var f=DAYTOT[dn]>0?dayIn[dn]/DAYTOT[dn]:0;if(!(f>0))return;
+    (OTHER[dn]||[]).forEach(function(o){
+      if(!vtOn(o.type)||!(o.tot>0))return;
+      var v=o.v.map(function(x){return x*f;}), tot=o.tot*f;
+      est.push({v:v,tot:tot});
+      for(var k=0;k<nP;k++)by[k]+=v[k];
+      votes+=tot;estVotes+=tot;dist[dn]=(dist[dn]||0)+tot;shared[o.type]=(shared[o.type]||0)+tot;
+    });
+  });
   var whole={};
   Object.keys(FLOWS).forEach(function(name){
     var F=FLOWS[name], ia=PARTIES.indexOf(F.a), ib=PARTIES.indexOf(F.b), a=0, tot=0, own=0;
@@ -256,6 +286,7 @@ function areaFull(s){
       else{av=0;for(var k=0;k<nP;k++)av+=F.to_a[k]*b.v[k];}
       a+=av;tot+=b.tot;
     });
+    est.forEach(function(o){var av=0;for(var k=0;k<nP;k++)av+=F.to_a[k]*o.v[k];a+=av;tot+=o.tot;});
     whole[name]={a:F.a,b:F.b,a_votes:a,b_votes:tot-a,votes:tot,own_pair_votes:own,seats_fitted:F.seats,typical_gap:F.typical_gap_points,rough:!!F.rough,shift:F.shift_points};
   });
   var pairs={};
@@ -263,7 +294,7 @@ function areaFull(s){
   var matched={centres:m.centres,votes_2026:m.votes_2026,
     share_2022:m.v22>0?m.a22.map(function(v){return v/m.v22;}):null,
     share_2026:m.votes_2026>0?m.a26.map(function(v){return v/m.votes_2026*100;}):null};
-  var res={centres:idx.length,votes:votes,by_party:by,pairs:pairs,whole:whole,matched:matched,districts:dist};
+  var res={centres:idx.length,votes:votes,by_party:by,pairs:pairs,whole:whole,matched:matched,districts:dist,est_votes:estVotes,placed:placed,shared:shared};
   return {res:res,idx:idx,mask:mask};
 }
 window.__area=function(s){
@@ -324,11 +355,12 @@ function draw(){
     var b=B[i];
     var s=w2s(b.x,b.y);
     if(s[0]<-10||s[1]<-10||s[0]>W+10||s[1]>H+10)continue;
+    if(!vtOn(b.t))continue;
     var inside=hasShape&&cur.mask[i];
     ctx.globalAlpha=hasShape&&!inside?0.4:1;
     ctx.fillStyle=T["p"+(colourBy==="tcp"?b.tw:b.top)];
     var r=(1.3+Math.sqrt(b.tot)*0.06)*zf;
-    ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.2832);ctx.fill();
+    ctx.beginPath();if(b.t==="early")ctx.rect(s[0]-r*0.9,s[1]-r*0.9,r*1.8,r*1.8);else ctx.arc(s[0],s[1],r,0,6.2832);ctx.fill();
   }
   ctx.globalAlpha=1;
   drawLabels();
@@ -427,13 +459,28 @@ function shapeTitle(){
   return "Freehand shape";
 }
 function nameOf(i){return PARTIES[i];}
+function typeChips(){
+  var ks=VT_ALL.filter(function(k){return VT_TOT[k]>0;});
+  if(ks.length<2)return "";
+  return '<div class="vt" role="group" aria-label="Votes to count"><span class="small">Count</span>'+ks.map(function(k){
+    var mk=k==="day"?"day":k==="early"?"":"est";
+    return '<button type="button" data-vt="'+esc(k)+'" aria-pressed="'+(vtOn(k)?"true":"false")+'"><span class="mk '+mk+'"></span>'+esc(VT_NAME[k]||k)+"</button>";
+  }).join("")+"</div>";
+}
+function mixLine(r){
+  var a=[], b=[], pl=r.placed||{}, sh=r.shared||{};
+  ["day","early"].forEach(function(k){if(pl[k]>0)a.push(esc((VT_NAME[k]||k).toLowerCase())+" "+fmt(pl[k]));});
+  Object.keys(sh).forEach(function(k){if(sh[k]>=0.5)b.push(esc((k==="early"?"early (mobile and other)":VT_NAME[k]||k).toLowerCase())+" "+fmt(sh[k]));});
+  if(!b.length&&Object.keys(pl).length<2)return "";
+  return '<p class="mix">'+(a.length?"<b>Counted at centres inside:</b> "+a.join(", ")+". ":"")+(b.length?'<b>Shared out by district</b><span class="est">estimate</span> '+b.join(", ")+".":"")+"</p>";
+}
 function renderResults(){
   var el=document.getElementById("res"), h="";
   if(!shape){el.innerHTML='<div class="empty">Choose Circle, Shape or Ring, then draw on the map. The results appear here.</div>';return;}
   var r=cur.res;
-  h+="<h2>"+esc(shapeTitle())+"</h2>";
+  h+="<h2>"+esc(shapeTitle())+"</h2>"+typeChips();
   if(r.centres===0){el.innerHTML=h+'<div class="empty">No voting centres inside this shape.</div>';return;}
-  h+='<div class="big"><div><div class="n">'+fmt(r.centres)+'</div><div class="l">voting centres</div></div><div><div class="n">'+fmt(r.votes)+'</div><div class="l">election-day votes</div></div></div>';
+  h+='<div class="big"><div><div class="n">'+fmt(r.centres)+'</div><div class="l">voting centres</div></div><div><div class="n">'+fmt(r.votes)+'</div><div class="l">'+(r.est_votes>0?"votes, "+fmt(r.est_votes)+" of them estimated":(r.placed&&Object.keys(r.placed).length>1?"votes":"election-day votes"))+'</div></div></div>'+mixLine(r);
   // first preferences
   var order=PARTIES.map(function(_,i){return i;}).sort(function(a,b){return r.by_party[b]-r.by_party[a];});
   var sh=r.by_party.map(function(v){return v/r.votes*100;});
@@ -523,7 +570,7 @@ function updateHint(){
 var tip=document.getElementById("tip"), mapbox=document.getElementById("mapbox");
 function nearest(sx,sy,maxd){
   var best=-1,bd=maxd*maxd;
-  for(var i=0;i<B.length;i++){var s=w2s(B[i].x,B[i].y);var dx=s[0]-sx,dy=s[1]-sy,d=dx*dx+dy*dy;if(d<=bd){bd=d;best=i;}}
+  for(var i=0;i<B.length;i++){if(!vtOn(B[i].t))continue;var s=w2s(B[i].x,B[i].y);var dx=s[0]-sx,dy=s[1]-sy,d=dx*dx+dy*dy;if(d<=bd){bd=d;best=i;}}
   return best;
 }
 function showTip(i,sx,sy){
@@ -531,7 +578,7 @@ function showTip(i,sx,sy){
   var b=B[i], rows="";
   var ord=PARTIES.map(function(_,k){return k;}).sort(function(a,c){return b.v[c]-b.v[a];});
   ord.forEach(function(k){rows+='<div class="t-row"><span><span class="sw" style="background:var(--p'+k+')"></span>'+esc(PARTIES[k])+'</span><span class="num">'+pct(b.v[k]/b.tot*100)+"</span></div>";});
-  tip.innerHTML="<b>"+esc(b.n)+'</b><span class="t-sub">'+esc(b.d)+" &middot; "+fmt(b.tot)+" votes</span>"+rows;
+  tip.innerHTML="<b>"+esc(b.n)+'</b><span class="t-sub">'+(b.t==="early"?"Early voting centre &middot; "+esc(b.d)+" voters":esc(b.d))+" &middot; "+fmt(b.tot)+" votes</span>"+rows;
   tip.hidden=false;
   var tw=tip.offsetWidth,th=tip.offsetHeight;
   var x=sx+14,y=sy+14;
@@ -738,7 +785,9 @@ function setColour(m){colourBy=m;lsSet("dv-colour",m);document.getElementById("c
 document.getElementById("cbfirst").addEventListener("click",function(){setColour("first");});
 document.getElementById("cbtcp").addEventListener("click",function(){setColour("tcp");});
 document.addEventListener("change",function(e){var t=e.target;if(!t)return;if(t.id==="selA"){pickA=t.value;lsSet("dv-a",pickA);renderResults();}else if(t.id==="selB"){pickB=t.value;lsSet("dv-b",pickB);renderResults();}});
-document.addEventListener("click",function(e){var t=e.target;if(t&&t.id==="showall"){showAll=!showAll;renderResults();}});
+document.addEventListener("click",function(e){var t=e.target;if(t&&t.id==="showall"){showAll=!showAll;renderResults();}
+  var vb=t&&t.closest?t.closest("[data-vt]"):null;
+  if(vb){var k=vb.getAttribute("data-vt");VT_ON[k]=!vtOn(k);lsSet("dv-types",JSON.stringify(VT_ON));update();}});
 document.getElementById("vall").addEventListener("click",function(){fitAll();draw();});
 
 function resize(){
@@ -762,16 +811,29 @@ function stamp(s){
   var h=+m[4],ap=h>=12?"pm":"am";h=h%12||12;
   return h+":"+m[5]+ap+", "+(+m[3])+" "+mon;
 }
+function cavTypes(d,share){
+  var vt=d.votes_by_type, all=d.all_votes_counted;
+  if(!vt||!(VT_TOT.early>0||Object.keys(OTHER).length))return "<li>These are election-day voting centres only: "+Math.round(share)+"% of the votes counted so far ("+fmt(d.election_day_votes)+" of "+fmt(all)+"). Early and postal votes have no location, so they are left out.</li>";
+  var p=function(x){return Math.round((x||0)/all*100)+"%";}, rest=[];
+  ["postal","absent","provisional"].forEach(function(k){if(vt[k]>0)rest.push(k+" "+p(vt[k]));});
+  return "<li>Of the "+fmt(all)+" formal votes counted, election day ("+p(vt.day)+") and early voting ("+p(vt.early)+") are counted where they were cast: round dots are election-day centres, square dots early voting centres.</li>"+
+    (rest.length?"<li>Votes with no place ("+rest.join(", ")+", plus mobile early voting) are shared out: each district\u2019s go to the area in proportion to its election-day votes inside it. They are marked as an estimate.</li>":"")+
+    "<li>An early voting centre takes votes from voters of several districts; each is counted with its own district. Switch any kind of vote off above the results.</li>";
+}
 function init(d){
   DATA=d;PARTIES=d.parties;FLOWS=d.flows||{};if(!FLOWS[wholePair])wholePair=Object.keys(FLOWS)[0]||"";
   if(d.gpo){GPO=d.gpo;LAT0=d.gpo[0];LON0=d.gpo[1];COS0=Math.cos(LAT0*D2R);}
   B=d.booths.map(function(b){
     var p=proj(b.la,b.lo), tot=0;for(var k=0;k<b.v.length;k++)tot+=b.v[k];
-    return {d:b.d,n:b.n,la:b.la,lo:b.lo,v:b.v,tot:tot,s22:b.s22||null,v22:b.v22||0,ta:b.ta==null?null:b.ta,x:p[0],y:p[1],top:0};
+    return {d:b.d,n:b.n,t:b.t||"day",la:b.la,lo:b.lo,v:b.v,tot:tot,s22:b.s22||null,v22:b.v22||0,ta:b.ta==null?null:b.ta,x:p[0],y:p[1],top:0};
   });
   B.forEach(function(b){b.top=topParty(b);var pr=d.pairs[b.d];b.tw=(pr&&b.ta!=null)?PARTIES.indexOf(b.ta*2>=b.tot?pr.a:pr.b):b.top;});
   B.sort(function(a,b){return b.tot-a.tot;}); // small dots drawn last, on top
-  (function(){var acc={};B.forEach(function(b){var a=acc[b.d]||(acc[b.d]={x:0,y:0,w:0});a.x+=b.x*b.tot;a.y+=b.y*b.tot;a.w+=b.tot;});
+  DAYTOT={};VT_TOT={};OTHER={};
+  B.forEach(function(b){VT_TOT[b.t]=(VT_TOT[b.t]||0)+b.tot;if(b.t==="day")DAYTOT[b.d]=(DAYTOT[b.d]||0)+b.tot;});
+  (d.district_other||[]).forEach(function(o){var tot=0;for(var k=0;k<o.v.length;k++)tot+=o.v[k];(OTHER[o.d]||(OTHER[o.d]=[])).push({type:o.type,v:o.v,tot:tot});VT_TOT[o.type]=(VT_TOT[o.type]||0)+tot;});
+  Object.keys(VT_TOT).forEach(function(k){if(VT_ALL.indexOf(k)<0)VT_ALL.push(k);});
+  (function(){var acc={};B.forEach(function(b){if(b.t!=="day")return;var a=acc[b.d]||(acc[b.d]={x:0,y:0,w:0});a.x+=b.x*b.tot;a.y+=b.y*b.tot;a.w+=b.tot;});
     DCENT=Object.keys(acc).map(function(k){return {name:k,x:acc[k].x/acc[k].w,y:acc[k].y/acc[k].w,w:acc[k].w};}).sort(function(a,b){return b.w-a.w;});})();
   ring.lat=GPO[0];ring.lon=GPO[1];
   document.getElementById("asat").textContent="Counted as at "+stamp(d.counted_as_at)+". Provisional.";
@@ -779,7 +841,7 @@ function init(d){
   setColour(colourBy==="tcp"?"tcp":"first");
   var share=d.election_day_votes/d.all_votes_counted*100;
   document.getElementById("cav").innerHTML="<h2>Read this first</h2><ul>"+
-    "<li>These are election-day voting centres only: "+Math.round(share)+"% of the votes counted so far ("+fmt(d.election_day_votes)+" of "+fmt(d.all_votes_counted)+"). Early and postal votes have no location, so they are left out.</li>"+
+    cavTypes(d,share)+
     "<li>People vote at a centre near where they are on the day, which is not always where they live.</li>"+
     "<li>Provisional count as at "+stamp(d.counted_as_at)+". The numbers will change as counting continues.</li></ul>";
   readTheme();
