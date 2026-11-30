@@ -94,6 +94,107 @@ only ever refuse, so it is 1 SE, the same bar the 24 Nov prereg used.
 - Before building, check where the demographic-residual correction acts relative to `base_pred` and the trees in each
   harness and in `fit_seats_full.R` (CLAUDE.md "test base_pred AND the xgb layer"), and say which layer a pass reaches.
 
-## RESULT
+## RESULT, 1 December 2026: REFUSED. 0 of 6 pre-election blocks pass; the oracle fails too. No switch built.
 
-(filled in after the run)
+`Rscript scripts/vote_type_screen.R --perm=200` (prereg and script committed in 3a7aa206 before this run; about
+10 minutes). Feature count: **6 of 6 pre-election features built and used together per party** (12 with the oracle).
+Not built: an xgb-tree version (retraining writes under `output/`; the 24 Nov tree version of the one real feature
+tied its placebo).
+
+### Q1. Party gap by vote type, and its stability
+
+Election-wide gap: a party's share among that vote type MINUS its share among ordinary votes, points; mean over the
+elections with that type separated [lowest, highest], n = elections. Positive = the party does better in that type.
+
+| party | type | fed | nsw | qld | vic | wa |
+|---|---|---|---|---|---|---|
+| ALP | early | -2.2 [-3.4,-0.1] n6 | +0.2 [-0.7,+1.3] n3 | -1.2 [-2.7,+0.2] n2 | -2.1 [-4.5,+1.2] n5 | +0.1 [-4.1,+6.0] n5 |
+| ALP | postal | -3.4 [-5.8,-0.5] n8 | -3.4 [-4.9,-2.2] n3 | -2.8 [-4.0,0.0] n4 | -2.9 [-5.9,+0.9] n5 | 0.0 [-4.3,+4.6] n6 |
+| ALP | absent | -3.1 [-4.3,-2.1] n8 | -1.0 [-1.7,-0.3] n3 | -2.1 [-2.8,-1.5] n4 | -2.7 [-3.6,-1.4] n5 | -2.1 [-4.5,-0.3] n6 |
+| LNP | early | +3.8 [+3.0,+5.6] n6 | +2.1 [+1.4,+3.3] n3 | +5.9 [+4.2,+7.7] n2 | +3.0 [+2.2,+4.2] n5 | +2.1 [-1.1,+6.3] n5 |
+| LNP | postal | +6.8 [+5.8,+7.8] n8 | +7.6 [+6.4,+8.8] n3 | +8.5 [+7.5,+11.4] n4 | +7.3 [+5.4,+8.5] n5 | +2.7 [-0.5,+6.4] n6 |
+| LNP | absent | -4.4 [-6.7,-2.0] n8 | -3.9 [-4.8,-2.8] n3 | -0.7 [-4.0,+3.1] n4 | -5.0 [-7.2,-3.1] n5 | -2.6 [-5.0,+0.2] n6 |
+| GRN | early | -1.4 [-3.2,+0.3] n6 | -2.7 [-2.9,-2.6] n3 | -3.2 [-3.2,-3.1] n2 | -1.0 [-2.3,-0.3] n5 | -1.5 [-2.6,-0.4] n5 |
+| GRN | postal | -2.4 [-4.4,-1.3] n8 | -3.1 [-3.4,-2.8] n3 | -2.5 [-3.7,-1.7] n4 | -2.5 [-3.2,-1.3] n5 | -2.0 [-3.1,-0.5] n6 |
+| GRN | absent | +5.3 [+3.8,+6.6] n8 | +3.8 [+3.5,+4.2] n3 | +2.6 [-0.1,+6.0] n4 | +6.5 [+5.8,+8.2] n5 | +3.9 [+2.4,+4.7] n6 |
+| ONP | absent | +1.2 [+0.5,+2.2] n8 | +0.4 [-0.7,+1.5] n2 | +0.7 [-0.5,+1.7] n4 | +1.3 n1 | +1.1 [+0.7,+1.6] n4 |
+| IND | postal | -1.2 [-3.2,-0.2] n8 | -1.1 [-1.6,-0.9] n3 | -0.8 [-1.3,-0.3] n4 | -1.8 [-2.1,-1.4] n5 | -0.7 [-1.4,+0.4] n6 |
+| IND | absent | -1.3 [-4.0,+0.1] n8 | -2.3 [-3.1,-1.5] n3 | -0.6 [-1.0,-0.2] n4 | -1.9 [-3.6,-0.6] n5 | -1.8 [-3.7,-0.6] n6 |
+
+SA has one election with a split (sa2026). The Coalition leads postal votes everywhere (+7 points federally, every
+election); the Greens lead absent votes (+4 to +6.5) and trail early and postal; Labor trails every declaration type.
+
+Stability: correlation of the SEAT-SPECIFIC gap (election-wide gap removed) between consecutive elections, same seat
+name and party class, pooled over jurisdictions. 1 = the same lean every time, 0 = no carry-over; n = seat pairs.
+
+| party | early | postal | absent |
+|---|---|---|---|
+| ALP | 0.57 (n 1,528) | 0.63 (2,046) | 0.73 (2,049) |
+| LNP | 0.60 (1,527) | 0.63 (2,046) | 0.71 (2,049) |
+| GRN | 0.63 (1,529) | 0.76 (2,047) | 0.58 (2,050) |
+| ONP | 0.50 (345) | 0.51 (486) | 0.24 (486) |
+| IND | 0.35 (446) | 0.27 (582) | 0.55 (582) |
+| OTH_RIGHT | 0.34 (1,121) | 0.27 (1,440) | 0.31 (1,443) |
+
+The majors' and Greens' seat leans carry over (0.57 to 0.76), federal highest (0.67 to 0.80), WA lowest (0.29 to 0.66);
+minors and independents much less. This is what the night model's vote-type offsets can use (the 30 Oct review's plan);
+it is a property of the COUNT, not of the result, which is why it does not predict the miss below. Seat names matched
+to the previous election: 2,059 of 2,161 seat-elections (wa2008 38 of 59, qld2017 77 of 93, vic2014 72 of 87 are the
+redistribution years).
+
+### Q2. Does vote-type information predict the model's miss? No, beyond the shipped Labor correction.
+
+Change in squared miss (points^2, NEGATIVE IS BETTER) from the block, fitted on earlier elections only; pct = as a share
+of the baseline squared miss; vs placebo = against the block shuffled within election, SE across elections; 19 scored
+elections (15 for One Nation), 1,875 seat-elections (1,573).
+
+| party | block | d_mse | pct | vs placebo (SE) | placebo p | better elections | pass |
+|---|---|---|---|---|---|---|---|
+| ALP | pre, 5 (+ baseline) | +0.335 | +2.0% | +0.244 (0.191) | 1.00 | 6 of 19 | no |
+| LNP | pre, 6 | +0.219 | +1.1% | +0.071 (0.173) | 0.83 | 8 of 19 | no |
+| GRN | pre, 6 | -0.005 | -0.1% | -0.081 (0.133) | 0.005 | 9 of 19 | no |
+| IND | pre, 6 | +0.379 | +2.5% | +0.163 (0.353) | 0.87 | 9 of 19 | no |
+| ONP | pre, 6 | +0.033 | +0.6% | +0.020 (0.014) | 0.98 | 4 of 15 | no |
+| OTH_RIGHT | pre, 6 | +0.062 | +0.8% | +0.021 (0.103) | 0.84 | 9 of 19 | no |
+| (oracle) | pre + this election's counted mix, 12 | +0.04 to +1.26 | -- | -- | 0.01 to 0.98 | 3 to 6 | no, every party |
+
+Family: 6 tests, about 0.3 passes expected by chance, 0 observed. Even the oracle (this election's counted early,
+postal, absent shares and their change, not knowable before polling day) makes every party WORSE, so a perfect
+pre-poll count would not have helped either.
+
+**Diagnostic, outside the gate** (each feature alone, 35 tests at 50 shuffles, about 1.75 chance passes expected): three
+clear the five conditions, all small and all non-major: independents on last election's postal share (-0.87% of squared
+miss, vs placebo -0.145 SE 0.077, 13 of 19) and absent share (-0.67%, 12 of 19), and OTH_RIGHT on absent share (-0.53%,
+13 of 19). The 24 Nov screen saw the same independent/postal sign (`z_prev_postal` IND -0.74%). The joint block is
+worse than these singles because six correlated columns overfit even after shrinkage (vic2010 independents +9.2 by
+itself). This is a lead for a separate prereg, not a result.
+
+### Q3. Early voting known before polling day: nothing usable, and too thin to refuse
+
+AEC daily pre-poll issued counts, fed2016-25 (602 seat-elections per party; 442 for the change; the smallest
+correlation visible at 2 SE is 0.08, and 0.095 for the change; seats are not independent, so these SEs are optimistic).
+Within-election correlation with the miss:
+
+| feature | ALP | LNP | GRN | IND | ONP | OTH_RIGHT |
+|---|---|---|---|---|---|---|
+| issued per formal vote | -0.155 (4 of 4 negative) | +0.009 | -0.064 | -0.003 | +0.108 | +0.172 (3 of 4 positive) |
+| change in last-3-days share | +0.148 (3 of 3 positive) | -0.143 (3 of 3 negative) | +0.045 | +0.008 | -0.094 | +0.012 |
+| last-3-days share | +0.021 | -0.078 | +0.005 | +0.093 | -0.048 | +0.002 |
+
+Labor's `issued per formal vote` is very likely the shipped correction's own signal (a high-early-voting seat), not
+partialled out here. The change in last-days share (Labor up, Coalition down where the late pre-poll grew) is the one
+pattern consistent across all three elections that have it, but three elections cannot fit a slope time-forward.
+Antony Green's vic2022 tracking (the last version before polling day, 88 districts, smallest visible correlation 0.21):
+pre-poll % of enrolment -0.22 Labor, -0.25 Greens, +0.21 OTH_RIGHT; beyond last election's early share all under 0.21.
+One election, 18 correlations: about one would clear 0.21 by chance. `vec-early-vote-2026/` stays an after-the-fact
+check on vic2026 only.
+
+### Recommendation
+
+Do not add vote-type features to the pre-election model now: the strongest cheap version (all six pre-election
+features, shrunk, per party) and even the oracle with this election's counted mix lose to a shuffle for every party.
+Vote-type data's value is on the NIGHT side, where the seat leans above (0.57 to 0.76 carry-over for the majors and the
+Greens) predict how the declaration votes still to be counted will split. Two leads, each needing its own prereg before
+any build: (1) independents and OTH_RIGHT on last election's postal and absent share (a single-feature extension of
+`early_share_adjust()`, harness-screened with a shuffle arm); (2) the change in late pre-poll share as a two-party
+signal, once a fourth election with daily counts exists (vic2026's weekly counts, after the count is final).
