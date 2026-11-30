@@ -183,6 +183,30 @@ before the target (targets on or before 2 July 2016) or no rate for the class: t
 run and reported as information, with the count of elections it touches; the vic2026 after-the-fact Labor-excluded
 cell is reported (Pete expects about 75%). Run BEFORE the remaining carry arms (L, LP).
 
+## AMENDMENT 5 (1 Dec, ~9:35am): the first Senate-anchor screen tested a defective arm; fixed and rescreened
+
+**What went wrong, in order.** The arm's first unit test failed: in a cell where Labor, the Coalition and One Nation all
+survive (Greens excluded), Labor's share went from 0.60 to 0.23. I changed the test's expectation instead of the code.
+The cause: the shipped calibration (`onp_flow_cal_apply()`) applies a One Nation pair ratio as an odds multiplier and
+then rescales every Labor/Coalition survivor together with One Nation, so raising the Coalition-over-One-Nation ratio
+took share from Labor too. The AEF-7 screen of that version (+0.0035, SE 0.0034; sa2026 +0.0359) showed exactly that:
+every Labor winner listed lost probability (Hartley, Morphett, Hunter, Paterson ...), every Coalition winner gained.
+That result is NOT a score of the Senate anchor and is kept below only as the record. An 18-election run of the same
+code was stopped (the parent's instruction) before it finished.
+
+**Fix**: an anchored pair moves only inside its own combined share (Coalition + One Nation), every other survivor
+untouched; the shipped (unanchored) calibration step is unchanged and runs first. Test
+`tests/testthat/test-onp-flow-senate.R` now asserts Labor stays 0.60 in that cell; it FAILED on the first version (0.23)
+and passes on the fix. Off (`AUSPOL_ONP_FLOW_SENATE=0`) the shipped path is the same code as before (baselines of the
+screen before and after the Senate commit are byte-identical in allprobs and sharedetail on all 7 AEF-7 elections).
+
+**Correction to amendment 3's table and arm P.** The "flows used" column there is my every-class composite (each class's
+DIRECT split between the Coalition and One Nation, weighted by first preferences); the "history" and "actual" columns are
+final-two exclusions, which in a real count mostly carry Labor's bundle. Different quantities: the 8-23 point gap is
+overstated. Like for like (Labor excluded, two left, vic2026): 56.4% used, 61.8% history (5 elections), ~80% count.
+Arm P aimed its level at the composite, so its +0.0022 is not a test of Pete's 0.65; arms L and LP aimed at the same
+composite and are NOT run.
+
 ## RESULT
 
 ### Flow-level secondary (`scripts/flow_carry_screen.R`, 31 elections with an earlier baseline, 1 Dec)

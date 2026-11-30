@@ -77,20 +77,35 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL) {
       if (!length(xs) || !(v[["ONP"]] > 0)) next
       grp <- c(xs, "ONP"); tot <- sum(v[grp])
       changed <- FALSE
+      anchored <- character(0)
       for (x_cls in xs) {
         j <- match(paste(f_cls, x_cls), rkey)
         a <- match(paste(f_cls, x_cls), akey)
         if ((is.na(j) && is.na(a)) || !(v[[x_cls]] > 0)) next
+        if (!is.na(a)) { anchored <- c(anchored, x_cls); next }   # anchored pairs: after the shipped step, below
         r_tree <- v[[x_cls]] / (v[[x_cls]] + v[["ONP"]])
-        r_base <- if (is.na(a)) r_tree else anchor$r_sen[a]
-        r_new <- if (is.na(j)) r_base else r_base + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_base)
-        if (!is.na(a)) r_new <- min(max(r_new, 1e-4), 1 - 1e-4)   # a Senate rate of exactly 0 or 1 cannot be an odds ratio
+        r_new <- r_tree + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_tree)
         v[[x_cls]] <- v[[x_cls]] * (r_new / (1 - r_new)) / (r_tree / (1 - r_tree))
         changed <- TRUE
         d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
       }
+      if (changed) v[grp] <- v[grp] * tot / sum(v[grp])
+      # ANCHORED PAIRS move only INSIDE their own combined share (X + One Nation), every other survivor untouched: a
+      # Senate ranking of the Coalition against One Nation says nothing about Labor. (Amendment 5: the first version
+      # went through the odds-and-rescale step above and took Labor's share from 0.60 to 0.23 in a three-left cell.)
+      for (x_cls in anchored) {
+        j <- match(paste(f_cls, x_cls), rkey); a <- match(paste(f_cls, x_cls), akey)
+        t2 <- v[[x_cls]] + v[["ONP"]]
+        if (!(t2 > 0)) next
+        r_tree <- v[[x_cls]] / t2
+        r_base <- anchor$r_sen[a]
+        r_new <- if (is.na(j)) r_base else r_base + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_base)
+        r_new <- min(max(r_new, 0), 1)
+        v[[x_cls]] <- r_new * t2; v[["ONP"]] <- (1 - r_new) * t2
+        changed <- TRUE
+        d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
+      }
       if (changed) {
-        v[grp] <- v[grp] * tot / sum(v[grp])
         so[[ky]] <- v; n_cells <- n_cells + 1L
       }
     }

@@ -30,10 +30,12 @@ test_that("anchor: cells start from the Senate rate, move toward history by E/(E
   expect_equal(v[["LNP"]] / (v[["LNP"]] + v[["ONP"]]), 0.75 + 5 / 25 * (0.6 - 0.75))
   expect_equal(sum(v), 1)
   g <- out[[1]][["GRN|ALP+LNP+ONP"]]
-  # three left: the pairwise Coalition:One Nation ratio is the Senate rate (no history elections), and Labor, the
-  # Coalition and One Nation together keep their total (the shipped calibration's rescaling)
+  # three left: the Coalition:One Nation ratio is the Senate rate (no history elections), moved INSIDE the Coalition +
+  # One Nation share only. Labor's share is untouched: a Senate ranking of the Coalition against One Nation says nothing
+  # about Labor. (The first version rescaled all three together and took Labor from 0.60 to 0.23; amendment 5.)
+  expect_equal(g[["ALP"]], 0.6)
+  expect_equal(g[["LNP"]] + g[["ONP"]], 0.4)
   expect_equal(g[["LNP"]] / (g[["LNP"]] + g[["ONP"]]), 0.9)
-  expect_equal(sum(g), 1)
   # no anchor argument: the shipped calibration exactly
   expect_identical(onp_flow_cal_apply(ov, rates, 20, "test"), onp_flow_cal_apply(ov, rates, 20, "test", anchor = NULL))
 })
