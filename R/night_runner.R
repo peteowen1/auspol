@@ -1251,8 +1251,10 @@ night_cycle <- function(cfg) {
 .night_booth_hist_cfg <- function(cache) {
   v <- Sys.getenv("NIGHT_BOOTH_HISTORY", "0")
   if (v %in% c("", "0")) return(NULL)
-  if (!identical(v, "1")) stop("NBH2! NIGHT_BOOTH_HISTORY must be 0 or 1 (got ", v, ")", call. = FALSE)
   if (!is.null(cache$booth_hist) || isTRUE(cache$booth_hist_failed)) return(cache$booth_hist)
+  if (!identical(v, "1")) {   # a mistyped value must not take the night down: say so once, run without it
+    message("NBH2! NIGHT_BOOTH_HISTORY must be 0 or 1 (got '", v, "'): running WITHOUT the booth history")
+    cache$booth_hist_failed <- TRUE; return(NULL) }
   fl <- trimws(strsplit(Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), ",", fixed = TRUE)[[1]])
   bh <- tryCatch({
     if (!length(fl) || !all(nzchar(fl)) || !all(file.exists(fl))) stop("NIGHT_BOOTH_HISTORY_FILES must list existing booth tables (got '", Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), "')")

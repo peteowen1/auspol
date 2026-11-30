@@ -64,3 +64,19 @@ test_that("two earlier swings use the lag-2 slopes", {
 test_that("bad slopes are refused", {
   expect_error(night_booth_history(ref, list(hist2), data.frame(cls = "ALP", lag1 = NA, l2_e1 = 0, l2_e2 = 0)), "NBH1!")
 })
+
+test_that("the live switch: off by default, built once from NIGHT_BOOTH_HISTORY_FILES, a bad file or value runs without it", {
+  f <- tempfile(fileext = ".csv"); data.table::fwrite(hist2, f)
+  old <- Sys.getenv(c("NIGHT_BOOTH_HISTORY", "NIGHT_BOOTH_HISTORY_FILES"), unset = NA)
+  on.exit({ for (k in names(old)) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, stats::setNames(list(old[[k]]), k)) }, add = TRUE)
+  Sys.unsetenv("NIGHT_BOOTH_HISTORY"); cache <- new.env(); cache$ref <- ref
+  expect_null(.night_booth_hist_cfg(cache))
+  Sys.setenv(NIGHT_BOOTH_HISTORY = "1", NIGHT_BOOTH_HISTORY_FILES = f)
+  expect_message(bh <- .night_booth_hist_cfg(cache), "NBH3")
+  expect_equal(bh[bh$cls == "ALP"][order(unit)]$h, .NIGHT_BOOTH_RHO$lag1[.NIGHT_BOOTH_RHO$cls == "ALP"] * c(0.1, 0.1, -0.1, -0.1), tolerance = 1e-9)
+  expect_identical(.night_booth_hist_cfg(cache), bh)   # cached: no second build
+  Sys.setenv(NIGHT_BOOTH_HISTORY_FILES = paste0(f, ".missing")); c2 <- new.env(); c2$ref <- ref
+  expect_message(expect_null(.night_booth_hist_cfg(c2)), "NBH2!")
+  Sys.setenv(NIGHT_BOOTH_HISTORY = "yes"); c3 <- new.env(); c3$ref <- ref
+  expect_message(expect_null(.night_booth_hist_cfg(c3)), "NBH2!")
+})
