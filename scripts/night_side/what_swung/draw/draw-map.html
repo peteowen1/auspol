@@ -46,8 +46,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 @media (max-width:600px){.hint{min-height:4.35em}}
 #rcen{flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint b{color:var(--text);font-weight:600}
-.ringbar{display:none;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 8px}
-.ringbar.on{display:flex}
+/* the ring's row slides open (0.5 s) rather than popping in, so the map glides down instead of jumping (Pete, 30 Nov).
+   Closed it is hidden from tabbing and screen readers, as display:none was; JS sets max-height to the row's height. */
+.ringbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .5s ease,margin .5s ease,opacity .3s ease,visibility 0s linear .5s}
+.ringbar.on{margin:0 0 8px;opacity:1;visibility:visible;transition:max-height .5s ease,margin .5s ease,opacity .3s ease .15s,visibility 0s}
+@media (prefers-reduced-motion:reduce){.ringbar,.ringbar.on{transition:none}}
 .ringbar label{display:flex;align-items:center;gap:6px;font-size:14px}
 .ringbar input{width:84px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 .mapbox{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--mapbg)}
@@ -677,11 +680,27 @@ cv.addEventListener("wheel",function(e){
 cv.addEventListener("contextmenu",function(e){e.preventDefault();});
 
 /* ---------- controls ---------- */
+function slideRingbar(on){
+  var rb=document.getElementById("ringbar");
+  if(on===rb.classList.contains("on"))return;
+  if(on){
+    rb.classList.add("on");
+    // measure a frame later, once the centre label is filled in, so the slide ends exactly at the row's height
+    requestAnimationFrame(function(){if(rb.classList.contains("on"))rb.style.maxHeight=rb.scrollHeight+"px";});
+  }else{
+    rb.style.maxHeight=rb.scrollHeight+"px";void rb.offsetHeight;rb.style.maxHeight="0px";   // from its height, so closing animates too
+    rb.classList.remove("on");
+  }
+}
+// once open, let the row grow or wrap freely (a narrower screen, a longer centre label)
+document.getElementById("ringbar").addEventListener("transitionend",function(e){
+  if(e.propertyName==="max-height"&&this.classList.contains("on"))this.style.maxHeight="none";
+});
 function setTool(t,quiet){
   tool=t;tipPinned=false;tip.hidden=true;cv.style.cursor="";
   Array.prototype.forEach.call(document.querySelectorAll("#tools button"),function(b){b.setAttribute("aria-pressed",b.dataset.tool===t?"true":"false");});
   cv.classList.toggle("draw",t==="circle"||t==="shape");
-  document.getElementById("ringbar").classList.toggle("on",t==="ring");
+  slideRingbar(t==="ring");
   if(t!=="ring")lsSet("draw-tool",t);
   if(t==="ring"&&!quiet)applyRing();else updateHint();
 }
