@@ -587,6 +587,11 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 #'   one final-pair type ([night_flow_pool()]) before each seat's own count is applied.
 #' @param tcp_by_type `FALSE` (default, unchanged) or `TRUE`: switch B3, the counted flow mixed by vote type
 #'   ([night_tcp_obs()] `by_type`, weights from `ref`).
+#' @param flow_shift `FALSE` (default, unchanged) or `TRUE`: the night's measured preference-flow shift
+#'   ([night_flow_shift_est()]) applied to the flow tables before the simulation (`docs/plans/flows-baseline-shift-2026-11-30.md`).
+#' @param flow_shift_prior Named list of per-pair prior centres and scales for [night_flow_shift_est()]; `list()` uses its defaults.
+#' @param flow_shift_mode `"pair"` (default: one logit shift per pair of parties) or `"pulls"` (party pulls,
+#'   [night_flow_pulls_est()]; measured worse, kept off).
 #' @return List: `sim`, `nu` (the update), `shares`, `sd`, `matched` (seats in both state and feed),
 #'   `n_updated`, `class_split` (the split seats, or `NULL`); with any lane B switch on, also `same_class`,
 #'   `flow_pool` and `tcp_by_type` (their per-seat detail, or `NULL`).

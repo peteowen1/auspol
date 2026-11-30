@@ -13,7 +13,7 @@ night_booth_results(conv, ref = NULL)
 \code{sn} out.}
 }
 \value{
-Named list by district of lists \verb{\{n, counted = TRUE, now = \{ALP, LNP, GRN, OTH\}, tn = [[party, votes], [party, votes]] | NULL, sn\}}
+Named list by district of lists \verb{\{n, counted = TRUE, now = \{ALP, LNP, GRN, [ONP], [IND], OTH\}, c = [[candidate, class, votes], ...], tn = [[party, votes], [party, votes]] | NULL, sn\}}
 (\code{tn} classes are \code{\link[=classify_party]{classify_party()}}'s, so \code{ONP} and \code{OTH_RIGHT} can appear there, unlike \code{now}),
 \code{tn} larger first and \code{NULL} until the VEC posts that booth's two-candidate count (or when two candidates share a class).
 \code{sn} is the booth's swing toward Labor (\code{\link[=night_seat_swing]{night_seat_swing()}} has the measure), \code{NULL} when the booth has no match last time.

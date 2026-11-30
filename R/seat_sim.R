@@ -273,6 +273,10 @@
 #'   normalised to 100 (an `n_sims` x seat x party array; `NA` where every
 #'   party fell to zero). For per-seat ranges on the published page. Draws no
 #'   random number, so every other output is identical with it on or off.
+#' @param keep_stages If `TRUE` (C++ engine only), also return `stages`: per
+#'   seat, each set of candidates still in when the count reaches four and
+#'   three, how often (`p`) and the mean vote share of each class at that
+#'   moment. Reads only, so every other output is identical with it on or off.
 #' @param engine `"auto"` (default), `"cpp"` or `"r"`. The compiled core
 #'   (`src/seat_sim_core.cpp`, 2026-09-07) reproduces the R loop byte for byte
 #'   -- same random numbers in the same order, sums in long double as R's
