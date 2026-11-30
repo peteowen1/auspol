@@ -221,6 +221,37 @@ composite), against the count:
 The history itself (final two, earlier elections) said 62.7% (pooled) / 65.9% (2-year) to the Coalition: the flows
 used sat 11-15 points BELOW their own history before any carry.
 
-### Seat screens
+### Seat screens, AEF-7 (`quick_arm.R`, 1,000 sims, 7 elections, 681 seats)
 
-(to come)
+Seat-winner log loss change, arm minus the shipped baseline (lower is better), SE clustered on election:
+
+| Arm | Pooled change (SE) | Verdict (screen) | Worst election | Best election |
+|---|---|---|---|---|
+| carry "1" (pooled baseline) | +0.0018 (0.0011) | WORSE by >1 SE: stops, no all-elections run | vic2022 +0.0083 | wa2025 -0.0003 |
+| carry "2" (2-year baseline) | -0.0007 (0.0009) | within 1 SE: goes to all elections | vic2022 +0.0035 | fed2022 -0.0032 |
+| P: carry "1" + Pete 0.65 (level) | +0.0022 (0.0012) | WORSE by >1 SE | vic2022 +0.0081, sa2026 +0.0079 | qld2024 -0.0005 |
+
+Per election (seat log loss change): carry "1" vic2022 +0.0083, qld2024 +0.0025, sa2026 +0.0019, fed2025 +0.0014,
+nsw2023 +0.0003, fed2022 -0.0002, wa2025 -0.0003. Carry "2": vic2022 +0.0035, qld2024 +0.0007, sa2026 +0.0001,
+nsw2023 -0.0001, wa2025 -0.0001, fed2025 -0.0023, fed2022 -0.0032. P: vic2022 +0.0081, sa2026 +0.0079, fed2025
++0.0025, nsw2023 +0.0003, fed2022 +0.0002, wa2025 -0.0002, qld2024 -0.0005.
+
+Arm P carries the WHOLE mode-"1" carry on the other five pairs, which alone is +0.0018; its own Coalition v One Nation
+effect is not separable from this run. Its sa2026 loss (+0.0079 against +0.0019 for the carry alone) is the level
+move: sa2026's flows used were 49.5% and the level arm moved them to the combined 65%/history level.
+
+### Senate anchor (arm S, amendment 4)
+
+vic2026 after the fact (polling-day state, `xgb_flow_conditional_override_for()` rerun with the switch; read only):
+Labor-excluded Coalition v One Nation cell, median over 88 seats, **56.4% published -> 72.0% with the Senate anchor**
+(Senate 74.5%, pulled a fifth of the way to the 61.8% history of 5 past elections). Seat-weighted composite of every
+class's direct split 51.3% -> 58.4% (One Nation's small-right and other minor voters split 41.6% and 53.0% on the Senate
+ballots). Count: about 80%.
+
+Senate rates used, vic2026 (fed2025 Victorian ballots, Coalition ranked above One Nation among papers ranking either):
+Labor 74.5% (663,077), Greens 84.6% (154,691), other 53.0% (193,872), small right 41.6% (206,867), independent 61.3%
+(2,563). nsw2027 (fed2025 NSW): Labor 68.6%, Greens 81.9%, other 52.3%, small right 36.6%.
+Fallback: targets on or before 2 July 2016 have no ballot-level Senate file before them (fed2016 is the first); they keep
+the trees + calibration, and the run prints OFS1 saying so.
+
+AEF-7 screen: (to come)
