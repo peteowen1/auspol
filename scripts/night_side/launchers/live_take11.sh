@@ -10,5 +10,5 @@ export NIGHT_COUNTED_EXPECTED=1
 export NIGHT_TCP_SEAT_TOTALS=C:/night28/tcpcheck/tcp-seat-totals.json
 IDX=https://www.vec.vic.gov.au/results/2026-results/district-election-page
 echo "=== take11 start $(date '+%Y-%m-%d %H:%M:%S'): --proj-sd=max --flow-pool=on, state shift +27.1 party by party"
-until bash scripts/night_vic2026.sh "$IDX" C:/night28 --upload --parallel=1 --every=300 --loop=--proj-sd=max --loop=--flow-pool=on --loop=--tcp-pair-cal=off; do echo "=== stopped with an error at $(date '+%H:%M:%S'); retrying in 60 s"; sleep 60; done
+until bash scripts/night_vic2026.sh "$IDX" C:/night28 --upload --parallel=1 --every=300 --loop=--proj-sd=max --loop=--flow-pool=on --loop=--tcp-pair-cal=fitted; do echo "=== stopped with an error at $(date '+%H:%M:%S'); retrying in 60 s"; sleep 60; done
 echo "=== live end $(date '+%Y-%m-%d %H:%M:%S')"
