@@ -288,6 +288,27 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 - OPEN (bucket split, SHIPPED 6 Nov; DECISIONS): `minor-class-shares-resid-v2.csv` is built in `rebuild_forecasts.sh` (cached when
   current). vic2026 rows SHIPPED 10 Nov (DECISIONS; `MC_LIVE_EL` in the rebuild). Still open: v3 as its own screen. `backlog/overnight-2026-11-04.md` item 3.
 
+## Open from 30 Nov (pre-merge review of 361 dev commits, four Sonnet reviewers; none blocks)
+
+- OPEN `R/vec_web.R:64` `is_split()` matches only an ASCII-capitals first cell, so a mixed-case or accented hyphenated
+  surname (McX-Y, DOLEJŠÍ-X) would drop that candidate's column silently (VWB2's sums check only kept columns). Loosen to
+  `^[^,]+$` plus the `, ` test on the next cell, and add a candidate-count check. Done when: a fixture with McKENZIE / WARD
+  parses to one candidate.
+- OPEN `R/night_borrow.R:35` unnamed or mismatched `counted` reads every seat as uncounted (switch off). Add a stopifnot.
+- OPEN `R/night_update.R` `.NIGHT_TYPE_SD` has `marked_as_voted = 236.177`, `provisional = 49.911` (points): implausible;
+  lane D1 is off (refused). Check before any switch-on.
+- OPEN `R/seat_sim.R` keep_stages on a Coalition-split seat folds the split-off candidate into its class bit, so a "four"
+  can list three classes; and keep_stages is C++-only (NULL on the R engine, unannounced). Also no test of the seat-cluster
+  factor (`has_clu`) anywhere under tests/.
+- OPEN `R/upper_house_vote.R:148` an unmapped region silently gets effect 0 (only with `regional=TRUE`, not published);
+  `R/upper_house_count.R` 79-86 a ballot with empty `seq` would misalign (add stopifnot), and 334 `uh_stv` returns fewer
+  seats than asked with no message when nobody is alive. FIXED 30 Nov: Animal Justice keyed as Hinch's Justice Party
+  (2f158ce0); the pre-election upper-house forecast was built with the bug and is not rebuilt.
+- OPEN `R/seat_state.R` 219-221 the "more touched seats than seats" guard can never fire (the rep() above errors first);
+  `R/htv_flow.R:155` the final-three HTV fit ignores `AUSPOL_HTV_EXCLUDE` (diagnostic switch only);
+  `R/seat_poll_blend.R` 261-268 the November YouGov MRP is re-centred with July's (0.3-0.7 points) and its 88 OTH / 56 IND
+  cells drop (announced SPM5!).
+
 ## 2026-10-18 pipeline audit (READ FIRST; `reviews/pipeline-overwrite-audit-2026-10-18.md`, Sonnet, read-only)
 
 20 findings where work is overwritten, doubled or ignored, or live and backtest diverge. Closed items: journal
