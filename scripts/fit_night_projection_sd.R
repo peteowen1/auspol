@@ -62,6 +62,7 @@ cat(sprintf("NPSD0A lane A: booth_reg_k %s (all units %s), type_pool_k %s, proj_
 # from scripts/night_booth_history_analysis.R> (the night's own time-forward slopes, target = the night).
 BKNN <- if (is.null(flag("booth-knn"))) NULL else night_lane_a_args(booth_knn = flag("booth-knn"))$booth_knn
 BHDIR <- flag("booth-hist"); BHRHO <- flag("booth-rho")
+BHRT <- flag("booth-rho-type"); BH3ONLY <- identical(flag("booth-h3-only", "0"), "1")   # H3 (prereg amendment 1): type-gap slopes; h3-only zeroes the booth slopes
 if (!is.null(BHDIR) && is.null(BHRHO)) stop("NPSD9! --booth-hist needs --booth-rho")
 HIST_OF <- list(vic2022 = c("vic2014", "vic2010"), fed2022 = "fed2016", fed2025 = c("fed2019", "fed2016"))
 cat(sprintf("NPSD0E lane E: booth-knn %s, booth-hist %s, rho %s\n", if (is.null(BKNN)) "off" else paste(unlist(BKNN), collapse = ","),
@@ -72,7 +73,13 @@ bh_for <- function(nm, ref) {
   rw <- fread(BHRHO, showProgress = FALSE); rw <- rw[rw$target == nm]
   if (!nrow(rw)) stop("NPSD9! no slopes for target ", nm, " in ", BHRHO)
   hs <- lapply(HIST_OF[[nm]], function(e) fread(file.path(BHDIR, sprintf("%s.csv", e)), showProgress = FALSE))
-  bh <- night_booth_history(ref, hs, as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]))
+  rr <- as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]); if (BH3ONLY) rr[, c("lag1", "l2_e1", "l2_e2")] <- 0
+  rt <- NULL
+  if (!is.null(BHRT)) { t0 <- fread(BHRT, showProgress = FALSE); t0 <- t0[t0$target == nm]; if (!nrow(t0)) stop("NPSD9! no type slopes for ", nm)
+    rt <- stats::setNames(t0$rho, t0$booth_type) }
+  bh <- night_booth_history(ref, hs, rr, rho_type = rt)
+  cat(sprintf("NPSD9T %s H3 type slopes %s; booth slopes %s; type blocks with history %s\n", nm, if (is.null(rt)) "off" else paste(names(rt), round(rt, 3), collapse = " "),
+              if (BH3ONLY) "ZEROED (H3 only)" else "on", if (is.null(rt)) "-" else format(attr(bh, "coverage")[["type_blocks"]])))
   cv <- attr(bh, "coverage")
   cat(sprintf("NPSD9 %s booth history from %s: %d reference booths, %.1f%% of reference ordinary votes with one earlier swing, %.1f%% with two; |h| mean %.2f points (slopes ALP lag1 %.3f)\n",
               nm, paste(HIST_OF[[nm]], collapse = ","), uniqueN(paste(bh$district, bh$unit)), 100 * cv[["one"]], 100 * cv[["two"]],

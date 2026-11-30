@@ -4,7 +4,7 @@
 \alias{night_booth_history}
 \title{Each reference booth's expected swing deviation from its seat, from earlier booth sets (lane E)}
 \usage{
-night_booth_history(ref, hist, rho = NULL)
+night_booth_history(ref, hist, rho = NULL, rho_type = NULL)
 }
 \arguments{
 \item{ref}{Night-schema booth table of the reference election (\verb{district, booth, booth_type, party, votes}), with the
@@ -14,9 +14,14 @@ SAME district and booth names as the table passed to \code{\link[=night_booth_up
 
 \item{rho}{Slopes: a data.frame \verb{cls, lag1, l2_e1, l2_e2} (fractions per fraction). \code{NULL} (default) uses
 \code{.NIGHT_BOOTH_RHO}. A class not listed takes the \code{OTH} row if it starts with \code{OTH}, else the mean of the listed rows.}
+
+\item{rho_type}{H3 (prereg amendment 1): \code{NULL} (default, ordinary booths only) or a named numeric by booth type
+(\code{early}, \code{postal}, ...): each non-ordinary block of the reference election also gets \verb{h = rho_type[type] x} its
+seat's type gap (type swing minus ordinary seat swing, centred over districts) at the swing into the reference.}
 }
 \value{
-data.table \verb{district, unit, cls, h} (fraction of the booth's vote; reference names, ordinary booths only), with
+data.table \verb{district, unit, cls, h} (fraction of the booth's vote; reference names; ordinary booths, plus
+vote-type blocks with \code{rho_type}), with
 attribute \code{coverage}: the share of the reference's ordinary votes with one / two earlier swings. \code{NULL} without history.
 }
 \description{

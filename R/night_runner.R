@@ -1258,7 +1258,9 @@ night_cycle <- function(cfg) {
   fl <- trimws(strsplit(Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), ",", fixed = TRUE)[[1]])
   bh <- tryCatch({
     if (!length(fl) || !all(nzchar(fl)) || !all(file.exists(fl))) stop("NIGHT_BOOTH_HISTORY_FILES must list existing booth tables (got '", Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), "')")
-    night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE))
+    # NIGHT_BOOTH_HISTORY_TYPES=1 adds H3 (the vote-type blocks' gap reversion, .NIGHT_BOOTH_RHO_TYPE); unset or 0: booths only
+    night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE),
+                        rho_type = if (identical(Sys.getenv("NIGHT_BOOTH_HISTORY_TYPES", "0"), "1")) .NIGHT_BOOTH_RHO_TYPE else NULL)
   }, error = function(e) { message("NBH2! booth history could not be built (", conditionMessage(e), "): running WITHOUT it"); NULL })
   if (is.null(bh)) { cache$booth_hist_failed <- TRUE; return(NULL) }
   cv <- attr(bh, "coverage")

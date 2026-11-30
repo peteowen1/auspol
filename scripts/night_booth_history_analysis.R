@@ -270,3 +270,39 @@ wide <- rbindlist(lapply(unique(RA$target), function(tg) {
 fwrite(wide, file.path(out_dir, "rho-wide.csv"))
 cat("NBHA11 slopes the arm reads (live = every pair; per-target = pairs ending before it):\n")
 print(wide[wide$target %in% c("live", "vic2022", "fed2022", "fed2025"), lapply(.SD, function(z) if (is.numeric(z)) round(z, 4) else z)])
+
+# ---- H3 slopes (prereg amendment 1): a seat's centred vote-type gap on its gap at the previous pair, per vote type ------
+# r = seat gap minus the vote-weighted mean gap over the pair's seats (per type and class); slope of r_t on r_{t-1} (same
+# district name, type, class; every class pooled), weighted by the type's votes, SE clustered on seat; each type's slope
+# partial-pooled toward the all-type slope (tau^2 = between-type variance beyond sampling). Time-forward per target date.
+TGc <- copy(TG)[, r := gap - sum(wb * gap) / sum(wb), by = c("to", "booth_type", "cls")]
+TGc[, date_to := EL$date[match(to, EL$election)]]
+LT <- merge(TGc[, list(jur, to, date_to, district, booth_type, cls, r, wb)],
+            TGc[, list(to_prev = to, district, booth_type, cls, r_prev = r)], by = c("district", "booth_type", "cls"), allow.cartesian = TRUE)
+LT <- LT[PAIRS$from[match(LT$to, PAIRS$to)] == LT$to_prev]
+LT[, cl := paste(to, district)]
+cat(sprintf("NBHA12 type-gap links: %d rows, %d seat-elections, types %s\n", nrow(LT), uniqueN(LT$cl), paste(sort(unique(LT$booth_type)), collapse = " ")))
+fit_type <- function(D) {
+  if (nrow(D) < 10) return(NULL)
+  fa <- wls(D$r, D[, list(r_prev)], D$wb, D$cl)
+  pt <- rbindlist(lapply(sort(unique(D$booth_type)), function(k) { Dk <- D[D$booth_type == k]
+    if (nrow(Dk) < 5 || uniqueN(Dk$cl) < 3) return(data.table(booth_type = k, b = fa$b, se = Inf, n = nrow(Dk)))
+    f <- wls(Dk$r, Dk[, list(r_prev)], Dk$wb, Dk$cl); data.table(booth_type = k, b = f$b, se = f$se, n = nrow(Dk)) }))
+  ok <- is.finite(pt$se); tau2 <- if (sum(ok) >= 2) max(0, stats::var(pt$b[ok]) - mean(pt$se[ok]^2)) else 0
+  pt[, rho := fa$b + ifelse(is.finite(se), tau2 / (tau2 + se^2), 0) * (b - fa$b)]
+  pt[, b_all := fa$b][]
+}
+tgt <- c(unique(LT$to), "vic2022", "fed2022", "fed2025")
+RT <- rbindlist(lapply(unique(c(tgt, "live")), function(tg) {
+  tr <- if (tg == "live") LT else LT[LT$date_to < as.Date(unname(election_dates(tg)))]
+  f <- fit_type(tr); if (is.null(f)) return(NULL); f[, target := tg][]
+}))
+fwrite(RT, file.path(out_dir, "rho-type-wide.csv"))
+cat("NBHA12 H3 slopes (r_t on r_{t-1}) per vote type; live = every pair:\n")
+print(RT[RT$target %in% c("live", "vic2022", "fed2022", "fed2025"), lapply(.SD, function(z) if (is.numeric(z)) round(z, 4) else z)])
+# held-out check of the slope itself (time-forward, every target with training rows): MSE of r vs predicting 0
+HT <- rbindlist(lapply(unique(LT$to), function(tg) { r0 <- RT[RT$target == tg]; if (!nrow(r0)) return(NULL)
+  te <- merge(LT[LT$to == tg], r0[, list(booth_type, rho)], by = "booth_type"); te[, list(cl, wb, e0 = r^2, e1 = (r - rho * r_prev)^2, booth_type)] }))
+HS <- HT[, list(d = sum(wb * (e1 - e0)), w = sum(wb), b0 = sum(wb * e0)), by = "cl"]; dm <- sum(HS$d) / sum(HS$w)
+cat(sprintf("NBHA13 H3 slope held-out (time-forward): %d rows, %d seats; RMSE of the centred type gap %.3f -> %.3f points; dMSE %.4f (SE %.4f) points^2\n",
+            nrow(HT), nrow(HS), 100 * sqrt(sum(HS$b0) / sum(HS$w)), 100 * sqrt((sum(HS$b0) + sum(HS$d)) / sum(HS$w)), 1e4 * dm, 1e4 * sqrt(sum((HS$d - dm * HS$w)^2)) / sum(HS$w)))

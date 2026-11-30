@@ -80,3 +80,22 @@ test_that("the live switch: off by default, built once from NIGHT_BOOTH_HISTORY_
   Sys.setenv(NIGHT_BOOTH_HISTORY = "yes"); c3 <- new.env(); c3$ref <- ref
   expect_message(expect_null(.night_booth_hist_cfg(c3)), "NBH2!")
 })
+
+test_that("H3: a planted vote-type gap reverts by rho_type; without rho_type the type blocks are untouched", {
+  addtype <- function(X, alp_early) rbind(X, data.table::data.table(district = "Seat", booth = "early", booth_type = "early",
+    candidate = c("A, Al", "L, Lu"), party = c("Australian Labor Party", "Liberal National Party"), votes = round(1000 * c(alp_early, 1 - alp_early))))
+  # a second seat so the centring over districts has something to centre on: its early block swings like its booths
+  other <- function(alp_b, alp_e) { o <- mk(alp_b, district = "Other", booths = c("O1", "O2")); o2 <- addtype(o, alp_e); o2[o2$booth == "early", district := "Other"]; o2 }
+  h2 <- rbind(addtype(hist2, 0.40), other(c(0.5, 0.5), 0.50))
+  rf <- rbind(addtype(ref, 0.50), other(c(0.5, 0.5), 0.50))   # Seat early swung +10 against an ordinary swing of 0; Other 0 and 0
+  bh0 <- night_booth_history(rf, list(h2), rho_flat())
+  expect_false(any(bh0$unit == "early"))
+  bh <- night_booth_history(rf, list(h2), rho_flat(), rho_type = c(early = -0.3))
+  e <- bh[bh$unit == "early" & bh$district == "Seat" & bh$cls == "ALP"]
+  # centred over the two seats' early blocks, weighted by their votes (1000 each): Seat +0.05, Other -0.05
+  expect_equal(e$h, -0.3 * 0.05, tolerance = 1e-9)
+  lv <- addtype(live, 0.5); rp <- data.table::data.table(district = "Seat", unit = c("B1", "B2"))
+  pr0 <- night_booth_update(shares, psd, 1, lv, rf, reported = rp, keep_proj = TRUE, booth_hist = bh0)$proj_detail
+  pr3 <- night_booth_update(shares, psd, 1, lv, rf, reported = rp, keep_proj = TRUE, booth_hist = bh)$proj_detail
+  expect_false(isTRUE(all.equal(pr0$proj, pr3$proj)))   # the early block moved
+})
