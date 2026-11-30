@@ -141,6 +141,67 @@ Two things the flow-level screen (`scripts/flow_carry_screen.R`) showed, and wha
 FCA3 also prints, for every pair and every election under any carry arm, the final-two composite of the flows used
 against the history share: the direct measure of how far production flows sit from their own history.
 
+## AMENDMENT 3 (1 Dec, ~8:15am, after the AEF-7 screen of mode "1", before screening this arm)
+
+Mode "1" on AEF-7 was WORSE (+0.0018, SE 0.0011). Its own FCA3 lines show why, and they are the advisor's blocking
+question answered: the carry is a shift measured against HISTORY but was added to the PRODUCTION flows, which sit far
+from history. Coalition v One Nation final two, to the Coalition:
+
+| Election | Flows used (production) | History (final two, earlier elections) | Actual (final-two transfers) |
+|---|---|---|---|
+| qld2024 | 49.4% | 59.9% | 57.4% |
+| fed2025 | 49.8% | 59.5% | 58.9% |
+| sa2026 | 49.5% | 59.3% | 72.8% |
+| vic2026 | 51.3% | 62.7% | ~80% (count) |
+
+Production understated the Coalition in every recent Coalition v One Nation final two, by 8-23 points; the pooled history
+was closer every time; the carry (recent shifts negative) pushed production further the wrong way.
+
+**Arm L** (new switch value `AUSPOL_FLOW_CARRY_LEVEL=1`, with `AUSPOL_FLOW_CARRY=1`): the carry in LEVEL form. Every pair
+with a final-two history share is moved, by one logit shift per election, so the final-two composite of the flows USED
+equals history + carried shift (the same `flow_carry_level_shift()` as arm P); pairs with no final-two history keep the
+relative shift. Arm P stays as amendment 2 defined it (already queued); **arm LP** = L plus Pete's level on LNP|ONP is
+added. Both scored on the same rule as the original arms; the
+decision rule and unacceptable clauses above apply unchanged.
+
 ## RESULT
 
-(filled after the screens)
+### Flow-level secondary (`scripts/flow_carry_screen.R`, 31 elections with an earlier baseline, 1 Dec)
+
+Change in bits per vote of each pair event's split, arm minus baseline, per-election mean (negative = better):
+
+| Arm | Elections | Mean change (SE) | Better in |
+|---|---|---|---|
+| carry, pooled baseline ("1") | 31 | -0.00054 (0.00142) | 18 |
+| carry, 2-year baseline ("2") | 31 | -0.00016 (0.00100) | 20 |
+| carry "1" + Pete LNP\|ONP 0.65 (relative form, amendment 1) | 31 | -0.00035 (0.00140) | 18 |
+
+All within 1 SE of zero. Time-forward error of the predicted shift (logit, precision-weighted RMS; lower is better):
+pooled 0.253 with carry v 0.288 without; 2-year 0.253 v 0.265 (the recency baseline already absorbs most of what the
+carry adds). By pair (mode "1", bits per vote over every election): One Nation pairs gain (ALP|ONP -0.0075,
+GRN|ONP -0.019, LNP|ONP about -0.03), the major pairs are flat.
+
+Coalition v One Nation history (shift against the pooled earlier baseline, logit, positive = toward the Coalition):
+qld2024 -0.31 (83 seats), fed2025 -0.50 (131 seats), sa2026 +0.03 (47 seats); 18 elections in all carry a measured
+LNP|ONP shift (2004-2026), 10 of them on 30+ seats. The carry weights rest on 108-147 earlier election x pair rows
+(all pairs pooled), not on the LNP|ONP rows alone.
+
+### Victoria 2026 after the fact (`scripts/flow_carry_vic2026.R`, polling-day night state `C:/night28/replay70/orig/`)
+
+Final-two share of everyone else's preferences to the first-named, in the flows the forecast USED (seat-weighted
+composite), against the count:
+
+| Arm | Coalition v One Nation, to the Coalition | Ivanhoe others: Labor / Greens / Liberal | Williamstown |
+|---|---|---|---|
+| published (history only) | 51.3% | 21 / 26 / 53 | 21 / 31 / 48 |
+| carry "1" | 46.6% | 19 / 28 / 52 | 19 / 33 / 48 |
+| carry "2" | 51.3% | 19 / 29 / 52 | 18 / 34 / 48 |
+| carry "1" + Pete 0.65 (level form) | 60.9% | 19 / 28 / 52 | 19 / 33 / 48 |
+| **count** | **~80%** | **14 / 45 / 40** | **14 / 45 / 40** |
+
+The history itself (final two, earlier elections) said 62.7% (pooled) / 65.9% (2-year) to the Coalition: the flows
+used sat 11-15 points BELOW their own history before any carry.
+
+### Seat screens
+
+(to come)
