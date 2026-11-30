@@ -23,7 +23,7 @@ CAT <- if (SPLIT) c("ALP", "LIB", "NAT", "GRN", "ONP", "VSOC", "OTH") else c("AL
 cat_of <- function(party, kls) ifelse(grepl("socialist", party, ignore.case = TRUE), "VSOC",
                                ifelse(kls == "LNP", if (SPLIT) ifelse(grepl("national", party, ignore.case = TRUE), "NAT", "LIB") else "LNP",
                                ifelse(kls %in% c("ALP", "GRN", "ONP"), kls, "OTH")))
-SUF <- if (SPLIT) "-split" else ""
+SUF <- paste0(if (SPLIT) "-split" else "", if (identical(Sys.getenv("FLOW_METHOD"), "hier")) "-hier" else "")   # never overwrites the published file
 cat("VF0 categories:", paste(CAT, collapse = ", "), "\n")
 read_year <- function(dir) {
   w <- night_web_read(dir); conv <- vec_web_booth_table(w$fp, w$tcp, places = fread("external/reference/vec/2026/voting-locations/places-2026.csv"))
@@ -103,6 +103,62 @@ wts <- (1 / ce) / sum(1 / ce)
 cat("VF6 held-out error (vote-weighted squared share error, lower is better):", paste(names(ce), signif(ce, 4), collapse = "; "),
     "\n    weights:", paste(names(wts), round(wts, 3), collapse = "; "), "\n")
 Bavg <- wts[["statewide"]] * B1 + wts[["region"]] * B2 + wts[["seat_type"]] * B3
+# FLOW_METHOD=hier (Pete, 30 Nov 6:00pm: "shouldnt we fix our methodology then"): one table PER DISTRICT, pulled toward
+# a statewide table (which is their 2022-vote-weighted mean) by lam, chosen on booths held out within districts; plus
+# BOOTH CEILINGS: no booth can send more of a 2022 party's voters to a 2026 party than that party got there
+# (x_ij * B_jk <= y_ik + tol; Kew's One Nation 5.7% caps every flow into One Nation there). Pass/fail: the Liberal +
+# Nationals split must add up to the one-Coalition answer, and held-out error must beat the three-fit blend.
+HIER <- identical(Sys.getenv("FLOW_METHOD"), "hier")
+grouped_d0 <- function(d, col) {
+  gs <- split(d, by = col); num <- matrix(0, length(CAT), length(CAT)); den <- rep(0, length(CAT))
+  for (g in gs) { if (nrow(g) < 30) next; Bg <- fitB(g); wv <- colSums(as.matrix(g[, paste0(CAT, "_22"), with = FALSE])); num <- num + Bg * wv; den <- den + wv }
+  r <- num / den; dimnames(r) <- list(CAT, CAT); bad <- !is.finite(rowSums(r)); if (any(bad)) r[bad, ] <- fitB(d)[bad, ]; r
+}
+TOL <- as.numeric(Sys.getenv("FLOW_TOL", "0.03"))
+n_relax <- 0L
+fitBd <- function(d, B0, lam, tol) {
+  x <- X(d); y <- Y(d); w <- d$n26; J <- ncol(x); K <- ncol(y); N <- sum(w)
+  XtWX <- crossprod(x * w, x) + diag(lam * N + 1e-6, J); XtWY <- crossprod(x * w, y) + lam * N * B0
+  D <- kronecker(diag(K), XtWX); dv <- as.vector(XtWY)
+  Aeq <- matrix(0, J, J * K); for (j in 1:J) Aeq[j, j + J * (0:(K - 1))] <- 1
+  Am <- cbind(t(Aeq), diag(J * K)); bv <- c(rep(1, J), rep(0, J * K))
+  if (is.finite(tol)) {
+    cap <- matrix(Inf, J, K)
+    for (i in seq_len(nrow(x))) for (j in 1:J) if (x[i, j] > 0.03) cap[j, ] <- pmin(cap[j, ], (y[i, ] + tol) / x[i, j])
+    idx <- which(cap < 1, arr.ind = TRUE)
+    if (nrow(idx)) { C <- matrix(0, J * K, nrow(idx)); for (r in seq_len(nrow(idx))) C[idx[r, 1] + J * (idx[r, 2] - 1), r] <- -1
+      Am <- cbind(Am, C); bv <- c(bv, -cap[idx]) }
+  }
+  s <- tryCatch(quadprog::solve.QP(D, dv, Am, bv, meq = J), error = function(e) NULL)
+  if (is.null(s)) return(NULL)
+  Bm <- matrix(pmax(s$solution, 0), J, K, dimnames = list(CAT, CAT)); Bm / rowSums(Bm)
+}
+fit_hier <- function(d, lam, tol = TOL, iters = 12) {
+  B0 <- fitB(d); dsz <- unique(d$district); Bd <- list()
+  for (it in 1:iters) {
+    for (z in dsz) { dz <- d[district == z]; r <- NULL; t <- tol
+      for (tr in 1:3) { r <- fitBd(dz, B0, lam, t); if (!is.null(r)) break; n_relax <<- n_relax + 1L; t <- if (tr == 1) 2 * tol else Inf }
+      Bd[[z]] <- if (is.null(r)) B0 else r }
+    num <- 0; den <- 0
+    for (z in dsz) { wv <- colSums(as.matrix(d[district == z, paste0(CAT, "_22"), with = FALSE])); num <- num + Bd[[z]] * wv; den <- den + wv }
+    B0n <- num / den; B0n[!is.finite(B0n)] <- B0[!is.finite(B0n)]
+    done <- max(abs(B0n - B0)) < 1e-4; B0 <- B0n; if (done) break
+  }
+  list(B0 = B0, Bd = Bd)
+}
+if (HIER) {
+  set.seed(77); U[, hold := runif(.N) < 0.2]
+  lams <- c(0, 0.0001, 0.0003, 0.001, 0.003, 0.01)
+  herr <- sapply(lams, function(l) { f <- fit_hier(U[hold == FALSE], l); te <- U[hold == TRUE & district %in% names(f$Bd)]
+    sum(sapply(split(te, by = "district"), function(g) sum(g$n26 * rowSums((Y(g) - X(g) %*% f$Bd[[g$district[1]]])^2)))) })
+  te0 <- U[hold == TRUE]; Bb <- wts[["statewide"]] * fitB(U[hold == FALSE]) + wts[["region"]] * grouped_d0(U[hold == FALSE], "region") + wts[["seat_type"]] * grouped_d0(U[hold == FALSE], "seat_type")
+  err_blend <- sum(te0$n26 * rowSums((Y(te0) - X(te0) %*% Bb)^2))
+  LAM <- lams[which.min(herr)]
+  cat("VF7 per-district fit, held-out booth error by pull strength (lower is better):", paste(lams, signif(herr, 4), sep = " ", collapse = "; "),
+      "\n    chosen", LAM, "| the three-fit blend on the same held-out booths:", signif(err_blend, 4), "| ceiling tolerance", TOL, "\n")
+  H <- fit_hier(U, LAM); Bavg <- H$B0
+  cat(sprintf("VF7 ceilings relaxed %d time(s) (infeasible district fits)\n", n_relax))
+}
 rake <- function(Bm) {   # flows as shares of the 2022 vote, raked so row sums = S22 and column sums = S26
   F <- S22 * Bm
   for (it in 1:500) { F <- F * (S26 / pmax(colSums(F), 1e-12))[col(F)]; F <- F * (S22 / pmax(rowSums(F), 1e-12)) }
@@ -120,7 +176,9 @@ grouped_d <- function(d, col) {
 }
 # the same three-fit average as the central estimate, on each resample (review 30 Nov: a statewide-only bootstrap gave
 # ranges that missed the averaged figure)
-for (r in 1:200) { pick <- sample(ds, length(ds), replace = TRUE); d <- rbindlist(lapply(pick, function(z) U[district == z]))
+NB <- if (HIER) 100 else 200; bs <- vector("list", NB)
+for (r in 1:NB) { pick <- sample(ds, length(ds), replace = TRUE); d <- rbindlist(lapply(seq_along(pick), function(q) U[district == pick[q]][, district := paste0(district, "#", q)]))
+  if (HIER) { bs[[r]] <- rake(fit_hier(d, LAM, iters = 6)$B0); next }
   bs[[r]] <- rake(wts[["statewide"]] * fitB(d) + wts[["region"]] * grouped_d(d, "region") + wts[["seat_type"]] * grouped_d(d, "seat_type")) }
 arr <- simplify2array(bs)
 lo <- apply(arr, 1:2, quantile, 0.05); hi <- apply(arr, 1:2, quantile, 0.95)

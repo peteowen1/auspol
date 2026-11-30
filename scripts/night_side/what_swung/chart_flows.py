@@ -66,7 +66,7 @@ svg{position:absolute;top:0;left:0}svg text{font-family:"Libre Franklin",system-
 .brand{font-family:"DM Serif Display",Georgia,serif;font-size:20px;color:#1c1917;white-space:nowrap}.brand b{color:#c2410c;font-weight:400}
 </style></head><body><div class="top"></div>%s<div class="wrap"><div class="eyebrow">Victoria 2026 &middot; first preferences &middot; count as at %s</div>
 <h1>Where the 2022 vote went</h1><p class="sub">An estimated <b>%.0f%% of 2022 votes changed party</b>. Labor kept %.0f%% of its own. Shares of the 2022 vote.</p></div>
-<div class="foot"><span>An estimate, not a survey: %s voting centres and district early and postal votes counted in both years, each set against its own 2022 result, assuming the same people vote there. Three fits (statewide, by region, by seat type) blended by how well each predicts districts left out of it, scaled to the real totals. The big flows are firmer than the small ones.</span><span class="brand">In The Game<b>.</b> &nbsp;inthegame.blog</span></div></body></html>""" % (
+<div class="foot"><span>An estimate, not a survey: %s voting centres and district early and postal counts in both years, assuming the same people vote there. One table per district, pulled toward a statewide one; no booth sends a party more votes than it got there. Only net movement shows.</span><span class="brand">In The Game<b>.</b> &nbsp;inthegame.blog</span></div></body></html>""" % (
     W, H, "".join(svg), asat, changed, alp_keep, format(d["units"], ","))
 hp = os.path.join(out, "M-flows%s.html" % SUF); open(hp, "w", encoding="utf-8").write(html)
 png = os.path.join(out, "M-flows%s.png" % SUF)
