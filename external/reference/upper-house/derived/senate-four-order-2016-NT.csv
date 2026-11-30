@@ -1,0 +1,174 @@
+state,first_group,first_name,kind,order,n
+NT,A,Rise Up Australia Party,ATL,,472
+NT,A,Rise Up Australia Party,ATL,ALP,25
+NT,A,Rise Up Australia Party,ATL,ALP>COAL,121
+NT,A,Rise Up Australia Party,ATL,ALP>COAL>GRN,449
+NT,A,Rise Up Australia Party,ATL,ALP>GRN,68
+NT,A,Rise Up Australia Party,ATL,ALP>GRN>COAL,310
+NT,A,Rise Up Australia Party,ATL,COAL,29
+NT,A,Rise Up Australia Party,ATL,COAL>ALP,302
+NT,A,Rise Up Australia Party,ATL,COAL>ALP>GRN,1030
+NT,A,Rise Up Australia Party,ATL,COAL>GRN,74
+NT,A,Rise Up Australia Party,ATL,COAL>GRN>ALP,400
+NT,A,Rise Up Australia Party,ATL,GRN,89
+NT,A,Rise Up Australia Party,ATL,GRN>ALP,80
+NT,A,Rise Up Australia Party,ATL,GRN>ALP>COAL,422
+NT,A,Rise Up Australia Party,ATL,GRN>COAL,82
+NT,A,Rise Up Australia Party,ATL,GRN>COAL>ALP,1897
+NT,A,Rise Up Australia Party,BTL,,48
+NT,A,Rise Up Australia Party,BTL,ALP,18
+NT,A,Rise Up Australia Party,BTL,ALP>COAL,12
+NT,A,Rise Up Australia Party,BTL,ALP>COAL>GRN,33
+NT,A,Rise Up Australia Party,BTL,ALP>GRN,6
+NT,A,Rise Up Australia Party,BTL,ALP>GRN>COAL,31
+NT,A,Rise Up Australia Party,BTL,COAL,69
+NT,A,Rise Up Australia Party,BTL,COAL>ALP,34
+NT,A,Rise Up Australia Party,BTL,COAL>ALP>GRN,69
+NT,A,Rise Up Australia Party,BTL,COAL>GRN,13
+NT,A,Rise Up Australia Party,BTL,COAL>GRN>ALP,45
+NT,A,Rise Up Australia Party,BTL,GRN,35
+NT,A,Rise Up Australia Party,BTL,GRN>ALP,13
+NT,A,Rise Up Australia Party,BTL,GRN>ALP>COAL,53
+NT,A,Rise Up Australia Party,BTL,GRN>COAL,20
+NT,A,Rise Up Australia Party,BTL,GRN>COAL>ALP,419
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,,237
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP,13
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>COAL,77
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>COAL>GRN,362
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>GRN,85
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>GRN>COAL,475
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL,14
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ALP,126
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ALP>GRN,509
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>GRN,52
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>GRN>ALP,347
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN,47
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ALP,127
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ALP>COAL,838
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>COAL,98
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>COAL>ALP,996
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,,11
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP,18
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>COAL,8
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>COAL>GRN,31
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>GRN,31
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>GRN>COAL,50
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL,14
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ALP,11
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ALP>GRN,41
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>GRN,8
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>GRN>ALP,28
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN,27
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ALP,44
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ALP>COAL,99
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>COAL,16
+NT,B,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>COAL>ALP,116
+NT,C,Citizens Electoral Council of Australia,ATL,,74
+NT,C,Citizens Electoral Council of Australia,ATL,ALP,3
+NT,C,Citizens Electoral Council of Australia,ATL,ALP>COAL,19
+NT,C,Citizens Electoral Council of Australia,ATL,ALP>COAL>GRN,104
+NT,C,Citizens Electoral Council of Australia,ATL,ALP>GRN,16
+NT,C,Citizens Electoral Council of Australia,ATL,ALP>GRN>COAL,71
+NT,C,Citizens Electoral Council of Australia,ATL,COAL,6
+NT,C,Citizens Electoral Council of Australia,ATL,COAL>ALP,39
+NT,C,Citizens Electoral Council of Australia,ATL,COAL>ALP>GRN,156
+NT,C,Citizens Electoral Council of Australia,ATL,COAL>GRN,18
+NT,C,Citizens Electoral Council of Australia,ATL,COAL>GRN>ALP,84
+NT,C,Citizens Electoral Council of Australia,ATL,GRN,15
+NT,C,Citizens Electoral Council of Australia,ATL,GRN>ALP,14
+NT,C,Citizens Electoral Council of Australia,ATL,GRN>ALP>COAL,163
+NT,C,Citizens Electoral Council of Australia,ATL,GRN>COAL,25
+NT,C,Citizens Electoral Council of Australia,ATL,GRN>COAL>ALP,261
+NT,C,Citizens Electoral Council of Australia,BTL,,11
+NT,C,Citizens Electoral Council of Australia,BTL,ALP,6
+NT,C,Citizens Electoral Council of Australia,BTL,ALP>COAL,2
+NT,C,Citizens Electoral Council of Australia,BTL,ALP>COAL>GRN,14
+NT,C,Citizens Electoral Council of Australia,BTL,ALP>GRN,6
+NT,C,Citizens Electoral Council of Australia,BTL,ALP>GRN>COAL,12
+NT,C,Citizens Electoral Council of Australia,BTL,COAL,7
+NT,C,Citizens Electoral Council of Australia,BTL,COAL>ALP,7
+NT,C,Citizens Electoral Council of Australia,BTL,COAL>ALP>GRN,11
+NT,C,Citizens Electoral Council of Australia,BTL,COAL>GRN,6
+NT,C,Citizens Electoral Council of Australia,BTL,COAL>GRN>ALP,13
+NT,C,Citizens Electoral Council of Australia,BTL,GRN,8
+NT,C,Citizens Electoral Council of Australia,BTL,GRN>ALP,5
+NT,C,Citizens Electoral Council of Australia,BTL,GRN>ALP>COAL,25
+NT,C,Citizens Electoral Council of Australia,BTL,GRN>COAL>ALP,54
+NT,D,The Greens,ATL,GRN,256
+NT,D,The Greens,ATL,GRN>ALP,510
+NT,D,The Greens,ATL,GRN>ALP>COAL,6641
+NT,D,The Greens,ATL,GRN>COAL,140
+NT,D,The Greens,ATL,GRN>COAL>ALP,2018
+NT,D,The Greens,BTL,GRN,35
+NT,D,The Greens,BTL,GRN>ALP,335
+NT,D,The Greens,BTL,GRN>ALP>COAL,869
+NT,D,The Greens,BTL,GRN>COAL,16
+NT,D,The Greens,BTL,GRN>COAL>ALP,183
+NT,E,Country Liberals (NT),ATL,COAL,924
+NT,E,Country Liberals (NT),ATL,COAL>ALP,2795
+NT,E,Country Liberals (NT),ATL,COAL>ALP>GRN,20426
+NT,E,Country Liberals (NT),ATL,COAL>GRN,1498
+NT,E,Country Liberals (NT),ATL,COAL>GRN>ALP,9747
+NT,E,Country Liberals (NT),BTL,COAL,176
+NT,E,Country Liberals (NT),BTL,COAL>ALP,218
+NT,E,Country Liberals (NT),BTL,COAL>ALP>GRN,765
+NT,E,Country Liberals (NT),BTL,COAL>GRN,124
+NT,E,Country Liberals (NT),BTL,COAL>GRN>ALP,483
+NT,F,Australian Labor Party (Northern Territory) Branch,ATL,ALP,1020
+NT,F,Australian Labor Party (Northern Territory) Branch,ATL,ALP>COAL,759
+NT,F,Australian Labor Party (Northern Territory) Branch,ATL,ALP>COAL>GRN,8359
+NT,F,Australian Labor Party (Northern Territory) Branch,ATL,ALP>GRN,2584
+NT,F,Australian Labor Party (Northern Territory) Branch,ATL,ALP>GRN>COAL,22790
+NT,F,Australian Labor Party (Northern Territory) Branch,BTL,ALP,75
+NT,F,Australian Labor Party (Northern Territory) Branch,BTL,ALP>COAL,92
+NT,F,Australian Labor Party (Northern Territory) Branch,BTL,ALP>COAL>GRN,754
+NT,F,Australian Labor Party (Northern Territory) Branch,BTL,ALP>GRN,528
+NT,F,Australian Labor Party (Northern Territory) Branch,BTL,ALP>GRN>COAL,1236
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,,54
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,ALP,6
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL,27
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL>GRN,231
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN,19
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN>COAL,117
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,COAL,13
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP,56
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP>GRN,535
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN,30
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN>ALP,151
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,GRN,4
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP,13
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP>COAL,83
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL,24
+NT,G,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL>ALP,126
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,,5
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,ALP,4
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL,10
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL>GRN,16
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,ALP>GRN,4
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,ALP>GRN>COAL,10
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,COAL,19
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP,15
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP>GRN,51
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN,6
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN>ALP,9
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,GRN,4
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP,5
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP>COAL,6
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,GRN>COAL,3
+NT,G,Christian Democratic Party (Fred Nile Group),BTL,GRN>COAL>ALP,4
+NT,UG,Ungrouped,BTL,,67
+NT,UG,Ungrouped,BTL,ALP,41
+NT,UG,Ungrouped,BTL,ALP>COAL,22
+NT,UG,Ungrouped,BTL,ALP>COAL>GRN,121
+NT,UG,Ungrouped,BTL,ALP>GRN,54
+NT,UG,Ungrouped,BTL,ALP>GRN>COAL,88
+NT,UG,Ungrouped,BTL,COAL,50
+NT,UG,Ungrouped,BTL,COAL>ALP,45
+NT,UG,Ungrouped,BTL,COAL>ALP>GRN,91
+NT,UG,Ungrouped,BTL,COAL>GRN,32
+NT,UG,Ungrouped,BTL,COAL>GRN>ALP,54
+NT,UG,Ungrouped,BTL,GRN,87
+NT,UG,Ungrouped,BTL,GRN>ALP,41
+NT,UG,Ungrouped,BTL,GRN>ALP>COAL,139
+NT,UG,Ungrouped,BTL,GRN>COAL,22
+NT,UG,Ungrouped,BTL,GRN>COAL>ALP,78

@@ -1,0 +1,157 @@
+state,first_group,first_name,kind,order,n
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,,117
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,ALP,19
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,ALP>COAL,344
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,ALP>COAL>GRN,469
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,ALP>GRN,104
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,ALP>GRN>COAL,272
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,COAL,9
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,COAL>ALP,142
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,COAL>ALP>GRN,261
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,COAL>GRN,78
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,COAL>GRN>ALP,125
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,GRN,13
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,GRN>ALP,148
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,GRN>ALP>COAL,548
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,GRN>COAL,71
+ACT,A,Sustainable Australia Party - Universal Basic Income,ATL,GRN>COAL>ALP,164
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,,3
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,ALP,1
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,ALP>COAL,55
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,ALP>COAL>GRN,163
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,ALP>GRN,22
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,ALP>GRN>COAL,89
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,COAL,2
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,COAL>ALP,29
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,COAL>ALP>GRN,95
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,COAL>GRN,8
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,COAL>GRN>ALP,36
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,GRN>ALP,33
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,GRN>ALP>COAL,176
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,GRN>COAL,13
+ACT,A,Sustainable Australia Party - Universal Basic Income,BTL,GRN>COAL>ALP,35
+ACT,B,David Pocock,ATL,,903
+ACT,B,David Pocock,ATL,ALP,296
+ACT,B,David Pocock,ATL,ALP>COAL,2190
+ACT,B,David Pocock,ATL,ALP>COAL>GRN,11469
+ACT,B,David Pocock,ATL,ALP>GRN,5091
+ACT,B,David Pocock,ATL,ALP>GRN>COAL,27921
+ACT,B,David Pocock,ATL,COAL,156
+ACT,B,David Pocock,ATL,COAL>ALP,2840
+ACT,B,David Pocock,ATL,COAL>ALP>GRN,8401
+ACT,B,David Pocock,ATL,COAL>GRN,1486
+ACT,B,David Pocock,ATL,COAL>GRN>ALP,3492
+ACT,B,David Pocock,ATL,GRN,144
+ACT,B,David Pocock,ATL,GRN>ALP,3494
+ACT,B,David Pocock,ATL,GRN>ALP>COAL,17942
+ACT,B,David Pocock,ATL,GRN>COAL,515
+ACT,B,David Pocock,ATL,GRN>COAL>ALP,2159
+ACT,B,David Pocock,BTL,,4
+ACT,B,David Pocock,BTL,ALP,23
+ACT,B,David Pocock,BTL,ALP>COAL,451
+ACT,B,David Pocock,BTL,ALP>COAL>GRN,2548
+ACT,B,David Pocock,BTL,ALP>GRN,2002
+ACT,B,David Pocock,BTL,ALP>GRN>COAL,10488
+ACT,B,David Pocock,BTL,COAL,30
+ACT,B,David Pocock,BTL,COAL>ALP,409
+ACT,B,David Pocock,BTL,COAL>ALP>GRN,1341
+ACT,B,David Pocock,BTL,COAL>GRN,269
+ACT,B,David Pocock,BTL,COAL>GRN>ALP,669
+ACT,B,David Pocock,BTL,GRN,18
+ACT,B,David Pocock,BTL,GRN>ALP,1181
+ACT,B,David Pocock,BTL,GRN>ALP>COAL,6485
+ACT,B,David Pocock,BTL,GRN>COAL,114
+ACT,B,David Pocock,BTL,GRN>COAL>ALP,384
+ACT,C,Animal Justice Party,ATL,,77
+ACT,C,Animal Justice Party,ATL,ALP,9
+ACT,C,Animal Justice Party,ATL,ALP>COAL,134
+ACT,C,Animal Justice Party,ATL,ALP>COAL>GRN,260
+ACT,C,Animal Justice Party,ATL,ALP>GRN,148
+ACT,C,Animal Justice Party,ATL,ALP>GRN>COAL,309
+ACT,C,Animal Justice Party,ATL,COAL,7
+ACT,C,Animal Justice Party,ATL,COAL>ALP,111
+ACT,C,Animal Justice Party,ATL,COAL>ALP>GRN,233
+ACT,C,Animal Justice Party,ATL,COAL>GRN,79
+ACT,C,Animal Justice Party,ATL,COAL>GRN>ALP,137
+ACT,C,Animal Justice Party,ATL,GRN,27
+ACT,C,Animal Justice Party,ATL,GRN>ALP,233
+ACT,C,Animal Justice Party,ATL,GRN>ALP>COAL,761
+ACT,C,Animal Justice Party,ATL,GRN>COAL,98
+ACT,C,Animal Justice Party,ATL,GRN>COAL>ALP,219
+ACT,C,Animal Justice Party,BTL,,1
+ACT,C,Animal Justice Party,BTL,ALP>COAL,16
+ACT,C,Animal Justice Party,BTL,ALP>COAL>GRN,43
+ACT,C,Animal Justice Party,BTL,ALP>GRN,19
+ACT,C,Animal Justice Party,BTL,ALP>GRN>COAL,76
+ACT,C,Animal Justice Party,BTL,COAL,1
+ACT,C,Animal Justice Party,BTL,COAL>ALP,13
+ACT,C,Animal Justice Party,BTL,COAL>ALP>GRN,34
+ACT,C,Animal Justice Party,BTL,COAL>GRN,10
+ACT,C,Animal Justice Party,BTL,COAL>GRN>ALP,18
+ACT,C,Animal Justice Party,BTL,GRN,3
+ACT,C,Animal Justice Party,BTL,GRN>ALP,52
+ACT,C,Animal Justice Party,BTL,GRN>ALP>COAL,205
+ACT,C,Animal Justice Party,BTL,GRN>COAL,12
+ACT,C,Animal Justice Party,BTL,GRN>COAL>ALP,18
+ACT,D,Australian Labor Party,ATL,ALP,1490
+ACT,D,Australian Labor Party,ATL,ALP>COAL,3788
+ACT,D,Australian Labor Party,ATL,ALP>COAL>GRN,15807
+ACT,D,Australian Labor Party,ATL,ALP>GRN,10699
+ACT,D,Australian Labor Party,ATL,ALP>GRN>COAL,49042
+ACT,D,Australian Labor Party,BTL,ALP,38
+ACT,D,Australian Labor Party,BTL,ALP>COAL,317
+ACT,D,Australian Labor Party,BTL,ALP>COAL>GRN,1898
+ACT,D,Australian Labor Party,BTL,ALP>GRN,1902
+ACT,D,Australian Labor Party,BTL,ALP>GRN>COAL,8154
+ACT,E,Liberal,ATL,COAL,1806
+ACT,E,Liberal,ATL,COAL>ALP,9106
+ACT,E,Liberal,ATL,COAL>ALP>GRN,20795
+ACT,E,Liberal,ATL,COAL>GRN,5606
+ACT,E,Liberal,ATL,COAL>GRN>ALP,9925
+ACT,E,Liberal,BTL,COAL,43
+ACT,E,Liberal,BTL,COAL>ALP,889
+ACT,E,Liberal,BTL,COAL>ALP>GRN,2456
+ACT,E,Liberal,BTL,COAL>GRN,555
+ACT,E,Liberal,BTL,COAL>GRN>ALP,954
+ACT,F,HEART/LIBERTARIAN,ATL,,42
+ACT,F,HEART/LIBERTARIAN,ATL,ALP,2
+ACT,F,HEART/LIBERTARIAN,ATL,ALP>COAL,75
+ACT,F,HEART/LIBERTARIAN,ATL,ALP>COAL>GRN,131
+ACT,F,HEART/LIBERTARIAN,ATL,ALP>GRN,40
+ACT,F,HEART/LIBERTARIAN,ATL,ALP>GRN>COAL,63
+ACT,F,HEART/LIBERTARIAN,ATL,COAL,20
+ACT,F,HEART/LIBERTARIAN,ATL,COAL>ALP,768
+ACT,F,HEART/LIBERTARIAN,ATL,COAL>ALP>GRN,873
+ACT,F,HEART/LIBERTARIAN,ATL,COAL>GRN,126
+ACT,F,HEART/LIBERTARIAN,ATL,COAL>GRN>ALP,171
+ACT,F,HEART/LIBERTARIAN,ATL,GRN,3
+ACT,F,HEART/LIBERTARIAN,ATL,GRN>ALP,34
+ACT,F,HEART/LIBERTARIAN,ATL,GRN>ALP>COAL,93
+ACT,F,HEART/LIBERTARIAN,ATL,GRN>COAL,36
+ACT,F,HEART/LIBERTARIAN,ATL,GRN>COAL>ALP,82
+ACT,F,HEART/LIBERTARIAN,BTL,,2
+ACT,F,HEART/LIBERTARIAN,BTL,ALP,1
+ACT,F,HEART/LIBERTARIAN,BTL,ALP>COAL,16
+ACT,F,HEART/LIBERTARIAN,BTL,ALP>COAL>GRN,59
+ACT,F,HEART/LIBERTARIAN,BTL,ALP>GRN,10
+ACT,F,HEART/LIBERTARIAN,BTL,ALP>GRN>COAL,26
+ACT,F,HEART/LIBERTARIAN,BTL,COAL,4
+ACT,F,HEART/LIBERTARIAN,BTL,COAL>ALP,155
+ACT,F,HEART/LIBERTARIAN,BTL,COAL>ALP>GRN,402
+ACT,F,HEART/LIBERTARIAN,BTL,COAL>GRN,38
+ACT,F,HEART/LIBERTARIAN,BTL,COAL>GRN>ALP,79
+ACT,F,HEART/LIBERTARIAN,BTL,GRN,1
+ACT,F,HEART/LIBERTARIAN,BTL,GRN>ALP,15
+ACT,F,HEART/LIBERTARIAN,BTL,GRN>ALP>COAL,45
+ACT,F,HEART/LIBERTARIAN,BTL,GRN>COAL,11
+ACT,F,HEART/LIBERTARIAN,BTL,GRN>COAL>ALP,21
+ACT,G,Australian Greens,ATL,GRN,227
+ACT,G,Australian Greens,ATL,GRN>ALP,2844
+ACT,G,Australian Greens,ATL,GRN>ALP>COAL,14875
+ACT,G,Australian Greens,ATL,GRN>COAL,276
+ACT,G,Australian Greens,ATL,GRN>COAL>ALP,1094
+ACT,G,Australian Greens,BTL,GRN,6
+ACT,G,Australian Greens,BTL,GRN>ALP,604
+ACT,G,Australian Greens,BTL,GRN>ALP>COAL,2757
+ACT,G,Australian Greens,BTL,GRN>COAL,29
+ACT,G,Australian Greens,BTL,GRN>COAL>ALP,126
