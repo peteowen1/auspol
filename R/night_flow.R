@@ -173,9 +173,10 @@ night_same_class_shift <- function(sim, cv, shares, g, cs0 = NULL, ncs = NULL) {
 #' @param shares Seat x class matrix of updated first preferences (percent).
 #' @param group `NULL` (default, unchanged) or a named seat -> region vector: each seat's pair mean is also pulled toward
 #'   its region's seats, by the between-region spread estimated tonight (0 when regions do not differ).
+#' @param exact Seat names never moved by the pooling (seats whose flows are published exactly, `NIGHT_DOP`); default none.
 #' @return `sim`, moved, with attribute `flow_pool` (one row per seat and type moved; attribute `hyper`: tau, sigma).
 #' @export
-night_flow_pool <- function(sim, obs, shares, group = NULL) {
+night_flow_pool <- function(sim, obs, shares, group = NULL, exact = character()) {
   if (is.null(obs) || !nrow(obs)) return(sim)
   seats <- colnames(sim$tcp_winner)
   res_rows <- list()
@@ -227,6 +228,7 @@ night_flow_pool <- function(sim, obs, shares, group = NULL) {
   if (sigma2 > 0) {
     for (j in seq_along(seats)) {
       s <- seats[j]
+      if (s %in% exact) next   # a seat with a published distribution has its exact flows: nothing is moved onto it
       W <- sim$tcp_winner[, j]; R <- sim$tcp_runnerup[, j]
       key <- ifelse(W < R, paste(W, R, sep = "|"), paste(R, W, sep = "|"))
       for (t in intersect(unique(key[W != R]), ty)) {

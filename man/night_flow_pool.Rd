@@ -4,7 +4,7 @@
 \alias{night_flow_pool}
 \title{Counted flow errors pooled across seats of one final-pair type (switch B2, \code{flow_pool})}
 \usage{
-night_flow_pool(sim, obs, shares, group = NULL)
+night_flow_pool(sim, obs, shares, group = NULL, exact = character())
 }
 \arguments{
 \item{sim}{Output of \code{\link[=simulate_seat_contests]{simulate_seat_contests()}}.}
@@ -15,6 +15,8 @@ night_flow_pool(sim, obs, shares, group = NULL)
 
 \item{group}{\code{NULL} (default, unchanged) or a named seat -> region vector: each seat's pair mean is also pulled toward
 its region's seats, by the between-region spread estimated tonight (0 when regions do not differ).}
+
+\item{exact}{Seat names never moved by the pooling (seats whose flows are published exactly, \code{NIGHT_DOP}); default none.}
 }
 \value{
 \code{sim}, moved, with attribute \code{flow_pool} (one row per seat and type moved; attribute \code{hyper}: tau, sigma).

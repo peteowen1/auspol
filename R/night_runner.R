@@ -712,11 +712,42 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
   three <- .night_three_cp_file(); t3det <- NULL
+  # three-candidate counts BY BOOTH (R/night_three_cp_booth.R; NIGHT_TCP_3CP_BOOTH=1, default off): the seat's three-way split
+  # from the VEC's booth spreadsheet, each booth weighted by its whole share of the seat's others' votes. A seat with a
+  # workbook takes this reading in place of the seat-total one; folder NIGHT_TCP_3CP_BOOTH_DIR (default 3cp-booth beside
+  # NIGHT_TCP_SEAT_TOTALS).
+  if (identical(Sys.getenv("NIGHT_TCP_3CP_BOOTH", "0"), "1")) {
+    bd <- Sys.getenv("NIGHT_TCP_3CP_BOOTH_DIR"); t2 <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS")
+    if (!nzchar(bd) && nzchar(t2)) bd <- file.path(dirname(t2), "3cp-booth")
+    b3 <- if (nzchar(bd) && dir.exists(bd)) tryCatch(night_3cp_booth_seats(bd, conv$live), error = function(e) { message("T3B10! booth three-candidate counts skipped: ", conditionMessage(e)); NULL }) else NULL
+    if (!is.null(b3)) {
+      three <- if (is.null(three)) list(seats = list()) else three
+      for (s3 in names(b3$seats)) three$seats[[s3]] <- b3$seats[[s3]]
+      d3 <- attr(b3, "detail")
+      message("T3B0 three-candidate counts by booth: ", paste(d3[, sprintf("%s %d booths (%d matched to first preferences), n_eff %.0f", seat, units, matched, n_eff)], collapse = "; "))
+    }
+  }
   if (!is.null(three)) {
     keep_attr <- function(new, old) { attributes(new) <- c(attributes(old)[setdiff(names(attributes(old)), "three_cp")], list(three_cp = attr(new, "three_cp"))); new }
     st$htv_ov <- keep_attr(night_three_cp_apply(st$htv_ov, shares, three), st$htv_ov); t3det <- attr(st$htv_ov, "three_cp")
     if (!is.null(hc)) { hc$labor_above <- night_three_cp_apply(hc$labor_above, shares, three); hc$greens_above <- night_three_cp_apply(hc$greens_above, shares, three) }
     if (!is.null(t3det) && nrow(t3det)) message("NT3C three-candidate counts used: ", paste(t3det[, sprintf("%s %s model %.2f count %.2f used %.2f", seat, party, model_split, count_split, used_split)], collapse = "; "))
+  }
+  # full distributions of preferences (R/night_dop.R; NIGHT_DOP=1, default off): a seat with a published distribution has
+  # its cells replaced by the exact ones, and counts as exact evidence for the other seats' flow pooling. File NIGHT_DOP_FILE
+  # (default dop.csv beside NIGHT_TCP_SEAT_TOTALS), a tidy CSV from dop_write().
+  dop_obs <- NULL; dop_seats <- character()
+  if (identical(Sys.getenv("NIGHT_DOP", "0"), "1")) {
+    df <- Sys.getenv("NIGHT_DOP_FILE"); t2 <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS")
+    if (!nzchar(df) && nzchar(t2)) df <- file.path(dirname(t2), "dop.csv")
+    dp <- if (nzchar(df) && file.exists(df)) tryCatch(dop_read_csv(df), error = function(e) { message("DOP16! distributions skipped: ", conditionMessage(e)); NULL }) else NULL
+    if (!is.null(dp) && nrow(dp)) {
+      dcells <- dop_cells(dp)
+      st$htv_ov <- night_dop_apply(st$htv_ov, dcells)
+      if (!is.null(hc)) { hc$labor_above <- night_dop_apply(hc$labor_above, dcells); hc$greens_above <- night_dop_apply(hc$greens_above, dcells) }
+      dop_obs <- night_dop_obs(dp); dop_seats <- intersect(names(dcells), rownames(shares))
+      message("DOP0 published distributions used: ", paste(sprintf("%s (%d cells)", dop_seats, lengths(dcells[dop_seats])), collapse = "; "))
+    }
   }
   sim <- if (!is.null(hc) && is.finite(hc$p)) htv_mix_sims(run(hc$labor_above), run(hc$greens_above), hc$p) else run(st$htv_ov)
   n_tcp <- 0L
@@ -732,7 +763,11 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares) else
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
-    if (isTRUE(flow_pool)) { sim <- night_flow_pool(sim, obs, shares, group = flow_group); fpool_det <- attr(sim, "flow_pool") }
+    if (isTRUE(flow_pool)) {
+      obs_pool <- obs
+      if (!is.null(dop_obs) && nrow(dop_obs)) obs_pool <- data.table::rbindlist(list(obs[!obs$seat %in% dop_obs$seat], dop_obs), use.names = TRUE, fill = TRUE)
+      sim <- night_flow_pool(sim, obs_pool, shares, group = flow_group, exact = dop_seats); fpool_det <- attr(sim, "flow_pool")
+    }
     sim <- night_apply_tcp(sim, obs, center = tcp_center, flow_sd_floor = tcp_flow_floor, own_fp = tcp_own_fp, pair_r = tcp_pair_r, pair_cal = tcp_pair_cal)
   }
   if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
