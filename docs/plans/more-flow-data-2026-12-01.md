@@ -14,6 +14,18 @@ the pre-election model and the night model, each cell used / partly / not, and w
 written reason sent to Pete. ("Council" in Pete's message: confirm whether he means local-government elections,
 `external/reference/council/`, or the upper house; both are on the map.)
 
+**Pete, 10:20am: "something might not be useful for the pre-election model but might be useful for the live model."**
+So every source gets TWO verdicts, pre-election and live, and a refusal for one is not a refusal for the other.
+Re-read of the lanes already refused before the election, for live use:
+
+| Source | Pre-election | Live model: what it could do | Status |
+|---|---|---|---|
+| Vote-type leans (lane F) | small (IND/OTH_RIGHT lead only) | each party's seat lean by vote type carries over 0.6-0.8: projects the declaration votes still to count | passed to lane E |
+| Booth x Census flows (lane B) | refused at seat level | a booth's flow for booths not yet in the two-candidate count, from its Census profile and the counted booths' flows | to test in lane E |
+| Senate ballots, all flows (lane C) | refused | a prior for night flow pooling in pairs with few counted seats (as for One Nation) | to test after the One Nation ship |
+| How-to-vote cards (lane A) | untestable time-forward | the counted seats' flows by card: cards explain part of seat-to-seat flow variation on the night | to test once 2026 distributions publish |
+| Respondent-allocated polls (lane C) | no | none seen | dropped |
+
 ## Rules every lane keeps (read before anything else)
 
 1. **General, not Victoria-2026.** Every feature is built for every election that has the data, and is judged on past
