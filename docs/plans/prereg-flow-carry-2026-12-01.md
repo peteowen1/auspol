@@ -96,6 +96,28 @@ Neither passes: stays off; Pete is told plainly that it is not shipping and why,
 - The carry is measured against a cell-table baseline, not the production XGBoost flows; the seat screen is the test of
   whether it helps the flows actually used.
 
+## AMENDMENT 1 (1 Dec, ~7:45am, before any screen): Pete's Coalition v One Nation starting level as a third arm
+
+Added on Pete's instruction via the parent session ("the Coalition v One Nation pair is the main reason our Vic 2026 seat
+calls lost"; he called 60-70% to the Coalition before the election). Original clauses above are unedited.
+
+- **Arm P**: `AUSPOL_FLOW_CARRY=<mode> AUSPOL_FLOW_CARRY_PRIOR="LNP|ONP=0.65"` (sd `AUSPOL_FLOW_CARRY_PRIOR_SD` = 0.33,
+  the pair's spread of past shifts). The prior is on the pair's shift, centred where the history share (the baseline's
+  own vote-weighted LNP share of LNP+ONP at the target, from earlier elections) would reach 0.65; it is combined with the
+  carried shift by precision (the carry's spread = the residual spread of the carry fit, about 0.27). So the data
+  (the carry) moves his value; his value moves the carry.
+- **Mode for arm P**: the carry mode ("1" or "2") with the lower flow-level secondary (all pairs), chosen from the
+  flow-level screen BEFORE any seat screen.
+- **Seat screens**: three arms reported on AEF-7, then all elections: history only (= the baseline), carry (both modes as
+  above), carry + Pete.
+- **Decision for arm P (CLAUDE.md global: "when Pete says what a modelling number should be, put it in the model")**:
+  it is his call, so the ship rule above does not gate it. The screen can only flag it: if the pooled seat log loss is
+  worse by more than 2 SE on all elections, that is reported to him once with the number, and his value stays his call.
+  Count first: the backtest's Coalition v One Nation evidence rests on the elections with One Nation pair events; that
+  count is reported beside the result, and under about ten it cannot decide either way.
+- Applying 0.65 to past elections (2007-2025) tests his number as a standing level; he stated it for vic2026. Elections
+  before 2024 are therefore reported apart from 2024 onward (qld2024, fed2025, sa2026), which is the era his call is about.
+
 ## RESULT
 
 (filled after the screens)
