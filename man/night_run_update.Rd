@@ -27,6 +27,7 @@ night_run_update(
   lane_a = NULL,
   same_class = FALSE,
   flow_pool = FALSE,
+  flow_group = NULL,
   tcp_by_type = FALSE,
   tcp_cand = FALSE,
   flow_shift = FALSE,
@@ -97,6 +98,9 @@ flow (\code{\link[=night_same_class_shift]{night_same_class_shift()}}).}
 
 \item{flow_pool}{\code{FALSE} (default, unchanged) or \code{TRUE}: switch B2, counted flow errors pooled across seats of
 one final-pair type (\code{\link[=night_flow_pool]{night_flow_pool()}}) before each seat's own count is applied.}
+
+\item{flow_group}{\code{NULL} (default) or a named seat -> region vector: \code{\link[=night_flow_pool]{night_flow_pool()}} also pulls each seat
+toward its own region's seats, by how much regions differ (30 Nov 2026).}
 
 \item{tcp_by_type}{\code{FALSE} (default, unchanged) or \code{TRUE}: switch B3, the counted flow mixed by vote type
 (\code{\link[=night_tcp_obs]{night_tcp_obs()}} \code{by_type}, weights from \code{ref}).}
