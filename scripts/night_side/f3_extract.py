@@ -10,8 +10,20 @@ Per seat: final_three = {parties: [{party, share: {q05, q50, q95}, p_excluded, p
                    over pairs inside this three, rescaled to sum to 1), so the card agrees with the final twos beside it.
                    The two differ where the VEC is counting a pair the simulated count thinks is the less likely one:
                    the published odds give the VEC's chosen pair extra weight (night pair calibration)."""
-import json, sys, time
+import json, os, sys, time
 d = json.load(open(sys.argv[1], encoding="utf-8")); out = {}
+# labels (30 Nov 2026, Pete: "even if the model uses other - the website should say vic socialists"): per seat, the reader's
+# name for each class from the live night file's parties[].label (R/night_labels.R), e.g. OTH -> "Victorian Socialists +1".
+# Taken from the side run's own file when it has them, else the live file; missing -> no labels, the page keeps class names.
+LAB = {}
+for src in (d, None):
+    try:
+        doc = src if src is not None else json.load(open("C:/night28/forecast-night.json", encoding="utf-8"))
+        for s in doc.get("seats", []):
+            lab = {p["party"]: p["label"] for p in s.get("parties", []) if p.get("label")}
+            if lab and s["seat"] not in LAB: LAB[s["seat"]] = lab
+    except Exception as e: print("F3L labels not read:", e)
+    if LAB: break
 for s in d["seats"]:
     f = s.get("final_three")
     if not f: continue
@@ -34,6 +46,8 @@ for s in d["seats"]:
     top = (s.get("final_two") or {}).get("p_pair")
     f["top_final_two_p"] = top
     out[s["seat"]] = f
+for k, f in out.items():
+    if k in LAB: f["labels"] = LAB[k]
 json.dump({"election": "vic2026", "kind": "final_three", "snapshot_stamp": d["night"]["snapshot_stamp"],
            "built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"),
            "note": "Model estimate, not a count. From a side run of the live model's code on the same fetch; shares are of the three-way vote at the stage where three candidates remain. p_excluded agrees with the published final_twos; p_excluded_count is the simulated count before the VEC-pair weighting.",
