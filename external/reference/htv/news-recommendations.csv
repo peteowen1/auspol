@@ -1,0 +1,218 @@
+election,seat,from_party,recommends_above,below,statement,raw_file,source_date
+fed2016,Murray,ALP,LIB,NAT,"The ALP has announced that it will preference the Liberal Party ahead of The Nationals in the rural seats of Murray (Vic), Durack and O'Connor (WA).",fed2016/australianpolitics-preference-deals.html,2016-06-12
+fed2016,Durack,ALP,LIB,NAT,"The ALP has announced that it will preference the Liberal Party ahead of The Nationals in the rural seats of Murray (Vic), Durack and O'Connor (WA).",fed2016/australianpolitics-preference-deals.html,2016-06-12
+fed2016,O'Connor,ALP,LIB,NAT,"The ALP has announced that it will preference the Liberal Party ahead of The Nationals in the rural seats of Murray (Vic), Durack and O'Connor (WA).",fed2016/australianpolitics-preference-deals.html,2016-06-12
+fed2022,Warringah,LIB,IND teal (last),,"teal independents have been put last in Warringah, Goldstein and Kooyong (Liberal HTV)",fed2022/pollbludger-on-the-cards.html,2022-04-29
+fed2022,Goldstein,LIB,IND teal (last),,"teal independents have been put last in Warringah, Goldstein and Kooyong (Liberal HTV)",fed2022/pollbludger-on-the-cards.html,2022-04-29
+fed2022,Kooyong,LIB,IND teal (last),,"teal independents have been put last in Warringah, Goldstein and Kooyong (Liberal HTV)",fed2022/pollbludger-on-the-cards.html,2022-04-29
+fed2022,North Sydney,LIB,ALP,IND teal,behind Labor in North Sydney and Curtin (though not Wentworth),fed2022/pollbludger-on-the-cards.html,2022-04-29
+fed2022,Curtin,LIB,ALP,IND teal,behind Labor in North Sydney and Curtin (though not Wentworth),fed2022/pollbludger-on-the-cards.html,2022-04-29
+fed2022,Longman,One Nation,ALP,LNP,One Nation is directing preferences to Labor ahead of the Liberal National Party in Longman,fed2022/pollbludger-on-the-cards.html,2022-04-29
+fed2022,Leichhardt,One Nation,LNP Entsch,,preferences are being directed to Warren Entsch in Leichhardt,fed2022/pollbludger-on-the-cards.html,2022-04-29
+fed2025,Macnamara,ALP,OPEN,,Macnamara is the only seat where Labor is not directing preferences,fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Goldstein,LIB Wilson,"ALP, One Nation",IND Haines,"Liberal candidate Tim Wilson has teal incumbent Zoe [Daniel] second last ahead of the Greens, leaving her behind One Nation as well as Labor",fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Fremantle,LIB,"One Nation, IND Hulett",ALP,"Liberals in Western Australia have put teal independent Kate Hulett ahead of Labor in third place in Fremantle (though here too they favour One Nation, who are second)",fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Bullwinkel,ALP,LIB,NAT,Labor are favouring Liberal over the Nationals in the three-cornered contest in the new Western Australian seat of Bullwinkel,fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Franklin,LIB,ALP,IND George,The Liberals may have scotched the chances of independent Peter George by putting him behind Labor in Franklin,fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Monash,IND Broadbent,IND Leonard (almost last),,Russell Broadbent has interestingly opted to place teal independent Deb Leonard all-but-last in Monash,fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Watson,IND Basyouny (Muslim Vote),ALP,LIB,are directing preferences to Labor ahead of Liberal 'after failing to strike a preference deal with the opposition',fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Blaxland,IND Ouf (Muslim Vote),ALP,LIB,are directing preferences to Labor ahead of Liberal 'after failing to strike a preference deal with the opposition',fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Watson,LIB,LIB (Basyouny last),,The Liberal how-to-vote cards have them both dead last,fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Blaxland,LIB,LIB (Ouf last),,The Liberal how-to-vote cards have them both dead last,fed2025/pollbludger-just-the-ticket.html,2025-04-20
+fed2025,Macnamara,ALP,OPEN,,"Labor has issued an open how to vote card recommendation in Macnamara, simply asking their voters to vote 1 for Josh Burns and make their own decision regarding the rest",fed2025/kevinbonham-macnamara.html,2025-04-22
+fed2025,Hunter,One Nation,Coalition,,One Nation is changing its how-to-vote cards in Hunter and Paterson to elevate the Coalition,fed2025/pollbludger-minus11.html,2025-04-22
+fed2025,Paterson,One Nation,Coalition,,One Nation is changing its how-to-vote cards in Hunter and Paterson to elevate the Coalition,fed2025/pollbludger-minus11.html,2025-04-22
+fed2025,Hunter,Trumpet of Patriots,(not Labor),ALP,Palmer's party has Labor last in keeping with its approach of directing against sitting members,fed2025/pollbludger-minus11.html,2025-04-22
+fed2025,Paterson,Trumpet of Patriots,(not Labor),ALP,Palmer's party has Labor last in keeping with its approach of directing against sitting members,fed2025/pollbludger-minus11.html,2025-04-22
+fed2025,Monash,One Nation,IND Broadbent,,where a second preference is recommended for Liberal-turned-independent Russell Broadbent,fed2025/pollbludger-minus11.html,2025-04-22
+fed2025,Monash,Trumpet of Patriots,IND Broadbent,,Trumpet of Patriots has made an exception by placing him third behind another independent,fed2025/pollbludger-minus11.html,2025-04-22
+fed2025,Franklin,LIB,ALP,IND George,Liberals have recommended voters put anti-salmon independent Peter George behind Labor in Franklin,fed2025/tas-liberal-george-greens-last.html,2025
+nsw2019,Newtown,Keep Sydney Open,Greens,ALP,"favouring the Greens in Newtown, Balmain and Ballina but Labor in Summer Hill (preferencing the incumbent in all non-government seats)",nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Balmain,Keep Sydney Open,Greens,ALP,"favouring the Greens in Newtown, Balmain and Ballina but Labor in Summer Hill",nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Ballina,Keep Sydney Open,Greens,ALP,"favouring the Greens in Newtown, Balmain and Ballina but Labor in Summer Hill",nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Summer Hill,Keep Sydney Open,ALP,Greens,"favouring the Greens in Newtown, Balmain and Ballina but Labor in Summer Hill",nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Barwon,Liberal Democrats,Coalition,,"generally preferencing the Coalition ahead of rivals in seats like Barwon, Orange and Holsworthy",nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Orange,Liberal Democrats,Coalition,,"generally preferencing the Coalition ahead of rivals in seats like Barwon, Orange and Holsworthy",nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Holsworthy,Liberal Democrats,Coalition,,"generally preferencing the Coalition ahead of rivals in seats like Barwon, Orange and Holsworthy",nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Wollondilly,Liberal Democrats,IND Hannan,LIB,they are preferencing independent Judy Hannan ahead of the Liberal in Wollondilly,nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Sydney,Liberal/Nationals,(marks preferences; not stated),,they are marking preferences for the seat of Sydney on the local how-to-vote,nsw2019/tallyroom-37788.html,2019-03-13
+nsw2019,Newtown,Keep Sydney Open,Greens,ALP,"They are putting the Greens ahead of Labor in the three Greens seats (named in earlier post: Newtown, Balmain, Ballina)",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Balmain,Keep Sydney Open,Greens,ALP,They are putting the Greens ahead of Labor in the three Greens seats,nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Ballina,Keep Sydney Open,Greens,ALP,They are putting the Greens ahead of Labor in the three Greens seats,nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Ballina,Animal Justice,ALP,Greens,Interestingly they are preferencing Labor ahead of the Greens in Ballina,nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Coogee,Greens,SPLIT,,"in three seats (Coogee, Heathcote and Tweed) they also registered a 'just vote 1' how-to-vote",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Heathcote,Greens,SPLIT,,"in three seats (Coogee, Heathcote and Tweed) they also registered a 'just vote 1' how-to-vote",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Tweed,Greens,SPLIT,,"in three seats (Coogee, Heathcote and Tweed) they also registered a 'just vote 1' how-to-vote",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Upper Hunter,Shooters Fishers and Farmers,(not Labor),,"There are some interesting races where SFF is not preferencing Labor, in particular Upper Hunter",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Dubbo,Australian Conservatives,IND,,also favour the independent in Dubbo,nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Wollondilly,Liberal Democrats,IND Hannan,LIB,"The only variation is in Wollondilly, where they put local mayor Judy Hannan above the Liberal candidate",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Bankstown,Liberal/Nationals,IND,,"they do preference independents in Bankstown, Cabramatta, Lake Macquarie, Maroubra and Sydney",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Cabramatta,Liberal/Nationals,IND,,"they do preference independents in Bankstown, Cabramatta, Lake Macquarie, Maroubra and Sydney",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Lake Macquarie,Liberal/Nationals,IND,,"they do preference independents in Bankstown, Cabramatta, Lake Macquarie, Maroubra and Sydney",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Maroubra,Liberal/Nationals,IND,,"they do preference independents in Bankstown, Cabramatta, Lake Macquarie, Maroubra and Sydney",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Sydney,Liberal/Nationals,IND,,"they do preference independents in Bankstown, Cabramatta, Lake Macquarie, Maroubra and Sydney",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Cootamundra,ALP,Shooters Fishers and Farmers,,"They are preferencing the Shooters in a good position in Cootamundra, Orange and Barwon",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Orange,ALP,Shooters Fishers and Farmers,,"They are preferencing the Shooters in a good position in Cootamundra, Orange and Barwon",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Barwon,ALP,Shooters Fishers and Farmers,,"They are preferencing the Shooters in a good position in Cootamundra, Orange and Barwon",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Murray,ALP,SPLIT,,"In Murray they have registered two how-to-votes - one preferences the Shooters, and the other exhausts",nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Dubbo,ALP,Shooters Fishers and Farmers,IND,They have also put the Shooters ahead of independents in Dubbo and Wagga Wagga,nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2019,Wagga Wagga,ALP,Shooters Fishers and Farmers,IND,They have also put the Shooters ahead of independents in Dubbo and Wagga Wagga,nsw2019/tallyroom-38011-final-htvs.html,2019-03-19
+nsw2023,Wagga Wagga,LIB Ham,"NAT Benjamin (2), IND McGirr (3)",rest unnumbered,"PDF card: 1 HAM Julia LIBERAL, 2 BENJAMIN Andrianna THE NATIONALS, 3 McGIRR Joe Independent; other 5 candidates unnumbered",nsw2023/nswliberal-wagga-htv.pdf,2023
+nsw2023,Lane Cove,LIB Roberts,OPEN,,PDF card: Just put a number '1' in the box as shown (1 ROBERTS Anthony LIBERAL only),nsw2023/nswliberal-lanecove-htv.pdf,2023
+nsw2023,Penrith,LIB Ayres,OPEN,,PDF card: Just put a number '1' in the box as shown (1 AYRES Stuart LIBERAL only),nsw2023/nswliberal-penrith-htv.pdf,2023
+wa2013,Warren-Blackwood,ALP,LIB,NAT,"Labor's announcement on Sunday that it will direct preferences to the Liberals ahead of the Nationals in Warren-Blackwood, Central Wheatbelt, Eyre, North West Central, Geraldton and Kimberley",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,Central Wheatbelt,ALP,LIB,NAT,"Labor's announcement on Sunday that it will direct preferences to the Liberals ahead of the Nationals in Warren-Blackwood, Central Wheatbelt, Eyre, North West Central, Geraldton and Kimberley",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,Eyre,ALP,LIB,NAT,"Labor's announcement on Sunday that it will direct preferences to the Liberals ahead of the Nationals in Warren-Blackwood, Central Wheatbelt, Eyre, North West Central, Geraldton and Kimberley",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,North West Central,ALP,LIB,NAT,"Labor's announcement on Sunday that it will direct preferences to the Liberals ahead of the Nationals in Warren-Blackwood, Central Wheatbelt, Eyre, North West Central, Geraldton and Kimberley",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,Geraldton,ALP,LIB,NAT,"Labor's announcement on Sunday that it will direct preferences to the Liberals ahead of the Nationals in Warren-Blackwood, Central Wheatbelt, Eyre, North West Central, Geraldton and Kimberley",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,Kimberley,ALP,LIB,NAT,"Labor's announcement on Sunday that it will direct preferences to the Liberals ahead of the Nationals in Warren-Blackwood, Central Wheatbelt, Eyre, North West Central, Geraldton and Kimberley",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,North West Central,Greens,LIB,ALP,there are two seats where they have Liberal ahead of Labor: North West Central and Warren-Blackwood,wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,Warren-Blackwood,Greens,LIB,ALP,there are two seats where they have Liberal ahead of Labor: North West Central and Warren-Blackwood,wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,ALL EXCEPT Albany; Collie-Preston; Mandurah; Murray-Wellington; Vasse,Greens,LIB,NAT,"They also have Liberal ahead of the Nationals everywhere except Albany, Collie-Preston, Mandurah, Murray-Wellington and Vasse",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,ALL EXCEPT Fremantle,LIB,ALP,Greens,they have Labor ahead of the Greens in every seat except ... Fremantle,wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2013,Fremantle,LIB,"Greens, IND Carles",ALP,"Fremantle, where their order runs Greens, Carles, Labor",wa2013/pollbludger-uh-tickets-20130219.html,2013-02-19
+wa2021,Fremantle,LIB,Greens (5th),ALP (7th),"Comment by 'ZH' 20 Feb 2021 (reader transcription of a Lib HTV, unverified): 1 Libs 2 Independent 3 WA Party 4 Liberal Democrats 5 Greens 6 Socialist Alliance 7 Labor 8 Anti Vax Party",wa2021/tallyroom-fremantle2021.html,2021-02-20
+vic2018,Northcote,LIB,OPEN,,"This time, the Liberals are issuing an open ticket",vic2018/conversation-105857-greens-tested.html,2018
+vic2022,Northcote,LIB,Greens,ALP,"Liberal Party over its decision to direct preferences to the Greens ahead of Labor in Northcote, Richmond and Albert Park",vic2022/pollbludger-minus9days-20221117.html,2022-11-17
+vic2022,Richmond,LIB,Greens,ALP,"Liberal Party over its decision to direct preferences to the Greens ahead of Labor in Northcote, Richmond and Albert Park",vic2022/pollbludger-minus9days-20221117.html,2022-11-17
+vic2022,Albert Park,LIB,Greens,ALP,"Liberal Party over its decision to direct preferences to the Greens ahead of Labor in Northcote, Richmond and Albert Park",vic2022/pollbludger-minus9days-20221117.html,2022-11-17
+vic2022,Richmond,LIB Moon (candidate),ALP,Greens,"Lucas Moon ... had bucked the directive by handing out how-to-vote cards with Labor ahead of the Greens, but later switched to handing out the party's official how-to-vote cards with Labor last",vic2022/pollbludger-minus9days-20221117.html,2022-11-17
+vic2022,Ashwood,LIB Asher (candidate),IND,,"Judah Asher, appears to be behind a how-to-vote card advocating a first preference for an independent and a last preference for Labor",vic2022/pollbludger-minus9days-20221117.html,2022-11-17
+vic2022,Northcote,LIB (unofficial cards),ALP,Greens,"how-to-vote cards being circulated in Northcote direct Liberal supporters to put Labor ahead of the Greens, contrary to the party's official recommendation",vic2022/pollbludger-minus9days-20221117.html,2022-11-17
+vic2022,Northcote,LIB,Greens,ALP,"The Liberals ... will at least be doing the reverse [Greens ahead of Labor] in the Northcote, Richmond and Albert Park",vic2022/pollbludger-minus2wk.html,2022-11-12
+vic2022,Richmond,LIB,Greens,ALP,"The Liberals ... will at least be doing the reverse in the Northcote, Richmond and Albert Park",vic2022/pollbludger-minus2wk.html,2022-11-12
+vic2022,Albert Park,LIB,Greens,ALP,"The Liberals ... will at least be doing the reverse in the Northcote, Richmond and Albert Park",vic2022/pollbludger-minus2wk.html,2022-11-12
+vic2010,Brunswick,IND Cleary,Greens,,Cleary making no secret of his intention to direct preferences to the latter [Greens candidate Cyndi Dawes],vic2010/pollbludger-week2-part1.html,2010-11-10
+vic2026,Farrer (federal by-election),LIB,One Nation Farley,IND Milthorpe,The Liberals' how-to-vote cards favour One Nation's David Farley over community independent candidate Michelle Milthorpe for the Farrer by-election on May 9,vic2026/campaspe-preferences-bedevil.html,2026-04-27
+vic2026,Nepean (state by-election),LIB,One Nation Hercus,IND Hutchison,The Victorian Liberals have adopted the same preference strategy for Saturday's by-election in Nepean,vic2026/campaspe-preferences-bedevil.html,2026-04-27
+vic2026,Nepean (state by-election),LIB,One Nation,IND,"at Nepean in May the Victorian Liberals put One Nation above the independent, and One Nation reciprocated",vic2026/spectator-flat-white.html,2026-09-21
+vic2026,Nepean (state by-election),One Nation,LIB,,"at Nepean in May the Victorian Liberals put One Nation above the independent, and One Nation reciprocated",vic2026/spectator-flat-white.html,2026-09-21
+nt2020,(not stated),CLP,IND Purick,,the CLP preferencing disgraced former speaker Kezia Purick,nt2020/ntindependent-htv-list.html,2020-08-11
+nt2020,Johnston,Greens,ALP,,the Greens preferencing Labor in Johnston and Daly despite Labor's pro-fracking policies,nt2020/ntindependent-htv-list.html,2020-08-11
+nt2020,Daly,Greens,ALP,,the Greens preferencing Labor in Johnston and Daly despite Labor's pro-fracking policies,nt2020/ntindependent-htv-list.html,2020-08-11
+nt2020,Port Darwin,Territory Alliance,ALP,CLP,Territory Alliance being criticised for putting the CLP last in Port Darwin behind Labor,nt2020/ntindependent-htv-list.html,2020-08-11
+sa2018,Hartley,Greens,"LIB, ALP",SA Best,"Greens...will preference him [Xenophon, SA Best] below both Labor and the Liberals on their How To Vote cards in the key seat",sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Hartley,ALP,SPLIT,,both major parties are running a split preference ticket in Hartley,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Hartley,LIB,SPLIT,,both major parties are running a split preference ticket in Hartley,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Black,Greens,LIB,SA Best,"the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats: Black, Chaffey, Colton, Davenport, Elder, Finniss, Giles, Hartley, Heysen, Kavel, Lee, Mawson, Morialta, Newland and",sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Chaffey,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Colton,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Davenport,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Elder,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Finniss,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Giles,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Hartley,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Heysen,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Kavel,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Lee,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Mawson,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Morialta,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Newland,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Waite,Greens,LIB,SA Best,the Greens have also opted to preference the Liberals ahead of SA Best in 15 seats,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Dunstan,ALP,LIB Marshall,SA Best Noonan,ALP will be putting Marshall ahead of SA Best hopeful Jack Noonan in Dunstan,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Giles,ALP,(not SA Best),SA Best Antonio,"the Labor Party will, however, preference against Xenophon in Giles",sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Frome,ALP,IND Brock,,Labor is also set to preference independents Geoff Brock and Duncan McFetridge in a bid to get both over the line in Frome and Morphett,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2018,Morphett,ALP,IND McFetridge,,Labor is also set to preference independents Geoff Brock and Duncan McFetridge in a bid to get both over the line in Frome and Morphett,sa2018/indailysa-libs-labor-last.html,2018-03-01
+sa2022,Waite,Greens,IND Duluk,LIB,The SA Greens will preference ex-Liberal independent Sam Duluk above his former party ... putting the Liberals last on their How-To-Vote card in his seat of Waite,sa2022/indailysa-greens-duluk.html,2022-03-01
+sa2022,Waite,Greens,IND Holmes-Ross (second),,"Exceptions are Waite and Stuart, where the Greens will put independent candidates second, with Mitcham mayor Heather Holmes-Ross and Geoff Brock set to benefit",sa2022/indailysa-greens-duluk.html,2022-03-01
+sa2022,Stuart,Greens,IND Brock (second),,"Exceptions are Waite and Stuart, where the Greens will put independent candidates second",sa2022/indailysa-greens-duluk.html,2022-03-01
+sa2022,Waite,IND Holmes-Ross,OPEN,,"Holmes-Ross is understood to be running an open ticket, which does not direct preferences",sa2022/indailysa-greens-duluk.html,2022-03-01
+sa2022,Newland,Family First,(not LIB),LIB,"Family First declared it would preference against the Liberal incumbents in two of those seats, Newland and King",sa2022/indailysa-greens-duluk.html,2022-03-01
+sa2022,King,Family First,(not LIB),LIB,"Family First declared it would preference against the Liberal incumbents in two of those seats, Newland and King",sa2022/indailysa-greens-duluk.html,2022-03-01
+sa2026,MacKillop,ALP,LIB,IND McBride (last),Labor's cards notably have the Liberals ahead of ... Nick McBride and Fraser Ellis are last in MacKillop and Narungga,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Narungga,ALP,LIB,IND Ellis (last),Labor's cards notably have the Liberals ahead of ... Fraser Ellis [last] in ... Narungga,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Hammond,ALP,"LIB, One Nation",IND Keen,Airlie Keen is behind the Liberal (though not One Nation) in Hammond,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Florey,ALP,LIB,IND Bedford,the Liberal candidate has been put ahead of one-time Labor MP Frances Bedford,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,All lower house seats,LIB,One Nation,ALP,The Liberals have in all cases put One Nation ahead of Labor,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Finniss,LIB,One Nation,IND Nicholson,"One Nation have also been placed ahead of competitive independents in Finniss (Lou Nicholson), Flinders, MacKillop",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Flinders,LIB,One Nation,IND Petherick,One Nation have also been placed ahead of competitive independents in ... Flinders (Meghan Petherick),sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,MacKillop,LIB,One Nation,IND McBride (last),"Nick McBride, who has been put last",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Narungga,LIB,IND Ellis,One Nation,"though not Narungga (Fraser Ellis), Kavel, Mount Gambier, Port Adelaide",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Kavel,LIB,IND Schultz,One Nation,though not ... Kavel (Matt Schultz),sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Mount Gambier,LIB,IND Fatchen,One Nation,though not ... Mount Gambier (Travis Fatchen),sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Port Adelaide,LIB,IND Boan,One Nation,though not ... Port Adelaide (Claire Boan),sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Florey,Greens,ALP,IND Bedford,The Greens have Labor ahead of Frances Bedford in Florey,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Narungga,Greens,ALP,IND,"The Greens have Labor ahead of ... the other independents previously noted in Narungga, MacKillop, Kavel and Hammond",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,MacKillop,Greens,ALP,IND,"The Greens have Labor ahead of ... independents previously noted in Narungga, MacKillop, Kavel and Hammond",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Kavel,Greens,ALP,IND,"The Greens have Labor ahead of ... independents previously noted in Narungga, MacKillop, Kavel and Hammond",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Hammond,Greens,ALP,IND,"The Greens have Labor ahead of ... independents previously noted in Narungga, MacKillop, Kavel and Hammond",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Finniss,Greens,IND,ALP,"However, the independents have been placed higher in Finniss ... and Flinders",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Flinders,Greens,IND,ALP,"However, the independents have been placed higher in Finniss ... and Flinders",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Adelaide,Greens,OPEN,,The party has for some reason opted not to offer a recommendation in the seat of Adelaide,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Flinders,Nationals,IND Petherick,"LIB, One Nation",Nationals ... have Meghan Petherick in Flinders ahead of both the Liberals and One Nation,sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Florey,United Voice Australia,IND,"ALP, LIB, One Nation","has favoured independents over all of the above in all relevant cases, namely Florey, Port Adelaide and Narungga",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Port Adelaide,United Voice Australia,IND,"ALP, LIB, One Nation","has favoured independents over all of the above in all relevant cases, namely Florey, Port Adelaide and Narungga",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Narungga,United Voice Australia,IND,"ALP, LIB, One Nation","has favoured independents over all of the above in all relevant cases, namely Florey, Port Adelaide and Narungga",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Finniss,Animal Justice,IND,"Greens, ALP, LIB, One Nation","has favoured independents over all of them in relevant cases ... namely Finniss, Kavel and Stuart",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Kavel,Animal Justice,IND,"Greens, ALP, LIB, One Nation","has favoured independents over all of them in relevant cases ... namely Finniss, Kavel and Stuart",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2026,Stuart,Animal Justice,IND,"Greens, ALP, LIB, One Nation","has favoured independents over all of them in relevant cases ... namely Finniss, Kavel and Stuart",sa2026/pollbludger-minus9days-20260312.html,2026-03-12
+sa2022,Adelaide,Animal Justice,ALP,,"to Labor - Animal Justice, Aust Family Party and Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Adelaide,Aust Family Party,ALP,,"to Labor - Animal Justice, Aust Family Party and Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Adelaide,Greens,ALP,,"to Labor - Animal Justice, Aust Family Party and Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Adelaide,Real Change SA,LIB,,to Liberal - Real Change SA,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Badcoe,Animal Justice,ALP,,"to Labor - Animal Justice, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Badcoe,Greens,ALP,,"to Labor - Animal Justice, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Badcoe,Family First,LIB,,"to Liberal - Family First, Aust Family Party, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Badcoe,Aust Family Party,LIB,,"to Liberal - Family First, Aust Family Party, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Badcoe,One Nation,LIB,,"to Liberal - Family First, Aust Family Party, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Elder,Animal Justice,ALP,,"to Labor - Animal Justice, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Elder,Greens,ALP,,"to Labor - Animal Justice, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Elder,Family First,LIB,,"to Liberal - Family First, Liberal Democrats, Real Change SA",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Elder,Liberal Democrats,LIB,,"to Liberal - Family First, Liberal Democrats, Real Change SA",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Elder,Real Change SA,LIB,,"to Liberal - Family First, Liberal Democrats, Real Change SA",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Finniss,National,LIB,,to Liberal - National (recommendation if Independent in final contest),sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Finniss,ALP,IND Nicholson,,"to IND Nicholson - Labor, Family First, One Nation, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Finniss,Family First,IND Nicholson,,"to IND Nicholson - Labor, Family First, One Nation, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Finniss,One Nation,IND Nicholson,,"to IND Nicholson - Labor, Family First, One Nation, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Finniss,Greens,IND Nicholson,,"to IND Nicholson - Labor, Family First, One Nation, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Frome,ALP,IND Hunter,,"to Independent - Labor, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Frome,One Nation,IND Hunter,,"to Independent - Labor, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Frome,National,LIB,,to Liberal - National,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Frome,LIB,ALP,,"The Liberal HTV recommends a reverse donkey vote, straight up the ticket giving Labor a second preference",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Giles,Greens,ALP,,to Labor - Greens,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Giles,LIB,SA Best,,"to SA Best - Liberal, Family First, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Giles,Family First,SA Best,,"to SA Best - Liberal, Family First, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Giles,One Nation,SA Best,,"to SA Best - Liberal, Family First, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Hammond,ALP,National,IND,Labor - in order to National then Independent,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Hammond,LIB,ALP,"National, IND","Liberal - to Labor, then National then Independent",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Hammond,National,IND,LIB,National - to Independent ahead of Liberal,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Hammond,IND,National,,Independent - to National,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Hammond,Family First,National,IND,Family First - to National then Liberal before Independent,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Hammond,One Nation,National,LIB,"One Nation - to National, then Independent before Liberal",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Kavel,ALL OTHER CANDIDATES,IND Cregan,LIB Mumford,Every other candidates has listed Cregan before the Liberal candidate Rowan Mumford,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,King,Animal Justice,ALP,,"to Labor - Animal Justice, Family First, Aust Family Party, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,King,Family First,ALP,,"to Labor - Animal Justice, Family First, Aust Family Party, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,King,Aust Family Party,ALP,,"to Labor - Animal Justice, Family First, Aust Family Party, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,King,Greens,ALP,,"to Labor - Animal Justice, Family First, Aust Family Party, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,King,Real Change SA,LIB,,to Liberal - Real Change SA,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,MacKillop,LIB,ALP,National,The Liberal and Labor candidates have preferenced each other ahead of National candidate Jonathan Pietzsch,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,MacKillop,ALP,LIB,National,The Liberal and Labor candidates have preferenced each other ahead of National candidate Jonathan Pietzsch,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mawson,Animal Justice,ALP,,"to Labor - Animal Justice, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mawson,Greens,ALP,,"to Labor - Animal Justice, Greens",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mawson,Aust Family Party,LIB,,"to Liberal - Aust Family Party, Family First, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mawson,Family First,LIB,,"to Liberal - Aust Family Party, Family First, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mawson,One Nation,LIB,,"to Liberal - Aust Family Party, Family First, One Nation",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mawson,ALP,LIB,Greens,Labor has recommended a reverse donkey vote which means a second preference for Williams before the Greens,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mount Gambier,Family First,LIB,,"Family First recommending to Liberal, Labor recommending to Bell",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Mount Gambier,ALP,IND Bell,,"Family First recommending to Liberal, Labor recommending to Bell",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Narungga,ALL OTHER CANDIDATES,IND Ellis,LIB Michael,Other candidates have listed Ellis before Liberal candidate Tom Michael,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Narungga,IND Walters,OPEN,,The one exception is Independent Dianah Walters who has issued an open ticket,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,LIB,ALP,,Liberal - to Labor,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,Greens,ALP,IND Bedford,Greens - to Labor then Bedford,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,Real Change SA,LIB,"ALP, IND Bedford",Real Change SA - to Liberal then Labor before Bedford,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,Animal Justice,ALP,LIB,Animal Justice - to Labor then Bedford before Liberal,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,Family First,ALP,"LIB, IND Bedford",Family First - to Labor then Liberal before Bedford,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,ALP,IND Bedford,,Labor - to Bedford,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,One Nation,ALP,LIB,One Nation - to Labor then Bedford before Liberal,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,Aust Family Party,ALP,LIB,Aust Family Party - to Labor then Bedford before Liberal,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Newland,IND Bedford,OPEN,,Bedford - no recommendation,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Stuart,ALP,IND Brock,,"to Brock - Labor and Greens, plus Liberal preferences that won't be distributed",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Stuart,Greens,IND Brock,,"to Brock - Labor and Greens, plus Liberal preferences that won't be distributed",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Stuart,LIB,IND Brock,,"to Brock - Labor and Greens, plus Liberal preferences that won't be distributed to Brock ahead of Labor",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Stuart,One Nation,LIB,,to Liberal - One Nation,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Waite,IND Holmes-Ross,OPEN,,Holmes-Ross - no recommendation,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Waite,Greens,IND Holmes-Ross,"ALP, IND Duluk, LIB","Greens - to Holmes-Ross then Labor, Duluk and Liberal",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Waite,IND Duluk,LIB,"IND Holmes-Ross, ALP",Duluk - to Liberal then Holmes-Ross before Labor,sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Waite,Animal Justice,IND Holmes-Ross,"ALP, LIB, IND Duluk","Animal Justice - to Holmes-Ross then Labor, Liberal and Duluk",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Waite,ALP,IND Holmes-Ross,"IND Duluk, LIB","Labor - to Holmes-Ross, Duluk then Liberal",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
+sa2022,Waite,LIB,IND Duluk,"ALP, IND Holmes-Ross","Liberal - to Duluk, Labor then Holmes-Ross",sa2022/antonygreen-sa-preference-recommendations-20220309.html,2022-03-09
