@@ -39,6 +39,15 @@ written reason sent to Pete. ("Council" in Pete's message: confirm whether he me
 | 1 | The Commission's full distributions of preferences | night: exact flows per seat as published | agent D |
 | 4 | The Commission's three-candidate counts by booth | night: reweight a partial three-candidate sample | agent D |
 
+## Queued from the coverage map (docs/reviews/data-coverage-map-2026-12-01.md), start when a lane frees memory
+
+| # | Source | Where it acts | Why |
+|---|---|---|---|
+| E | Booth history, all ~30 booth sets we hold | night projection (which booths are in, how they swung last time) | ranked first by likely gain; night reads only vic2022's booths today |
+| F | Vote-type splits (early, postal, absent) by seat, incl. vec-early-vote-2026/ and antonygreen-vic2022-early/ | pre-election | only the Labor early-share shift reads them; the two 2026/2022 early-vote sets have no reader |
+| G | Local-government vote totals and preferences | pre-election | council history is in as xgb features; the votes themselves are not read |
+| H | By-election booth results and flows | pre-election flows | by-elections already feed the forecast (E8: prior, person, deswing, MP); their flows and booths do not. Low gain: only if lanes B and E show booth-level lift |
+
 ## Status
 
 Live in this table; each lane writes its result into its prereg's RESULT section.
