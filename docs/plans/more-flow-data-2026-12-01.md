@@ -3,6 +3,17 @@
 Pete: "let's test these while we do it -- let's make the model better in general by using more data!!! Not just hacking
 to improve for this election."
 
+## The goal (Pete, 7:30am)
+
+"By the end of this we should have an improved pre election model AND an improved live model by using all the data we
+have available to us, all flows, all booth level info all vote type info, all demographic info, all 4cp and 3cp and 2cp
+and flows in between, all senate level and council level info, all by election info anything else I've missed here."
+
+So the first deliverable is a **coverage map**: every source we hold (docs/DATA-REGISTRY.md, DATA-DICTIONARY.md) against
+the pre-election model and the night model, each cell used / partly / not, and why. Every "not" becomes a lane or a
+written reason sent to Pete. ("Council" in Pete's message: confirm whether he means local-government elections,
+`external/reference/council/`, or the upper house; both are on the map.)
+
 ## Rules every lane keeps (read before anything else)
 
 1. **General, not Victoria-2026.** Every feature is built for every election that has the data, and is judged on past

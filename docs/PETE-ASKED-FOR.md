@@ -33,6 +33,16 @@ moved verbatim 2026-10-24. Every row below still has something open.
 
 ---
 
+## 2026-12-01 (Tuesday)
+
+| Asked | Status |
+|---|---|
+| **The goal, in his words:** "by the end of this we should have an improved pre election model AND an improved live model by using all the data we have available to us, all flows, all booth level info all vote type info, all demographic info, all 4cp and 3cp and 2cp and flows in between, all senate level and council level info, all by election info anything else I've missed here". "Not just hacking to improve for this election." | OPEN. Plan and lanes: `docs/plans/more-flow-data-2026-12-01.md`. A coverage map (every source x pre-election model x night model: used, partly, not) is the first deliverable, so nothing is left out silently. |
+| Fix the pre-election starting flows (carry-over shifts) | IN PROGRESS, agent; switch `AUSPOL_FLOW_CARRY`, off |
+| Test how-to-vote cards, booth flows x Census, poll preference questions, upper-house ballots, full distributions, booth three-candidate counts | IN PROGRESS, lanes A-D |
+| Party pulls v2 | BUILT, OFF (`NIGHT_FLOW_SHIFT=pulls2`); guard test owed before shipping |
+| "Ours re-run with fixes" row for What Swung (via ITG) | WAITING on the carry-over model; ITG told |
+
 ## 2026-11-30 (Monday, the count)
 
 | asked | status | where |
