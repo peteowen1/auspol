@@ -23,7 +23,7 @@ feat <- function(i) {
              recent = if (nrow(rec)) sum(rec$shift * rec$votes) / sum(rec$votes) else 0, has_recent = as.integer(nrow(rec) > 0))
 }
 X <- rbindlist(lapply(seq_len(nrow(S)), feat)); X[, w := 1 / (se^2 + 0.05^2)]
-cat(sprintf("FSC1 rows %d | with a same-place previous %d, an elsewhere previous %d, an elsewhere election in the last 3 years %d\n",
+cat(sprintf("FCY1 rows %d | with a same-place previous %d, an elsewhere previous %d, an elsewhere election in the last 3 years %d\n",
             nrow(X), sum(X$has_same), sum(X$has_other), sum(X$has_recent)))
 FORMS <- list("no carry (predict 0)" = NULL, "same place only" = shift ~ 0 + same, "elsewhere, latest only" = shift ~ 0 + other,
               "elsewhere, last 3 years" = shift ~ 0 + recent, "same + elsewhere latest" = shift ~ 0 + same + other,
@@ -41,14 +41,14 @@ for (nm in names(FORMS)) {
   X[[paste0("p_", length(res))]] <- pr
 }
 R <- rbindlist(res); base <- R$rmse[1]; R[, vs_no_carry := round(rmse - base, 4)]
-cat("FSC2 time-forward error of the predicted shift (logit; 0.1 is about 2.5 points at a 50% flow); lower is better\n")
+cat("FCY2 time-forward error of the predicted shift (logit; 0.1 is about 2.5 points at a 50% flow); lower is better\n")
 print(R[, .(model, scored, rmse = round(rmse, 4), vs_no_carry)], row.names = FALSE)
 # paired by election, each election counted once, against no carry and against same-place only
 pe <- function(j, k) { ok <- !is.na(X[[paste0("p_", j)]]) & !is.na(X[[paste0("p_", k)]])
   d <- X[ok, .(d = sum(w * ((get(paste0("p_", j)) - shift)^2 - (get(paste0("p_", k)) - shift)^2)) / sum(w)), by = election]$d
   sprintf("%+.4f (SE %.4f), better in %d of %d elections", mean(d), sd(d) / sqrt(length(d)), sum(d < 0), length(d)) }
-cat("FSC3 squared error change per election (negative = better):\n")
+cat("FCY3 squared error change per election (negative = better):\n")
 for (j in 2:7) cat(sprintf("    %-26s v no carry: %s | v same place only: %s\n", names(FORMS)[j], pe(j, 1), if (j == 2) "-" else pe(j, 2)))
 full <- lm(FORMS[["all three"]], data = X, weights = X$w); two <- lm(FORMS[["same + elsewhere 3 years"]], data = X, weights = X$w)
-cat("FSC4 weights fitted on every row (for reading, not scoring):\n"); print(round(summary(full)$coefficients, 3)); print(round(summary(two)$coefficients, 3))
-v <- X[election == "sa2026"]; cat("FSC5 sa2026 (last row), features and actual:\n"); print(v[, .(pair, shift = round(shift, 2), same = round(same, 2), other = round(other, 2), recent = round(recent, 2))], row.names = FALSE)
+cat("FCY4 weights fitted on every row (for reading, not scoring):\n"); print(round(summary(full)$coefficients, 3)); print(round(summary(two)$coefficients, 3))
+v <- X[election == "sa2026"]; cat("FCY5 sa2026 (last row), features and actual:\n"); print(v[, .(pair, shift = round(shift, 2), same = round(same, 2), other = round(other, 2), recent = round(recent, 2))], row.names = FALSE)
