@@ -2049,6 +2049,24 @@ if (is.finite(.card_p)) {
   cat(sprintf("HTV2 %s: Liberal card not yet known; P(Labor above Greens) = %.2f, so %d of %d draws use the Labor-above card\n",
               TGT, .card_p, as.integer(round(.card_p * N_SIMS)), N_SIMS))
 }
+# PAIR-SHIFT CARRY (AUSPOL_FLOW_CARRY, R/flow_carry.R; docs/plans/prereg-flow-carry-2026-12-01.md): each preference
+# pair's shift carried from earlier elections (same place's last, recent elsewhere; weights fitted time-forward) moves
+# every flow cell where both of the pair survive, in the shared table and every seat's override, BEFORE the night state
+# is saved so the night starts from the same flows. The harnesses get the same in seat_state_sim(). Off: nothing runs.
+.fc_est <- flow_carry_for(TGT)
+if (!is.null(.fc_est)) {
+  .fc_est <- flow_carry_levels(.fc_est, shares, .htv_ov, fm, TGT)   # a stated level (AUSPOL_FLOW_CARRY_PRIOR) targets the flows used
+  .fc_m <-function(x) { m <- attr(x, "moved"); if (is.null(m)) 0L else as.integer(m) }
+  .fc_c <- flow_carry_apply(fm$conditional, .fc_est); .fc_s <- flow_carry_apply(fm$superset, .fc_est)
+  cat(sprintf("FCA2 flow carry applied for %s: cells moved, shared table %d, superset %d", TGT, .fc_m(.fc_c), .fc_m(.fc_s)))
+  if (!is.null(.fc_c)) { attr(.fc_c, "moved") <- NULL; fm$conditional <- .fc_c }
+  if (!is.null(.fc_s)) { attr(.fc_s, "moved") <- NULL; fm$superset <- .fc_s }
+  .fc_o <- function(ov) { if (is.null(ov)) return(ov); o <- flow_carry_apply_ov(ov, .fc_est); attr(o, "moved") <- NULL; o }
+  if (!is.null(.htv_ov)) cat(sprintf(", per-seat overrides %d", .fc_m(flow_carry_apply_ov(.htv_ov, .fc_est))))
+  cat("\n")
+  .htv_ov <- .fc_o(.htv_ov)
+  if (is.finite(.card_p)) { .htv_lab <- .fc_o(.htv_lab); .htv_grn <- .fc_o(.htv_grn) }
+}
 # BREAKOUT MIXTURE (AUSPOL_BREAKOUT_MIX, R/breakout_mix.R): NULLs when off.
 # Live, the classifier reads the feature rows xgb_primary_predict_live() built.
 .bo <- breakout_mix_args(TGT, shares)

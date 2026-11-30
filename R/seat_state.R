@@ -30,7 +30,9 @@
 #' @return The [simulate_seat_contests()] result.
 #' @keywords internal
 seat_state_sim <- function(pair, ...) {
-  args <- list(...)
+  # AUSPOL_FLOW_CARRY (R/flow_carry.R): the carried pair shifts go into the flows here, so every harness gets them and
+  # the dump below holds the flows the simulator actually used. Off: `args` is returned exactly as given.
+  args <- flow_carry_args(pair, list(...))
   path <- Sys.getenv("AUSPOL_SEAT_STATE_DUMP", "")
   if (nzchar(path) && !grepl("[.]rds$", path)) stop("SKQ9! AUSPOL_SEAT_STATE_DUMP must end in .rds (the pair label is inserted before it), not ", path)
   sim <- do.call(simulate_seat_contests, args)
