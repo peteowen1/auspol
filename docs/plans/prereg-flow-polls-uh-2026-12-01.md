@@ -123,6 +123,26 @@ election held. Both are added as SECONDARY source-6 arms under the same metrics 
   reading of party deals, reported as such. Uses: vic2018 reading -> vic2022 flows (time-forward arm), vic2022 reading
   for the Victoria 2026 report.
 
+## AMENDMENT 2 (added AFTER the first scoring run below, on review; sensitivities only, never decisive)
+
+A review of the first RESULT found four things. Added as visible sensitivities; the registered clauses are unedited and
+the original numbers stay in the RESULT, marked where superseded.
+
+1. **Bug fixed, source 5 rerun:** the Morgan archive's `LNP` column already includes the Nationals (rows sum to 100
+   without `NAT`; 101.5-104 with it). The extraction added `NAT` again, shrinking the minor share in all 97 fed2007
+   readings. Fixed in `scripts/flow_polls_extract.R`; source 5 re-scored. This is a correction, not a choice.
+2. **Optional preferential:** `fpu_implied_minor_flow()` assumes every minor vote reaches a major. Report source 5 with
+   optional-preferential elections removed (nsw2015 is the only one scored).
+3. **Target and baseline:** the state targets are the estimator's output, not the answer key. Re-score source 6 and
+   B-fedstate against `output/flows-key-table.csv` (key flow `a / (1 - e)`, weighted by the class's first-preference
+   votes) where the key exists; and add the shipped `estimate_flow()` on the anchor's flow file, as at the day before
+   polling day (B-ship), compulsory-preferential elections only.
+4. **Victoria 2026's other pair:** report, from the 2022 and 2025 Victorian Senate full orders, the share of each class's
+   ballots ranking the Coalition above One Nation (the split the night model and `AUSPOL_FLOW_CARRY_PRIOR` deal in).
+
+Also corrected: within an election, cells are weighted, but each election counts once in the pooled mean, so a noisy
+election such as sa2026 counts as a full election (the prereg's "count for little" is true only within it).
+
 ## RESULT
 
 (written after scoring, below this line; nothing above is edited after commit)
