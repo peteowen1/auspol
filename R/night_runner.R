@@ -629,7 +629,9 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
                                 conditional_override = ov, conditional_override_sd = attr(ov, "sd"),
                                 fallback_smooth = st$fb_smooth, shrink_k = st$shrink_k, flow_sd = st$flow_sd,
                                 surge_h = sh, surge_party = st$surge_party, surge_from_zero = st$surge_from_zero,
-                                surge_mu = st$surge_mu, surge_sd = st$surge_sd, keep_fp = use_tcp && isTRUE(tcp_own_fp))
+                                surge_mu = st$surge_mu, surge_sd = st$surge_sd, keep_fp = use_tcp && isTRUE(tcp_own_fp),
+                                # the sets of four and three still in, for "who comes second" (reading only; NIGHT_STAGES=0 turns it off)
+                                keep_stages = !identical(Sys.getenv("NIGHT_STAGES"), "0"))
   # Liberal card still unknown when the state was saved (fit_seats_full.R HTV2): mix the two card runs exactly as the
   # afternoon forecast did, so the night starts from the published forecast (review 31 Oct).
   hc <- st$htv_card
@@ -746,10 +748,23 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
   tw <- sim$tcp_winner; tr <- sim$tcp_runnerup
   seat_rows <- lapply(seats, function(s) {
     w <- wp[wp$seat == s, ]
-    ps <- lapply(colnames(res$shares), function(p) list(party = p, win_prob = round(if (p %in% w$party) w$prob[w$party == p] else 0, 4),
+    # label: the name a reader knows (R/night_labels.R: "Victorian Socialists", not OTH), from the count's candidates
+    lab <- if (!is.null(res$class_labels)) res$class_labels[[s]] else NULL
+    labof <- function(p) if (!is.null(lab) && p %in% names(lab)) unname(lab[[p]]) else NULL
+    ps <- lapply(colnames(res$shares), function(p) list(party = p, label = labof(p), win_prob = round(if (p %in% w$party) w$prob[w$party == p] else 0, 4),
                                                          primary = round(res$shares[s, p], 2), primary_sd = round(res$sd[s, p], 2),
                                                          primary_prior = if (!is.null(st$shares) && s %in% rownames(st$shares) && p %in% colnames(st$shares)) round(st$shares[s, p], 2) else NULL,
                                                          candidate = NULL, sitting = NULL))
+    # stages: the likeliest sets of four and of three candidates still in during the count, how often each comes up in
+    # the simulations, and each member's vote share at that moment ("who comes second"; keep_stages, 30 Nov 2026)
+    stg <- NULL
+    if (!is.null(sim$stages)) {
+      one <- function(tab) { if (is.null(tab) || !nrow(tab)) return(I(list())); tab <- tab[order(-tab$p), , drop = FALSE]; tab <- tab[tab$p >= 0.02, , drop = FALSE]
+        lapply(utils::head(seq_len(nrow(tab)), 4L), function(r) { mem <- strsplit(tab$set[r], "+", fixed = TRUE)[[1]]
+          mem <- mem[order(-unlist(tab[r, mem]))]
+          list(p = round(tab$p[r], 4), members = lapply(mem, function(m) list(party = m, label = labof(m), share = round(100 * tab[r, m], 1)))) }) }
+      stg <- list(four = one(sim$stages$four[[s]]), three = one(sim$stages$three[[s]]))
+    }
     ps <- ps[order(-vapply(ps, `[[`, numeric(1), "win_prob"))]
     ft <- NULL
     # draws with no final two (three or more still in at the count) are left out, as in night_final_twos(), so the
@@ -775,7 +790,7 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
                  pair_share = round(r$pair_share, 4), wrong_pair = isTRUE(r$flag)) }
     list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
          favourite = ps[[1]]$party, favourite_prob = ps[[1]]$win_prob, final_two = ft, final_twos = fts,
-         counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps,
+         counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps, stages = stg,
          swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL)
   })
   list(election = election, election_date = election_date, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
@@ -1113,6 +1128,8 @@ night_cycle <- function(cfg) {
                             # environment switch, so a replay can turn it on without editing the running loop script)
                             flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls"),
                             flow_shift_mode = if (identical(Sys.getenv("NIGHT_FLOW_SHIFT"), "pulls")) "pulls" else "pair"); stamp_t("update_simulate")
+    # names a reader knows for each class in each seat (R/night_labels.R), for the page; display only
+    res$class_labels <- tryCatch(night_class_labels(conv$live), error = function(e) { message("NW25! class labels skipped: ", conditionMessage(e)); NULL })
     if (!is.null(res$class_split)) message(sprintf("NW24  night class split: %d seat(s) counting 2+ candidates of one class separately", nrow(res$class_split)))
     res$denominator <- denom; res$n_placeholder <- conv$n_placeholder_booths; res$n_unlisted <- conv$n_unlisted_booths
     if (length(res$nu$fallback_projected)) message("NW12  ", length(res$nu$fallback_projected), " seat(s) fell back to the projected denominator (no usable expected votes): ", paste(res$nu$fallback_projected, collapse = ", "))
