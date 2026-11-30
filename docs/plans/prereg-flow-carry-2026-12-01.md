@@ -242,8 +242,12 @@ composite), against the count:
 | carry "1" + Pete 0.65 (level form) | 60.9% | 19 / 28 / 52 | 19 / 33 / 48 |
 | **count** | **~80%** | **14 / 45 / 40** | **14 / 45 / 40** |
 
-The history itself (final two, earlier elections) said 62.7% (pooled) / 65.9% (2-year) to the Coalition: the flows
-used sat 11-15 points BELOW their own history before any carry.
+**CORRECTED (amendment 5):** the Coalition v One Nation column is my composite of every class's DIRECT split between the
+two (classes weighted by first preferences), not the count's quantity, where most of those votes arrive inside Labor's
+bundle; the first version of this note compared it with final-two history (62.7% / 65.9%) and called the gap 11-15
+points, which mixes two quantities. Like for like (Labor excluded, two left): 56.4% used, 61.8% history (5 elections),
+~80% at the count. The Ivanhoe / Williamstown columns are direct three-left splits of the minor classes and carry the
+same caveat.
 
 ### Seat screens, AEF-7 (`quick_arm.R`, 1,000 sims, 7 elections, 681 seats)
 

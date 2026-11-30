@@ -31,7 +31,7 @@ All seven share one `R/` package core (`simulate_seat_contests()`,
 in which switches each one WIRES and which data source each reads, not in
 separate model code.
 
-## Switch parity (346 switches from `published_flags.R`, 7 entry points)
+## Switch parity (348 switches from `published_flags.R`, 7 entry points)
 
 The last column lists the `R/` files whose code (not comments) reads the switch. A row of `NO`s with a file there is shared-function wiring: every entry point that calls that function honours it. Presence is still not value: a hardcoded constant beside the read (audit F3) or a swapped table (F10) scores "yes" here.
 
@@ -112,6 +112,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 | `AUSPOL_FLOW_CARRY_PRIOR_SD` | NO | NO | NO | NO | NO | NO | NO | flow_carry.R |
 | `AUSPOL_FLOW_CELL_SD` | NO | yes | yes | yes | yes | yes | yes | xgb_flow_override.R |
 | `AUSPOL_FLOW_FRAG` | NO | NO | NO | NO | NO | NO | NO |  |
+| `AUSPOL_FLOW_HTV` | NO | NO | NO | NO | NO | NO | NO | flow_htv.R |
 | `AUSPOL_FLOW_MODEL_TAG` | NO | yes | yes | yes | yes | yes | yes | xgb_flow_override.R |
 | `AUSPOL_FLOW_ON_PRIMARY` | NO | yes | NO | NO | NO | NO | NO |  |
 | `AUSPOL_FLOW_POOL_VOLATILE` | NO | yes | NO | NO | NO | NO | NO |  |
@@ -227,6 +228,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 | `AUSPOL_ONP_FLOW_CAL` | NO | NO | NO | NO | NO | NO | NO | onp_flow_cal.R |
 | `AUSPOL_ONP_FLOW_CAL_K` | NO | NO | NO | NO | NO | NO | NO | onp_flow_cal.R |
 | `AUSPOL_ONP_FLOW_KEYS` | NO | NO | NO | NO | NO | NO | NO | xgb_flow_override.R |
+| `AUSPOL_ONP_FLOW_SENATE` | NO | NO | NO | NO | NO | NO | NO | onp_flow_senate.R |
 | `AUSPOL_ONP_IN_TRAINING` | NO | NO | NO | NO | NO | NO | NO | onp_newseat.R |
 | `AUSPOL_ONP_NEWSEAT_RULE` | yes | NO | yes | yes | yes | NO | yes | new_ind_shrink.R, onp_newseat.R |
 | `AUSPOL_ONP_ORDER` | yes | yes | yes | yes | yes | yes | yes | new_ind_shrink.R, onp_newseat.R |
@@ -450,6 +452,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 - **`AUSPOL_FLOW_CARRY_PRIOR_SD`** (intentional / dead experiment): UNIVERSAL VIA R/: prior sd for AUSPOL_FLOW_CARRY_PRIOR (R/flow_carry.R flow_carry_for()); inert without it.
 - **`AUSPOL_FLOW_CELL_SD`** (intentional / dead experiment): Read inside R/xgb_flow_override.R, not per-harness -- universal in practice (added to published_flags.R 2026-10-08 at its code default).
 - **`AUSPOL_FLOW_FRAG`** (**shipped, fitting-time switch (reaches harnesses via the artifact)**): SHIPPED 2026-09-15 and reads NO everywhere by construction: it is a FITTING-TIME switch, not a runtime one. Only scripts/fit_xgb_flows_v1.R reads it, where it decides whether lead_primary (the seat's leading first-preference share) enters feat_cols and so whether the column is baked into output/xgb-flows-v1-final-cols.json. Every harness and fit_seats_full.R then reads that JSON, never the environment, so the feature reaches them through the ARTIFACT. The parity question for this switch is therefore not 'does each harness honour it' but 'was the artifact refit with it', which the cols JSON answers: 40 features, lead_primary present. scripts/fit_xgb_flows_loo.R inherits the same list, so the 25 leave-one-election-out models must be refit in the same breath or a harness loads a 39-feature model against a 40-column matrix. Both were refit 2026-09-15. docs/plans/prereg-flow-fragmentation-2026-09-15.md
+- **`AUSPOL_FLOW_HTV`** (**UNEXPLAINED -- audit this**): no classification recorded -- add one to CLASSIFY in scripts/build_model_registry.R
 - **`AUSPOL_FLOW_MODEL_TAG`** (**adopted, shared-function wiring**): SHIPPED "tf2" 2026-10-12 with AUSPOL_FLOW_TF. Read inside R/xgb_flow_override.R, not per-harness -- universal in practice.
 - **`AUSPOL_FLOW_ON_PRIMARY`** (intentional / dead experiment): HARNESS-ONLY ARM, off: federal harness only; never shipped, so not ported.
 - **`AUSPOL_FLOW_POOL_VOLATILE`** (intentional / dead experiment): HARNESS-ONLY ARM, off: federal harness only; never shipped, so not ported.
@@ -551,6 +554,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 - **`AUSPOL_ONP_FLOW_CAL`** (intentional / dead experiment): ARM, off: One Nation pairwise flow calibration (plans/prereg-onp-flow-calibration-2026-11-26.md). Read in R/onp_flow_cal.R, called at the end of xgb_flow_conditional_override_for(), which every harness and fit_seats_full.R call for per-seat flows (ONC0/ONC1 lines).
 - **`AUSPOL_ONP_FLOW_CAL_K`** (intentional / dead experiment): Shrinkage constant for AUSPOL_ONP_FLOW_CAL, read in R/onp_flow_cal.R; inert while that switch is 0.
 - **`AUSPOL_ONP_FLOW_KEYS`** (intentional / dead experiment): DEAD EXPERIMENT, off: both arms (cond, cond2) refused on 35 elections 24 Nov (plans/prereg-onp-flow-keys-2026-11-24.md). Read in R/xgb_flow_override.R inside xgb_flow_conditional_override_for(), which every harness and fit_seats_full.R call for per-seat flows (ONK1 line).
+- **`AUSPOL_ONP_FLOW_SENATE`** (intentional / dead experiment): UNIVERSAL VIA R/, Pete's call (prereg-flow-carry amendment 4): read in R/onp_flow_senate.R and applied inside onp_flow_cal(), which xgb_flow_conditional_override_for() calls for every harness and fit_seats_full.R.
 - **`AUSPOL_ONP_IN_TRAINING`** (**adopted, shared-function wiring**): SHIPPED "1" 2026-11-23 (Pete's override). Was an arm. Read by post_xgb_switches() (R/new_ind_shrink.R) and by scripts/rebuild_forecasts.sh stage 1, not by a harness script, which is why the entry-point columns read NO. '1' trains the as-at trees on a base that already carries One Nation's allocation (docs/plans/prereg-onp-direct-model-2026-11-22.md, Amendment 1); a three-arm rebuild runs 24 Nov.
 - **`AUSPOL_ONP_NEWSEAT_RULE`** (intentional / dead experiment): TESTING (0), UNIVERSAL via R/: read by onp_newseat_rule() (R/onp_newseat.R), which all seven harnesses call (onp_newseat_prepare()/onp_newseat_apply() at the point their no-history One Nation seats are formed) and fit_seats_full.R prints (live: every seat is a no-history seat, so the rule is the live method at both values). fed and WA have no House key (ONN1! under AUSPOL_ONP_ORDER=federal); NT has no One Nation candidates. plans/prereg-onp-newseat-rule-2026-10-25.md
 - **`AUSPOL_OTHERS_SCALE`** (intentional / dead experiment): ARM, REFUSED 2026-09-28 (plans/prereg-others-bucket-size-2026-09-27.md). Backtest path only (R/forecast_mode.R, R/others_bucket.R); published_flags.R says the live script is deliberately not wired because it did not pass.
@@ -742,8 +746,8 @@ A forced value is not automatically a bug, but it must be recorded in `published
 
 ## Coverage check
 
-**MR4! 5 AUSPOL_* switch(es) read in code are neither in published_flags.R nor in scripts/non_model_switches.R: AUSPOL_FC_NO_T, AUSPOL_FC_TAG, AUSPOL_FC_TARGETS, AUSPOL_FC_TRAIN_FROM, AUSPOL_FLOW_CENSUS_DIR.** Register a model switch at its current default, or list a run/diagnostic/builder one.
+MR4  every AUSPOL_* switch read in code (471) is registered (329) or listed as not a model switch (142).
 
 
 
-**MR2! 6 switch(es) have a non-universal row with NO recorded classification: AUSPOL_LEADER_FORMER, AUSPOL_SEAT_STATE_DUMP, AUSPOL_UPPER_HOUSE_ABSENT, AUSPOL_UPPER_HOUSE_COUNT_MODEL, AUSPOL_UPPER_HOUSE_VOTE_MODEL, AUSPOL_UPPER_HOUSE_VS_POLL.** Add them to CLASSIFY in scripts/build_model_registry.R before trusting this table.
+**MR2! 7 switch(es) have a non-universal row with NO recorded classification: AUSPOL_FLOW_HTV, AUSPOL_LEADER_FORMER, AUSPOL_SEAT_STATE_DUMP, AUSPOL_UPPER_HOUSE_ABSENT, AUSPOL_UPPER_HOUSE_COUNT_MODEL, AUSPOL_UPPER_HOUSE_VOTE_MODEL, AUSPOL_UPPER_HOUSE_VS_POLL.** Add them to CLASSIFY in scripts/build_model_registry.R before trusting this table.
