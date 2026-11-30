@@ -1,3 +1,14 @@
+# auspol 0.4.211
+
+The Victorian election count, 28-30 Nov 2026.
+
+- **Election night: two-candidate counts are used at any size** (the untested 40% cover threshold is gone); a part-counted booth or vote type is read from its own counted batch and weighted by votes actually counted; the page's raw count stays the VEC's own count.
+- **Election night: postal and early votes' preference flows differ from election-day booths by pair** (estimated across seats each cycle, shrunk; `NIGHT_TCP_TYPE_OFFSET=0` turns it off), and seats are pooled with their own upper-house region (`NIGHT_FLOW_GROUP_FILE`).
+- **Parser: a hyphenated given name split by the VEC page is rejoined** when it is on the VEC candidate list (Oakleigh's Greens candidate was read as a party called "Han"); every parsed candidate is checked against the list each cycle (`VWB9!`).
+- `simulate_seat_contests(keep_stages = TRUE)` records the sets of four and three candidates still in; night labels name each class as readers know it (`night_class_labels()`).
+- `night_flow_shift_est()` / `night_flow_pulls_est()`: per-pair preference-flow shift updater (built, off).
+- Upper house: Animal Justice is no longer keyed as Derryn Hinch's Justice Party.
+
 # auspol 0.4.210
 
 Changes the election-night model only.
