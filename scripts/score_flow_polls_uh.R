@@ -9,8 +9,8 @@
 #   external/reference/upper-house/derived/senate-major-order-*.csv scripts/senate_major_order_all.sh
 #   output/other-upper-house-fp.csv, output/council-dist-*.csv, output/council-fp-cand-*.csv
 # Output: external/reference/upper-house/derived/flow-polls-uh-scores-*.csv (never output/); the tables print here.
-# Check codes: FPS0 targets, FPS1 poll shifts, FPS2 poll score, FPS3 Senate validity, FPS4 Senate state test,
-# FPS5 Senate federal test, FPS6 district ecological, FPS7 LC distributions, FPS8 Victoria 2026. ("FPS" unused.)
+# Check codes: PUH0 targets, PUH1 poll shifts, PUH2 poll score, PUH3 Senate validity, PUH4 Senate state test,
+# PUH5 Senate federal test, PUH6 district ecological, PUH7 LC distributions, PUH8 Victoria 2026. ("PUH" unused elsewhere: checked by grep 1 Dec.)
 # Run: powershell.exe -Command 'Rscript "scripts/score_flow_polls_uh.R"'
 
 suppressPackageStartupMessages(library(data.table))
@@ -36,7 +36,7 @@ fed_early <- fest[region == "fed" & year < 2007 & party %in% CLS,
 tab <- rbind(fedn, fed_early, st)
 tab <- merge(tab, cyc, by = c("region", "year"), all.x = TRUE)
 stopifnot(!anyNA(tab$end))
-cat(sprintf("FPS0 targets: %d elections, %d class cells (federal AEC official %d; states results-based %d)\n",
+cat(sprintf("PUH0 targets: %d elections, %d class cells (federal AEC official %d; states results-based %d)\n",
             uniqueN(tab$election), nrow(tab), nrow(fedn), nrow(st)))
 # House flows by state at each federal election (AEC official)
 fst <- aec[row_type == "state_party" & party_class %in% CLS,
@@ -143,7 +143,7 @@ D[, D_act := vapply(election, function(el) {
   sum(d$w[ok] * (d$flow[ok] - pv[ok])) / sum(d$w[ok])
 }, numeric(1))]
 D[, prev := vapply(election, function(el) if (is.null(pf[[el]])) NA_character_ else attr(pf[[el]], "prev"), character(1))]
-cat("\nFPS1 Poll-implied shift in minor parties' pooled flow to Labor (flow points; + = more to Labor than at the previous\n")
+cat("\nPUH1 Poll-implied shift in minor parties' pooled flow to Labor (flow points; + = more to Labor than at the previous\n")
 cat("     election), by election: readings in the whole cycle, last 180 days (primary) and last 60 days; D180_pub uses the\n")
 cat("     pollster's own last-election figure instead of ours; D_act is what actually happened (closer to D_act is better):\n")
 print(D[, .(election, prev, sources, n_cycle, D_cycle = round(D_cycle, 1), n180, D180 = round(D180, 1),
@@ -162,10 +162,14 @@ poll_cells <- function(Dcol, basefun) {
 }
 bm5 <- function(rg, cls, end) b_mean5(cls, end)
 bls <- function(rg, cls, end) b_last(rg, cls, end)
-s5a <- score_pair(poll_cells("D180", bm5), "FPS2 source 5, PRIMARY: B-mean5 + poll shift (last 180 days) vs B-mean5")
-s5b <- score_pair(poll_cells("D180", bls), "FPS2 source 5, secondary: B-last + poll shift (180 days) vs B-last")
-s5c <- score_pair(poll_cells("D_cycle", bm5), "FPS2 source 5, secondary: B-mean5 + whole-cycle shift vs B-mean5")
-s5d <- score_pair(poll_cells("D180_pub", bm5), "FPS2 source 5, clause 4 check: shift from the pollster's own last-election figure")
+s5a <- score_pair(poll_cells("D180", bm5), "PUH2 source 5, PRIMARY: B-mean5 + poll shift (last 180 days) vs B-mean5")
+s5b <- score_pair(poll_cells("D180", bls), "PUH2 source 5, secondary: B-last + poll shift (180 days) vs B-last")
+s5c <- score_pair(poll_cells("D_cycle", bm5), "PUH2 source 5, secondary: B-mean5 + whole-cycle shift vs B-mean5")
+s5d <- score_pair(poll_cells("D180_pub", bm5), "PUH2 source 5, clause 4 check: shift from the pollster's own last-election figure")
+# Amendment 2 sensitivity: optional-preferential elections out (fpu_implied_minor_flow assumes every minor vote reaches a
+# major; under OPV a poll's figure is over the non-exhausting part only, so the reading is mis-scaled)
+opv <- c("nsw2015", "nsw2019", "nsw2023", "nsw2011", "qld2015", "qld2012")
+s5e <- score_pair(poll_cells("D180", bm5)[!(election %in% opv)], "PUH2 amendment 2: PRIMARY without optional-preferential elections")
 
 # =====================================================================================================================
 # SOURCE 6: Senate ballots
@@ -177,13 +181,13 @@ sen <- rbindlist(lapply(sfiles, function(f) {
   x[, `:=`(year = yr, state = sub(".*-([A-Z]+)\\.csv$", "\\1", f))]
 }))
 sen <- sen[class %in% CLS]
-cat(sprintf("\nFPS3 Senate files read: %d (years %s)\n", length(sfiles), paste(sort(unique(sen$year)), collapse = ", ")))
+cat(sprintf("\nPUH3 Senate files read: %d (years %s)\n", length(sfiles), paste(sort(unique(sen$year)), collapse = ", ")))
 # national Senate by class, and the House-minus-Senate level gap per class and year
 senN <- sen[, .(alp = sum(alp), lnp = sum(lnp), n = sum(n)), by = .(year, class)][, to_alp := 100 * alp / (alp + lnp)]
 gapN <- merge(senN[, .(year, class, s = to_alp)], fedn[, .(year, class, h = flow)], by = c("year", "class"))[, b := h - s]
 val <- merge(sen[, .(year, state, class, s = to_alp, ballots = n, exhaust)], fst[, .(year, state, class, h = flow, w)],
              by = c("year", "state", "class"))
-cat("FPS3 VALIDITY (same election, not a forecast): Senate share ranking Labor over the Coalition vs the House flow to\n")
+cat("PUH3 VALIDITY (same election, not a forecast): Senate share ranking Labor over the Coalition vs the House flow to\n")
 cat("     Labor, same state and class (points; bias = House minus Senate):\n")
 print(val[, .(cells = .N, bias = round(weighted.mean(h - s, w), 1), mae = round(weighted.mean(abs(h - s), w), 1),
               cor = round(cor(h, s), 2)), by = class])
@@ -211,15 +215,35 @@ cells6 <- rbindlist(lapply(seq_len(nrow(state_targets)), function(i) {
   }))
 }))
 cells6[, arm := senate]
-s6a <- score_pair(copy(cells6)[, base := mean5], "FPS4 source 6, PRIMARY: Senate (level-corrected) vs B-mean5, state elections")
-s6b <- score_pair(copy(cells6)[, base := fedstate], "FPS4 source 6, secondary: Senate vs B-fedstate (House flows by state, same federal election)")
-s6c <- score_pair(copy(cells6)[, base := last], "FPS4 source 6, secondary: Senate vs B-last")
-s6k <- score_pair(copy(cells6)[keyed == TRUE][, base := mean5], "FPS4 source 6, clause 4 check: key-backed cells only, vs B-mean5")
+s6a <- score_pair(copy(cells6)[, base := mean5], "PUH4 source 6, PRIMARY: Senate (level-corrected) vs B-mean5, state elections")
+s6b <- score_pair(copy(cells6)[, base := fedstate], "PUH4 source 6, secondary: Senate vs B-fedstate (House flows by state, same federal election)")
+s6c <- score_pair(copy(cells6)[, base := last], "PUH4 source 6, secondary: Senate vs B-last")
+s6k <- score_pair(copy(cells6)[keyed == TRUE][, base := mean5], "PUH4 source 6, clause 4 check: key-backed cells only, vs B-mean5")
 cells6[, blend := (senate + fedstate) / 2]
-s6d <- score_pair(copy(cells6)[, `:=`(arm = blend, base = fedstate)], "FPS4 source 6, secondary: half Senate, half House-by-state vs B-fedstate")
+s6d <- score_pair(copy(cells6)[, `:=`(arm = blend, base = fedstate)], "PUH4 source 6, secondary: half Senate, half House-by-state vs B-fedstate")
 # Not a registered arm: the two baselines against each other on the same cells (B-fedstate is what the existing,
 # off-by-default AUSPOL_STATE_FLOWS_AEC switch does), reported because the Senate arm's comparison depends on it.
-s6h <- score_pair(copy(cells6)[, `:=`(arm = fedstate, base = mean5)], "FPS4 (unregistered, reported): B-fedstate vs B-mean5, same cells")
+s6h <- score_pair(copy(cells6)[, `:=`(arm = fedstate, base = mean5)], "PUH4 (unregistered, reported): B-fedstate vs B-mean5, same cells")
+# Amendment 2 sensitivities. (a) Target = the answer key (output/flows-key-table.csv, reconstructed from distributions of
+# preferences: a / (1 - e)), weighted by the class's first-preference votes, where the key exists. (b) Baseline = the
+# shipped estimate_flow() on the anchor's flow file as at the day before polling day (B-ship); compulsory-preferential
+# elections only, because the anchor's optional-preferential rows mix exhaust into flow_alp.
+keyt <- fread("output/flows-key-table.csv")[, .(election, class = party, key_flow = 100 * a / pmax(1 - e, 0.01), key_w = F_votes)]
+ck <- merge(copy(cells6), keyt, by = c("election", "class"))
+ck[, `:=`(actual = key_flow, w = key_w)]
+s6ka <- score_pair(copy(ck)[, base := mean5], "PUH4 amendment 2: Senate vs B-mean5, target = answer key")
+s6kb <- score_pair(copy(ck)[, base := fedstate], "PUH4 amendment 2: Senate vs B-fedstate, target = answer key")
+s6kc <- score_pair(copy(ck)[, `:=`(arm = fedstate, base = mean5)], "PUH4 amendment 2: B-fedstate vs B-mean5, target = answer key")
+anchor_fl <- load_preference_flows()
+ship_of <- function(cl, el) {
+  e <- unique(tab[election == el, .(year, end)])
+  est <- tryCatch(estimate_flow(anchor_fl, cl, e$year, cycles, as_of = e$end - 1L), error = function(err) NULL)
+  if (is.null(est)) NA_real_ else est$flow
+}
+cells6[, ship := vapply(seq_len(.N), function(i) ship_of(class[i], election[i]), numeric(1))]
+cp <- copy(cells6)[!(election %in% opv)]
+s6sa <- score_pair(copy(cp)[, base := ship], "PUH4 amendment 2: Senate vs B-ship (shipped estimate_flow as at), compulsory-preferential")
+s6sb <- score_pair(copy(cp)[, `:=`(arm = fedstate, base = ship)], "PUH4 amendment 2: B-fedstate vs B-ship, compulsory-preferential")
 fwrite(cells6, file.path(OUT, "flow-polls-uh-scores-senate-state.csv"))
 
 # T-fed: House by state at E from Senate at E-1
@@ -234,7 +258,7 @@ cellsF <- rbindlist(lapply(seq_along(fedE), function(k) {
                w = tgt$w[j], arm = if (length(s) && length(b)) s + b else NA_real_, base = if (length(h)) h else NA_real_)
   }))
 }))
-s6f <- score_pair(cellsF, "FPS5 source 6, secondary: House by state at E from Senate at E-1 (level-corrected) vs House by state at E-1")
+s6f <- score_pair(cellsF, "PUH5 source 6, secondary: House by state at E from Senate at E-1 (level-corrected) vs House by state at E-1")
 
 # =====================================================================================================================
 # AMENDMENT 1, 6b: state upper-house first preferences against lower-house, by district
@@ -253,7 +277,7 @@ eco <- rbindlist(lapply(unique(ouh$election), function(el) {
     data.table(election = el, class = cl, eco = r$to_alp, b_alp = r$b_alp, b_lnp = r$b_lnp, districts = r$n)
   }))
 }))
-cat("\nFPS6 Amendment 1 (6b): where a class's upper-house voters go in the lower house where the class has no lower-house\n")
+cat("\nPUH6 Amendment 1 (6b): where a class's upper-house voters go in the lower house where the class has no lower-house\n")
 cat("     candidate (ecological; first available choice, not a preference order). eco = percent to Labor of the Labor+Coalition\n")
 cat("     part; actual = that election's flow; NA = slopes not both positive or under 5 districts:\n")
 ev <- merge(eco, tab[, .(election, class, actual = flow)], by = c("election", "class"), all.x = TRUE)
@@ -270,7 +294,7 @@ cellsE <- rbindlist(lapply(names(nxt), function(from) {
   }))
 }))
 cat(sprintf("  cells where the reading exists and replaces B-mean5: %d of %d\n", sum(cellsE$used), nrow(cellsE)))
-s6e <- score_pair(cellsE, "FPS6 6b time-forward: previous state election's ecological reading vs B-mean5")
+s6e <- score_pair(cellsE, "PUH6 6b time-forward: previous state election's ecological reading vs B-mean5")
 
 # =====================================================================================================================
 # AMENDMENT 1, 6c: Victorian Legislative Council distributions (group voting tickets)
@@ -284,7 +308,7 @@ dop <- rbindlist(lapply(c(2018L, 2022L), function(yr) {
   x <- fpu_dop_class_flows(dist, cand[, .(region, candidate, class)])
   x[, year := yr]
 }))
-cat("\nFPS7 Amendment 1 (6c): Victorian Legislative Council exclusions, ballot papers passed to Labor vs Coalition candidates\n")
+cat("\nPUH7 Amendment 1 (6c): Victorian Legislative Council exclusions, ballot papers passed to Labor vs Coalition candidates\n")
 cat("     (group voting tickets: mostly the party's lodged ticket, not its voters), against the lower-house flow that year:\n")
 dv <- merge(dop, tab[region == "vic", .(year, class, actual = flow)], by = c("year", "class"), all.x = TRUE)
 print(dv[, .(year, class, n_counts, papers = alp + lnp, to_alp = round(to_alp, 1), actual = round(actual, 1))])
@@ -296,15 +320,15 @@ cellsD <- rbindlist(lapply(seq_len(nrow(d22)), function(j) {
   data.table(election = "vic2022", class = d22$class[j], actual = d22$flow[j], w = d22$w[j],
              arm = if (length(r)) r else m5, base = m5)
 }))
-s6g <- score_pair(cellsD, "FPS7 6c time-forward: vic2018 Legislative Council transfers vs B-mean5, vic2022")
+s6g <- score_pair(cellsD, "PUH7 6c time-forward: vic2018 Legislative Council transfers vs B-mean5, vic2022")
 
-all_pe <- rbindlist(lapply(list(s5a, s5b, s5c, s5d, s6a, s6b, s6c, s6k, s6d, s6h, s6f, s6e, s6g), `[[`, "pe"), fill = TRUE)
+all_pe <- rbindlist(lapply(list(s5a, s5b, s5c, s5d, s5e, s6a, s6b, s6c, s6k, s6d, s6h, s6ka, s6kb, s6kc, s6sa, s6sb, s6f, s6e, s6g), `[[`, "pe"), fill = TRUE)
 fwrite(all_pe, file.path(OUT, "flow-polls-uh-scores-by-election.csv"))
 
 # =====================================================================================================================
 # Victoria 2026, after the fact, pre-election data only
 # =====================================================================================================================
-cat("\nFPS8 Victoria 2026 (report only; nothing fitted on it). Flow to Labor, percent of the Labor+Coalition part:\n")
+cat("\nPUH8 Victoria 2026 (report only; nothing fitted on it). Flow to Labor, percent of the Labor+Coalition part:\n")
 v26_end <- cycles[region == "vic" & year == 2026]$end
 cat(sprintf("  B-mean5 as at polling day: ONP %.1f, OTH %.1f, OTH_RIGHT %.1f, IND %.1f, GRN %.1f\n",
             b_mean5("ONP", v26_end), b_mean5("OTH", v26_end), b_mean5("OTH_RIGHT", v26_end), b_mean5("IND", v26_end), b_mean5("GRN", v26_end)))
@@ -313,6 +337,18 @@ for (cl in CLS) {
   s <- v25[class == cl]; b <- gapN[year == 2025 & class == cl]$b
   if (nrow(s)) cat(sprintf("  Senate 2025 Victoria %-9s ballots %8d: %.1f%% rank Labor over the Coalition (exhaust %.1f%%); level-corrected %.1f\n",
                            cl, s$n, s$to_alp, s$exhaust, s$to_alp + if (length(b)) b else NA))
+}
+# The other pair: which of the Coalition and One Nation each class's voters rank first (full group orders, already
+# collapsed by scripts/parse_senate_formal_prefs.py into external/reference/aec/senate-prefs/derived/)
+for (yr in c(2022L, 2025L)) {
+  sq <- fread(sprintf("external/reference/aec/senate-prefs/derived/vic%d-sequences.csv.gz", yr))
+  gr <- fread(sprintf("external/reference/aec/senate-prefs/derived/vic%d-groups.csv", yr), encoding = "UTF-8")
+  a_l <- gr$letter[grepl("^Liberal|Nationals", gr$name) & !grepl("Democ", gr$name)]; b_l <- gr$letter[grepl("One Nation", gr$name)]
+  if (!length(a_l) || !length(b_l)) next
+  po <- fpu_pair_order(sq, gr, a_l, b_l)
+  cat(sprintf("  Senate %d Victoria, Coalition (%s) ranked above One Nation (%s), percent of each class's ballots ranking either:\n    %s\n",
+              yr, paste(a_l, collapse = ","), paste(b_l, collapse = ","),
+              paste(sprintf("%s %.1f (n %d)", po$class, po$a_share, po$a_n + po$b_n)[!po$class %in% c("LNP", "ONP")], collapse = "; ")))
 }
 h25 <- fst[year == 2025 & state == "VIC"]
 cat(sprintf("  House 2025 Victoria by class: %s\n", paste(sprintf("%s %.1f", h25$class, h25$flow), collapse = ", ")))

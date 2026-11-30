@@ -25,7 +25,8 @@ mo <- fread(file.path(P, "archive/morgan_rows.csv"))
 mo <- mo[!is.na(tpp_alp_say)]
 morgan <- mo[, .(source = "morgan_archive", region = "fed", pollster = "Roy Morgan",
                  mid = as.Date(start) + as.integer(as.Date(end) - as.Date(start)) %/% 2L,
-                 alp = ALP, lnp = LNP + fifelse(is.na(NAT), 0, NAT), grn = GRN, onp = ONP,
+                 # LNP already includes the Nationals in this file (rows sum to 100 without NAT; with it, 101.5-104)
+                 alp = ALP, lnp = LNP, grn = GRN, onp = ONP,
                  oth = fifelse(is.na(DEM), 0, DEM) + fifelse(is.na(FF), 0, FF) + fifelse(is.na(OTH), 0, OTH),
                  und = 0, ra_alp = tpp_alp_say, prev_alp_pub = tpp_alp_2004, text = label)]
 

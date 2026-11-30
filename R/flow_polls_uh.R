@@ -194,6 +194,34 @@ fpu_senate_class_flows <- function(counts, classify = NULL) {
   out[order(-n)]
 }
 
+#' Share of each class's Senate voters ranking one group set above another (any pair, from full group orders)
+#'
+#' @param seqs data.table from scripts/parse_senate_formal_prefs.py (`seq` = group letters joined by ">", `n`).
+#' @param groups data.table `letter`, `name`.
+#' @param a,b Group letters on each side (e.g. the Coalition's and One Nation's).
+#' @param classify Function mapping group names to classes.
+#' @return data.table `class`, `n`, `a_n`, `b_n`, `a_share` (percent of ballots ranking at least one of the two).
+#' @keywords internal
+#' @noRd
+fpu_pair_order <- function(seqs, groups, a, b, classify = NULL) {
+  if (is.null(classify)) classify <- function(x) classify_party(x)
+  g <- data.table::as.data.table(groups)
+  nm <- g$name
+  nm[is.na(nm) | !nzchar(trimws(nm)) | nm == "Ungrouped"] <- "Independent"
+  cls_of <- stats::setNames(classify(nm), g$letter)
+  s <- data.table::as.data.table(seqs)
+  parts <- strsplit(s$seq, ">", fixed = TRUE)
+  first <- vapply(parts, `[`, character(1), 1L)
+  pos <- function(p, set) { k <- which(p %in% set); if (length(k)) k[1] else NA_integer_ }
+  pa <- vapply(parts, pos, integer(1), set = a)
+  pb <- vapply(parts, pos, integer(1), set = b)
+  side <- ifelse(is.na(pa) & is.na(pb), "none", ifelse(is.na(pb) | (!is.na(pa) & pa < pb), "a", "b"))
+  d <- data.table::data.table(class = unname(cls_of[first]), side = side, n = s$n)
+  out <- d[, list(n = sum(n), a_n = sum(n[side == "a"]), b_n = sum(n[side == "b"])), by = class]
+  out[, a_share := 100 * a_n / pmax(a_n + b_n, 1)]
+  out[order(-n)]
+}
+
 # ---- State upper-house first preferences against lower-house ones (ecological) ------------------------------------
 
 #' Where a class's upper-house voters go in the lower house when the class has no lower-house candidate

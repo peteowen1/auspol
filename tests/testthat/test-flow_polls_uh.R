@@ -72,6 +72,15 @@ test_that("Senate counts become class shares to Labor", {
   expect_equal(out[class == "ONP"]$to_alp, 25)
 })
 
+test_that("pair order reads which of two group sets each class ranks first", {
+  groups <- data.frame(letter = c("A", "B", "C", "D"), name = c("Lib", "ON", "Grn", "Lab"))
+  seqs <- data.frame(seq = c("C>A>B", "C>B>A", "C>D", "D>B>A"), n = c(30, 10, 60, 5))
+  cl <- function(x) c(Lib = "LNP", ON = "ONP", Grn = "GRN", Lab = "ALP")[x]
+  out <- fpu_pair_order(seqs, groups, a = "A", b = "B", classify = cl)
+  expect_equal(out[class == "GRN"]$a_share, 75)   # 30 Lib-first v 10 ON-first; 60 rank neither
+  expect_equal(out[class == "ALP"]$a_share, 0)
+})
+
 test_that("ecological ratio recovers a planted split and needs absent-candidate districts", {
   set.seed(1)
   n <- 40
