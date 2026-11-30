@@ -1,0 +1,1 @@
+{"model": ["Whose seat forecast", "label"], "district": ["Seat", "label"], "party_class": ["Party class", "label"], "forecast_fp": ["That model's forecast first-preference vote (a mean or median, as published)", "percent"], "result_fp": ["Result so far: the 2022 vote plus the like-for-like swing", "percent"]}

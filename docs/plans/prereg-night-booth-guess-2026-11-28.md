@@ -109,3 +109,72 @@ arrive in one lump at 11pm, so the vote-type rule acts for a few hours only. Pet
 Each early voting centre as its own unit (Pete's fuller version) cannot be built: no 2022 or 2018 result by early
 voting centre exists (the VEC published one early total per district), the 2026 centres are new, and no replay feed
 carries early votes by centre.
+
+## Amendment 4 (28 Nov 2026, about 9:35am): full runs of `bkt` FAIL a guard; merged by Pete's second override
+
+Full 20,000-draw replays to 2am of `bkt` (code 102afb8c) against `ship2` (the live night, B1c + polling-booth guess):
+under 15% counted +0.0000 (SE 0.0002); vic2022 +0.0013, fed2022 -0.0001, fed2025 -0.0002. Whole night: vic2022 -0.0001
+(0.0016), fed2022 +0.0011 (0.0011), **fed2025 +0.0044 (0.0030), 1.5 SE worse: fails clause 2**. Wrong 0.99 calls 18 = 18;
+seats right 382 = 382. Mildura 8 / 9 / 10 / 11pm 0.86 / 0.30 / 0.25 / 0.15 -> 0.74 / 0.22 / 0.17 / 0.18. Worse: Croydon,
+Mornington (vic2022); Wills, Cowper, Forrest, Calwell (fed2025). Told Pete; he chose "Merge anyway". PR #295 merged
+(main 882638aa). Back to polling booths only mid-count: `--loop=--booth-knn=10,1,10,0`.
+
+## Amendment 5 (28 Nov 2026, 12:31pm): a learned strength per vote type, written before the fit or any run
+
+**Why.** Amendment 4's full runs failed the fed2025 guard, and the trace put 11.2 of the 17.3 lost on Wills: its postal
+vote (15,028) was matched with 93% weight to three Greens-surging booths, so it was projected GRN +8.0 / ALP -4.1 when
+the truth was +1.4 / -0.6. Early votes followed their look-alike booths (GRN +5.0 projected and actual); absent votes
+overshot (+4.1 against +0.8). So the look-alike deviation is right for some vote types and too strong for others.
+
+**The change.** `types = "knn"` multiplies each vote-type unit's look-alike deviation by a strength `beta` for its type
+(early, postal, absent, provisional, other). `beta = 1` is today's live behaviour; `beta = 0` is polling booths only.
+
+**How beta is fitted (fixed now).** From past full counts, pairs fed2019->2022, fed2022->2025, vic2018->2022,
+nsw2019->2023, qld2020->2024, sa2022->2026, wa2021->2025 (those with matched vote-type units; the count per pair and type
+is printed, and a pair with none drops out visibly). For each seat, a synthetic night through the shipped
+`project_seat_from_booths()`: a set of polling booths counted, every vote-type unit uncounted; the look-alike deviation
+is captured from the function itself. `beta_type` is the vote-weighted slope of (actual unit swing minus the counted
+booths' swing) on the deviation, with a separate mean per election x type x class, so beta does not absorb a type's
+lean. Fitted at TWO count levels: every polling booth counted, and the smallest quarter of booths counted (the early
+night the metric scores). The early-night beta ships if the two differ. Each type's beta is shrunk toward the pooled
+beta by its precision (tau^2 / (tau^2 + se^2)), no minimum n, clipped to [0, 1].
+
+**Leakage.** Each replayed night uses a beta fitted WITHOUT its own pair (`--knn-beta` on the replay). That is
+leave-one-out, not time-forward: fed2022's fit includes fed2025 and later state pairs, and no earlier federal pair is on
+disk. So beta is printed per fold; folds that agree (within 0.15) make the leak immaterial, folds that swing are a no-go.
+Tonight's value is the all-pairs fit.
+
+**Screen (2,000 draws, to 9pm, three nights), against the live config** `--rep-sd=0.0458,0 --proj-tails=t --tcp-cand=1
+--booth-knn=10,1,10,2` (beta 1), plus the vic flags:
+1. Primary: fed2025 seat-winner log loss on cells under 15% counted is better than the live config (the guard that failed).
+2. Guards: vic2022 and fed2022 not worse by more than 1 SE (clustered on seat); wrong 0.99 calls not more; seats right not fewer.
+3. Mildura (vic2022): Cupper's win chance at 9pm not above 0.26 (live 0.21) and at 8pm not above 0.80 (live 0.74).
+4. Wills fed2025: the postal guess moves from GRN +8.0 toward +1.4.
+5. Limiting cases, in tests: beta = 1 for every type is byte-identical to today; beta = 0 leaves vote-type units at their
+   swing without the deviation.
+
+**Not acceptable even if 1 passes:** a beta fitted to make Wills pass (the fit never sees a replay score); a pass that
+needs a beta outside the fold range. **Deadline:** no passing screen by 1:45pm, or full runs not done by 2:45pm: the live
+config stays `10,1,10,2`. A guard failure goes to Pete, not merged on my judgement.
+
+### Amendment 5 RESULT (28 Nov 2026, 12:35pm): the fitted strength is 1, so nothing changes; no code, no screen run
+
+Fit as written above (`fit_knn_beta.R`, through the shipped function): 6 pairs with matched vote-type units (sa2022 has
+none and dropped out), 594 seats, 2,561 vote-type units, 25,910 unit x class rows, two count levels.
+
+Raw beta (SE, clustered on seat), 1 = today's live behaviour:
+
+| count level | early | postal | absent | provisional |
+|---|---|---|---|---|
+| smallest quarter of booths counted | 1.40 (0.16) | 1.11 (0.11) | 1.03 (0.14) | 1.33 (0.17) |
+| every booth counted | 1.44 (0.10) | 0.96 (0.12) | 1.08 (0.12) | 1.48 (0.16) |
+
+Shrunk and clipped to [0, 1], every type is 1.00, in the all-pairs fit and in every leave-one-election-out fold (lowest
+0.975). By size of the deviation, postal's beta is 1.17 to 1.66 where the deviation is over 1 point: large deviations are
+not over-strong either. Postal in fed2025 alone is 0.93. One election disagrees: qld2024 (postal -0.09, early 0.58).
+
+**Reading.** Across past elections, vote-type units move with their look-alike booths about one for one, postal
+included. Wills 2025 was one seat's miss, not a pattern, so a learned beta has nothing to correct and would ship as
+beta = 1, which is the live config. Clauses 1 to 5 were not run: there is no arm. Live stays `--booth-knn=10,1,10,2`.
+Not tried (no time before the cutoff): a beta above 1, which the raw fits point to for early votes; it is outside the
+[0, 1] range fixed above and stays a post-election question.

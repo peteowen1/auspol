@@ -35,6 +35,7 @@ simulate_seat_contests(
   surge_from_zero = FALSE,
   engine = c("auto", "cpp", "r"),
   keep_fp = FALSE,
+  keep_stages = FALSE,
   breakout_p = NULL,
   breakout_q = NULL,
   coalition_split = NULL,
@@ -371,6 +372,11 @@ shares after noise and surge, before any preference is distributed,
 normalised to 100 (an \code{n_sims} x seat x party array; \code{NA} where every
 party fell to zero). For per-seat ranges on the published page. Draws no
 random number, so every other output is identical with it on or off.}
+
+\item{keep_stages}{If \code{TRUE} (C++ engine only), also return \code{stages}: per
+seat, each set of candidates still in when the count reaches four and
+three, how often (\code{p}) and the mean vote share of each class at that
+moment. Reads only, so every other output is identical with it on or off.}
 
 \item{breakout_p}{Optional numeric matrix, the same shape (and, where
 given, dimnames) as \code{shares}: per-cell probability in \verb{[0, 1]} that the

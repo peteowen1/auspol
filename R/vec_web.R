@@ -10,9 +10,25 @@
   cc <- regmatches(r, gregexpr("(?s)<t[hd][^>]*>.*?</t[hd]>", r, perl = TRUE))[[1]]
   lapply(cc, function(x) {
     parts <- strsplit(gsub("(?s)<[^>]+>", "\u0001", x, perl = TRUE), "\u0001", fixed = TRUE)[[1]]
-    parts <- trimws(gsub("\\s+", " ", gsub("&#39;|&rsquo;", "'", gsub("&amp;", "&", gsub("&nbsp;", " ", parts)))))
+    parts <- trimws(gsub("\\s+", " ", gsub("&#39;|&rsquo;", "'", gsub("&amp;", "&", gsub("&nbsp;", " ", .vw_entities(parts))))))
     parts[nzchar(parts)]
   })
+}
+# Numeric character references to the characters they stand for ("DOLEJ&#352;&#205;" -> the real letters; 29 Nov 2026,
+# three candidate names reached the site with the entity in them). &#39; is left for the caller's own rule.
+.vw_entities <- function(x) {
+  hit <- grepl("&#[xX]?[0-9a-fA-F]+;", x)
+  if (!any(hit)) return(x)
+  x[hit] <- vapply(x[hit], function(s) {
+    m <- gregexpr("&#[xX]?[0-9a-fA-F]+;", s)[[1]]; ent <- regmatches(s, list(m))[[1]]
+    rep <- vapply(ent, function(e) {
+      body <- substr(e, 3L, nchar(e) - 1L)
+      code <- if (grepl("^[xX]", body)) strtoi(substring(body, 2L), 16L) else suppressWarnings(as.integer(body))
+      if (is.na(code) || code == 39L || code < 32L || code > 0x10FFFFL || (code >= 0xD800L && code <= 0xDFFFL)) e else intToUtf8(code)
+    }, "")
+    regmatches(s, list(m)) <- list(rep); s
+  }, "", USE.NAMES = FALSE)
+  x
 }
 .vw_num <- function(x) suppressWarnings(as.integer(gsub(",", "", x)))
 .vw_decl <- c("absent votes" = "absent", "postal votes" = "postal", "provisional votes" = "provisional",
@@ -41,8 +57,18 @@ vec_web_parse <- function(path, district) {
   first <- function(cl) if (length(cl) && length(cl[[1]])) cl[[1]][1] else ""
   if (layout == "2026") {
     hdr <- cells[[1]]
-    cc <- which(vapply(hdr, function(p) length(p) >= 1 && grepl(",", p[1]), logical(1)))
-    cands <- vapply(hdr[cc], function(p) p[1], ""); parties <- vapply(hdr[cc], function(p) if (length(p) >= 2) p[2] else "", "")
+    # VEC PAGE BUG, election night 28 Nov 2026: a hyphenated surname is split at the hyphen on the first-preference page,
+    # "MATTHEWS" in the name slot and "WARD, Kathleen" where the party goes, so the column had no comma and was DROPPED
+    # (the sitting Labor member for Broadmeadows vanished). Such a column is kept, the name rejoined, and its party marked
+    # "__SPLIT__" for night_web_read() to fill from the VEC candidate list.
+    is_split <- function(p) length(p) >= 2 && !grepl(",", p[1]) && grepl("^[A-Z][A-Z' ]*$", trimws(p[1])) && grepl("^[A-Z][A-Z' ]+, ", trimws(p[2]))
+    # The same bug on a hyphenated GIVEN name (30 Nov 2026, Oakleigh: "HSIEH, Hsiang" over "Han" for HSIEH, Hsiang-Han,
+    # the Greens, whose 20% was read as a party called "Han" and filed as Other). "Han" looks like a one-word party, so
+    # the cell is rejoined only when the rejoined name is a real candidate for this district on the VEC candidate list.
+    gsplit <- function(p) length(p) >= 2 && grepl(",", p[1]) && .vw_is_candidate(district, paste0(trimws(p[1]), "-", trimws(p[2])))
+    cc <- which(vapply(hdr, function(p) length(p) >= 1 && (grepl(",", p[1]) || is_split(p)), logical(1)))
+    cands <- vapply(hdr[cc], function(p) if (is_split(p) || gsplit(p)) paste0(trimws(p[1]), "-", trimws(p[2])) else p[1], "")
+    parties <- vapply(hdr[cc], function(p) if (is_split(p) || gsplit(p)) "__SPLIT__" else if (length(p) >= 2) p[2] else "", "")
     body <- cells[-1]
     # the 2023 variant (Narracan supplementary) puts the parties in a second header row with an empty first cell
     r2 <- if (length(cells) >= 2) cells[[2]] else list()   # a header-only page (nothing counted yet)
@@ -205,6 +231,68 @@ night_web_read <- function(snap) {
   miss <- c(m$fp, m$tcp)[!file.exists(file.path(snap, c(m$fp, m$tcp)))]
   if (length(miss)) stop("VWB7! ", length(miss), " page(s) listed in the manifest are missing: ", paste(utils::head(miss, 4), collapse = ", "), call. = FALSE)
   fp <- data.table::rbindlist(lapply(seq_len(nrow(m)), function(i) vec_web_parse(file.path(snap, m$fp[i]), m$district[i])))
-  tcp <- data.table::rbindlist(lapply(seq_len(nrow(m)), function(i) vec_web_parse(file.path(snap, m$tcp[i]), m$district[i])))
+  # A 2CP page the VEC had not published yet (28 Nov 2026: linked, but HTTP 404) is saved by the fetcher as a one-line
+  # placeholder; it holds no table, so it is skipped: that seat simply has no 2CP count in this snapshot.
+  tcp <- data.table::rbindlist(lapply(seq_len(nrow(m)), function(i) {
+    f <- file.path(snap, m$tcp[i])
+    if (file.size(f) < 200 && any(grepl("2CP page not published", readLines(f, n = 2L, warn = FALSE), fixed = TRUE))) return(NULL)
+    vec_web_parse(f, m$district[i]) }))
+  # VEC PAGE BUG, election night 28 Nov 2026: the first-preference page splits a hyphenated surname at the hyphen and
+  # prints the rest where the party goes ("MATTHEWS" over "WARD, Kathleen" for MATTHEWS-WARD, Kathleen, Labor), so the
+  # two-candidate page's name matched nobody (VWB4) and the party was lost. Rejoin the name; take the party from the
+  # two-candidate page, else from the VEC candidate list, else leave it blank (an independent).
+  fp <- data.table::as.data.table(fp)
+  split <- fp$party == "__SPLIT__"
+  if (any(split)) {
+    full <- fp$candidate[split]
+    key <- unique(data.table::data.table(district = fp$district[split], candidate = full))
+    key[, party := NA_character_]
+    cl <- file.path(getOption("auspol.root", "."), "external", "reference", "vec", "2026", "vec-candidates-2026.csv")
+    if (anyNA(key$party) && file.exists(cl)) { cc <- data.table::fread(cl, showProgress = FALSE, encoding = "UTF-8")
+      nk <- function(x) gsub("[^a-z]", "", tolower(x)); hit <- match(paste(nk(key$district), nk(key$candidate)), paste(nk(cc$district), nk(cc$name)))
+      key[is.na(party) & !is.na(hit), party := cc$registered_name[hit[is.na(key$party) & !is.na(hit)]]] }
+    key[is.na(party), party := ""]
+    message("VWB8  hyphenated names rejoined (VEC first-preference page splits them): ", paste(sprintf("%s %s [%s]", key$district, key$candidate, key$party), collapse = "; "))
+    pm <- key$party[match(paste(fp$district[split], full), paste(key$district, key$candidate))]
+    fp[split, `:=`(candidate = full, party = pm)]
+  }
+  # EVERY PARSED CANDIDATE AGAINST THE VEC CANDIDATE LIST (30 Nov 2026, Pete: "Why didn't we catch this before when
+  # matching candidates?"). Oakleigh's Greens candidate was parsed as "HSIEH, Hsiang" of a party called "Han" from Saturday
+  # to Monday 9pm and her 20% was filed as Other; nothing compared the parse with the list we already held. A name not
+  # on the list, or on it under a different party, is now said every cycle (VWB9!), so a mis-parse cannot be silent.
+  .vw_list_check(fp)
   list(fp = fp, tcp = tcp, districts = m$district)
+}
+
+# Is `name` a candidate for `district` on the VEC candidate list (external/reference/vec/2026/vec-candidates-2026.csv)?
+# Read once per session. FALSE when the list is missing, so a page parses exactly as before.
+.vw_cand_cache <- new.env(parent = emptyenv())
+.vw_is_candidate <- function(district, name) {
+  if (is.null(.vw_cand_cache$keys)) {
+    cl <- file.path(getOption("auspol.root", "."), "external", "reference", "vec", "2026", "vec-candidates-2026.csv")
+    nk <- function(x) gsub("[^a-z]", "", tolower(x))
+    .vw_cand_cache$keys <- if (file.exists(cl)) { cc <- data.table::fread(cl, showProgress = FALSE, encoding = "UTF-8"); paste(nk(cc$district), nk(cc$name)) } else character()
+  }
+  nk <- function(x) gsub("[^a-z]", "", tolower(x))
+  paste(nk(district), nk(name)) %in% .vw_cand_cache$keys
+}
+
+# VWB9!: parsed candidates (and their parties) that do not match the VEC candidate list. Silent when the list is missing.
+.vw_list_check <- function(fp) {
+  cl <- file.path(getOption("auspol.root", "."), "external", "reference", "vec", "2026", "vec-candidates-2026.csv")
+  if (!file.exists(cl) || !nrow(fp) || !all(c("district", "candidate", "party") %in% names(fp))) return(invisible(NULL))
+  cc <- data.table::fread(cl, showProgress = FALSE, encoding = "UTF-8")
+  nk <- function(x) gsub("[^a-z]", "", tolower(x))
+  u <- unique(data.table::as.data.table(fp)[, c("district", "candidate", "party"), with = FALSE])
+  u <- u[!is.na(u$candidate) & nzchar(u$candidate)]
+  hit <- match(paste(nk(u$district), nk(u$candidate)), paste(nk(cc$district), nk(cc$name)))
+  bad_name <- u[is.na(hit)]
+  lp <- cc$registered_name[hit]; lp[is.na(lp)] <- ""
+  bad_party <- u[!is.na(hit) & nk(u$party) != nk(lp) & !(nzchar(u$party) == FALSE & nzchar(lp) == FALSE)]
+  if (nrow(bad_name)) message("VWB9! ", nrow(bad_name), " parsed candidate(s) not on the VEC candidate list (a mis-parse?): ",
+                              paste(sprintf("%s %s [%s]", bad_name$district, bad_name$candidate, bad_name$party), collapse = "; "))
+  if (nrow(bad_party)) message("VWB9! ", nrow(bad_party), " parsed candidate(s) under a different party from the VEC list: ",
+                               paste(sprintf("%s %s [%s, list says %s]", bad_party$district, bad_party$candidate, bad_party$party,
+                                             lp[!is.na(hit) & nk(u$party) != nk(lp) & !(nzchar(u$party) == FALSE & nzchar(lp) == FALSE)]), collapse = "; "))
+  invisible(list(bad_name = bad_name, bad_party = bad_party))
 }

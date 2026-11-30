@@ -659,3 +659,24 @@ test_that("keep_fp records each draw's primaries without changing any other outp
   expect_identical(unname(on$fp_draws), unname(r$fp_draws))
   expect_equal(range(apply(on$fp_draws, c(1, 2), sum)), c(100, 100))
 })
+
+test_that("keep_stages records the sets of four and three still in without changing any other output", {
+  # review 30 Nov: the "reads only" contract of keep_stages was asserted nowhere
+  sh <- matrix(c(38, 40, 20, 2,  45, 35, 15, 5,  30, 30, 25, 15), nrow = 3, byrow = TRUE,
+               dimnames = list(c("s1", "s2", "s3"), c("ALP", "LNP", "GRN", "IND")))
+  run <- function(ks) simulate_seat_contests(sh, fake_matrix(), party_sd = c(ALP = 2, LNP = 2, GRN = 1.5, IND = 1),
+                                             seat_sd = 3, n_sims = 300, seed = 11, engine = "cpp", keep_stages = ks)
+  off <- run(FALSE); on <- run(TRUE)
+  for (x in c("win_prob", "totals", "tcp_share", "tcp_winner", "tcp_runnerup")) expect_identical(on[[x]], off[[x]])
+  expect_null(off$stages)
+  for (s in rownames(sh)) {
+    four <- on$stages$four[[s]]; three <- on$stages$three[[s]]
+    expect_false(is.null(four)); expect_true(all(four$p > 0 & four$p <= 1))
+    expect_true(all(lengths(strsplit(four$set, "+", fixed = TRUE)) == 4L))
+    expect_false(is.null(three))
+    expect_true(all(lengths(strsplit(three$set, "+", fixed = TRUE)) == 3L))
+    expect_lte(sum(three$p), 1 + 1e-9)
+    # each row's shares are of the three still in, so they sum to 1
+    expect_equal(unname(rowSums(as.matrix(three[, c("ALP", "LNP", "GRN", "IND")]))), rep(1, nrow(three)), tolerance = 1e-9)
+  }
+})

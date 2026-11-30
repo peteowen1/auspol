@@ -317,7 +317,7 @@ night_booth_table <- function(feed, lookup, places = NULL, include_late = FALSE)
 #' @param conv [night_booth_table()] output.
 #' @param ref Booth table of the previous election (`district, booth, booth_type, party, votes`), for `sn`; `NULL` leaves
 #'   `sn` out.
-#' @return Named list by district of lists `{n, counted = TRUE, now = {ALP, LNP, GRN, OTH}, tn = [[party, votes], [party, votes]] | NULL, sn}`
+#' @return Named list by district of lists `{n, counted = TRUE, now = {ALP, LNP, GRN, [ONP], [IND], OTH}, c = [[candidate, class, votes], ...], tn = [[party, votes], [party, votes]] | NULL, sn}`
 #'   (`tn` classes are [classify_party()]'s, so `ONP` and `OTH_RIGHT` can appear there, unlike `now`),
 #'   `tn` larger first and `NULL` until the VEC posts that booth's two-candidate count (or when two candidates share a class).
 #'   `sn` is the booth's swing toward Labor ([night_seat_swing()] has the measure), `NULL` when the booth has no match last time.
@@ -327,7 +327,12 @@ night_booth_results <- function(conv, ref = NULL) {
   if (!nrow(lv)) return(stats::setNames(list(), character()))
   # a damaged reference table costs the swing (NW14), never the booths themselves
   prev <- if (is.null(ref)) NULL else tryCatch(.night_ref_four(ref), error = function(e) { message("NW14  booth swing skipped: ", conditionMessage(e)); NULL })
-  cls4 <- classify_party(lv$party); cls4[!cls4 %in% c("ALP", "LNP", "GRN")] <- "OTH"
+  # One Nation and independents get their own keys, and each booth lists its candidates, unless NIGHT_BOOTH_SPLIT=0
+  # (ITG for Pete, 29 Nov 2026: One Nation showed as "Other" on the booth map). OTH is then everything else.
+  split_on <- !identical(Sys.getenv("NIGHT_BOOTH_SPLIT", "1"), "0")
+  keep <- if (split_on) c("ALP", "LNP", "GRN", "ONP", "IND") else c("ALP", "LNP", "GRN")
+  cls4 <- classify_party(lv$party); cls4[!cls4 %in% keep] <- "OTH"
+  has <- split(cls4, lv$district)   # the classes standing in each district
   fp <- data.table::data.table(district = lv$district, booth = lv$booth, cls = cls4, votes = lv$votes)[, list(votes = sum(votes)), by = c("district", "booth", "cls")]
   tot <- fp[, list(tv = sum(votes)), by = c("district", "booth")]
   tot <- tot[tot$tv > 0, ]
@@ -337,15 +342,22 @@ night_booth_results <- function(conv, ref = NULL) {
   tcls <- if (length(tkey)) classify_party(tc$party_raw) else character()
   fkey <- paste(fp$district, fp$booth, sep = "\r")
   by_f <- split(seq_len(nrow(fp)), fkey); by_t <- split(seq_along(tkey), tkey)
+  by_c <- split(seq_len(nrow(lv)), paste(lv$district, lv$booth, sep = "\r")); cls_all <- classify_party(lv$party)
   rows <- lapply(seq_len(nrow(tot)), function(i) {
     k <- paste(tot$district[i], tot$booth[i], sep = "\r"); r <- by_f[[k]]
-    now <- lapply(c(ALP = "ALP", LNP = "LNP", GRN = "GRN", OTH = "OTH"), function(p) sum(fp$votes[r][fp$cls[r] == p]))
+    extra <- intersect(c("ONP", "IND"), has[[tot$district[i]]])
+    kk <- c("ALP", "LNP", "GRN", extra, "OTH")
+    now <- lapply(stats::setNames(kk, kk), function(p) sum(fp$votes[r][fp$cls[r] == p]))
     tn <- NULL; hit <- by_t[[k]]
     if (length(hit)) {
       v <- tapply(tc$votes[hit], tcls[hit], sum)
       if (length(v) == 2L && sum(v) > 0) { v <- sort(v, decreasing = TRUE); tn <- lapply(seq_along(v), function(j) list(names(v)[j], unname(v[[j]]))) }
     }
     out <- list(n = tot$booth[i], counted = TRUE, now = now, tn = tn)
+    if (split_on && "candidate" %in% names(lv)) {
+      cr <- by_c[[k]]; cr <- cr[order(-lv$votes[cr])]
+      out$c <- lapply(cr, function(q) list(lv$candidate[q], cls_all[q], lv$votes[q]))
+    }
     if (!is.null(prev)) {
       j <- match(paste(.night_dkey(tot$district[i]), .night_norm(tot$booth[i]), sep = "\r"), prev$key4)
       out["sn"] <- list(if (is.na(j)) NULL else round(.night_gap(now$ALP, now$LNP, tot$tv[i]) - .night_gap(prev$alp[j], prev$lnp[j], prev$tot[j]), 2))
@@ -571,10 +583,17 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 #' @param tcp_cand `FALSE` (default here, unchanged) or `TRUE`: switch B1c, the counted 2CP flow read against each
 #'   finalist class's senior candidate ([night_tcp_obs()] `cand_level`). [night_cycle()] turns it on unless
 #'   `cfg$tcp_cand` is `"off"`.
+#' @param flow_group `NULL` (default) or a named seat -> region vector: [night_flow_pool()] also pulls each seat
+#'   toward its own region's seats, by how much regions differ (30 Nov 2026).
 #' @param flow_pool `FALSE` (default, unchanged) or `TRUE`: switch B2, counted flow errors pooled across seats of
 #'   one final-pair type ([night_flow_pool()]) before each seat's own count is applied.
 #' @param tcp_by_type `FALSE` (default, unchanged) or `TRUE`: switch B3, the counted flow mixed by vote type
 #'   ([night_tcp_obs()] `by_type`, weights from `ref`).
+#' @param flow_shift `FALSE` (default, unchanged) or `TRUE`: the night's measured preference-flow shift
+#'   ([night_flow_shift_est()]) applied to the flow tables before the simulation (`docs/plans/flows-baseline-shift-2026-11-30.md`).
+#' @param flow_shift_prior Named list of per-pair prior centres and scales for [night_flow_shift_est()]; `list()` uses its defaults.
+#' @param flow_shift_mode `"pair"` (default: one logit shift per pair of parties) or `"pulls"` (party pulls,
+#'   [night_flow_pulls_est()]; measured worse, kept off).
 #' @return List: `sim`, `nu` (the update), `shares`, `sd`, `matched` (seats in both state and feed),
 #'   `n_updated`, `class_split` (the split seats, or `NULL`); with any lane B switch on, also `same_class`,
 #'   `flow_pool` and `tcp_by_type` (their per-seat detail, or `NULL`).
@@ -582,7 +601,8 @@ night_expected_votes <- function(enrolment, prev, basis = c("night", "final")) {
 night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "table", "expected"), expected = NULL, sims = NULL, use_tcp = TRUE,
                              lean = NULL, early_frac = NULL, surge_fade = TRUE, tcp_center = "median", tcp_flow_floor = 0.01, tcp_own_fp = FALSE,
                              tcp_pair_r = NULL, tcp_pair_cal = NULL, cand_ref = FALSE, class_split = NULL, proj_sd = "old", lane_a = NULL,
-                             same_class = FALSE, flow_pool = FALSE, tcp_by_type = FALSE, tcp_cand = FALSE) {
+                             same_class = FALSE, flow_pool = FALSE, flow_group = NULL, tcp_by_type = FALSE, tcp_cand = FALSE,
+                             flow_shift = FALSE, flow_shift_prior = list(), flow_shift_mode = "pair") {
   total <- match.arg(total)
   la_ok <- c("booth_reg_k", "booth_reg_all", "type_pool_k", "rep_sd", "type_sd", "proj_tails", "booth_knn")
   if (!is.null(lane_a) && (!is.list(lane_a) || !all(names(lane_a) %in% la_ok)))
@@ -616,10 +636,51 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
                                 conditional_override = ov, conditional_override_sd = attr(ov, "sd"),
                                 fallback_smooth = st$fb_smooth, shrink_k = st$shrink_k, flow_sd = st$flow_sd,
                                 surge_h = sh, surge_party = st$surge_party, surge_from_zero = st$surge_from_zero,
-                                surge_mu = st$surge_mu, surge_sd = st$surge_sd, keep_fp = use_tcp && isTRUE(tcp_own_fp))
+                                surge_mu = st$surge_mu, surge_sd = st$surge_sd, keep_fp = use_tcp && isTRUE(tcp_own_fp),
+                                # the sets of four and three still in, for "who comes second" (reading only; NIGHT_STAGES=0 turns it off)
+                                keep_stages = !identical(Sys.getenv("NIGHT_STAGES"), "0"))
   # Liberal card still unknown when the state was saved (fit_seats_full.R HTV2): mix the two card runs exactly as the
   # afternoon forecast did, so the night starts from the published forecast (review 31 Oct).
   hc <- st$htv_card
+  # flow_shift (OFF by default; R/night_flow_shift.R): the shift per preference pair measured on the counted seats is
+  # applied to EVERY exclusion where the pair both survive, before the simulation, in the per-seat flows and the shared
+  # table alike. Off, nothing here runs and the cycle is the cycle before it.
+  fshift <- NULL
+  if (isTRUE(flow_shift) && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    obs0 <- night_tcp_obs(conv$tcp, conv$live, nu$units, shares)
+    .k <- function(o, A, B) paste0(o, "|", paste(sort(c(A, B)), collapse = "+"))
+    base <- function(s, o, A, B) {
+      for (src in list(st$htv_ov[[s]], st$fm$conditional, st$fm$superset)) {
+        v <- src[[.k(o, A, B)]]
+        if (is.numeric(v) && all(c(A, B) %in% names(v)) && (v[[A]] + v[[B]]) > 0) return(v[[A]] / (v[[A]] + v[[B]]))
+      }
+      NA_real_
+    }
+    if (identical(flow_shift_mode, "pulls")) {
+      # party pulls + class departures + pair departures (R/night_flow_shift.R, night_flow_pulls_est)
+      pf <- night_flow_pulls_est(obs0, shares, base)
+      if (!is.null(pf)) {
+        shift_ovp <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_pulls_apply, fit = pf); attributes(o2) <- attributes(ov); o2 }
+        st$htv_ov <- shift_ovp(st$htv_ov)
+        if (!is.null(hc)) { hc$labor_above <- shift_ovp(hc$labor_above); hc$greens_above <- shift_ovp(hc$greens_above) }
+        st$fm$conditional <- night_flow_pulls_apply(st$fm$conditional, pf); st$fm$superset <- night_flow_pulls_apply(st$fm$superset, pf)
+        message(sprintf("NFS2  party pulls (logit, Labor 0; %d seats, optim %d): %s | class departures over 0.2: %s | pair departures: %s", pf$n, pf$conv,
+          paste(sprintf("%s %+.2f", names(pf$p), pf$p), collapse = ", "),
+          { big <- which(abs(pf$q) > 0.2, arr.ind = TRUE); if (nrow(big)) paste(sprintf("%s<-%s %+.2f", rownames(pf$q)[big[, 1]], colnames(pf$q)[big[, 2]], pf$q[big]), collapse = ", ") else "none" },
+          paste(sprintf("%s %+.2f", names(pf$d), pf$d), collapse = ", ")))
+        fshift <- data.table::data.table(mode = "pulls", party = names(pf$p), pull = unname(pf$p))
+      }
+    } else fshift <- night_flow_shift_est(obs0, shares, base, prior = flow_shift_prior)
+    if (!identical(flow_shift_mode, "pulls") && nrow(fshift)) {
+      shift_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_shift_apply, est = fshift); attributes(o2) <- attributes(ov); o2 }
+      st$htv_ov <- shift_ov(st$htv_ov)
+      if (!is.null(hc)) { hc$labor_above <- shift_ov(hc$labor_above); hc$greens_above <- shift_ov(hc$greens_above) }
+      st$fm$conditional <- night_flow_shift_apply(st$fm$conditional, fshift)
+      st$fm$superset <- night_flow_shift_apply(st$fm$superset, fshift)
+      message(sprintf("NFS1  flow shift per pair (logit, toward the first): %s", paste(sprintf("%s %+.2f (%+.2f to %+.2f; %d seats)",
+        fshift$pair, fshift$shift, fshift$lo90, fshift$hi90, fshift$seats), collapse = "; ")))
+    }
+  }
   sim <- if (!is.null(hc) && is.finite(hc$p)) htv_mix_sims(run(hc$labor_above), run(hc$greens_above), hc$p) else run(st$htv_ov)
   n_tcp <- 0L
   # Lane B switches (R/night_flow.R, docs/plans/prereg-night-lane-b-2026-11-27.md), each OFF by default: off, the
@@ -634,9 +695,10 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares) else
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
-    if (isTRUE(flow_pool)) { sim <- night_flow_pool(sim, obs, shares); fpool_det <- attr(sim, "flow_pool") }
+    if (isTRUE(flow_pool)) { sim <- night_flow_pool(sim, obs, shares, group = flow_group); fpool_det <- attr(sim, "flow_pool") }
     sim <- night_apply_tcp(sim, obs, center = tcp_center, flow_sd_floor = tcp_flow_floor, own_fp = tcp_own_fp, pair_r = tcp_pair_r, pair_cal = tcp_pair_cal)
   }
+  if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
        class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"))
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
@@ -693,10 +755,23 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
   tw <- sim$tcp_winner; tr <- sim$tcp_runnerup
   seat_rows <- lapply(seats, function(s) {
     w <- wp[wp$seat == s, ]
-    ps <- lapply(colnames(res$shares), function(p) list(party = p, win_prob = round(if (p %in% w$party) w$prob[w$party == p] else 0, 4),
+    # label: the name a reader knows (R/night_labels.R: "Victorian Socialists", not OTH), from the count's candidates
+    lab <- if (!is.null(res$class_labels)) res$class_labels[[s]] else NULL
+    labof <- function(p) if (!is.null(lab) && p %in% names(lab)) unname(lab[[p]]) else NULL
+    ps <- lapply(colnames(res$shares), function(p) list(party = p, label = labof(p), win_prob = round(if (p %in% w$party) w$prob[w$party == p] else 0, 4),
                                                          primary = round(res$shares[s, p], 2), primary_sd = round(res$sd[s, p], 2),
                                                          primary_prior = if (!is.null(st$shares) && s %in% rownames(st$shares) && p %in% colnames(st$shares)) round(st$shares[s, p], 2) else NULL,
                                                          candidate = NULL, sitting = NULL))
+    # stages: the likeliest sets of four and of three candidates still in during the count, how often each comes up in
+    # the simulations, and each member's vote share at that moment ("who comes second"; keep_stages, 30 Nov 2026)
+    stg <- NULL
+    if (!is.null(sim$stages)) {
+      one <- function(tab) { if (is.null(tab) || !nrow(tab)) return(I(list())); tab <- tab[order(-tab$p), , drop = FALSE]; tab <- tab[tab$p >= 0.02, , drop = FALSE]
+        lapply(utils::head(seq_len(nrow(tab)), 4L), function(r) { mem <- strsplit(tab$set[r], "+", fixed = TRUE)[[1]]
+          mem <- mem[order(-unlist(tab[r, mem]))]
+          list(p = round(tab$p[r], 4), members = lapply(mem, function(m) list(party = m, label = labof(m), share = round(100 * tab[r, m], 1)))) }) }
+      stg <- list(four = one(sim$stages$four[[s]]), three = one(sim$stages$three[[s]]))
+    }
     ps <- ps[order(-vapply(ps, `[[`, numeric(1), "win_prob"))]
     ft <- NULL
     # draws with no final two (three or more still in at the count) are left out, as in night_final_twos(), so the
@@ -722,7 +797,7 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
                  pair_share = round(r$pair_share, 4), wrong_pair = isTRUE(r$flag)) }
     list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
          favourite = ps[[1]]$party, favourite_prob = ps[[1]]$win_prob, final_two = ft, final_twos = fts,
-         counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps,
+         counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps, stages = stg,
          swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL)
   })
   list(election = election, election_date = election_date, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
@@ -1005,7 +1080,12 @@ night_cycle <- function(cfg) {
           cache$enrolment <- stats::setNames(e$enrolment, e$district) }
         cache$enrolment
       } else stats::setNames(feed$contests$enrolment, sub(" District$", "", feed$contests$district))
-      expected <- night_expected_votes(enr, night_turnout_table(cache$turnout, cache$ref), "night"); denom <- "expected"
+      # ELECTION NIGHT 29 Nov 2026, 2:20am (Pete): NIGHT_EXPECTED_BASIS=final makes the counted share votes counted over
+      # the seat's expected FINAL vote (enrolment x last election's full turnout), not over what was counted on the night
+      # last time. On the night basis 56 seats read 100% counted at 2am with absent, provisional and most postal votes
+      # still out (and booths: Clarinda had 3 unreported), so their uncertainty sat at its floor. Unset: unchanged.
+      nb <- if (identical(Sys.getenv("NIGHT_EXPECTED_BASIS"), "final")) "final" else "night"
+      expected <- night_expected_votes(enr, night_turnout_table(cache$turnout, cache$ref), nb); denom <- "expected"
     } else if (!isTRUE(cfg$allow_projected)) {
       stop("NW9! no turnout file: the live counted share would fall back to previous-election booth sizes, which over-states it (vic2022 check: 56.5% vs 33.8%). Pass --turnout, or --allow-projected=1 to accept that", call. = FALSE)
     } else message("NW9  --allow-projected: counted share projected from previous-election booth sizes, which over-states it")
@@ -1049,8 +1129,16 @@ night_cycle <- function(cfg) {
                             # B1c cfg$tcp_cand ON by default (.NIGHT_TCP_CAND), "off" turns it off (--loop=--tcp-cand=off).
                             same_class = .night_lane_b_cfg(cfg$same_class, "same_class", cache$st$pair, cache),
                             flow_pool = isTRUE(.night_lane_b_cfg(cfg$flow_pool, "flow_pool")),
+                            # seats grouped by region for the cross-seat flow pooling (NIGHT_FLOW_GROUP=0 turns it off)
+                            flow_group = .night_flow_group(cache),
                             tcp_by_type = isTRUE(.night_lane_b_cfg(cfg$tcp_by_type, "tcp_by_type")),
-                            tcp_cand = .night_tcp_cand_cfg(cfg$tcp_cand)); stamp_t("update_simulate")
+                            tcp_cand = .night_tcp_cand_cfg(cfg$tcp_cand),
+                            # flow shift (R/night_flow_shift.R), OFF unless cfg$flow_shift is "on" or NIGHT_FLOW_SHIFT=1 (an
+                            # environment switch, so a replay can turn it on without editing the running loop script)
+                            flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls"),
+                            flow_shift_mode = if (identical(Sys.getenv("NIGHT_FLOW_SHIFT"), "pulls")) "pulls" else "pair"); stamp_t("update_simulate")
+    # names a reader knows for each class in each seat (R/night_labels.R), for the page; display only
+    res$class_labels <- tryCatch(night_class_labels(conv$live, split = res$class_split), error = function(e) { message("NW25! class labels skipped: ", conditionMessage(e)); NULL })
     if (!is.null(res$class_split)) message(sprintf("NW24  night class split: %d seat(s) counting 2+ candidates of one class separately", nrow(res$class_split)))
     res$denominator <- denom; res$n_placeholder <- conv$n_placeholder_booths; res$n_unlisted <- conv$n_unlisted_booths
     if (length(res$nu$fallback_projected)) message("NW12  ", length(res$nu$fallback_projected), " seat(s) fell back to the projected denominator (no usable expected votes): ", paste(res$nu$fallback_projected, collapse = ", "))
@@ -1064,4 +1152,28 @@ night_cycle <- function(cfg) {
                   paste(sprintf("%s %.1fs", names(tm), unlist(tm)), collapse = ", "))
     list(status = "ok", stamp = stamp, timings = tm, message = "", summary = sm, doc = doc, res = res)
   }, error = function(e) fail(e, stamp))
+}
+
+#' Seat -> region for the cross-seat flow pooling ([night_flow_pool()] `group`), from the base forecast; NULL when
+#' NIGHT_FLOW_GROUP=0 or the base has no regions.
+#' @keywords internal
+.night_flow_group <- function(cache) {
+  if (identical(Sys.getenv("NIGHT_FLOW_GROUP"), "0")) return(NULL)
+  if (!is.null(cache$flow_group)) return(cache$flow_group)
+  g <- if (!is.null(cache$base$seats)) stats::setNames(vapply(cache$base$seats, function(z) if (is.null(z$region)) NA_character_ else as.character(z$region), ""),
+                                                       vapply(cache$base$seats, function(z) as.character(z$seat), "")) else NULL
+  gf <- Sys.getenv("NIGHT_FLOW_GROUP_FILE")   # a CSV with district and region (the upper-house region: tested best, 30 Nov)
+  if ((is.null(g) || all(is.na(g))) && nzchar(gf) && file.exists(gf)) {
+    rg <- tryCatch(unique(data.table::fread(gf, select = c("district", "region"))), error = function(e) { message("NFG2! ", gf, " not read: ", conditionMessage(e)); NULL })
+    if (!is.null(rg)) g <- stats::setNames(rg$region, rg$district)
+  }
+  if (is.null(g) || all(is.na(g))) {   # no base forecast and no file: the seat files' own (14 local) region labels
+    lab <- tryCatch(seat_region_labels("vic", 2026), error = function(e) NULL)
+    seats <- if (!is.null(cache$st$shares)) rownames(cache$st$shares) else character()
+    if (!is.null(lab) && nrow(lab) && length(seats)) g <- stats::setNames(lab$seat_region[match(.seat_key(seats), lab$skey)], seats)
+  }
+  g <- if (is.null(g) || all(is.na(g))) NULL else g
+  message(sprintf("NFG1 cross-seat flow pooling by region: %s", if (is.null(g)) "no regions found, pair only" else sprintf("%d seats in %d regions", sum(!is.na(g)), length(unique(stats::na.omit(g))))))
+  cache$flow_group <- g
+  g
 }

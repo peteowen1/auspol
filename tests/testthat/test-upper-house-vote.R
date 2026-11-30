@@ -145,3 +145,8 @@ test_that("crowding model recovers a known slope and ticket term; refuses too fe
   bad <- cr; bad$groups[1] <- NA
   expect_error(uh_crowding_table(bad), "group count")
 })
+
+test_that("Animal Justice and Derryn Hinch's Justice Party get different keys", {
+  k <- uh_key_of(c("Animal Justice Party", "Derryn Hinch's Justice Party", "Victorian Socialists", "Nobody"))
+  expect_identical(k, c("Animal Justice", "Justice Party", "Victorian Socialists", NA_character_))
+})

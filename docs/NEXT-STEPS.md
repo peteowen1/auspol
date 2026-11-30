@@ -8,11 +8,98 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## NEEDS PETE
 
-- **Status 24 Nov, 3pm.** main 0.4.202 (PR #272: MRP seat pattern); dev ahead, unmerged by choice (ONP switch off, benchmark readers, seat odds builder). Site 24 Nov: seat odds page live at `politics/vic2026/odds`; election pages moved to `politics/vic2026/` + `politics/nsw2027/` (redirects checked on prod). Edge Board and party-page links repointed on dev (reach the site with the next dev->main merge). Pete's X thread: https://claude.ai/artifact/QXNJBdSvqMJ4PyaBiFD6nn. MRP check of 24 Nov PASSED (4:30am run 45228420242). Live (10:35pm, run 45162697096): MRP seat pattern ON (July
-  YouGov MRP in; Pete shipped on the 7-election screen), by-election person rule ON, One Nation MODELLED allocation ON (Pete's
-  override), final_twos in the forecast file. Search interest off. Dated: 25 Nov
-  both night rehearsals (check the night file's final_twos on the test key); 26 Nov venues recheck; 27 Nov inthegame-blog#1262 + benchmark capture.
-  Rebuild worktrees `C:/dev/auspol-wt-rb0`, `-rb1`, `-rbm`, `-rbr`, `-rbb` (junction lists in their deciding-runs folders): unlink before removing.
+- **WALK WITH PETE: iterated preference flows (his idea, 29 Nov 11:05pm; register entry same date).** When a pair's own
+  flow cell is thin or missing, build it from the three-way cell by passing the third party's share on the way that party's
+  own votes split, instead of the fallback table. Start from `C:/night28/swung/flow-iterate-vic2026.csv`
+  (`scripts/night_side/what_swung/flow_iterate.R`). Walk 4-5 rows in plain words before fitting anything: Greens to Coalition
+  v One Nation (50.8 table, 60.5 iterated, about 84 counted), Coalition to Labor v Greens (41.1 on 8 contests, 54.5),
+  One Nation to Labor v Greens (49.7 on 1 contest, 44.3), and the two measured cells where iteration overshoots (truth
+  between rescale and iterated). Open design question for him: the blend weight between rescale and iterated, as a prior
+  shrunk toward the direct cell by its votes (no cliff). Then score it on Victoria 2026's distributions when the VEC
+  publishes them, and time-forward on past elections. Done when: walked, his call recorded, a switch in
+  `published_flags.R`, six harnesses measured.
+  Same walk, 30 Nov 7:10am, Pete: "surely we should always have a baseline and a shift and the confidence in the shift
+  for that election grows over time". Design to bring: every pair's flow = history baseline + ONE shift per election, the
+  shift starting at 0 with a prior spread sized from how much past elections' shifts varied, and pulled toward this
+  count's measured shift as counted seats accumulate (partial pooling, no switch-on point). Applies at EVERY exclusion, not
+  only the final two (the 30 Nov night-model change did it by hand). Points v logit: tested on this count with
+  `PF_COMPARE=1 python -I scripts/night_side/what_swung/pair_flows.py` -- a tie (leave-one-seat-out gaps 2.52 v 2.62,
+  0.85 v 0.87, 3.42 v 3.41, 4.11 v 4.11 points); logit recommended because it cannot leave 0-100 and needs no cap.
+  **WALKED 30 Nov ~7:30am; Pete's calls (AskUserQuestion):** (1) shift: each pair its own, SHRUNK toward a party-pull
+  model (one pull per party per election, pair shift = gap; pulls alone fail: this count implies +0.54 logit for
+  Coalition v One Nation against +1.35 measured). (2) thin-cell baseline, his words: "Both? Test what works best -- weight
+  different types as well? Eg ... early greens to ON didn't predict future flows well (probably cause early elimination
+  is from less predictive voters or something?) Can weight off number of votes flowing as well ... come up with a good
+  system best you can": so fit, time-forward on past elections, a blend of direct / rescaled / iterated with weights
+  allowed to depend on the cell type (how early the exclusion, which party, how many votes flow) and on contest count.
+  (3) carry part of an election's shift into the next forecast, the fraction measured from consecutive elections we
+  hold. Build order: forecast pipeline first (NSW 2027), night model on the same code. IN PROGRESS 30 Nov: plan and
+  results in `docs/plans/flows-baseline-shift-2026-11-30.md` (shift spread and carry-over measured; baseline blend:
+  iteration = rescaling, recency/same-place/shrinkage help; shift updater replayed on vic2026 with booth matching, 90%
+  coverage). Next: widen early per-seat spread (Labor v Coalition 61% coverage), then build behind a switch.
+
+- **LIVE NIGHT MODEL, 30 Nov 10:10am: take 11** (`scripts/night_side/launchers/live_take11.sh`, since 7:03am): starts from
+  `C:/night28/replay70/night-state-shift271.rds` (Coalition v One Nation split = history + 27.1-point measured shift,
+  every exclusion; Pete's call). The VEC is recounting 22 seats from 30 Nov with new pairs; `check_tcp.py` keeps each
+  seat's last count with votes (marked superseded) until the new count has votes. Count resumed 30 Nov: 3,228,328.
+  Earlier state of the night, for history: 28 Nov 11:35pm (detail: DECISIONS, top entry). Live run then: `scripts/night_side/launchers/live_take5.sh`
+  (`--proj-sd=max --flow-pool=on`, `NIGHT_TCP_SEAT_TOTALS` set), work folder `C:\night28\`, stays running through Sun 29 Nov
+  (Pete). Six side loops beside it (raw counts, booth feed, seat 2CP totals, upper-house count, live upper-house forecast,
+  per-booth model capture): `scripts/night_side/README.md`. Stop any of them by PID from the PowerShell tool only.
+  The daily forecast workflow is DISABLED; re-enabling is Pete's call.
+- **LEARNINGS FOR THE NEXT ELECTION (NSW, Mar 2027): `docs/reviews/vic2026-learnings-2026-11-29.md`** (Pete, 29 Nov).
+  Read it before any NSW model work. First open question there: where the 3.6-point statewide miss came from
+  (Labor too high, Coalition too low): TRACED 29 Nov, about 70% the polls, 30% our trend lag and seat step (section A1). Re-score it when results are declared.
+- **Laptop set not to sleep on mains (Pete, 29 Nov 11:18am)** after it slept 10:13-11:05am and froze the site for 52 minutes. Undo when the count is over: `powercfg /change standby-timeout-ac 30` and `powercfg /change hibernate-timeout-ac 180` (check the old values in Settings; they were not recorded). Found with it: the stale-totals guard (`NIGHT_TCP_SEAT_MAX_AGE`, 45 min) dropped the seat totals for the one fetch after the wake and the odds wobbled for 6 minutes (Oakleigh showed Labor ahead); it should widen the flow uncertainty, not switch the totals off.
+- OPEN, queued 29 Nov 3:20pm, **run only after the count stops and the live night model is off** (it needs about
+  8 GB free; never beside the live loop): rerun the final pre-election forecast with the trees served the blended
+  statewide level, `AUSPOL_LIVE_LEVEL_PRED_TREND=0`, against the same run at `1`. Why and what is already measured:
+  `docs/reviews/vic2026-learnings-2026-11-29.md` ("The seat-step drift, traced"; a uniform shift was worth 44.8 ->
+  47.6 Coalition seats and 53 -> 58 right favourites). Recipe: code at `770ec16` (main, the final run's `git_sha`) in
+  a worktree with its own `output/` (never this checkout's); inputs as the workflow fetched them on 27 Nov (release
+  `shipped-models`, anchor clone at `9809d3bcd93e4fbfa0077d4fc865317c9be27181`, the poll table as merged that run:
+  the steps are in the run's log, `gh run view 46042377943 --log`, saved at `C:/night28/swung/final-forecast-run.log`).
+  **Done means:** (a) the `=1` run reproduces the log's `FJ7` line (LNP 31.75/31.01, ALP 21.66/22.42, ONP
+  21.19/20.35) before the arm is read; (b) the `=0` run's `SMN1` and `FJ7` lines, expected seats, and its seat
+  first-preference score against the declared result are in the learnings note beside the uniform-shift numbers;
+  (c) if it helps, screen the switch on all 22 with `quick_arm.R` before it is flipped for NSW (retrained trees may
+  be needed: memory `pre-tree-change-needs-retrained-trees`). Not started.
+- OPEN, Sun 29 Nov, in this order: (1) review + `check_like_ci` + PR for the night's unreviewed live fixes (`8a35595f`,
+  `df096f92`; `0c431b4f` parser fixes). (2) Replay the saved fetches (`C:\night28\web\`, about 150 snapshots) through each
+  fix: 8:22pm flow fix, seat-level totals, `--flow-pool`, and `--tcp-by-type` (made things worse live at 11:25pm; vic2022
+  has the by-booth data to test it properly). (3) The flow model's Labor/Greens -> Coalition v One Nation flow (pre-election
+  about 50%, tonight 79% in 14 seats; 6 past seats said 60-62%): step through `R/xgb_flow_override.R`, tonight's 14 seats
+  more than triple the evidence. (4) `counted_pct` = 100 at the 2022 night level: a final-basis field for the site and a
+  floor on uncertainty while absent, provisional and late postal votes are out. (5) `vec_2cp.wrong_pair` false for Ripon.
+  (6) Seat-level and booth-level swing files for ITG's "who swung" page (send headers first; R2 publish needs Pete's yes),
+  then the themed lasso/ridge on real swings. (7) Check `booths_fn.R`'s 423 fallback booth estimates against booths that
+  reported later. (8) Move what survives of `scripts/night_side/` into `scripts/` with tests.
+- **Status 26 Nov, 9:30pm (replaces 25 Nov 10pm; today's detail is in DECISIONS 26 Nov).** Live (main, final run 45789715805,
+  8:24pm): DemosAU poll, all 88 YouGov MRP seats (table md5 4bf15725), region + seat-type correlation (PR #288), upper house
+  version D (PR #289), NSW 2027 OFF the daily run (repo var). Refused, kept off: One Nation flow calibration (branch
+  onp-flow-cal). Republish the upper house alone: `gh workflow run forecast.yaml -R peteowen1/auspol --ref main -f only=upper-house`.
+  Rebuild worktrees `C:/dev/auspol-wt-rb*` hold the live inputs: unlink junctions before removing.
+- NIGHT RUNBOOK (one page): `docs/NIGHT-RUNBOOK-vic2026.md`. Fetch rate CHANGED 28 Nov 4:15pm (Pete): `--parallel=2 --every=120`, same fall-back; plus the raw-count side process (DECISIONS). Was, 27 Nov 4:40pm (Pete): `--parallel=2
+  --every=180`, then `--parallel=1 --every=300` at the first `VWF5!` 999 (DECISIONS).
+- OPEN after 28 Nov (Agenda C duplicate, fixed 27 Nov, DECISIONS): same check over every Vic poll (640) found 3 older pairs with
+  near-identical primaries under two names within 4 days: uComms/ReachTEL 13-14 Nov 2018 (almost surely one poll),
+  Essential/Galaxy 2014, Essential/Newspoll2 2017 (maybe coincidence). Rerun the check over every state's poll table.
+- OPEN after 28 Nov (Liberal flow final-three, SHIPPED 27 Nov on Pete's override, PR #291): trace why better transfers
+  made Victorian seats worse (vic2014 +0.0117; Melbourne/Prahran Greens wins pulled to Labor): feed actual primaries and
+  score the seat model with the new flows. Review nits: `htv_seat_splits_final3()` fallback ignores `AUSPOL_HTV_EXCLUDE`;
+  final-three rounds are defined by who received votes (a round sent wholly to one side is dropped). Done when traced.
+- NOTE (28 Nov, overnight): the LIVE night loop now runs A3 (`--rep-sd`, PR #292) and D2 (`--proj-tails=t`, PR #293) by
+  default, but the replay scripts do NOT: any replay meant to measure the live night must pass
+  `--rep-sd=0.0458,0 --proj-tails=t --tcp-cand=1 --booth-knn=10,1,10,2` (B1c and lane F ON live since 28 Nov 8:45am, PR #294; vote types matched `,2` from PR #295; and `--class-split=1 --pair-cal=0.945244,0.681490 --cand-ref=copy` on vic).
+  Overnight log: `docs/plans/overnight-2026-11-27-night-fixes.md`. Fast screen: scratchpad `overnight/screen.sh`
+  (2,000-draw states); per-stage replay timing and a parsed-snapshot cache are the speed fix (after 28 Nov).
+- OPEN after 28 Nov (night projection sd, REFUSED 27 Nov, `--proj-sd` stays `old`; prereg-night-proj-sd-2026-11-27.md):
+  the table is too narrow under ~1% counted (majors 6.15 real vs 3.5, n 288) but `max` only trades seats (-0.0019, SE
+  0.0029). Mildura vic2022 is mainly a flow miss (independent 55% of the final two at 15% counted, finished 48%).
+  Speed: `night_booth_update()` filters the booth table per seat (`Lc[Lc$district == s]`); profile one snapshot. Done
+  when the replay snapshot cost is measured and the per-seat loop split once.
+- OPEN after 28 Nov (night swing to uncounted seats, built OFF 26 Nov, `R/night_borrow.R`): correct the early-booth bias,
+  rescore on real-feed replays. `reviews/night-borrowed-swing-2026-11-26.md`.
 - OPEN, after 28 Nov: One Nation allocation. The modelled version is LIVE on Pete's override of its refusal (23 Nov, DECISIONS);
   the rank rule with retrained trees stays off. Score both on vic2026 once results are in.
 - OPEN, 15 Nov full review (`reviews/FABLE-FULL-REVIEW-2026-11-15.md`, "Pick up from here" is the work list; DECISIONS
@@ -42,11 +129,12 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 - SHIPPED 14 Nov, arm SPL (Pete's override, "Build per-side, ship live"): paid SEAT polls lose a lean toward the sponsor's
   side, each side shrunk to zero (`AUSPOL_SEAT_POLL_PAID_LEAN=1`, `plans/prereg-seat-paid-lean-2026-11-14.md`). Backtest
   neutral; live today unchanged (Hawthorn's paid poll is 15 months old). OPEN after 28 Nov: score it on vic2026.
-- OPEN, DATED 23 Nov and 25 Nov, NIGHT BACKUP (on `main` 0.4.196, PR #265): if the laptop dies on the night, Actions >
-  "Election-night backup", key `auspol/night/vic2026.json`, source `web`, index = the results index URL, minutes 330. Passed on the
-  2022 pages (run 44984447331, 2 cycles, 4-5 min refresh). 23 Nov: two runs failed on the VEC site refusing GitHub (HTTP 999); fixed by the cooldown/retry commits e478d8e9, 60bc0b4f, 6de5673c (on `main`); rerun 45199291224 passed (4 cycles, 87 of 88 seats, uploaded to the test key, no `VWF3!`). TO DO: after the 26 Nov venues recheck, if any bundled file changed,
-  `bash scripts/publish_night_inputs.sh --upload` (23 Nov 8:45pm: the uploaded bundle matches all 18 local files); 25 Nov one `web-2022` run of 45-60 min, pass = no snapshot
-  ends in `VWF3!`. Done when: both are run. UNTESTED: the live key, a 330-minute run. Detail: `backlog/journal-2026-11-21-queue-history.md`.
+- NIGHT BACKUP READY (PR #265; command in the runbook, line ~54). Venues recheck DONE 26 Nov 5:15am; bundle left as is, 17 of 18
+  files byte-identical, `places-2026.csv` differs only in accessibility text on 3 rows (DECISIONS 27 Nov). UNTESTED: the live key,
+  a 330-minute run. Detail: `backlog/journal-2026-11-21-queue-history.md`.
+- RISK FOR 28 Nov (found 26 Nov 9:10pm): the VEC website rate-limited the LAPTOP (HTTP 999 on 32 of 174 pages at the default
+  --parallel=4), so no complete snapshot and no cycle. On the night start with --parallel=4 and drop to --parallel=1 (about 5 min a
+  fetch) if VWF5! 999s appear; the GitHub backup already uses --parallel=1 --retries=6 --retry-pause=120.
 - OPEN, NIGHT SOURCE (before 28 Nov): the VEC REFUSED the feed (11 Nov); the night runs on the VEC WEBSITE
   (`R/vec_web.R`, `scripts/fetch_vec_web_snapshot.R`, `night_cycle(source_type = "web")`, `cand_ref = "copy"`). Still open:
   (1) the 2026 results index URL is only known on the night (the fetcher takes --index); (2) ASSUMED (Pete, 17 Nov;
@@ -86,8 +174,7 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   `gh release download forecast-latest -p night-state-vic-2026.rds -D <dir>`, then the fetcher and loop exactly as written
   under NIGHT SOURCE ("THE NIGHT COMMAND"; the feed-era three-flag command that stood here stops on `NW9!`). Live page https://inthegame.blog/politics/live
   (find my seat live, #166 closed 5 Nov). OPEN, in order (1-2 done 18 Nov):
-  3. Navbar link: BUILT 18 Nov on inthegame-blog branch `feat/politics-live-nav-2`, PR #1239 (264d638f, Politics menu
-     "Victoria 2026: election night live"); 27 Nov a session merges its PR into `dev`, then `dev`→`main`. "Called" rule 0.99 with 10% counted CONFIRMED 17 Nov on the real fed2022/fed2025/vic2022 nights
+  3. Navbar link: LIVE 26 Nov 10:54am (inthegame-blog #1310, ITG); our #1239 closed unmerged 25 Nov. "Called" rule 0.99 with 10% counted CONFIRMED 17 Nov on the real fed2022/fed2025/vic2022 nights
      (`reviews/night-called-rule-real-nights-2026-11-17.md`): one wrong call, Melbourne fed2025 (a Liberal-flow
      miss, not the final-pair defect: see FLOW MEANS); the gate blocks Fowler 2022 and Mildura 2022 (called at 0.3% and 0.9% counted).
   4. 25 Nov trial (no 2CP): with real 2026 centre names, compare each counted early centre with its own 2022 upper-house lean,
@@ -100,46 +187,32 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   bases (other classes over-called -2.9, SE 0.84; Narracan Greens is the live case).
 
 
-- OPEN, DATED 27 Nov (evening) and 28 Nov (morning): save the VEC early and postal vote spreadsheet again, raw, into
-  `external/reference/vec-early-vote-2026/` (link on https://www.vec.vic.gov.au/voting/2026-state-election/voting-statistics;
-  one copy saved 24 Nov; cumulative, 88 districts per day from 7 Nov, verified). The 28 Nov copy is the final pre-poll count. Early-vote screen:
-  `scripts/screen_early_vote.R`.
-  **DATED 25 Nov (first thing): the early-share Labor correction went live-pending 24 Nov 7:09pm** (PR #274 merged;
-  `demo-resid-vic2026.csv` on the `shipped-models` release replaced by hand, DECISIONS). Check the 4:30am forecast run:
-  (1) its conclusion is success; (2) its log has `DR1  demographic correction ON for vic2026 from demo-resid-vic2026.csv
-  (176 of 176 rows matched)`; (3) against the 24 Nov run, Labor's win chance moves in the walked seats (Monbulk up,
-  St Albans and Greenvale down, Ringwood near even) and the hung-parliament figure moves by under 1 point. Then tell
-  Pete, and update thread 1's numbers in the Victoria Forecast Thread artifact if they changed. ROLL BACK with
-  `gh release upload shipped-models docs/reviews/early-vote-scouts-2026-11-24/demo-resid-vic2026-BEFORE-23nov-release.csv#demo-resid-vic2026.csv --clobber`
-  (check the `#name` form uploads under the right name before relying on it; else copy the file to that name first).
-  NOT DONE: nsw2027's table has no shift; `output/` in this checkout is the 13 Nov rebuild, NOT the live model
-  (live = `C:/dev/auspol-wt-rbm/output`), so never run stage 9 from here until a full rebuild has been checked.
-  EARLIER, PARKED 24 Nov (DECISIONS): as an xgb feature LAST election's early share is not
-  separable from a placebo. AFTER 28 Nov: add vic2026 to the panel and rescore; the untested route is a direct post-tree
-  correction on Labor; the federal "pre-poll shifted later" lead can be computed for Victoria from
-  `external/reference/antonygreen-vic2022-early/` and the saved VEC 2026 file. DATED 25 Nov (morning): refresh posts 1-4
-  and the three early-voting charts in the Victoria Forecast Thread artifact from the new VEC file before Pete posts.
-- OPEN, DATED 27 Nov: seat-page independents note (inthegame-blog #1243 + #1246) is on its dev only. Reaches prod via
-  my cherry-pick branch off its `main` (ITG's rule), with the navbar #1239. Done when: the note's code is on inthegame.blog
-  (it shows only at 10%+ independent; since search interest went off on 19 Nov no seat qualifies, so no page shows it yet).
-  BUILT 21 Nov: DRAFT inthegame-blog PR #1262 (`feat/politics-night-prod`, into `main`): c3e41729, 28f51c5c, d38e702f and
-  the navbar 264d638f cherry-picked onto its `main` (21 added lines, 2 files; built with merge-tree + commit-tree, the
-  shared checkout untouched). ITG agreed 21 Nov and lists it as the 27 Nov merge in place of #1239. ITG reviewed and
-  design-checked it 21 Nov at head 84d9e8d5 (0 important; PASS at 400/760/desktop); its check of the live forecast: the
-  note shows on 0 of 88 seats (highest unsplit independent total Macedon 5.6%, against the 10% bar). On 27 Nov: mark it
-  ready, check its render run is green, merge, close #1239 (same nav commit). Any new commit to the branch: tell ITG.
-- OPEN, DATED Thu 26 Nov: VEC venues recheck (off Pete's Daily Eight, 23 Nov). Compare the spreadsheet's `Last-Modified` with
-  `raw-20261121-1140/headers-xlsx.txt` (20 Nov 02:02 GMT); only if it moved: save raw, `scripts/build_vec_places_2026.R`, the geocoder,
-  `bash scripts/publish_night_inputs.sh --upload`, and hand ITG a rebuilt booth file. Done when: checked and, if moved, all four done.
-- OPEN, DATED (Fri 27 Nov, the capture of record): vic2026 benchmark capture. 24 Nov 9:16am done, every source (`docs/benchmarks/vic2026/2026-11-23/`; TAB moved to one "Vic Seats" event, read by
+- DONE 28 Nov 12:34pm (`vec-early-postal-stats-20261128-1234.xlsx`, VEC file dated 9:55am 28 Nov, the final pre-poll count). Was: DATED 28 Nov (after ~8:40am, when the VEC posts each day's file; `Last-Modified` was 8:37am on 27 Nov, so an evening
+  copy repeats the morning's): save the VEC early and postal vote spreadsheet again, raw, into
+  `external/reference/vec-early-vote-2026/` (link on https://www.vec.vic.gov.au/voting/2026-state-election/voting-statistics);
+  it is the final pre-poll count. Screen: `scripts/screen_early_vote.R`. Copies on disk: 24, 25, 26 and 27 Nov.
+- OPEN, after 28 Nov: early-vote share (an xgb feature is not separable from a placebo, DECISIONS 24 Nov): add vic2026 to the
+  panel and rescore; untested route = a direct post-tree Labor correction. Also from ITG's ask: `flows_to_labor` in
+  scenario-vic2026.json and `n` on each `polls` row of vic-page-data.json.
+- NOTE: `output/` in C:/dev/auspol is the 13 Nov rebuild, NOT the live model (live = `C:/dev/auspol-wt-rbm/output`): never
+  run stage 9 from here until a full rebuild is checked. nsw2027's demographic table has no shift.
+  25 Nov morning checks (early-share correction live, whatif on R2, seat TCP per scenario, upper house) DONE; text verbatim
+  in `backlog/journal-2026-11-25-queue-history.md`, with the superseded #1262 note (#1310 merged 26 Nov).
+- OPEN, DATED (Fri 27 Nov, the capture of record): vic2026 benchmark capture. REHEARSED 26 Nov 9:35am (UTC folder 2026-11-25, 432ab86b): every scripted source fine; TAB and GES still need the Chrome steps; the betfair VBK2! warning (79-82 thin books left out) is normal (74 on 23 Nov). 24 Nov 9:16am done, every source (`docs/benchmarks/vic2026/2026-11-23/`; TAB moved to one "Vic Seats" event, read by
   `bk_tab_seats()`; 27 Nov: also rebuild `seat-odds-page.html` there, the seat odds artifact
   https://claude.ai/artifact/PJHtfKoc8xKvhjUErCb9QR; and the SITE page politics/odds.qmd: hand-write that folder's
-  `majority-markets.csv` + `capture-note.txt` (copy 2026-11-23's shape), `Rscript scripts/build_seat_odds_json.R`, then
+  `majority-markets.csv` + `capture-note.txt` (copy 2026-11-23's shape, but WRITE THE RUN DATE in the note, e.g. "the run built 27 Nov 4:41am": blog #1329, the judge flagged the 24 Nov model beside today's hub), `Rscript scripts/build_seat_odds_json.R`, then
   `wrangler r2 object put inthegame-data/auspol/seat-odds-vic2026.json --file output/seat-odds-vic2026.json --content-type application/json --remote`). 17 Nov: 6 sources (TAB not
   saved: Chrome blocked the download on api.beta.tab.com.au; Betfair has no Victorian markets). On 27 Nov, if the TAB
   download is blocked again, check Chrome's download prompt for that site first. Leads from X (23 Nov): a 16 Nov 4CP
   calculator post https://x.com/NotTurnbull/status/2122215843228684574 (calculator unnamed; if it is not Jago's, add it
-  as reported-only, never scored); the 20 Nov Greens odds post is Sportsbet/TAB, already captured. Each date: `Rscript scripts/snapshot_benchmarks.R`, plus the GES
+  as reported-only, never scored); the 20 Nov Greens odds post is Sportsbet/TAB, already captured. Leads from X (25 Nov
+  bookmark triage): Dania Freidgeim's "First Preference" Vic 2026 model, with interactive seat-by-seat probabilities
+  (hung 71%, Coalition majority 27%, Labor majority 2%) https://x.com/DaniaFreidgeim/status/2123683498167021757, ALREADY
+  a source: `snapshot_benchmarks.R` fetches it as "firstpreference" since 24 Nov, nothing to do; the YouGov 4CP poll run through Jago's
+  calculator (LNP 70, GRN 14, ALP 4, reported-only) https://x.com/rippinghottakes/status/2125017464333611290; Antony
+  Green's Victorian political-geography piece, to read against our regional swings
+  https://x.com/AntonyGreenElec/status/2124779398729806235. Each date: `Rscript scripts/snapshot_benchmarks.R`, plus the GES
   Chrome step (`scripts/ges_read_calls.js`; plan Amendment 1), rerun the script, commit the calls folder, rerun
   `scripts/build_data_registry.R`. Scorer BUILT 23 Oct: `Rscript scripts/score_benchmarks_vic2026.R --results=<csv>`
   (`district, winner, status`; winner as the VEC prints the party) once every district is declared; `--dry-run` passes
@@ -215,6 +288,27 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 - OPEN (bucket split, SHIPPED 6 Nov; DECISIONS): `minor-class-shares-resid-v2.csv` is built in `rebuild_forecasts.sh` (cached when
   current). vic2026 rows SHIPPED 10 Nov (DECISIONS; `MC_LIVE_EL` in the rebuild). Still open: v3 as its own screen. `backlog/overnight-2026-11-04.md` item 3.
 
+## Open from 30 Nov (pre-merge review of 361 dev commits, four Sonnet reviewers; none blocks)
+
+- OPEN `R/vec_web.R:64` `is_split()` matches only an ASCII-capitals first cell, so a mixed-case or accented hyphenated
+  surname (McX-Y, DOLEJŠÍ-X) would drop that candidate's column silently (VWB2's sums check only kept columns). Loosen to
+  `^[^,]+$` plus the `, ` test on the next cell, and add a candidate-count check. Done when: a fixture with McKENZIE / WARD
+  parses to one candidate.
+- OPEN `R/night_borrow.R:35` unnamed or mismatched `counted` reads every seat as uncounted (switch off). Add a stopifnot.
+- OPEN `R/night_update.R` `.NIGHT_TYPE_SD` has `marked_as_voted = 236.177`, `provisional = 49.911` (points): implausible;
+  lane D1 is off (refused). Check before any switch-on.
+- OPEN `R/seat_sim.R` keep_stages on a Coalition-split seat folds the split-off candidate into its class bit, so a "four"
+  can list three classes; and keep_stages is C++-only (NULL on the R engine, unannounced). Also no test of the seat-cluster
+  factor (`has_clu`) anywhere under tests/.
+- OPEN `R/upper_house_vote.R:148` an unmapped region silently gets effect 0 (only with `regional=TRUE`, not published);
+  `R/upper_house_count.R` 79-86 a ballot with empty `seq` would misalign (add stopifnot), and 334 `uh_stv` returns fewer
+  seats than asked with no message when nobody is alive. FIXED 30 Nov: Animal Justice keyed as Hinch's Justice Party
+  (2f158ce0); the pre-election upper-house forecast was built with the bug and is not rebuilt.
+- OPEN `R/seat_state.R` 219-221 the "more touched seats than seats" guard can never fire (the rep() above errors first);
+  `R/htv_flow.R:155` the final-three HTV fit ignores `AUSPOL_HTV_EXCLUDE` (diagnostic switch only);
+  `R/seat_poll_blend.R` 261-268 the November YouGov MRP is re-centred with July's (0.3-0.7 points) and its 88 OTH / 56 IND
+  cells drop (announced SPM5!).
+
 ## 2026-10-18 pipeline audit (READ FIRST; `reviews/pipeline-overwrite-audit-2026-10-18.md`, Sonnet, read-only)
 
 20 findings where work is overwritten, doubled or ignored, or live and backtest diverge. Closed items: journal
@@ -226,8 +320,8 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   `AUSPOL_HARNESS_SW_DRAWS=1`; what ships is `=net` (F4), so they test a superseded setting. The question they carry
   stands: is the statewide spread `AUSPOL_FP_EXTRA_SD` 2.419 (fitted on the scored elections, a mild leak) too wide
   for states? Rewrite as `net` arms with a time-forward value before any screen.
-- CLOSED 23 Nov: vic2026 search interest stays OFF for the election (Pete, after the final snapshot's walk; DECISIONS).
-  Snapshot to 21 Nov in `output/salience-v6.csv` (733 rows); walk in `deciding-runs/20261123-salience-walk/`. Score it after 28 Nov.
+- OPEN, after 28 Nov: score vic2026 search interest (kept OFF for the election, Pete 23 Nov, DECISIONS). Snapshot to 21 Nov
+  in `output/salience-v6.csv` (733 rows); walk in `deciding-runs/20261123-salience-walk/`.
 - OPEN F8, F13, F17, F19 (F5, F7, F9 REFUSED; F10 and F12 SHIPPED, DECISIONS 30 Oct / `AUSPOL_LIVE_LEVEL_PRED_TREND`;
   F14, F15 were design notes, no task; F16 NOT PASSED 29 Oct; F18 walk 1 done; IND override shipped as arm H): post-xgb
   tables fitted on residuals the shares no longer carry (F8; arms R and N exhausted), HTV overwriting xgb flows (F13: no
@@ -292,8 +386,9 @@ weighting by track record, seat-poll precision blend, typical-vote independent m
 ## 2026-10-07 to 2026-10-08: archived handoffs
 
 Verbatim in `backlog/journal-2026-10-07-to-10-08.md`. Still OPEN from them:
-- OPEN: NSW 2027 page, blog side: seat pages need an election switch in inthegame-blog's `politics/seat.qmd` (still
-  Victoria-only 23 Oct; `politics/nsw.qmd:46` has `seatPage: false`; data on R2 since PR #107). Owned by the `inthegame-blog` session.
+- OPEN, after 28 Nov (NSW is off the daily run until then): NSW 2027 seat pages, blog side. The seat page is
+  Victoria-only (`inthegame-blog/politics/vic2026/seat.qmd`); `politics/nsw2027/index.qmd:46` has `seatPage: false`
+  (checked 27 Nov). Data on R2 since PR #107. Owned by the `inthegame-blog` session.
 - OPEN: fed2025 seat polls deserved weight ~0.13 and got 0.55; no pre-election signal found yet. Worst case McMahon,
   Camenzuli (IND) published 29.0, actual 9.8: ONE poll, Compass Polling 8 Apr 2025 (opt-in SMS link, n=1,003, IND 41);
   base_pred 6.0 and xgb 4.9 were both under, so the 29 is the seat-poll step (AUSPOL_SEAT_POLL_IND_MAP). Polls are
@@ -307,6 +402,14 @@ Verbatim in `backlog/journal-2026-09-27-to-10-05.md` (handover detail in `HANDOV
 is folded into the sections below (Model open, Hygiene, Data and infra); nothing live is left only in the journal.
 
 ## Dated, cannot move
+
+- OPEN, DATED 28 Nov, after the count starts at 6pm (Pete's answers, 28 Nov 2:35pm): pause the daily forecast job so it
+  does not publish a fresh pre-election forecast on 29 Nov: `gh workflow disable forecast.yaml`. Re-enabling it is Pete's call.
+  Done already: today's forecast (built 4:41am 28 Nov) is frozen at `auspol/forecast-vic2026-final.json` on R2.
+- OPEN, DATED 28-29 Nov: keep the night loop running overnight and through Sunday 29 Nov (Pete, 28 Nov). Only replayed to 2am.
+- OPEN, DATED 29 Nov: for ITG's 'who swung' page, write a seat-level file (seat, class or candidate, 2022 share on new
+  boundaries, 2026 share, swing, two-candidate pair and share) and a booth-level file in the `booths-vic2022.csv` shape; send
+  ITG the headers first. Publishing them to R2 needs Pete's yes.
 
 - OPEN, after 28 Nov: One Nation flow keys (24 Nov arms `AUSPOL_ONP_FLOW_KEYS` cond/cond2 REFUSED, DECISIONS 2026-11-24). Run
   `scripts/score_flows_oracle.R` with and without the switch on sa2026/qld2024/fed2025 and score both on vic2026: are the trees'
@@ -354,9 +457,9 @@ Trigger: the post-election review after 28 Nov, unless an item names its own.
   (7 of the 12 worst state-years are TAS/ACT/NT).
 - **Overcalled independents**: the `ind-overcall-1025` re-stand arm REFUSED 30 Oct (see "Builds from 26 Oct branches"). Successor overcalls
   (Morwell, Mildura, Kavel, Finniss) are a separate item, not started; departed-hold refused.
-- **Scenario tool** (hold the party exactly at X, others give way by regression: Pete's choices): build NOT
-  started, about 40-50 h (a guess); stage 1 is brute-force `AUSPOL_FORCE_FP` runs, also the test oracle
-  (`plans/scenario-tool-scoping-2026-10-03.md`). Request register: NOT DONE.
+- **Scenario tool** (hold the party exactly at X, others give way by regression: Pete's choices): stage 1 LIVE since
+  Nov (the daily what-if: 16 `AUSPOL_FORCE_FP` scenario jobs + `whatif-sims-vic2026.json`, seat TCP per scenario, PR #276).
+  OPEN after 28 Nov: the regression give-way and a live slider (`plans/scenario-tool-scoping-2026-10-03.md`).
 - **Early WA pairs and fed2007/2010 get no leader-seat bonus** (as-at predictions start at fed2010): extend
   the as-at corpus back if the data allows.
 - **Seat polls: PARKED** after arms S, T, U refused; the weight is fitted on one or two earlier polled
@@ -364,6 +467,21 @@ Trigger: the post-election review after 28 Nov, unless an item names its own.
   (Parramatta, Heathcote): walk examples with Pete before any rule.
 
 ## Harness and pipeline hygiene
+- OPEN, AFTER 28 Nov: `scripts/compare_bookmaker_odds.R` and `scripts/value_odds_vic2026.R` read the newest Sportsbet
+  event file, so a `--derive` of 27 Nov fails (VB18!/VB19!, VBK3! "Sworn in Government"): extra Sportsbet events saved
+  that day are newer. Give both the seat-market check `snapshot_benchmarks.R` got on 27 Nov. Their 27 Nov outputs are fine.
+  Done when: `snapshot_benchmarks.R --date=2026-11-27 --derive` exits 0 with the bookmaker files byte-identical.
+- OPEN, AFTER 28 Nov (One Nation flows, shipped k=20 on 27 Nov; DECISIONS 27 Nov): review nits from the ship: the comment at
+  `R/xgb_flow_override.R` ~471 still says the calibration defaults off; `scripts/score_onp_transfers_ksweep.R` ARMS lacks "20"
+  (the k=20 run used scratch `event_k20.R`) and has no per-election aggregation step. Then the real work: the trees over-send
+  minor-right preferences to the Coalition (48 vs 37 actual, 786 events), a pairwise flow target, the One Nation primary
+  under-call (sa2026 -2.9 pts), rescore with vic2026's own counts. Fixes 3 (no Labor card data) and 4 (smoothing) open too.
+- OPEN, AFTER 28 Nov (speed, Pete 26 Nov: "only run what a change needs"; `reviews/speed-sweep-2-*-2026-11-26.md`, verified):
+  (1) more `only=` modes (pages, lower-house, scenarios, nsw2027) + per-stage input hashes, 25-45 min per one-area manual run;
+  (2) NSW 2027 weekly or on input change (83 s critical path, ~85 runner-min/day; Pete decides, repo var AUSPOL_PUBLISH_NSW2027);
+  (3) 3 scenario offsets at once per job (build_scenarios.R:63 serial; ~8-10 min off the run); (4) fit_federal/fit_nsw weekly
+  (outputs unread, 63 s); (5) actions/cache for output/cache/cross-seat; (6) save the level-independent prefix of fit_seats_full.R
+  for what-ifs (verifier: level dependence not traced, check before building).
 - OPEN (speed, CORRECTED 6 Nov 12:40pm) stage 4 (`fit_xgb_primary_asat.R`) 1,664 s for 31 models on a full retrain. The "287 s before"
   I compared it with was `driver.log` of 19 SEP (22 elections, ensemble 1); not the kernel leak. Cost per model grows with the corpus:
   `xgb.cv` uses ONE FOLD PER EARLIER ELECTION (sa2026: 34 folds, 401 rounds, 142 s; sa2010: 4 folds, 1 s), times `AUSPOL_XGB_ENSEMBLE=3`

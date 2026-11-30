@@ -105,3 +105,12 @@ test_that("vec_web_elected reads the declared member, and names nobody on a page
   writeLines(substr(h, 1, 100000), tf)
   expect_error(vec_web_elected(tf), "VWB1!")
 })
+
+test_that("numeric character references in a table cell become the characters, and &#39; is left to the caller", {
+  ent <- auspol:::.vw_entities
+  expect_identical(utf8ToInt(ent("DOLEJ&#352;&#205;, Angel")), c(utf8ToInt("DOLEJ"), 352L, 205L, utf8ToInt(", Angel")))
+  expect_identical(utf8ToInt(ent("hex &#xE9;")), c(utf8ToInt("hex "), 233L))
+  expect_identical(ent(c("plain", "O&#39;BRIEN", "A &amp; B", "bad &#xZZ; left")), c("plain", "O&#39;BRIEN", "A &amp; B", "bad &#xZZ; left"))
+  cells <- auspol:::.vw_cells("<tr><td>O&#39;BRIEN, Genevi&#232;ve</td><td>1,234</td></tr>")
+  expect_identical(utf8ToInt(cells[[1]]), c(utf8ToInt("O'BRIEN, Genevi"), 232L, utf8ToInt("ve")))
+})

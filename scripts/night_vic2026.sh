@@ -58,9 +58,17 @@ esac
 
 mkdir -p "$WORK/web" "$WORK/archive"
 STATE="$WORK/night-state-vic-2026.rds"
+# NIGHT_STATE_FILE=<file.rds>: start from that state instead of the release's (30 Nov 2026: the pre-election state with
+# the Coalition-versus-One-Nation split at 70/30 in every flow where both survive, scripts/night_side/what_swung/replay70/fix_state.R)
+if [ -n "${NIGHT_STATE_FILE:-}" ]; then
+  [ -s "$NIGHT_STATE_FILE" ] || { echo "NV3! NIGHT_STATE_FILE is set but missing or empty: $NIGHT_STATE_FILE"; exit 1; }
+  cp "$NIGHT_STATE_FILE" "$STATE" || { echo "NV3! could not copy $NIGHT_STATE_FILE"; exit 1; }
+  echo "NV3  night state $(wc -c < "$STATE") bytes, LOCAL FILE $NIGHT_STATE_FILE (not the release's)"
+else
 gh release download forecast-latest -p night-state-vic-2026.rds -D "$WORK" --clobber || { echo "NV3! could not download the night state"; exit 1; }
 [ -s "$STATE" ] || { echo "NV3! night state missing after download: $STATE"; exit 1; }
 echo "NV3  night state $(wc -c < "$STATE") bytes, release asset updated $(gh release view forecast-latest --json assets -q '.assets[] | select(.name=="night-state-vic-2026.rds") | .updatedAt')"
+fi
 
 FETCH_ARGS=(--index="$INDEX" --out="$WORK/web" --every="$EVERY" --max-cycles="$MAXC" --parallel="$PAR" --retries="$RETRIES" --retry-pause="$RPAUSE")
 LOOP_ARGS=(--every=30 --max-cycles="$MAXC" --source-type=web --source="$WORK/web" --archive="$WORK/archive" --state="$STATE"

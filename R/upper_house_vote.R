@@ -321,8 +321,11 @@ uh_level_by_region <- function(level, pat, w, vw) {
 #' @return character vector of regular expressions.
 #' @export
 uh_minor_keys <- function() {
-  c("Cannabis", "Labour DLP|Democratic Labour", "Victorian Socialists", "Sustainable Australia", "Animal Justice", "Shooters",
-    "Libertarian|Liberal Democrats", "Family First", "Justice Party", "Reason", "Health Australia", "Transport Matters")
+  # "Justice Party" (Derryn Hinch's) comes BEFORE "Animal Justice": the last match wins and "Justice Party" is also in
+  # "Animal Justice Party", so in the old order Animal Justice was keyed as Hinch's party and the two were merged
+  # (review 30 Nov; test-upper-house-vote.R)
+  c("Justice Party", "Cannabis", "Labour DLP|Democratic Labour", "Victorian Socialists", "Sustainable Australia", "Animal Justice", "Shooters",
+    "Libertarian|Liberal Democrats", "Family First", "Reason", "Health Australia", "Transport Matters")
 }
 
 #' Key of a group name under [uh_minor_keys()]

@@ -1,0 +1,1069 @@
+<title>Draw the Vote</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf6ee; --panel:#ffffff; --text:#1c1917; --muted:#6b6259; --line:#e3d8c8;
+  --outline:#cdbfa9; --mapbg:#f6efe3; --area-fill:rgba(28,25,23,.09); --seg-on:#1c1917; --seg-on-text:#fbf6ee;
+  --p0:#d32f2f; --p1:#2146c7; --p2:#1f8a37; --p3:#d9760f; --p4:#6b7280; --p5:#b9ab97;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#171412; --panel:#211d1a; --text:#f3ece2; --muted:#a89c8f; --line:#3a332d;
+    --outline:#4d453d; --mapbg:#1b1714; --area-fill:rgba(243,236,226,.12); --seg-on:#f3ece2; --seg-on-text:#171412;
+    --p0:#f07a74; --p1:#7d96f2; --p2:#5cc878; --p3:#f2a14a; --p4:#9aa3b2; --p5:#7d7266;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171412; --panel:#211d1a; --text:#f3ece2; --muted:#a89c8f; --line:#3a332d;
+  --outline:#4d453d; --mapbg:#1b1714; --area-fill:rgba(243,236,226,.12); --seg-on:#f3ece2; --seg-on-text:#171412;
+  --p0:#f07a74; --p1:#7d96f2; --p2:#5cc878; --p3:#f2a14a; --p4:#9aa3b2; --p5:#7d7266;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1{font-family:"DM Serif Display",Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(30px,6vw,42px);line-height:1.1;margin:0 0 6px}
+.lede{margin:0;color:var(--text);max-width:62ch}
+.asat{margin:6px 0 0;color:var(--muted);font-size:13px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+.num,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+@media (min-width:920px){.main{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;border-right:1px solid var(--line);border-radius:0;min-width:64px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-text)}
+button,input{font:inherit}
+button{min-height:44px;padding:0 14px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:500;touch-action:manipulation}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.spacer{flex:1}
+.hint{margin:8px 2px 8px;color:var(--muted);font-size:14px;line-height:1.45;min-height:2.9em}
+@media (max-width:600px){.hint{min-height:4.35em}}
+#rcen{flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint b{color:var(--text);font-weight:600}
+/* the ring's row slides open (0.5 s) rather than popping in, so the map glides down instead of jumping (Pete, 30 Nov).
+   Closed it is hidden from tabbing and screen readers, as display:none was; JS sets max-height to the row's height. */
+.ringbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .5s ease,margin .5s ease,opacity .3s ease,visibility 0s linear .5s}
+.ringbar.on{margin:0 0 8px;opacity:1;visibility:visible;transition:max-height .5s ease,margin .5s ease,opacity .3s ease .15s,visibility 0s}
+@media (prefers-reduced-motion:reduce){.ringbar,.ringbar.on{transition:none}}
+.ringbar label{display:flex;align-items:center;gap:6px;font-size:14px}
+.ringbar input{width:84px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--mapbg)}
+canvas{display:block;width:100%;aspect-ratio:1/1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+@media (min-width:920px){canvas{aspect-ratio:4/3}}
+canvas.draw{cursor:crosshair}
+.zoom{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;padding:0;font-size:22px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px;box-shadow:0 2px 8px rgba(0,0,0,.2);max-width:240px;z-index:3}
+.tip b{display:block;font-weight:600;font-size:13.5px}
+.tip .t-sub{color:var(--muted)}
+.tip .t-row{display:flex;justify-content:space-between;gap:10px}
+.tip{max-width:330px}
+.tip .tt{border-collapse:collapse;margin-top:5px;width:100%;font-size:12px}
+.tip .tt td{padding:1px 0;white-space:nowrap}
+.tip .tt td+td{text-align:right;padding-left:10px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.tip .tt tr.h td{color:var(--muted);font-size:10.5px;font-family:inherit}
+.tip .tt td.c{color:var(--muted)}
+.tip .tt td.nm{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.tip .t-f2{margin-top:6px;padding-top:5px;border-top:1px solid var(--line);color:var(--muted)}
+.tip .t-f2 b{display:inline;font-size:inherit;color:var(--text)}
+.tip .sw,.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted);font-size:13px;margin-left:auto}
+h2{font-size:15px;margin:0 0 6px;font-weight:600}
+.res h2{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.res h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.big{display:flex;gap:18px;flex-wrap:wrap;margin:2px 0 8px}
+.big div{min-width:110px}
+.big .n{font-size:24px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;line-height:1.1}
+.big .l{color:var(--muted);font-size:13px}
+.lead{margin:0 0 8px;font-weight:600}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 54px 64px;gap:8px;align-items:center;padding:3px 0;font-size:14px}
+.row .bar{height:12px;background:var(--bg);border-radius:3px;overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:3px}
+.row .num{text-align:right;font-size:13px}
+.row .sub{color:var(--muted)}
+.chg{display:grid;grid-template-columns:98px 1fr 52px;gap:8px;align-items:baseline;padding:3px 0;font-size:14px}
+.chg .num{font-size:13px}
+.chg .d{text-align:right}
+.small{color:var(--muted);font-size:13px;margin:6px 0}
+.pair{padding:8px 0;border-top:1px solid var(--line)}
+.pair:first-of-type{border-top:0}
+.pair .t{font-weight:600;font-size:14px}
+.split{display:flex;height:14px;border-radius:3px;overflow:hidden;margin:5px 0;background:var(--bg)}
+.split i{display:block;height:100%}
+.pair .m{font-size:13px;color:var(--muted)}
+.pair .m .num{color:var(--text)}
+.est{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;font-weight:500;margin-left:6px;vertical-align:middle}
+details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";flex:none;width:0;height:0;border-style:solid;border-width:5px 0 5px 7px;border-color:transparent transparent transparent var(--muted);transition:transform .15s ease}
+details[open]>summary::before{transform:rotate(90deg)}
+.pair .m .sep{margin:0 .5em;color:var(--muted)}
+.vt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.vt .small{margin:0 4px 0 0}
+.vt button{min-height:36px;padding:0 11px;font-size:13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.vt button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-text)}
+.vt button[aria-pressed="false"]{color:var(--muted);text-decoration:line-through}
+.vt .mk{display:inline-block;width:9px;height:9px;border:1.5px solid currentColor;border-radius:1px}
+.vt .mk.day{border-radius:50%}
+.vt .mk.est{border-style:dashed}
+.mix{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.mix b{color:var(--text);font-weight:600}
+.bt-card{margin-top:16px}
+.mcol{min-width:0}
+.bt-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.bt-head h2{margin:0}
+.bt-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bt-ctl input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;width:230px;max-width:100%}
+.bt-ctl .seg button{min-height:40px;min-width:0;padding:0 12px;font-size:13px}
+.bt-ctl>button{min-height:40px;font-size:13px}
+.bt-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 2px}
+.bt-flt select{min-height:38px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;max-width:200px}
+.bt-flt select.on{border-color:var(--text)}
+.bt-flt button{min-height:38px;font-size:13px}
+.bt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+table.bt{border-collapse:collapse;table-layout:fixed;font-size:13px}
+table.bt th{text-align:right;font-weight:600;font-size:12px;color:var(--muted);padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none}
+table.bt th:hover{color:var(--text)}
+table.bt th[aria-sort]{color:var(--text)}
+table.bt th.l,table.bt td.l{text-align:left}
+table.bt td{text-align:right;padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+table.bt td.l{font-family:inherit}
+table.bt td{overflow:hidden;text-overflow:ellipsis}
+/* the centre name stays put while the figures scroll sideways (phones) */
+table.bt th:first-child,table.bt td:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}
+
+table.bt tr.est td{color:var(--muted);font-style:italic}
+table.bt .tk{display:inline-block;width:8px;height:8px;border:1.5px solid currentColor;border-radius:1px;margin-right:5px;vertical-align:baseline}
+table.bt .tk.day{border-radius:50%}
+table.bt .tk.est{border-style:dashed}
+.bt-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.bt-foot .small{margin:0}
+.dl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0}
+.empty{padding:18px 6px;text-align:center;color:var(--muted)}
+.caveats{margin-top:16px;color:var(--muted);font-size:13px}
+.caveats ul{margin:6px 0 0;padding-left:18px}
+.caveats li{margin:3px 0}
+.loading{padding:30px;text-align:center;color:var(--muted)}
+#wholesel{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;margin:0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.pick select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}.pick button{min-height:40px}.pick button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-text)}details.how{margin-top:6px}
+</style>
+
+<div class="wrap">
+  <h1>Draw the Vote</h1>
+  <p class="lede">Draw a circle, a ring or a freehand shape on the map to see how the people who voted inside it voted at the Victorian election of 28 November 2026.</p>
+  <p class="asat" id="asat"></p>
+
+  <div class="main">
+    <div class="mcol">
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Tool" id="tools">
+          <button type="button" data-tool="move" aria-pressed="true">Move</button>
+          <button type="button" data-tool="circle" aria-pressed="false">Circle</button>
+          <button type="button" data-tool="shape" aria-pressed="false">Shape</button>
+          <button type="button" data-tool="ring" aria-pressed="false">Ring</button>
+        </div>
+        <button type="button" id="clear">Clear</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="ringbar" id="ringbar">
+        <label>Inner <input type="number" id="rin" min="0" step="0.5" value="10" inputmode="decimal"> km</label>
+        <label>Outer <input type="number" id="rout" min="0.5" step="0.5" value="20" inputmode="decimal"> km</label>
+        <button type="button" id="rgpo">Centre on Melbourne CBD</button>
+        <span class="small" id="rcen" style="margin:0"></span>
+      </div>
+      <div class="ringbar" id="circbar">
+        <label>Radius <input type="number" id="crad" min="0.1" step="0.5" value="10" inputmode="decimal"> km</label>
+        <button type="button" id="cgpo">Centre on Melbourne CBD</button>
+      </div>
+      <div class="mapbox" id="mapbox">
+        <canvas id="cv" role="img" aria-label="Map of Victoria with voting centres coloured by the party with most first preferences. Draw an area on it."></canvas>
+        <div class="zoom">
+          <button type="button" id="zin" aria-label="Zoom in">+</button>
+          <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+        </div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="views">
+        <button type="button" id="vmel">Melbourne</button>
+        <button type="button" id="vall">All of Victoria</button>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="views">
+        <span class="small" id="cbl">Colour the dots by</span>
+        <div class="seg" role="group" aria-labelledby="cbl"><button type="button" id="cbfirst" aria-pressed="true">First preferences</button><button type="button" id="cbtcp" aria-pressed="false">Two-candidate winner</button></div>
+      </div>
+    </div>
+    <div class="card bt-card" id="btab"></div>
+    </div>
+
+    <div>
+      <div class="card res" id="res"><div class="loading">Loading the results...</div></div>
+      <div class="caveats card" id="cav" style="margin-top:16px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var R=6371, D2R=Math.PI/180;
+var FLOWS={}, wholePair="Labor v Coalition", pickA=lsGetSafe("dv-a")||"Labor", pickB=lsGetSafe("dv-b")||"Coalition", showAll=false, colourBy=lsGetSafe("dv-colour")||"first";
+function lsGetSafe(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+var DATA=null, B=[], PARTIES=[], LAT0=-37.8136, LON0=144.9631, COS0=Math.cos(LAT0*D2R);
+var GPO=[LAT0,LON0];
+var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+var W=300,H=300,DPR=1;
+var view={cx:0,cy:0,scale:4,mode:"melbourne"};
+var T={};
+var tool="move";
+var shape=null;
+var ring={lat:LAT0,lon:LON0,km_in:10,km_out:20};
+var cur=null; // {res, idx, mask}
+var tipPinned=false;
+var VT_ALL=["day","early","postal","absent","provisional"];
+var VT_NAME={day:"Election day",early:"Early voting",postal:"Postal",absent:"Absent",provisional:"Provisional"};
+var VT_ON=(function(){var o={};try{var sv=JSON.parse(lsGetSafe("dv-types")||"null");if(sv)Object.keys(sv).forEach(function(k){if(sv[k]===false)o[k]=false;});}catch(e){}return o;})();
+var OTHER={}, DAYTOT={}, VT_TOT={};   // district -> [{type,v,tot}]; district -> its election-day votes; type -> votes in the file
+function vtOn(t){return VT_ON[t]!==false;}
+
+function proj(lat,lon){return [R*(lon-LON0)*D2R*COS0, R*(lat-LAT0)*D2R];}
+function unproj(x,y){return [LAT0+y/R/D2R, LON0+x/(R*COS0)/D2R];}
+function hav(a,b,c,d){var p=(c-a)*D2R,q=(d-b)*D2R;var h=Math.sin(p/2)*Math.sin(p/2)+Math.cos(a*D2R)*Math.cos(c*D2R)*Math.sin(q/2)*Math.sin(q/2);return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
+function dest(lat,lon,km,brg){var dr=km/R,la=lat*D2R,lo=lon*D2R,b=brg*D2R;var la2=Math.asin(Math.sin(la)*Math.cos(dr)+Math.cos(la)*Math.sin(dr)*Math.cos(b));var lo2=lo+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(la),Math.cos(dr)-Math.sin(la)*Math.sin(la2));return [la2/D2R,lo2/D2R];}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n){return Math.round(n).toLocaleString("en-AU");}
+function pct(x){
+  if(x===0)return "0.0%";
+  if(x>=100)return "100%";
+  var r=Math.round(x*10)/10;
+  if(r>=100)return "over 99.9%";
+  if(r<=0)return "under 0.1%";
+  return r.toFixed(1)+"%";
+}
+function pts(x){return (Math.round(x*10)/10).toFixed(1);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+/* ---------- theme ---------- */
+function readTheme(){
+  var cs=getComputedStyle(document.documentElement);
+  ["bg","panel","text","muted","line","outline","mapbg","area-fill","p0","p1","p2","p3","p4","p5"].forEach(function(n){T[n]=cs.getPropertyValue("--"+n).trim();});
+}
+function themeChanged(){readTheme();draw();}
+
+/* ---------- the area function (also the test hook) ---------- */
+function pip(x,y,poly){
+  var inside=false;
+  for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function makeTest(s){
+  if(!s)return function(){return false;};
+  if(s.type==="circle")return function(b){return hav(s.lat,s.lon,b.la,b.lo)<=s.km;};
+  if(s.type==="ring")return function(b){var d=hav(s.lat,s.lon,b.la,b.lo);return d>=s.km_in&&d<s.km_out;};
+  if(s.type==="polygon"){
+    var poly=s.points.map(function(p){return proj(p[0],p[1]);});
+    if(poly.length<3)return function(){return false;};
+    return function(b){return pip(b.x,b.y,poly);};
+  }
+  return function(){return false;};
+}
+function areaFull(s){
+  var test=makeTest(s), idx=[], mask=new Uint8Array(B.length);
+  var dayIn={};   // election-day votes inside, by district: the weights for sharing out votes with no place
+  for(var i=0;i<B.length;i++){if(test(B[i])){if(B[i].t==="day")dayIn[B[i].d]=(dayIn[B[i].d]||0)+B[i].tot;if(vtOn(B[i].t)){idx.push(i);mask[i]=1;}}}
+  var nP=PARTIES.length;
+  var by=new Array(nP).fill(0), votes=0;
+  var groups={}, dist={};
+  var m={centres:0,votes_2026:0,v22:0,a22:new Array(nP).fill(0),a26:new Array(nP).fill(0)};
+  idx.forEach(function(i){
+    var b=B[i];
+    for(var k=0;k<nP;k++)by[k]+=b.v[k];
+    votes+=b.tot;
+    dist[b.d]=(dist[b.d]||0)+b.tot;
+    if(b.s22&&b.v22>0){
+      m.centres++;m.votes_2026+=b.tot;m.v22+=b.v22;
+      for(var k2=0;k2<nP;k2++){m.a22[k2]+=b.s22[k2]*b.v22;m.a26[k2]+=b.v[k2];}
+    }
+    var pr=DATA.pairs[b.d];
+    if(pr&&b.ta!=null&&pr.a!==pr.b){
+      var ia=PARTIES.indexOf(pr.a), ib=PARTIES.indexOf(pr.b);
+      var first=pr.a, second=pr.b, aIsFirst=true;
+      if(ia>=0&&ib>=0&&ib<ia){first=pr.b;second=pr.a;aIsFirst=false;}
+      var key=first+" v "+second;
+      var g=groups[key]||(groups[key]={first:first,second:second,a_votes:0,b_votes:0,votes:0,ds:{}});
+      var av=b.ta, bv=b.tot-b.ta;
+      if(aIsFirst){g.a_votes+=av;g.b_votes+=bv;}else{g.a_votes+=bv;g.b_votes+=av;}
+      g.votes+=b.tot;g.ds[b.d]=1;
+    }
+  });
+  // votes with no place: each district's share is the part of its election-day vote that falls inside the area.
+  // An estimate, so it is kept apart (est, shared) and labelled wherever it is shown.
+  var est=[], estVotes=0, placed={}, shared={};
+  idx.forEach(function(i){var b=B[i];placed[b.t]=(placed[b.t]||0)+b.tot;});
+  Object.keys(dayIn).forEach(function(dn){
+    var f=DAYTOT[dn]>0?dayIn[dn]/DAYTOT[dn]:0;if(!(f>0))return;
+    (OTHER[dn]||[]).forEach(function(o){
+      if(!vtOn(o.type)||!(o.tot>0))return;
+      var v=o.v.map(function(x){return x*f;}), tot=o.tot*f;
+      est.push({v:v,tot:tot,d:dn,o:o,f:f});
+      for(var k=0;k<nP;k++)by[k]+=v[k];
+      votes+=tot;estVotes+=tot;dist[dn]=(dist[dn]||0)+tot;shared[o.type]=(shared[o.type]||0)+tot;
+    });
+  });
+  var whole={};
+  Object.keys(FLOWS).forEach(function(name){
+    var F=FLOWS[name], ia=PARTIES.indexOf(F.a), ib=PARTIES.indexOf(F.b), a=0, tot=0, own=0;
+    idx.forEach(function(i){
+      var b=B[i], pr=DATA.pairs[b.d], av;
+      if(pr&&b.ta!=null&&((pr.a===F.a&&pr.b===F.b)||(pr.a===F.b&&pr.b===F.a))){av=pr.a===F.a?b.ta:b.tot-b.ta;own+=b.tot;}
+      else{av=0;for(var k=0;k<nP;k++)av+=F.to_a[k]*b.v[k];}
+      a+=av;tot+=b.tot;
+    });
+    est.forEach(function(o){var av=0;for(var k=0;k<nP;k++)av+=F.to_a[k]*o.v[k];a+=av;tot+=o.tot;});
+    whole[name]={a:F.a,b:F.b,a_votes:a,b_votes:tot-a,votes:tot,own_pair_votes:own,seats_fitted:F.seats,typical_gap:F.typical_gap_points,rough:!!F.rough,shift:F.shift_points};
+  });
+  var pairs={};
+  Object.keys(groups).forEach(function(k){var g=groups[k];pairs[k]={a_votes:g.a_votes,b_votes:g.b_votes,votes:g.votes,districts:Object.keys(g.ds).length,first:g.first,second:g.second};});
+  var matched={centres:m.centres,votes_2026:m.votes_2026,
+    share_2022:m.v22>0?m.a22.map(function(v){return v/m.v22;}):null,
+    share_2026:m.votes_2026>0?m.a26.map(function(v){return v/m.votes_2026*100;}):null};
+  var res={centres:idx.length,votes:votes,by_party:by,pairs:pairs,whole:whole,matched:matched,districts:dist,est_votes:estVotes,placed:placed,shared:shared};
+  return {res:res,idx:idx,mask:mask,est:est};
+}
+window.__area=function(s){
+  var r=areaFull(s).res, out={centres:r.centres,votes:r.votes,by_party:r.by_party,matched:r.matched,whole:r.whole,pairs:{}};
+  Object.keys(r.pairs).forEach(function(k){var p=r.pairs[k];out.pairs[k]={a_votes:p.a_votes,b_votes:p.b_votes,votes:p.votes,districts:p.districts};});
+  return out;
+};
+
+/* ---------- view ---------- */
+function w2s(x,y){return [(x-view.cx)*view.scale+W/2, H/2-(y-view.cy)*view.scale];}
+function s2w(sx,sy){return [(sx-W/2)/view.scale+view.cx, view.cy-(sy-H/2)/view.scale];}
+function ll2s(lat,lon){var p=proj(lat,lon);return w2s(p[0],p[1]);}
+function s2ll(sx,sy){var w=s2w(sx,sy);return unproj(w[0],w[1]);}
+var MINSCALE=0.2, MAXSCALE=120;
+function fitMel(){view.cx=0;view.cy=0;view.scale=Math.min(W,H)/80;view.mode="melbourne";}
+function fitAll(){
+  var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  B.forEach(function(b){if(b.x<minx)minx=b.x;if(b.x>maxx)maxx=b.x;if(b.y<miny)miny=b.y;if(b.y>maxy)maxy=b.y;});
+  view.cx=(minx+maxx)/2;view.cy=(miny+maxy)/2;
+  view.scale=Math.min(W/(maxx-minx),H/(maxy-miny))*0.92;view.mode="all";
+}
+function zoomAt(sx,sy,f){
+  var w=s2w(sx,sy);
+  view.scale=clamp(view.scale*f,MINSCALE,MAXSCALE);
+  view.cx=w[0]-(sx-W/2)/view.scale;
+  view.cy=w[1]+(sy-H/2)/view.scale;
+  view.mode=null;
+}
+
+/* ---------- drawing ---------- */
+function circlePath(lat,lon,km){
+  var n=clamp(Math.round(km*2),72,180), a=[];
+  for(var i=0;i<n;i++){var p=dest(lat,lon,km,i*360/n);a.push(ll2s(p[0],p[1]));}
+  return a;
+}
+function tracePath(c,a){c.moveTo(a[0][0],a[0][1]);for(var i=1;i<a.length;i++)c.lineTo(a[i][0],a[i][1]);c.closePath();}
+function topParty(b){var bi=0;for(var k=1;k<b.v.length;k++)if(b.v[k]>b.v[bi])bi=k;return bi;}
+function dotR(b,zf){return (1.3+Math.sqrt(b.tot)*(b.t==="early"?0.03:0.06))*zf;}
+function draw(){
+  if(!DATA||!T.bg)return;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle=T.mapbg;ctx.fillRect(0,0,W,H);
+  // outlines
+  ctx.strokeStyle=T.outline;ctx.lineWidth=0.8;ctx.lineJoin="round";
+  ctx.beginPath();
+  DATA.districts.forEach(function(d){
+    d.rings.forEach(function(r){
+      for(var i=0;i<r.length;i++){var s=ll2s(r[i][1],r[i][0]);if(i===0)ctx.moveTo(s[0],s[1]);else ctx.lineTo(s[0],s[1]);}
+      ctx.closePath();
+    });
+  });
+  ctx.stroke();
+  // area fill under the dots
+  var hasShape=shape&&cur&&cur.res;
+  if(shape)drawShapePath(true);
+  // dots
+  var zf=clamp(Math.pow(view.scale/4,0.4),0.6,2.6);
+  for(var i=0;i<B.length;i++){
+    var b=B[i];
+    var s=w2s(b.x,b.y);
+    if(s[0]<-10||s[1]<-10||s[0]>W+10||s[1]>H+10)continue;
+    if(!vtOn(b.t))continue;
+    if(b.grp&&!b.gLead)continue;   // a joint early centre is drawn once, from all its rows
+    var inside=hasShape&&cur.mask[i];
+    ctx.globalAlpha=hasShape&&!inside?0.4:1;
+    ctx.fillStyle=T["p"+(colourBy==="tcp"?b.tw:(b.grp?b.grp.top:b.top))];
+    var r=dotR(b.grp||b,zf);
+    if(b.t==="early"){ctx.beginPath();ctx.rect(s[0]-r*0.9,s[1]-r*0.9,r*1.8,r*1.8);ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=T.mapbg;ctx.stroke();}
+    else{ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.2832);ctx.fill();}
+  }
+  ctx.globalAlpha=1;
+  drawLabels();
+  if(shape)drawShapePath(false);
+}
+// place names: districts always, the largest voting centres once zoomed in; a label is skipped if it would overlap one already drawn
+var DCENT=[];
+function drawLabels(){
+  var placed=[[W-70,0,70,120]];   // keep clear of the zoom buttons
+  function put(txt,x,y,px,wt,col){
+    ctx.font=wt+" "+px+"px \"Libre Franklin\", system-ui, sans-serif";
+    var tw=ctx.measureText(txt).width,bx=x-tw/2-4,by=y-px/2-3,bw=tw+8,bh=px+6;
+    if(bx<2||by<2||bx+bw>W-2||by+bh>H-2)return false;
+    for(var i=0;i<placed.length;i++){var q=placed[i];if(bx<q[0]+q[2]&&bx+bw>q[0]&&by<q[1]+q[3]&&by+bh>q[1])return false;}
+    placed.push([bx,by,bw,bh]);
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.lineWidth=3.5;ctx.strokeStyle=T.mapbg;ctx.strokeText(txt,x,y);
+    ctx.fillStyle=col;ctx.fillText(txt,x,y);return true;
+  }
+  var i,s;
+  for(i=0;i<DCENT.length;i++){s=w2s(DCENT[i].x,DCENT[i].y);put(DCENT[i].name.toUpperCase(),s[0],s[1],view.scale>=3?11:10,600,T.text);}
+  if(view.scale>=4.5){
+    var n=0,zf=clamp(Math.pow(view.scale/4,0.4),0.6,2.6);
+    for(i=0;i<B.length&&n<90;i++){
+      if(B[i].t!=="day")continue;   // early centres are named "<District> - EVC n": not place names
+      s=w2s(B[i].x,B[i].y);
+      if(s[0]<0||s[1]<0||s[0]>W||s[1]>H)continue;
+      if(put(B[i].n,s[0],s[1]+dotR(B[i],zf)+9,11,400,T.muted))n++;
+    }
+  }
+}
+function drawShapePath(fillOnly){
+  var c=ctx;
+  c.save();
+  c.lineJoin="round";
+  if(shape.type==="circle"){
+    var a=circlePath(shape.lat,shape.lon,shape.km);
+    if(fillOnly){c.beginPath();tracePath(c,a);c.fillStyle=T["area-fill"];c.fill();}
+    else{
+      c.beginPath();tracePath(c,a);c.strokeStyle=T.text;c.lineWidth=2;c.stroke();
+      var cs=ll2s(shape.lat,shape.lon);
+      var hp=dest(shape.lat,shape.lon,shape.km,90), hs=ll2s(hp[0],hp[1]);
+      c.lineWidth=1;c.setLineDash([4,4]);c.beginPath();c.moveTo(cs[0],cs[1]);c.lineTo(hs[0],hs[1]);c.stroke();c.setLineDash([]);
+      c.fillStyle=T.panel;c.strokeStyle=T.text;c.lineWidth=2;
+      c.beginPath();c.arc(cs[0],cs[1],6,0,6.2832);c.fill();c.stroke();
+      c.beginPath();c.arc(hs[0],hs[1],8,0,6.2832);c.fill();c.stroke();
+      label(shape.km.toFixed(1)+" km",(cs[0]+hs[0])/2,(cs[1]+hs[1])/2-14);
+    }
+  }else if(shape.type==="ring"){
+    var o=circlePath(shape.lat,shape.lon,shape.km_out);
+    var inn=shape.km_in>0?circlePath(shape.lat,shape.lon,shape.km_in):null;
+    if(fillOnly){
+      c.beginPath();tracePath(c,o);if(inn)tracePath(c,inn);c.fillStyle=T["area-fill"];c.fill("evenodd");
+    }else{
+      c.strokeStyle=T.text;c.lineWidth=2;
+      c.beginPath();tracePath(c,o);c.stroke();
+      if(inn){c.beginPath();tracePath(c,inn);c.stroke();}
+      var cs2=ll2s(shape.lat,shape.lon);
+      c.fillStyle=T.panel;c.beginPath();c.arc(cs2[0],cs2[1],6,0,6.2832);c.fill();c.stroke();
+    }
+  }else if(shape.type==="polygon"){
+    var pa=shape.points.map(function(p){return ll2s(p[0],p[1]);});
+    if(pa.length>=2){
+      if(fillOnly){if(pa.length>=3){c.beginPath();tracePath(c,pa);c.fillStyle=T["area-fill"];c.fill();}}
+      else{c.beginPath();tracePath(c,pa);c.strokeStyle=T.text;c.lineWidth=2;c.stroke();}
+    }
+  }
+  c.restore();
+}
+function label(txt,x,y){
+  ctx.save();
+  ctx.font='500 12px "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';
+  var w=ctx.measureText(txt).width+12;
+  x=clamp(x,w/2+4,W-w/2-4);y=clamp(y,14,H-14);
+  ctx.fillStyle=T.panel;ctx.strokeStyle=T.text;ctx.lineWidth=1;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x-w/2,y-10,w,20,6);else ctx.rect(x-w/2,y-10,w,20);
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle=T.text;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,x,y+0.5);
+  ctx.restore();
+}
+
+/* ---------- results ---------- */
+var pending=false;
+function setShape(s){shape=s;scheduleUpdate();}
+function scheduleUpdate(){
+  if(pending)return;pending=true;
+  requestAnimationFrame(function(){pending=false;update();});
+}
+function update(){
+  cur=shape?areaFull(shape):null;
+  draw();renderResults();updateHint();renderTable();syncRadius();
+}
+function shapeTitle(){
+  if(!shape)return "";
+  if(shape.type==="circle")return "Circle, radius "+shape.km.toFixed(1)+" km";
+  if(shape.type==="ring")return "Ring, "+shape.km_in.toFixed(1)+" to "+shape.km_out.toFixed(1)+" km from the centre";
+  return "Freehand shape";
+}
+function nameOf(i){return PARTIES[i];}
+var LABELS={}, CLS={"Independent":"IND","Other":"OTH"};
+function labelOf(i,d){var c=CLS[PARTIES[i]], L=d&&LABELS[d];return c&&L&&typeof L[c]==="string"&&L[c]?L[c].replace(/\s*\+(\d+)$/,function(m,n){return " and "+n+(n==="1"?" other":" others");}):PARTIES[i];}
+function typeChips(){
+  var ks=VT_ALL.filter(function(k){return VT_TOT[k]>0;});
+  if(ks.length<2)return "";
+  return '<div class="vt" role="group" aria-label="Votes to count"><span class="small">Count</span>'+ks.map(function(k){
+    var mk=k==="day"?"day":k==="early"?"":"est";
+    return '<button type="button" data-vt="'+esc(k)+'" aria-pressed="'+(vtOn(k)?"true":"false")+'"><span class="mk '+mk+'"></span>'+esc(VT_NAME[k]||k)+"</button>";
+  }).join("")+"</div>";
+}
+function mixLine(r){
+  var a=[], b=[], pl=r.placed||{}, sh=r.shared||{};
+  ["day","early"].forEach(function(k){if(pl[k]>0)a.push(esc((VT_NAME[k]||k).toLowerCase())+" "+fmt(pl[k]));});
+  Object.keys(sh).forEach(function(k){if(sh[k]>=0.5)b.push(esc((k==="early"?"early (mobile and other)":VT_NAME[k]||k).toLowerCase())+" "+fmt(sh[k]));});
+  if(!b.length&&Object.keys(pl).length<2)return "";
+  return '<p class="mix">'+(a.length?"<b>Counted at centres inside:</b> "+a.join(", ")+". ":"")+(b.length?'<b>Shared out by district</b><span class="est">estimate</span> '+b.join(", ")+".":"")+"</p>";
+}
+/* ---------- the table under the map ---------- */
+var BT=null, btSort={k:"tot",dir:-1}, btLimit=25, btQ="", btMode="share", btFT="", btFD="", btFL="";
+function btRows(){
+  var rows=[];
+  function addB(b){var pr=DATA.pairs[b.d], tcp=null;
+    if(pr&&b.ta!=null&&pr.a!==pr.b&&b.tot>0)tcp={a:pr.a,b:pr.b,sa:b.ta/b.tot*100};
+    rows.push({n:b.n,d:b.d,t:b.t,est:false,tot:b.tot,v:b.v,s22:b.s22&&b.v22>0?b.s22:null,tcp:tcp});}
+  function addO(dn,o,f){rows.push({n:(o.type==="early"?"Early voting, not placed: ":(VT_NAME[o.type]||o.type)+" votes: ")+dn+(f<1?" (share)":""),d:dn,t:o.type,o:true,est:f<1,tot:o.tot*f,v:o.v.map(function(x){return x*f;}),s22:null,tcp:null});}
+  if(shape&&cur){cur.idx.forEach(function(i){addB(B[i]);});(cur.est||[]).forEach(function(e){addO(e.d,e.o,e.f);});}
+  else{B.forEach(function(b){if(vtOn(b.t))addB(b);});Object.keys(OTHER).forEach(function(dn){OTHER[dn].forEach(function(o){if(vtOn(o.type)&&o.tot>0)addO(dn,o,1);});});}
+  return rows;
+}
+function btShare(r,i){return r.tot>0?r.v[i]/r.tot*100:0;}
+function btLead(r){var o=r.v.map(function(_,i){return i;}).sort(function(a,b){return r.v[b]-r.v[a];});return {i:o[0],m:r.tot>0?(r.v[o[0]]-r.v[o[1]])/r.tot*100:0};}
+function btVal(r,k){
+  if(k==="n")return r.n.toLowerCase();
+  if(k==="d")return r.d.toLowerCase();
+  if(k==="t")return String(VT_NAME[r.t]||r.t)+(r.est?"~":"");
+  if(k==="tot")return r.tot;
+  if(k==="lead"){var L=btLead(r);return L.i*1000+L.m;}
+  if(k==="tcp")return r.tcp?r.tcp.sa:null;
+  var i=+k.slice(1);
+  if(btMode==="chg")return r.s22?btShare(r,i)-r.s22[i]:null;
+  return btShare(r,i);
+}
+function btSorted(rows){
+  var k=btSort.k, dir=btSort.dir;
+  return rows.slice().sort(function(a,b){
+    var x=btVal(a,k), y=btVal(b,k);
+    if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1;   // blanks always last
+    return (x<y?-1:x>y?1:0)*dir;
+  });
+}
+function btType(r){var mk=r.t==="day"?"day":r.t==="early"&&!r.o?"":"est";return '<span class="tk '+mk+'"></span>'+esc(VT_NAME[r.t]||r.t);}
+function btSign(x){var t=pts(Math.abs(x));return t==="0.0"?"0.0":(x>0?"+":String.fromCharCode(8722))+t;}
+function renderTable(){
+  if(!BT||!DATA)return;
+  var all=btRows(), q=btQ.trim().toLowerCase();
+  // the filter lists offer only what these rows hold; a choice that no longer matches anything is dropped
+  function fill(sel,cur,first,opts){
+    if(!opts.some(function(o){return o[0]===cur;}))cur="";
+    sel.innerHTML='<option value="">'+esc(first)+"</option>"+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===cur?" selected":"")+">"+esc(o[1])+"</option>";}).join("");
+    sel.classList.toggle("on",!!cur);return cur;
+  }
+  var tset={},dset={},lset={};all.forEach(function(r){tset[r.t+(r.est||r.o?"~":"")]=1;dset[r.d]=1;lset[btLead(r).i]=1;});
+  btFT=fill(BT.querySelector(".bt-ft"),btFT,"Every type",Object.keys(tset).sort().map(function(k){var t=k.replace("~","");return [k,(VT_NAME[t]||t)+(k.indexOf("~")>0?(t==="early"?", not placed":", no place"):t==="early"?" centres":"")];}));
+  btFD=fill(BT.querySelector(".bt-fd"),btFD,"Every district",Object.keys(dset).sort().map(function(d){return [d,d];}));
+  btFL=fill(BT.querySelector(".bt-fl"),btFL,"Anyone ahead",Object.keys(lset).map(Number).sort(function(a,b){return a-b;}).map(function(i){return [String(i),PARTIES[i]+" ahead"];}));
+  var rows=all.filter(function(r){
+    if(q&&r.n.toLowerCase().indexOf(q)<0&&r.d.toLowerCase().indexOf(q)<0)return false;
+    if(btFT&&r.t+(r.est||r.o?"~":"")!==btFT)return false;
+    if(btFD&&r.d!==btFD)return false;
+    if(btFL&&String(btLead(r).i)!==btFL)return false;
+    return true;
+  });
+  var filtered=!!(q||btFT||btFD||btFL);
+  BT.querySelector(".bt-clr").hidden=!filtered;
+  rows=btSorted(rows);
+  var nEst=all.filter(function(r){return r.est;}).length;
+  BT.querySelector(".bt-n").textContent=(shape?"In this area":"All of Victoria")+": "+fmt(all.length)+(all.length===1?" row":" rows")+(filtered?", "+fmt(rows.length)+" shown":"");
+  var cols=[["n","Centre","l"],["d","District","l"],["t","Type","l"],["tot","Votes",""]]
+    .concat(PARTIES.map(function(p,i){return ["p"+i,p,""];})).concat([["lead","Ahead",""],["tcp","Seat\u2019s final two",""]]);
+  // fixed column widths: predictable at every screen size, and the centre name truncates rather than stretching
+  var narrow=window.matchMedia&&window.matchMedia("(max-width:600px)").matches;
+  var cw=cols.map(function(c){return c[0]==="n"?(narrow?150:220):c[0]==="d"?130:c[0]==="t"?124:c[0]==="tot"?72:c[0]==="lead"?150:c[0]==="tcp"?296:66;});
+  var tw=cw.reduce(function(a,b){return a+b;},0);
+  var h='<table class="bt" style="width:'+tw+'px"><colgroup>'+cw.map(function(x){return '<col style="width:'+x+'px">';}).join("")+"</colgroup><thead><tr>"+cols.map(function(c){
+    var on=btSort.k===c[0], ar=on?(btSort.dir<0?" \u2193":" \u2191"):"";
+    return '<th class="'+c[2]+'" data-k="'+c[0]+'"'+(on?' aria-sort="'+(btSort.dir<0?"descending":"ascending")+'"':"")+' scope="col">'+esc(c[1])+ar+"</th>";
+  }).join("")+"</tr></thead><tbody>";
+  rows.slice(0,btLimit).forEach(function(r){
+    var L=btLead(r);
+    h+='<tr'+(r.est?' class="est"':"")+'><td class="l nm"><span class="nmx" title="'+esc(r.n)+'">'+esc(r.n)+'</span></td><td class="l">'+esc(r.d)+'</td><td class="l">'+btType(r)+"</td><td>"+fmt(r.tot)+"</td>";
+    PARTIES.forEach(function(_,i){
+      var sh=btShare(r,i);
+      if(btMode==="chg"){h+="<td>"+(r.s22?btSign(sh-r.s22[i]):"\u2014")+"</td>";}
+      else h+='<td style="background:color-mix(in srgb,var(--p'+i+') '+Math.round(Math.min(55,sh*0.9))+'%,transparent)">'+pts(sh)+"</td>";
+    });
+    h+='<td><span class="sw" style="background:var(--p'+L.i+')"></span>'+esc(PARTIES[L.i])+" +"+pts(L.m)+"</td>";
+    h+="<td>"+(r.tcp?esc(r.tcp.a)+" "+pts(r.tcp.sa)+" \u00b7 "+esc(r.tcp.b)+" "+pts(100-r.tcp.sa):"\u2014")+"</td></tr>";
+  });
+  h+="</tbody></table>";
+  BT.querySelector(".bt-scroll").innerHTML=h;
+  var foot="";
+  if(rows.length>btLimit)foot+='<button type="button" data-bt="more">Show all '+fmt(rows.length)+"</button>";
+  else if(btLimit>25&&rows.length>25)foot+='<button type="button" data-bt="less">Show the first 25</button>';
+  foot+='<p class="small">Party columns are '+(btMode==="chg"?"the change in first-preference share since 2022, in points, at centres that also took votes in 2022 (\u2014 for the rest)":"each centre\u2019s first-preference share, in per cent")+'. "Seat\u2019s final two" is that centre\u2019s count between its own seat\u2019s final two.'+(nEst?" Rows in italics are shared out to the area by district, so they are estimates.":"")+"</p>";
+  BT.querySelector(".bt-foot").innerHTML=foot;
+}
+function btCsv(){
+  var rows=btSorted(btRows()), q=function(x){x=String(x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
+  var head=["centre","district","type","estimated","votes"].concat(PARTIES.map(function(p){return p+" votes";})).concat(PARTIES.map(function(p){return p+" %";})).concat(PARTIES.map(function(p){return p+" change since 2022";})).concat(["final two","first of final two %"]);
+  var lines=[head.map(q).join(",")];
+  rows.forEach(function(r){
+    lines.push([r.n,r.d,VT_NAME[r.t]||r.t,r.est?"yes":"no",Math.round(r.tot)].concat(r.v.map(function(x){return Math.round(x);}))
+      .concat(PARTIES.map(function(_,i){return pts(btShare(r,i));})).concat(PARTIES.map(function(_,i){return r.s22?pts(btShare(r,i)-r.s22[i]):"";}))
+      .concat([r.tcp?r.tcp.a+" v "+r.tcp.b:"",r.tcp?pts(r.tcp.sa):""]).map(q).join(","));
+  });
+  var blob=new Blob([lines.join("\n")],{type:"text/csv"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="draw-the-vote-"+(shape?"area":"victoria")+".csv";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+function initTable(){
+  BT=document.getElementById("btab");
+  BT.innerHTML='<div class="bt-head"><h2>Every voting centre and vote type</h2><div class="bt-ctl">'+
+    '<input type="search" class="bt-q" placeholder="Find a centre or district" aria-label="Find a centre or district">'+
+    '<div class="seg" role="group" aria-label="Party columns"><button type="button" data-bm="share" aria-pressed="true">2026 share</button><button type="button" data-bm="chg" aria-pressed="false">Change since 2022</button></div>'+
+    '<button type="button" data-bt="csv">Download CSV</button></div></div>'+
+    '<div class="bt-flt"><select class="bt-ft" aria-label="Vote type"></select><select class="bt-fd" aria-label="District"></select><select class="bt-fl" aria-label="Who is ahead"></select><button type="button" class="bt-clr" data-bt="clr" hidden>Clear filters</button></div><p class="small bt-n"></p><div class="bt-scroll"></div><div class="bt-foot"></div>';
+  BT.querySelector(".bt-q").addEventListener("input",function(e){btQ=e.target.value;btLimit=25;renderTable();});
+  BT.querySelector(".bt-ft").addEventListener("change",function(e){btFT=e.target.value;btLimit=25;renderTable();});
+  BT.querySelector(".bt-fd").addEventListener("change",function(e){btFD=e.target.value;btLimit=25;renderTable();});
+  BT.querySelector(".bt-fl").addEventListener("change",function(e){btFL=e.target.value;btLimit=25;renderTable();});
+  BT.addEventListener("click",function(e){
+    var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+    var th=t.closest("th[data-k]");
+    if(th){var k=th.getAttribute("data-k");btSort=btSort.k===k?{k:k,dir:-btSort.dir}:{k:k,dir:(k==="n"||k==="d"||k==="t")?1:-1};renderTable();return;}
+    var bm=t.closest("[data-bm]");
+    if(bm){btMode=bm.getAttribute("data-bm");BT.querySelectorAll("[data-bm]").forEach(function(x){x.setAttribute("aria-pressed",x===bm?"true":"false");});renderTable();return;}
+    var bt=t.closest("[data-bt]");
+    if(bt){var a=bt.getAttribute("data-bt");if(a==="more")btLimit=1e9;else if(a==="less")btLimit=25;else if(a==="clr"){btQ="";btFT="";btFD="";btFL="";BT.querySelector(".bt-q").value="";btLimit=25;}else if(a==="csv"){btCsv();return;}renderTable();}
+  });
+}
+function renderResults(){
+  var el=document.getElementById("res"), h="";
+  if(!shape){el.innerHTML='<div class="empty">Choose Circle, Shape or Ring, then draw on the map. The results appear here.</div>';return;}
+  var r=cur.res;
+  h+="<h2>"+esc(shapeTitle())+"</h2>"+typeChips();
+  if(r.centres===0){el.innerHTML=h+'<div class="empty">No voting centres inside this shape.</div>';return;}
+  h+='<div class="big"><div><div class="n">'+fmt(r.centres)+'</div><div class="l">voting centres</div></div><div><div class="n">'+fmt(r.votes)+'</div><div class="l">'+(r.est_votes>0?"votes, "+fmt(r.est_votes)+" of them estimated":(r.placed&&Object.keys(r.placed).length>1?"votes":"election-day votes"))+'</div></div></div>'+mixLine(r);
+  // first preferences
+  var order=PARTIES.map(function(_,i){return i;}).sort(function(a,b){return r.by_party[b]-r.by_party[a];});
+  var sh=r.by_party.map(function(v){return v/r.votes*100;});
+  h+="<h2>First preferences</h2>";
+  if(r.votes>0){
+    var lead=sh[order[0]]-sh[order[1]];
+    h+='<p class="lead">'+esc(nameOf(order[0]))+" first"+(pts(lead)==="0.0"?", level with "+esc(nameOf(order[1])):", by "+pts(lead)+" points")+"</p>";
+    var mx=Math.max.apply(null,sh);
+    order.forEach(function(i){
+      h+='<div class="row"><span>'+esc(nameOf(i))+'</span><span class="bar"><i style="width:'+(mx>0?sh[i]/mx*100:0).toFixed(1)+'%;background:var(--p'+i+')"></i></span><span class="num">'+pct(sh[i])+'</span><span class="num sub">'+fmt(r.by_party[i])+'</span></div>';
+    });
+  }
+  // change since 2022
+  var m=r.matched;
+  h+="<h2>Change since 2022, same voting centres</h2>";
+  if(!m.centres){h+='<p class="small">No voting centre in this area has 2022 results to compare with.</p>';}
+  else{
+    var s22=m.share_2022,s26=m.share_2026;
+    var ord2=PARTIES.map(function(_,i){return i;}).sort(function(a,b){return s26[b]-s26[a];});
+    h+='<div class="chg" style="color:var(--muted);font-size:12px"><span></span><span>2022 share &rarr; 2026 share</span><span class="d">points</span></div>';
+    ord2.forEach(function(i){
+      var d=s26[i]-s22[i], ds=pts(d), sign=ds==="0.0"||ds==="-0.0"?"":(d>0?"+":String.fromCharCode(8722));
+      var dd=ds==="-0.0"?"0.0":ds.replace("-","");
+      h+='<div class="chg"><span style="display:flex;align-items:center;white-space:nowrap"><span class="sw" style="background:var(--p'+i+')"></span>'+esc(nameOf(i))+'</span><span class="num">'+pts(s22[i])+"% &rarr; "+pts(s26[i])+'%</span><span class="num d">'+sign+dd+"</span></div>";
+    });
+    h+='<p class="small">Based on '+fmt(m.centres)+" of the area's "+fmt(r.centres)+" voting centres, "+pct(m.votes_2026/r.votes*100)+" of its votes."+(m.centres<r.centres?" The others did not exist in 2022.":"")+" Up means a gain since 2022.</p>";
+  }
+  // two-candidate: the reader picks the two parties; one estimate for the WHOLE area; "Show all pairs" lists every pairing
+  h+="<h2>Two-candidate estimate<span class=\"est\">estimate</span></h2>";
+  var PICK=["Labor","Coalition","Greens","One Nation"];
+  function findPair(x,y){var w=r.whole||{};return w[x+" v "+y]?{p:w[x+" v "+y],flip:false}:(w[y+" v "+x]?{p:w[y+" v "+x],flip:true}:null);}
+  function pairRow(x,y,big){
+    var f=findPair(x,y);if(!f)return "";
+    var wp=f.p, wt=wp.a_votes+wp.b_votes, xa=wt>0?(f.flip?wp.b_votes:wp.a_votes)/wt*100:0, xb=100-xa, ix=PARTIES.indexOf(x), iy=PARTIES.indexOf(y);
+    return "<div class=\"pair\">"+(big?"":"<div class=\"t\">"+esc(x)+" v "+esc(y)+(wp.rough?" <span class=\"est\">rough</span>":"")+"</div>")+
+      "<div class=\"split\"><i style=\"width:"+xa.toFixed(2)+"%;background:var(--p"+ix+")\"></i><i style=\"width:"+xb.toFixed(2)+"%;background:var(--p"+iy+")\"></i></div>"+
+      "<div class=\"m\"><span class=\"num\">"+esc(x)+" "+pct(xa)+"</span><span class=\"sep\">&middot;</span><span class=\"num\">"+esc(y)+" "+pct(xb)+"</span>"+
+      (big?"<br>All "+fmt(wp.votes)+" votes in the area. "+(wp.votes>0?pct(wp.own_pair_votes/wp.votes*100):"0.0%")+" of them are in seats where this pair was the real final two.":"")+"</div></div>";
+  }
+  var opt=function(sel){return PICK.map(function(n){return "<option"+(n===sel?" selected":"")+">"+esc(n)+"</option>";}).join("");};
+  h+="<div class=\"pick\"><label for=\"selA\" class=\"small\">Between</label><select id=\"selA\">"+opt(pickA)+"</select><label for=\"selB\" class=\"small\">and</label><select id=\"selB\">"+opt(pickB)+"</select>"+
+     "<button type=\"button\" id=\"showall\" aria-pressed=\""+(showAll?"true":"false")+"\">"+(showAll?"Show one pair":"Show all pairs")+"</button></div>";
+  if(showAll){
+    for(var a1=0;a1<PICK.length;a1++)for(var b1=a1+1;b1<PICK.length;b1++)h+=pairRow(PICK[a1],PICK[b1],false);
+    h+="<p class=\"small\">Each row is the whole area ("+fmt(r.votes)+" votes) as if those two parties were the final two.</p>";
+  }else if(pickA===pickB){h+="<p class=\"small\">Pick two different parties.</p>";}
+  else{
+    var fp0=findPair(pickA,pickB);
+    if(!fp0){h+="<p class=\"small\">No estimate is available for that pair.</p>";}
+    else{
+      h+=pairRow(pickA,pickB,true);
+      var wq=fp0.p;
+      h+="<details class=\"how\"><summary>How this is worked out"+(wq.rough?" (rough for this pair)":"")+"</summary><p class=\"small\">In seats where these two were the real final two, each voting centre uses that seat’s counted preference flow. Everywhere else, each other party’s votes are split between the two using preference flows counted on ballots at earlier elections"+
+        (wq.seats_fitted>0?", all moved by one shift ("+(wq.shift>0?"+":"")+pts(wq.shift)+" points) so that they reproduce this election’s counted results in the "+wq.seats_fitted+(wq.seats_fitted===1?" seat":" seats")+" that had this contest (typically within "+pts(wq.typical_gap)+" points there).":". No seat had this contest at this election, so nothing here is checked against a count.")+
+        " It is an estimate of a contest that was not held in every seat."+(wq.rough?" <b>Rough:</b> few or no seats had this contest and there is little ballot history for it, so treat it as a guide.":"")+"</p></details>";
+    }
+  }
+  var pk=Object.keys(r.pairs).sort(function(a,b){return r.pairs[b].votes-r.pairs[a].votes;});
+  if(pk.length){
+    h+='<details class="dlist"><summary>By each seat\u2019s own final two ('+pk.length+(pk.length===1?" pair":" pairs")+")</summary>";
+    pk.forEach(function(k){
+      var p=r.pairs[k], tot=p.a_votes+p.b_votes, sa=tot>0?p.a_votes/tot*100:0, sb=100-sa;
+      var ia=PARTIES.indexOf(p.first), ib=PARTIES.indexOf(p.second);
+      h+='<div class="pair"><div class="t">'+esc(k)+'</div><div class="split"><i style="width:'+sa.toFixed(2)+'%;background:var(--p'+ia+')"></i><i style="width:'+sb.toFixed(2)+'%;background:var(--p'+ib+')"></i></div>'+
+        '<div class="m"><span class="num">'+esc(p.first)+" "+pct(sa)+"</span><span class=\"sep\">&middot;</span><span class=\"num\">"+esc(p.second)+" "+pct(sb)+"</span><br>"+fmt(p.votes)+" votes covered in "+p.districts+(p.districts===1?" district":" districts")+"</div></div>";
+    });
+    h+='<p class="small">Each voting centre here is counted in its own seat\u2019s final two, so different pairs cover different parts of the area and are not added together.</p></details>';
+  }
+  // districts
+  var dn=Object.keys(r.districts).sort(function(a,b){return r.districts[b]-r.districts[a];});
+  var list=dn.map(function(n){return '<div class="dl"><span>'+esc(n)+'</span><span class="num">'+fmt(r.districts[n])+'</span></div>';}).join("");
+  h+="<h2>Districts touched</h2>";
+  if(dn.length>6)h+="<details><summary>"+dn.length+" districts, votes inside the area</summary>"+list+"</details>";
+  else h+=list;
+  el.innerHTML=h;
+}
+function updateHint(){
+  var el=document.getElementById("hint"),t="";
+  if(tool==="move")t=shape&&shape.type==="circle"?"<b>Move:</b> drag to pan, scroll or pinch to zoom. Drag the circle\u2019s middle to move it, its edge to resize.":shape&&shape.type==="ring"?"<b>Move:</b> drag to pan, scroll or pinch to zoom. Drag the ring\u2019s middle to move it.":"<b>Move:</b> drag to pan, pinch or scroll to zoom. Tap a dot to see that voting centre.";
+  else if(tool==="circle")t=shape&&shape.type==="circle"?"<b>Circle:</b> "+shape.km.toFixed(1)+" km. Drag the middle to move it, the edge to resize, or press elsewhere for a new one.":"<b>Circle:</b> press at the centre and drag out, or type a radius below.";
+  else if(tool==="shape")t="<b>Shape:</b> press and drag to draw an outline. It closes when you let go.";
+  else t="<b>Ring:</b> set the inner and outer radius, then tap the map or drag the middle to move the centre.";
+  el.innerHTML=t;
+}
+
+/* ---------- tooltip ---------- */
+var tip=document.getElementById("tip"), mapbox=document.getElementById("mapbox");
+function nearest(sx,sy,maxd){
+  var best=-1,bd=maxd*maxd;
+  for(var i=0;i<B.length;i++){if(!vtOn(B[i].t)||(B[i].grp&&!B[i].gLead))continue;var s=w2s(B[i].x,B[i].y);var dx=s[0]-sx,dy=s[1]-sy,d=dx*dx+dy*dy;if(d<=bd){bd=d;best=i;}}
+  return best;
+}
+function showTip(i,sx,sy){
+  if(i<0){tip.hidden=true;return;}
+  var b=B[i], G=b.grp, v=G?G.v:b.v, tot=G?G.tot:b.tot, one=!G, d1=one?b.d:null;
+  var has22=one&&b.s22&&b.v22>0, sub;
+  if(b.t==="early")sub="Early voting centre &middot; "+(one?esc(b.d)+" voters":"voters from "+G.m.length+" districts");
+  else sub="Election day &middot; "+esc(b.d);
+  var ord=PARTIES.map(function(_,k){return k;}).sort(function(a,c){return v[c]-v[a];});
+  var rows='<tr class="h"><td></td><td>share</td>'+(has22?"<td>on 2022</td>":"")+"<td>votes</td></tr>";
+  ord.forEach(function(k){
+    if(!(v[k]>0))return;
+    var sh=tot>0?v[k]/tot*100:0, dl=has22?sh-b.s22[k]:null;
+    rows+='<tr><td class="nm"><span class="sw" style="background:var(--p'+k+')"></span>'+esc(labelOf(k,d1))+"</td><td>"+pts(sh)+"%</td>"+
+      (has22?'<td class="c">'+(Math.abs(dl)<0.05?"0.0":(dl>0?"+":String.fromCharCode(8722))+pts(Math.abs(dl)))+"</td>":"")+"<td>"+fmt(v[k])+"</td></tr>";
+  });
+  var foot="";
+  if(G)foot='<div class="t-f2">Votes by voter district: '+G.m.slice().sort(function(a,c){return c.tot-a.tot;}).map(function(m){return esc(m.d)+" <b>"+fmt(m.tot)+"</b>";}).join(" &middot; ")+"</div>";
+  else{var pr=DATA.pairs[b.d];if(pr&&b.ta!=null&&pr.a!==pr.b&&b.tot>0)foot='<div class="t-f2">Final two in '+esc(b.d)+": <b>"+esc(pr.a)+" "+pts(b.ta/b.tot*100)+"%</b> &middot; <b>"+esc(pr.b)+" "+pts(100-b.ta/b.tot*100)+"%</b></div>";}
+  if(one&&!has22)foot+='<div class="t-f2">'+(b.t==="early"?"No 2022 match for early voting centres.":"New voting centre: no 2022 result here.")+"</div>";
+  tip.innerHTML="<b>"+esc(b.n)+'</b><span class="t-sub">'+sub+" &middot; "+fmt(tot)+' votes</span><table class="tt">'+rows+"</table>"+foot;
+  tip.hidden=false;
+  var tw=tip.offsetWidth,th=tip.offsetHeight;
+  var x=sx+14,y=sy+14;
+  if(x+tw>W-4)x=sx-tw-14;
+  if(y+th>H-4)y=sy-th-14;
+  tip.style.left=clamp(x,4,Math.max(4,W-tw-4))+"px";tip.style.top=clamp(y,4,Math.max(4,H-th-4))+"px";
+}
+
+/* ---------- pointer handling ---------- */
+var ptrs=new Map(), g=null, pinch=null;
+function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*(W/r.width),y:(e.clientY-r.top)*(H/r.height)};}
+function simplify(p,eps){
+  if(p.length<3)return p;
+  var keep=new Array(p.length).fill(false);keep[0]=keep[p.length-1]=true;
+  (function rec(a,b){
+    var mx=0,mi=-1;
+    for(var i=a+1;i<b;i++){
+      var dx=p[b][0]-p[a][0],dy=p[b][1]-p[a][1],l=dx*dx+dy*dy,d;
+      if(l===0)d=Math.hypot(p[i][0]-p[a][0],p[i][1]-p[a][1]);
+      else{var t=((p[i][0]-p[a][0])*dx+(p[i][1]-p[a][1])*dy)/l;t=clamp(t,0,1);d=Math.hypot(p[i][0]-(p[a][0]+t*dx),p[i][1]-(p[a][1]+t*dy));}
+      if(d>mx){mx=d;mi=i;}
+    }
+    if(mx>eps&&mi>0){keep[mi]=true;rec(a,mi);rec(mi,b);}
+  })(0,p.length-1);
+  return p.filter(function(_,i){return keep[i];});
+}
+function startPinch(){
+  var a=Array.from(ptrs.values());
+  pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2};
+}
+// put the area back as it was before the gesture; a ring drag also moved ring.lat/lon, which applyRing builds from
+function restoreBackup(gg){
+  if(gg.rlat!=null){ring.lat=gg.rlat;ring.lon=gg.rlon;applyRing();}
+  else{shape=gg.backup;scheduleUpdate();}
+}
+function abortGesture(){
+  if(g&&g.backup!==undefined)restoreBackup(g);
+  g=null;
+}
+// the circle's centre and edge handles, and the ring's centre, can be dragged in every tool but Shape,
+// so Move can move them too (Pete, 30 Nov: "i want to move the circle but i cant it just moves the map")
+function grabAt(sx,sy,hr){
+  if(!shape||tool==="shape"||(shape.type!=="circle"&&shape.type!=="ring"))return null;
+  var cs=ll2s(shape.lat,shape.lon);
+  if(shape.type==="circle"){
+    var hp=dest(shape.lat,shape.lon,shape.km,90), hs=ll2s(hp[0],hp[1]);
+    if(Math.hypot(sx-hs[0],sy-hs[1])<=hr)return {kind:"resize",backup:shape};
+  }
+  if(Math.hypot(sx-cs[0],sy-cs[1])<=hr+4){var w=s2w(sx,sy),c=proj(shape.lat,shape.lon);return {kind:"movec",ox:c[0]-w[0],oy:c[1]-w[1],backup:shape,rlat:shape.type==="ring"?ring.lat:null,rlon:ring.lon};}
+  return null;
+}
+function nearPlace(la,lo){
+  var best=null,bd=1e9;
+  for(var i=0;i<B.length;i++){var d=hav(la,lo,B[i].la,B[i].lo);if(d<bd){bd=d;best=B[i];}}
+  return best?best.n:la.toFixed(3)+", "+lo.toFixed(3);
+}
+cv.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  try{cv.setPointerCapture(e.pointerId);}catch(x){}
+  var p=pos(e);
+  ptrs.set(e.pointerId,{x:p.x,y:p.y,type:e.pointerType});
+  if(ptrs.size===2){abortGesture();startPinch();return;}
+  if(ptrs.size>2)return;
+  tip.hidden=true;
+  var hr=e.pointerType==="mouse"?14:24;
+  var grab=grabAt(p.x,p.y,hr);
+  if(grab){g=grab;cv.style.cursor=grab.kind==="resize"?"ew-resize":"move";return;}
+  if(tool==="circle"){
+    var ll=s2ll(p.x,p.y);
+    g={kind:"newc",lat:ll[0],lon:ll[1],backup:shape,sx:p.x,sy:p.y};
+  }else if(tool==="shape"){
+    g={kind:"poly",pts:[[p.x,p.y]],backup:shape};
+  }else{
+    g={kind:"pan",lx:p.x,ly:p.y,sx:p.x,sy:p.y,moved:0,backup:undefined};
+  }
+});
+cv.addEventListener("pointermove",function(e){
+  var p=pos(e), rec=ptrs.get(e.pointerId);
+  if(!rec){
+    // over the circle's middle or its edge handle the cursor says what a drag will do (Pete, 29 Nov)
+    var over="";
+    var hv=grabAt(p.x,p.y,14);
+    if(hv)over=hv.kind==="resize"?"ew-resize":"move";
+    cv.style.cursor=over;
+    if(over){tip.hidden=true;return;}
+    if(e.pointerType==="mouse"&&!tipPinned){var i=nearest(p.x,p.y,10);showTip(i,p.x,p.y);}
+    return;
+  }
+  rec.x=p.x;rec.y=p.y;
+  if(ptrs.size===2&&pinch){
+    var a=Array.from(ptrs.values());
+    var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1, mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2;
+    view.cx-=(mx-pinch.mx)/view.scale;view.cy+=(my-pinch.my)/view.scale;
+    zoomAt(mx,my,d/pinch.d);
+    pinch.d=d;pinch.mx=mx;pinch.my=my;
+    draw();return;
+  }
+  if(!g)return;
+  if(g.kind==="pan"){
+    var dx=p.x-g.lx,dy=p.y-g.ly;
+    g.moved+=Math.abs(dx)+Math.abs(dy);
+    view.cx-=dx/view.scale;view.cy+=dy/view.scale;view.mode=null;
+    g.lx=p.x;g.ly=p.y;draw();
+  }else if(g.kind==="newc"){
+    var ll=s2ll(p.x,p.y), km=hav(g.lat,g.lon,ll[0],ll[1]);
+    if(km>0.05||g.started){g.started=true;setShape({type:"circle",lat:g.lat,lon:g.lon,km:km});}
+  }else if(g.kind==="resize"){
+    var l2=s2ll(p.x,p.y);
+    setShape({type:"circle",lat:shape.lat,lon:shape.lon,km:Math.max(0.1,hav(shape.lat,shape.lon,l2[0],l2[1]))});
+  }else if(g.kind==="movec"){
+    var w=s2w(p.x,p.y), c=unproj(w[0]+g.ox,w[1]+g.oy);
+    if(shape.type==="ring"){ring.lat=c[0];ring.lon=c[1];applyRing();}
+    else setShape({type:"circle",lat:c[0],lon:c[1],km:shape.km});
+  }else if(g.kind==="poly"){
+    var last=g.pts[g.pts.length-1];
+    if(Math.hypot(p.x-last[0],p.y-last[1])>=5){
+      g.pts.push([p.x,p.y]);
+      var ps=g.pts.map(function(q){return s2ll(q[0],q[1]);});
+      setShape(g.pts.length>=3?{type:"polygon",points:ps}:null);
+    }
+  }
+});
+function endPtr(e){
+  var rec=ptrs.get(e.pointerId);
+  if(!rec)return;
+  var wasTwo=ptrs.size>=2;
+  ptrs.delete(e.pointerId);
+  if(wasTwo){pinch=null;g=null;if(ptrs.size===1){var r=Array.from(ptrs.values())[0];g={kind:"pan",lx:r.x,ly:r.y,sx:r.x,sy:r.y,moved:99,backup:undefined};}return;}
+  if(!g)return;
+  var gg=g;g=null;
+  if(e.type==="pointercancel"){if(gg.backup!==undefined)restoreBackup(gg);return;}
+  var p=pos(e);
+  if(gg.kind==="pan"&&gg.moved<8){
+    if(tool==="ring"){
+      var ll=s2ll(p.x,p.y);ring.lat=ll[0];ring.lon=ll[1];applyRing();
+    }else{
+      var i=nearest(p.x,p.y,e.pointerType==="mouse"?10:22);showTip(i,p.x,p.y);tipPinned=i>=0&&e.pointerType!=="mouse";
+    }
+  }else if(gg.kind==="newc"&&!gg.started){
+    shape=gg.backup;scheduleUpdate();
+  }else if(gg.kind==="poly"){
+    var s=simplify(gg.pts,2);
+    if(s.length<3||gg.pts.length<3){shape=gg.backup;}
+    else shape={type:"polygon",points:s.map(function(q){return s2ll(q[0],q[1]);})};
+    scheduleUpdate();
+  }
+}
+cv.addEventListener("pointerup",endPtr);
+cv.addEventListener("pointercancel",endPtr);
+cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&!tipPinned)tip.hidden=true;});
+cv.addEventListener("wheel",function(e){
+  e.preventDefault();
+  var p=pos(e);zoomAt(p.x,p.y,Math.exp(-e.deltaY*0.0015));draw();
+},{passive:false});
+cv.addEventListener("contextmenu",function(e){e.preventDefault();});
+
+/* ---------- controls ---------- */
+function slideRingbar(on){slideBar(document.getElementById("ringbar"),on);}
+function slideBar(rb,on){
+  if(on===rb.classList.contains("on"))return;
+  if(on){
+    rb.classList.add("on");
+    // measure a frame later, once the centre label is filled in, so the slide ends exactly at the row's height
+    requestAnimationFrame(function(){
+      if(!rb.classList.contains("on"))return;
+      var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      rb.style.maxHeight=still?"none":rb.scrollHeight+"px";   // no transition, so no transitionend to release it later
+    });
+  }else{
+    rb.style.maxHeight=rb.scrollHeight+"px";void rb.offsetHeight;rb.style.maxHeight="0px";   // from its height, so closing animates too
+    rb.classList.remove("on");
+  }
+}
+// once open, let the row grow or wrap freely (a narrower screen, a longer centre label)
+[document.getElementById("ringbar"),document.getElementById("circbar")].forEach(function(rb){rb.addEventListener("transitionend",function(e){
+  if(e.propertyName==="max-height"&&this.classList.contains("on"))this.style.maxHeight="none";
+});});
+// typing a radius sets the circle; with no circle yet, one starts in the middle of the map
+var CRAD=document.getElementById("crad");
+function typedKm(){var k=parseFloat(CRAD.value);return isFinite(k)&&k>0?Math.min(k,500):null;}
+CRAD.addEventListener("input",function(){
+  var k=typedKm();if(k==null)return;
+  if(shape&&shape.type==="circle")setShape({type:"circle",lat:shape.lat,lon:shape.lon,km:k});
+  else{var c=s2ll(W/2,H/2);setShape({type:"circle",lat:c[0],lon:c[1],km:k});}
+});
+document.getElementById("cgpo").addEventListener("click",function(){
+  setShape({type:"circle",lat:GPO[0],lon:GPO[1],km:typedKm()||(shape&&shape.type==="circle"?shape.km:10)});
+});
+function syncRadius(){if(shape&&shape.type==="circle"&&CRAD!==CRAD.getRootNode().activeElement)CRAD.value=(Math.round(shape.km*10)/10).toString();}
+function setTool(t,quiet){
+  tool=t;tipPinned=false;tip.hidden=true;cv.style.cursor="";
+  Array.prototype.forEach.call(document.querySelectorAll("#tools button"),function(b){b.setAttribute("aria-pressed",b.dataset.tool===t?"true":"false");});
+  cv.classList.toggle("draw",t==="circle"||t==="shape");
+  slideRingbar(t==="ring");slideBar(document.getElementById("circbar"),t==="circle");
+  if(t!=="ring")lsSet("draw-tool",t);
+  if(t==="ring"&&!quiet)applyRing();else updateHint();
+}
+function applyRing(){
+  var a=parseFloat(document.getElementById("rin").value), b=parseFloat(document.getElementById("rout").value);
+  if(!isFinite(a)||a<0)a=0;
+  if(!isFinite(b)||b<=a)b=a+0.5;
+  ring.km_in=a;ring.km_out=b;
+  var near=hav(ring.lat,ring.lon,GPO[0],GPO[1])<0.05;
+  document.getElementById("rcen").textContent="Centre: "+(near?"Melbourne CBD":"near "+nearPlace(ring.lat,ring.lon));
+  setShape({type:"ring",lat:ring.lat,lon:ring.lon,km_in:a,km_out:b});
+}
+Array.prototype.forEach.call(document.querySelectorAll("#tools button"),function(b){b.addEventListener("click",function(){setTool(b.dataset.tool);});});
+document.getElementById("clear").addEventListener("click",function(){shape=null;update();});
+document.getElementById("rin").addEventListener("input",applyRing);
+document.getElementById("rout").addEventListener("input",applyRing);
+document.getElementById("rgpo").addEventListener("click",function(){ring.lat=GPO[0];ring.lon=GPO[1];applyRing();});
+document.getElementById("zin").addEventListener("click",function(){zoomAt(W/2,H/2,1.5);draw();});
+document.getElementById("zout").addEventListener("click",function(){zoomAt(W/2,H/2,1/1.5);draw();});
+document.getElementById("vmel").addEventListener("click",function(){fitMel();draw();});
+function setColour(m){colourBy=m;lsSet("dv-colour",m);document.getElementById("cbfirst").setAttribute("aria-pressed",m==="first");document.getElementById("cbtcp").setAttribute("aria-pressed",m==="tcp");draw();}
+document.getElementById("cbfirst").addEventListener("click",function(){setColour("first");});
+document.getElementById("cbtcp").addEventListener("click",function(){setColour("tcp");});
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;if(t.id==="selA"){pickA=t.value;lsSet("dv-a",pickA);renderResults();}else if(t.id==="selB"){pickB=t.value;lsSet("dv-b",pickB);renderResults();}});
+document.addEventListener("click",function(e){var t=e.target;if(t&&t.id==="showall"){showAll=!showAll;renderResults();}
+  var vb=t&&t.closest?t.closest("[data-vt]"):null;
+  if(vb){var k=vb.getAttribute("data-vt");VT_ON[k]=!vtOn(k);lsSet("dv-types",JSON.stringify(VT_ON));update();}});
+document.getElementById("vall").addEventListener("click",function(){fitAll();draw();});
+
+function resize(){
+  var r=cv.getBoundingClientRect();
+  if(r.width<10)return;
+  var nw=r.width,nh=r.height;
+  DPR=Math.min(window.devicePixelRatio||1,3);
+  W=nw;H=nh;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  if(B.length){
+    if(view.mode==="melbourne")fitMel();else if(view.mode==="all")fitAll();
+    draw();
+  }
+}
+
+/* ---------- start ---------- */
+function stamp(s){
+  var m=/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})/.exec(s||"");
+  if(!m)return s||"";
+  var mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2]-1];
+  var h=+m[4],ap=h>=12?"pm":"am";h=h%12||12;
+  return h+":"+m[5]+ap+", "+(+m[3])+" "+mon;
+}
+function cavTypes(d,share){
+  var vt=d.votes_by_type, all=d.all_votes_counted;
+  if(!vt||!(VT_TOT.early>0||Object.keys(OTHER).length))return "<li>These are election-day voting centres only: "+Math.round(share)+"% of the votes counted so far ("+fmt(d.election_day_votes)+" of "+fmt(all)+"). Early and postal votes have no location, so they are left out.</li>";
+  var p=function(x){return Math.round((x||0)/all*100)+"%";}, rest=[];
+  ["postal","absent","provisional"].forEach(function(k){if(vt[k]>0)rest.push(k+" "+p(vt[k]));});
+  return "<li>Of the "+fmt(all)+" formal votes counted, election day ("+p(vt.day)+") and early voting ("+p(vt.early)+") are counted where they were cast: round dots are election-day centres, square dots early voting centres.</li>"+
+    (rest.length?"<li>Votes with no place ("+rest.join(", ")+", plus mobile early voting) are shared out: each district\u2019s go to the area in proportion to its election-day votes inside it. They are marked as an estimate.</li>":"")+
+    "<li>An early voting centre takes votes from voters of several districts; each is counted with its own district. Switch any kind of vote off above the results.</li>";
+}
+function init(d){
+  DATA=d;PARTIES=d.parties;FLOWS=d.flows||{};if(!FLOWS[wholePair])wholePair=Object.keys(FLOWS)[0]||"";
+  if(d.gpo){GPO=d.gpo;LAT0=d.gpo[0];LON0=d.gpo[1];COS0=Math.cos(LAT0*D2R);}
+  B=d.booths.map(function(b){
+    var p=proj(b.la,b.lo), tot=0;for(var k=0;k<b.v.length;k++)tot+=b.v[k];
+    return {d:b.d,n:b.n,t:b.t||"day",la:b.la,lo:b.lo,v:b.v,tot:tot,s22:b.s22||null,v22:b.v22||0,ta:b.ta==null?null:b.ta,x:p[0],y:p[1],top:0};
+  });
+  B.forEach(function(b){b.top=topParty(b);var pr=d.pairs[b.d];b.tw=(pr&&b.ta!=null)?PARTIES.indexOf(b.ta*2>=b.tot?pr.a:pr.b):b.top;});
+  B.sort(function(a,b){return b.tot-a.tot;}); // small dots drawn last, on top
+  LABELS=d.labels&&typeof d.labels==="object"?d.labels:{};
+  (function(){var g={};B.forEach(function(b){if(b.t!=="early")return;var k=b.la.toFixed(5)+","+b.lo.toFixed(5);(g[k]||(g[k]=[])).push(b);});
+    Object.keys(g).forEach(function(k){var m=g[k];if(m.length<2)return;var v=PARTIES.map(function(_,i){return m.reduce(function(a,b){return a+b.v[i];},0);}), tot=m.reduce(function(a,b){return a+b.tot;},0);
+      var grp={t:"early",m:m,v:v,tot:tot,top:topParty({v:v})};m.forEach(function(b,j){b.grp=grp;b.gLead=j===0;});});})();   // B is largest first, so m[0] is the biggest row
+  DAYTOT={};VT_TOT={};OTHER={};
+  B.forEach(function(b){VT_TOT[b.t]=(VT_TOT[b.t]||0)+b.tot;if(b.t==="day")DAYTOT[b.d]=(DAYTOT[b.d]||0)+b.tot;});
+  (d.district_other||[]).forEach(function(o){var tot=0;for(var k=0;k<o.v.length;k++)tot+=o.v[k];(OTHER[o.d]||(OTHER[o.d]=[])).push({type:o.type,v:o.v,tot:tot});VT_TOT[o.type]=(VT_TOT[o.type]||0)+tot;});
+  Object.keys(VT_TOT).forEach(function(k){if(VT_ALL.indexOf(k)<0)VT_ALL.push(k);});
+  (function(){var acc={};B.forEach(function(b){if(b.t!=="day")return;var a=acc[b.d]||(acc[b.d]={x:0,y:0,w:0});a.x+=b.x*b.tot;a.y+=b.y*b.tot;a.w+=b.tot;});
+    DCENT=Object.keys(acc).map(function(k){return {name:k,x:acc[k].x/acc[k].w,y:acc[k].y/acc[k].w,w:acc[k].w};}).sort(function(a,b){return b.w-a.w;});})();
+  ring.lat=GPO[0];ring.lon=GPO[1];
+  document.getElementById("asat").textContent="Counted as at "+stamp(d.counted_as_at)+". Provisional.";
+  document.getElementById("legend").innerHTML=PARTIES.map(function(n,i){return '<span><span class="sw" style="background:var(--p'+i+')"></span>'+esc(n)+"</span>";}).join("");
+  setColour(colourBy==="tcp"?"tcp":"first");
+  var share=d.election_day_votes/d.all_votes_counted*100;
+  document.getElementById("cav").innerHTML="<h2>Read this first</h2><ul>"+
+    cavTypes(d,share)+
+    "<li>People vote at a centre near where they are on the day, which is not always where they live.</li>"+
+    "<li>Provisional count as at "+stamp(d.counted_as_at)+". The numbers will change as counting continues.</li></ul>";
+  initTable();
+  readTheme();
+  resize();
+  fitMel();
+  shape={type:"circle",lat:GPO[0],lon:GPO[1],km:10};
+  var saved=lsGet("draw-tool");
+  setTool(saved==="circle"||saved==="shape"?saved:"move",true);
+  update();
+}
+window.addEventListener("resize",resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(cv);
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",themeChanged);}catch(e){}
+new MutationObserver(themeChanged).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+fetch("draw-data.json").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(init).catch(function(e){
+  document.getElementById("res").innerHTML='<div class="empty">The data could not be loaded ('+esc(e.message)+").</div>";
+});
+})();
+</script>

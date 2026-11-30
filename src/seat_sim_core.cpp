@@ -66,8 +66,15 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
                    bool has_clu = false,
                    NumericMatrix clu_z = NumericMatrix(0, 0),
                    IntegerVector clu_col = IntegerVector::create(),
-                   NumericMatrix clu_load = NumericMatrix(0, 0)) {
+                   NumericMatrix clu_load = NumericMatrix(0, 0),
+                   bool keep_stages = false) {
   const int nseat = shares.nrow(), K = shares.ncol();
+  // KEEP_STAGES (30 Nov 2026, Pete: "who comes second" in three-way seats such as Brunswick): when the elimination loop
+  // reaches FOUR and then THREE candidates, add that set of survivors (a bit mask over the K classes) and their vote
+  // shares at that moment to a per-seat tally. Reading only: no random numbers, nothing else changes, so a run with it
+  // on is byte-identical to one with it off. Not recorded on the Coalition-split path (split seats), which has its own
+  // loop. Tally row layout: [count, sum of share of class 0, ..., class K-1].
+  std::vector<std::unordered_map<int, std::vector<double> > > st3(keep_stages ? nseat : 0), st4(keep_stages ? nseat : 0);
   // OPTIONAL-PREFERENTIAL EXHAUSTION (R/seat_sim.R EXHAUST_BY, ported 7 Nov 2026): percent of
   // an excluded candidate's votes that reach nobody. One multiply on `pot` per transfer, at the
   // same four places and in the same order as the R loop, so the two engines stay byte-identical.
@@ -309,6 +316,23 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
         const size_t n0 = alive.size();
         std::vector<int> others;
         while (alive.size() + (jal ? 1 : 0) > 2) {
+          // keep_stages on the split path: candidates still in = alive + the split-off one; while the split candidate is
+          // in, its class shows once with both candidates' votes together (a mask cannot hold a class twice)
+          if (keep_stages) {
+            const size_t nc = alive.size() + (jal ? 1 : 0);
+            if (nc == 3 || nc == 4) {
+              int mask_s = 0; long double tot_s = jal ? (long double) jv : 0.0L;
+              for (size_t t = 0; t < alive.size(); ++t) { mask_s |= (1 << alive[t]); tot_s += v[alive[t]]; }
+              if (jal) mask_s |= (1 << L);
+              std::vector<double>& acc = (nc == 3 ? st3 : st4)[i][mask_s];
+              if (acc.empty()) acc.assign(K + 1, 0.0);
+              acc[0] += 1.0;
+              if (tot_s > 0) {
+                for (size_t t = 0; t < alive.size(); ++t) acc[1 + alive[t]] += v[alive[t]] / (double) tot_s;
+                if (jal) acc[1 + L] += jv / (double) tot_s;
+              }
+            }
+          }
           int from_pos = 0;
           for (size_t t = 1; t < alive.size(); ++t) if (v[alive[t]] < v[alive[from_pos]]) from_pos = t;
           const int from = alive[from_pos];
@@ -376,6 +400,14 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
       alive.clear();
       for (int k = 0; k < K; ++k) if (v[k] > 0) alive.push_back(k);
       while (alive.size() > 2) {
+        if (keep_stages && (alive.size() == 3 || alive.size() == 4)) {
+          int mask_s = 0; long double tot_s = 0.0L;
+          for (size_t t = 0; t < alive.size(); ++t) { mask_s |= (1 << alive[t]); tot_s += v[alive[t]]; }
+          std::vector<double>& acc = (alive.size() == 3 ? st3 : st4)[i][mask_s];
+          if (acc.empty()) acc.assign(K + 1, 0.0);
+          acc[0] += 1.0;
+          if (tot_s > 0) for (size_t t = 0; t < alive.size(); ++t) acc[1 + alive[t]] += v[alive[t]] / (double) tot_s;
+        }
         int from_pos = 0;
         for (size_t t = 1; t < alive.size(); ++t) if (v[alive[t]] < v[alive[from_pos]]) from_pos = t;
         const int from = alive[from_pos];
@@ -478,7 +510,24 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
       totals(s, wk) += 1;
     }
   }
-  return List::create(_["wins"] = wins, _["totals"] = totals, _["tcp_w"] = tcp_w,
+  // stages: per seat, one matrix per stage with rows = survivor sets seen, columns = [mask, count, mean share per class]
+  List stages = R_NilValue;
+  if (keep_stages) {
+    List s3(nseat), s4(nseat);
+    for (int which = 0; which < 2; ++which) {
+      std::vector<std::unordered_map<int, std::vector<double> > >& src = which == 0 ? st3 : st4;
+      for (int i = 0; i < nseat; ++i) {
+        NumericMatrix m((int) src[i].size(), K + 2); int r = 0;
+        for (std::unordered_map<int, std::vector<double> >::const_iterator it = src[i].begin(); it != src[i].end(); ++it, ++r) {
+          m(r, 0) = it->first; m(r, 1) = it->second[0];
+          for (int k = 0; k < K; ++k) m(r, 2 + k) = it->second[0] > 0 ? it->second[1 + k] / it->second[0] : 0.0;
+        }
+        if (which == 0) s3[i] = m; else s4[i] = m;
+      }
+    }
+    stages = List::create(_["three"] = s3, _["four"] = s4);
+  }
+  return List::create(_["stages"] = stages, _["wins"] = wins, _["totals"] = totals, _["tcp_w"] = tcp_w,
                       _["tcp_r"] = tcp_r, _["tcp_share"] = tcp_share,
                       _["n_fb"] = (double) n_fb, _["n_tx"] = (double) n_tx,
                       _["n_recipient_fb_draw"] = (double) n_recipient_fb_draw,

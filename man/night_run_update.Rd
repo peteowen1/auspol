@@ -27,8 +27,12 @@ night_run_update(
   lane_a = NULL,
   same_class = FALSE,
   flow_pool = FALSE,
+  flow_group = NULL,
   tcp_by_type = FALSE,
-  tcp_cand = FALSE
+  tcp_cand = FALSE,
+  flow_shift = FALSE,
+  flow_shift_prior = list(),
+  flow_shift_mode = "pair"
 )
 }
 \arguments{
@@ -95,12 +99,23 @@ flow (\code{\link[=night_same_class_shift]{night_same_class_shift()}}).}
 \item{flow_pool}{\code{FALSE} (default, unchanged) or \code{TRUE}: switch B2, counted flow errors pooled across seats of
 one final-pair type (\code{\link[=night_flow_pool]{night_flow_pool()}}) before each seat's own count is applied.}
 
+\item{flow_group}{\code{NULL} (default) or a named seat -> region vector: \code{\link[=night_flow_pool]{night_flow_pool()}} also pulls each seat
+toward its own region's seats, by how much regions differ (30 Nov 2026).}
+
 \item{tcp_by_type}{\code{FALSE} (default, unchanged) or \code{TRUE}: switch B3, the counted flow mixed by vote type
 (\code{\link[=night_tcp_obs]{night_tcp_obs()}} \code{by_type}, weights from \code{ref}).}
 
 \item{tcp_cand}{\code{FALSE} (default here, unchanged) or \code{TRUE}: switch B1c, the counted 2CP flow read against each
 finalist class's senior candidate (\code{\link[=night_tcp_obs]{night_tcp_obs()}} \code{cand_level}). \code{\link[=night_cycle]{night_cycle()}} turns it on unless
 \code{cfg$tcp_cand} is \code{"off"}.}
+
+\item{flow_shift}{\code{FALSE} (default, unchanged) or \code{TRUE}: the night's measured preference-flow shift
+(\code{\link[=night_flow_shift_est]{night_flow_shift_est()}}) applied to the flow tables before the simulation (\verb{docs/plans/flows-baseline-shift-2026-11-30.md}).}
+
+\item{flow_shift_prior}{Named list of per-pair prior centres and scales for \code{\link[=night_flow_shift_est]{night_flow_shift_est()}}; \code{list()} uses its defaults.}
+
+\item{flow_shift_mode}{\code{"pair"} (default: one logit shift per pair of parties) or \code{"pulls"} (party pulls,
+\code{\link[=night_flow_pulls_est]{night_flow_pulls_est()}}; measured worse, kept off).}
 }
 \value{
 List: \code{sim}, \code{nu} (the update), \code{shares}, \code{sd}, \code{matched} (seats in both state and feed),

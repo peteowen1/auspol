@@ -273,6 +273,10 @@
 #'   normalised to 100 (an `n_sims` x seat x party array; `NA` where every
 #'   party fell to zero). For per-seat ranges on the published page. Draws no
 #'   random number, so every other output is identical with it on or off.
+#' @param keep_stages If `TRUE` (C++ engine only), also return `stages`: per
+#'   seat, each set of candidates still in when the count reaches four and
+#'   three, how often (`p`) and the mean vote share of each class at that
+#'   moment. Reads only, so every other output is identical with it on or off.
 #' @param engine `"auto"` (default), `"cpp"` or `"r"`. The compiled core
 #'   (`src/seat_sim_core.cpp`, 2026-09-07) reproduces the R loop byte for byte
 #'   -- same random numbers in the same order, sums in long double as R's
@@ -410,7 +414,7 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
                                    surge_parties = NULL, surge_floor = 2,
                                    surge_party = NULL, surge_from_zero = FALSE,
                                    engine = c("auto", "cpp", "r"),
-                                   keep_fp = FALSE,
+                                   keep_fp = FALSE, keep_stages = FALSE,
                                    breakout_p = NULL, breakout_q = NULL,
                                    coalition_split = NULL, error_q = NULL,
                                    zero_absent = zero_absent_on(),
@@ -1518,7 +1522,18 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
                           has_split, as.integer(split_cls), split_r, as.numeric(split_fv),
                           has_eq, eq, za, absent_m, isTRUE(surge_level),
                           if (has_exhaust) as.numeric(EXHAUST_BY) else numeric(0),
-                          has_clu, clu_z, as.integer(clu_col), clu_load)
+                          has_clu, clu_z, as.integer(clu_col), clu_load, isTRUE(keep_stages))
+    # keep_stages (C++ engine only): per seat, the survivor sets seen with four and with three candidates left, how
+    # often, and the mean vote share of each class at that moment ("who comes second", 30 Nov 2026)
+    if (isTRUE(keep_stages) && !is.null(core$stages)) {
+      .stage <- function(lst) stats::setNames(lapply(lst, function(m) {
+        if (!nrow(m)) return(NULL)
+        mem <- lapply(as.integer(m[, 1]), function(mask) parties[bitwAnd(mask, bitwShiftL(1L, seq_len(K) - 1L)) > 0])
+        data.frame(set = vapply(mem, paste, "", collapse = "+"), p = m[, 2] / n_sims, m[, -(1:2), drop = FALSE],
+                   check.names = FALSE, stringsAsFactors = FALSE) |> stats::setNames(c("set", "p", parties))
+      }), seat_names)
+      stages_out <- list(three = .stage(core$stages$three), four = .stage(core$stages$four))
+    }
     wins[] <- core$wins; totals[] <- core$totals
     tcp_winner[] <- parties[core$tcp_w]; tcp_runnerup[] <- parties[core$tcp_r]
     tcp_share[] <- core$tcp_share
@@ -1920,7 +1935,7 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
        surge_recipient_fallback = n_recipient_fb,
        surge_recipient_fallback_draws = n_recipient_fb_draw,
        engine = engine,
-       fp_draws = fp_draws,
+       fp_draws = fp_draws, stages = if (exists("stages_out", inherits = FALSE)) stages_out else NULL,
        breakout_draws = n_bo,
        coalition_split = split_info, class_split = class_info,
        error_dist = has_eq,

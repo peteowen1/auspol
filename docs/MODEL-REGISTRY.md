@@ -31,7 +31,7 @@ All seven share one `R/` package core (`simulate_seat_contests()`,
 in which switches each one WIRES and which data source each reads, not in
 separate model code.
 
-## Switch parity (341 switches from `published_flags.R`, 7 entry points)
+## Switch parity (343 switches from `published_flags.R`, 7 entry points)
 
 The last column lists the `R/` files whose code (not comments) reads the switch. A row of `NO`s with a file there is shared-function wiring: every entry point that calls that function honours it. Presence is still not value: a hardcoded constant beside the read (audit F3) or a swapped table (F10) scores "yes" here.
 
@@ -155,6 +155,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 | `AUSPOL_IND_TYPICAL_STAT` | NO | NO | NO | NO | NO | NO | NO | ind_typical.R |
 | `AUSPOL_INSURGENCY_SHRINK` | NO | yes | NO | NO | NO | NO | NO |  |
 | `AUSPOL_LEADER_BEFORE_BLEND` | NO | NO | NO | NO | NO | NO | NO | leader_seat.R |
+| `AUSPOL_LEADER_FORMER` | NO | NO | NO | NO | NO | NO | NO | leader_seat.R |
 | `AUSPOL_LEADER_SEAT` | yes | NO | NO | NO | NO | NO | NO | leader_seat.R |
 | `AUSPOL_LEADERS_SUPPLEMENT` | NO | NO | NO | NO | NO | NO | NO | leader_seat.R |
 | `AUSPOL_LEVEL_CONSERVE` | NO | NO | NO | NO | NO | NO | NO | level_conserve.R, new_ind_shrink.R |
@@ -300,6 +301,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 | `AUSPOL_SEAT_POLL_W_SINGLE_CLUSTER` | NO | NO | NO | NO | NO | NO | NO | seat_poll_blend.R |
 | `AUSPOL_SEAT_SD_MULT` | yes | yes | yes | yes | yes | yes | yes |  |
 | `AUSPOL_SEAT_SPREAD_SRC` | NO | NO | NO | NO | NO | NO | NO | prev_seat_swing.R |
+| `AUSPOL_SEAT_STATE_DUMP` | NO | NO | NO | NO | NO | NO | NO | seat_state.R |
 | `AUSPOL_SEAT_SWING_PORT` | yes | yes | yes | yes | yes | yes | NO | seat_swing_port.R |
 | `AUSPOL_SEAT_SWING_PORT_3C` | NO | NO | NO | NO | NO | NO | NO | new_ind_shrink.R, seat_swing_port.R, seat_swing_port_3c.R |
 | `AUSPOL_SEAT_SWING_PORT_3C_W` | NO | NO | NO | NO | NO | NO | NO | seat_swing_port.R, seat_swing_port_3c.R |
@@ -484,6 +486,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 - **`AUSPOL_IND_TYPICAL_STAT`** (intentional / dead experiment): Sub-setting of the refused AUSPOL_IND_TYPICAL, read inside R/ind_typical.R; harness-only like its parent.
 - **`AUSPOL_INSURGENCY_SHRINK`** (intentional / dead experiment): Per-seat shrink experiment, REFUSED 2026-09-06 (worse than the scalar shrink on 5 of 6 federal pairs) -- see docs/NEXT-STEPS.md. Fed/fit_seats-only because that is as far as the experiment got before being set aside. Not adopted.
 - **`AUSPOL_LEADER_BEFORE_BLEND`** (intentional / dead experiment): UNIVERSAL via R/: read inside leader_seat_apply() (R/leader_seat.R), which every harness (six + NT) and fit_seats_full.R call twice (pre and post blend). SHIPPED "1" 7 Nov (20k run 7 Nov 2am; plans/prereg-leader-before-blend-2026-11-06.md).
+- **`AUSPOL_LEADER_FORMER`** (**UNEXPLAINED -- audit this**): no classification recorded -- add one to CLASSIFY in scripts/build_model_registry.R
 - **`AUSPOL_LEADER_SEAT`** (**adopted, shared-function wiring**): SHIPPED (1), UNIVERSAL via R/: read inside leader_seat_apply() (R/leader_seat.R); fit_seats_full.R also reads it directly. The harness 'yes' cells were comments.
 - **`AUSPOL_LEADERS_SUPPLEMENT`** (intentional / dead experiment): DIAGNOSTIC 2026-10-13: 0 drops leaders-supplement.csv in read_leaders() (R/leader_seat.R) -- universal in practice; published 1.
 - **`AUSPOL_LEVEL_CONSERVE`** (intentional / dead experiment): ARM (0), built 2026-10-25, not run. Wired at the same two points in all seven harnesses (fed, vic, nsw, sa, wa, qld, nt) and fit_seats_full.R through ONE function, level_conserve_apply() (R/level_conserve.R): 'base' just before the xgb override (xgb_primary_predict_live() live), 'final' after the last nomination zero. Post-xgb (post_xgb_switches()). The switch is read inside R/ (level_conserve_mode()), so 'NO' in the entry-point columns is the grep, not a gap. plans/prereg-level-conserve-2026-10-25.md
@@ -617,6 +620,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 - **`AUSPOL_SEAT_POLL_TPP_SOURCE`** (intentional / dead experiment): TESTING, default 'all' (plans/prereg-seat-poll-tpp-direct-2026-09-30.md). Read in R/seat_poll_joint.R, which implements blend mode 3 (joint primary and two-party weights); it only matters under that mode.
 - **`AUSPOL_SEAT_POLL_W_SINGLE_CLUSTER`** (**adopted, shared-function wiring**): SHIPPED 2026-10-07 (bug fix: a weight fitted on one cluster gets SE Inf, not ~0). 'legacy' restores the old factor for screening only. Read at R/seat_poll_blend.R line ~393 inside all three weight fits, so every entry point gets it.
 - **`AUSPOL_SEAT_SPREAD_SRC`** (**adopted, shared-function wiring**): SHIPPED (derived), UNIVERSAL via R/: read inside R/prev_seat_swing.R, which the harnesses call for seat_sd; harness-only by its own comment (live seat_sd comes from the fitted spread).
+- **`AUSPOL_SEAT_STATE_DUMP`** (**UNEXPLAINED -- audit this**): no classification recorded -- add one to CLASSIFY in scripts/build_model_registry.R
 - **`AUSPOL_SEAT_SWING_PORT`** (**adopted, shared-function wiring**): SHIPPED (2), UNIVERSAL via R/: read inside seat_swing_port_apply() (R/seat_swing_port.R), which WA reaches too; WA's own scoping switch is AUSPOL_SEAT_SWING_PORT_WA, whose name made the old WA cell 'yes'.
 - **`AUSPOL_SEAT_SWING_PORT_3C`** (intentional / dead experiment): ARM, default 0 (built 2026-10-25; plans/prereg-seat-swing-port-3c-2026-10-25.md). UNIVERSAL via R/: read in R/seat_swing_port_3c.R (seat_swing_port_3c_mode), called from seat_swing_port_fs()/seat_swing_port_coef() in R/seat_swing_port.R, which every state harness and fit_seats_full.R reach through seat_swing_port_apply(); no entry point names it. The federal harness has no port, so it is untouched by construction.
 - **`AUSPOL_SEAT_SWING_PORT_3C_W`** (intentional / dead experiment): ARM, default 0 (same prereg): the fixed weight for AUSPOL_SEAT_SWING_PORT_3C=1, read in R/seat_swing_port_3c.R (seat_swing_port_3c_w); same reach as AUSPOL_SEAT_SWING_PORT_3C, and inert unless that switch is 1.
@@ -732,8 +736,8 @@ A forced value is not automatically a bug, but it must be recorded in `published
 
 ## Coverage check
 
-MR4  every AUSPOL_* switch read in code (450) is registered (322) or listed as not a model switch (128).
+MR4  every AUSPOL_* switch read in code (460) is registered (324) or listed as not a model switch (136).
 
 
 
-**MR2! 4 switch(es) have a non-universal row with NO recorded classification: AUSPOL_UPPER_HOUSE_ABSENT, AUSPOL_UPPER_HOUSE_COUNT_MODEL, AUSPOL_UPPER_HOUSE_VOTE_MODEL, AUSPOL_UPPER_HOUSE_VS_POLL.** Add them to CLASSIFY in scripts/build_model_registry.R before trusting this table.
+**MR2! 6 switch(es) have a non-universal row with NO recorded classification: AUSPOL_LEADER_FORMER, AUSPOL_SEAT_STATE_DUMP, AUSPOL_UPPER_HOUSE_ABSENT, AUSPOL_UPPER_HOUSE_COUNT_MODEL, AUSPOL_UPPER_HOUSE_VOTE_MODEL, AUSPOL_UPPER_HOUSE_VS_POLL.** Add them to CLASSIFY in scripts/build_model_registry.R before trusting this table.

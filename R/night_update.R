@@ -395,18 +395,83 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
   FF[is.na(votes), votes := 0]
   FF[, cls := classify_party(party)]
   FF[, unit := ifelse(booth_type == "ordinary", booth, .vt(booth_type))]
-  out <- list()
+  out <- list(); not_used <- character()
+  # VOTE-TYPE OFFSETS (30 Nov 2026 7:45pm, Pete: "does it adjust by vote type? ... let the data decide"). Other parties'
+  # postal and early voters send preferences differently from the same seat's election-day voters, by pair: tonight
+  # postals gave Labor 14 points less in Labor v Liberal seats. Estimated from this count across seats, each pair's
+  # offset shrunk toward its type's mean by how much pairs differ (scripts/night_side/what_swung/type_flow_test.R:
+  # postal 2CP error 4.96 -> 2.36 points tonight, 1.36 -> 1.20 on 2022's final count; early 2.48 -> 2.22).
+  # NIGHT_TCP_TYPE_OFFSET=0 turns it off.
+  tofs <- if (identical(Sys.getenv("NIGHT_TCP_TYPE_OFFSET"), "0")) NULL else
+    tryCatch(.night_type_offsets(TT, FF, units, FF$booth[FF$booth_type == "ordinary"]), error = function(e) { message("NTO1! vote-type offsets skipped: ", conditionMessage(e)); NULL })
   for (s in intersect(names(units), rownames(post))) {
     u <- units[[s]]
     if (!length(u)) next
     u <- ifelse(u %in% FF$booth[FF$district == s & FF$booth_type == "ordinary"], u, .vt(u))
     x <- TT[TT$district == s & TT$unit %in% u, list(v = sum(votes)), by = "cls"]
-    if (nrow(x) != 2L || sum(x$v) <= 0) next
+    # no usable booth-level 2CP (page never fetched): fall back to the SEAT-LEVEL totals when there are any (10:35pm, 28 Nov)
+    seat_only <- FALSE
+    if (nrow(x) != 2L || sum(x$v) <= 0) {
+      z0 <- .night_tcp_seat_totals(); z0 <- if (is.null(z0)) NULL else z0[[.night_dkey(s)]]
+      if (is.null(z0) || z0$votes < 1000 || identical(z0$a, z0$b)) next
+      x <- data.table::data.table(cls = c(z0$a, z0$b), v = c(z0$a_share, 1 - z0$a_share) * z0$votes); seat_only <- TRUE
+    }
     x <- x[order(cls)]
+    x_raw <- x   # the VEC's own counted totals: what the page shows as the raw count (review 30 Nov: the flow block below adjusts x)
     a <- x$cls[1]; b <- x$cls[2]
     if (!all(c(a, b) %in% colnames(post))) next
     # first preferences in the SAME counted units the 2CP covers
-    tu <- unique(TT$unit[TT$district == s & TT$unit %in% u])
+    # ELECTION NIGHT 28 Nov 2026, 8:25pm: ONLY units whose two-candidate count has votes. The 2026 pages list every
+    # booth on the 2CP page with zeros until its 2CP is counted (and the VEC's 2CP pages froze at 7:48pm while first
+    # preferences kept arriving), so `tu` held booths with first preferences but no 2CP votes: fa and rest were too big
+    # and the flow to class a came out far too low (0.23 to Labor v the Coalition, 0.36 to the Coalition v One Nation,
+    # while the counted 2CP had a 8-13 points ABOVE the model in every pairing).
+    tu0 <- TT[TT$district == s & TT$unit %in% u, list(tv = sum(votes)), by = "unit"]
+    tu <- tu0$unit[tu0$tv > 0]
+    if (seat_only) tu <- unique(FF$unit[FF$district == s & FF$unit %in% u])   # every counted unit: the seat totals are not by booth
+    # PARTLY RE-COUNTED UNITS (30 Nov 6:40pm, Pete, after @rippinghottakes on Narre Warren South: "is it comparing the larger
+    # postal batch counted to primary and the smaller postal batch counted to LIB vs ALP?"). After the VEC's 22-seat re-count
+    # a unit's two-candidate count can cover only part of its first preferences (Narre Warren South postal: 1,376 of 3,049).
+    # Each unit's two-candidate SHARE is scaled to its first-preference total, so a part-counted batch reads as a sample of
+    # that unit, never as if the uncounted votes had all gone to the other side. Units fully counted are unchanged.
+    if (!seat_only && length(tu)) {
+      tt_u <- TT[TT$district == s & TT$unit %in% tu, list(ta = sum(votes[cls == a]), tv = sum(votes)), by = "unit"]
+      ff_u <- FF[FF$district == s & FF$unit %in% tu, list(fv = sum(votes)), by = "unit"]
+      sc <- merge(tt_u, ff_u, by = "unit"); sc <- sc[sc$tv > 0 & sc$fv > 0]
+      part <- sc[sc$tv < 0.95 * sc$fv]
+      if (nrow(part)) message(sprintf("NTS5 %s: %d unit(s) only partly in the two-candidate count, scaled to their first preferences: %s", s, nrow(part),
+                                      paste(sprintf("%s %s of %s", part$unit, format(part$tv, big.mark = ","), format(part$fv, big.mark = ",")), collapse = "; ")))
+      # Each unit's flow is read from its own counted batch, and units are WEIGHTED BY THE VOTES ACTUALLY IN THE
+      # TWO-CANDIDATE COUNT (times their others' share), not by the size of their pile: 30 Nov 7:15pm, Narre Warren South's
+      # early pile held 188 re-counted votes (the mobile booth) of 21,985, and scaling by the pile gave those 188 votes
+      # the weight of 21,985. The seat's pair totals are then first preferences plus that flow over every unit.
+      fab <- FF[FF$district == s & FF$unit %in% sc$unit, list(fa_u = sum(votes[cls == a]), fb_u = sum(votes[cls == b])), by = "unit"]
+      sc <- merge(sc, fab, by = "unit"); sc[, rst_u := fv - fa_u - fb_u]; sc <- sc[sc$rst_u > 0]
+      if (nrow(sc)) {
+        sc[, f_u := (ta / tv - fa_u / fv) / (rst_u / fv)]   # not clamped here: a fully counted unit must give back its exact count (the flow is clamped below)
+        wu <- sc$tv * sc$rst_u / sc$fv
+        fhat <- sum(wu * sc$f_u) / sum(wu)
+        # vote types: read each unit as an election-day flow (minus its type's offset), then apply the seat's own mix
+        # of types among ALL its counted first preferences, so a count that is short of postals is not read as the seat
+        if (!is.null(tofs)) {
+          pk <- paste(a, b, sep = "|"); ord_b <- FF$booth[FF$district == s & FF$booth_type == "ordinary"]
+          dl <- function(ty) { z <- tofs$delta[tofs$delta$pair == pk & tofs$delta$type == ty]; if (nrow(z)) z$delta[1] else 0 }
+          sc[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]
+          dd <- vapply(sc$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)
+          f_ord <- sum(wu * (sc$f_u - dd)) / sum(wu)
+          mix <- FF[FF$district == s & FF$unit %in% u, list(rs = sum(votes) - sum(votes[cls == a]) - sum(votes[cls == b])), by = "unit"]
+          mix[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]; mix <- mix[mix$rs > 0, list(rs = sum(rs)), by = "ty"]
+          if (nrow(mix)) {
+            fhat_t <- f_ord + sum(mix$rs * vapply(mix$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)) / sum(mix$rs)
+            if (abs(fhat_t - fhat) > 0.005) message(sprintf("NTO2 %s %s: flow to %s %.3f from the count as it stands, %.3f with each vote type's offset and the seat's own type mix", s, pk, a, fhat, fhat_t))
+            fhat <- fhat_t
+          }
+        }
+        xt <- sum(sc$fv); xa <- sum(sc$fa_u) + fhat * sum(sc$rst_u)
+        x <- data.table::data.table(cls = c(a, b), v = c(xa, xt - xa))
+        tu <- sc$unit
+      }
+    }
     f <- FF[FF$district == s & FF$unit %in% tu, list(v = sum(votes)), by = "cls"]
     tot <- sum(f$v); fa <- sum(f$v[f$cls == a]); fb <- sum(f$v[f$cls == b])
     # cand_level (same_class, B1): only the class's SENIOR candidate is in the pair; its other candidates' votes join
@@ -427,7 +492,12 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     # heterogeneity is what an early count does not pin down. Unbiased weighted form (divides by
     # 1 - sum(w^2)); under 3 booths the spread cannot be measured, so the flow is held loosely (0.25).
     # Review of #161: the biased form gave 0.01 for two equal booths and the flow ~99% weight.
-    pb_t <- TT[TT$district == s & TT$unit %in% tu & TT$cls == a, list(ta = sum(votes)), by = "unit"]
+    pb_t <- TT[TT$district == s & TT$unit %in% tu, list(ta = sum(votes[cls == a]), tv = sum(votes)), by = "unit"]
+    if (!seat_only) {   # the per-unit spread on the same scaled basis as above
+      fvu <- FF[FF$district == s & FF$unit %in% tu, list(fv = sum(votes)), by = "unit"]
+      pb_t <- merge(pb_t, fvu, by = "unit"); pb_t[, ta := ifelse(tv > 0, ta / tv * fv, ta)]
+    }
+    pb_t <- pb_t[, list(unit, ta)]
     pb_f <- if (!is.null(sen_a) && !is.na(sen_a) && !is.na(sen_b)) {
       sa_ <- sen_a; sb_ <- sen_b
       FF[FF$district == s & FF$unit %in% tu, list(fa = sum(votes[cls == a & candidate %in% sa_]), fb = sum(votes[cls == b & candidate %in% sb_]), tot = sum(votes)), by = "unit"]
@@ -443,11 +513,54 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
       PT[[s]] <- data.table::data.table(seat = s, a = a, b = b, vtype = pty, ta = pbk$ta, fa = pbk$fa, rst = pbk$rst)[,
         list(ta = sum(ta), fa = sum(fa), rst = sum(rst)), by = c("seat", "a", "b", "vtype")]
     }
+    # ELECTION NIGHT 28 Nov 2026, 10:30pm: SEAT-LEVEL two-candidate totals (the VEC's by-booth 2CP pages have been down
+    # since 7:48pm, so the booth-level flow above is frozen on a few hundred votes while the district pages keep
+    # counting: Murray Plains was called One Nation 99.5% with the Nationals ahead 50.5-49.5 on 17,007 votes). When
+    # NIGHT_TCP_SEAT_TOTALS names a JSON of those totals (check_tcp.py), the seat's pair is the same two classes, the
+    # totals hold 1,000+ votes and cover 40%+ of the seat's counted first preferences, the flow is re-read from them:
+    # (a's 2CP share - a's first-preference share) / (the others' share), shares over ALL counted units, with a
+    # standard error that tightens as the 2CP count covers more of the counted first preferences. Unset: unchanged.
+    used_seat <- FALSE
+    stt <- .night_tcp_seat_totals()
+    if (!is.null(stt) && !is.null(stt[[.night_dkey(s)]])) {
+      z <- stt[[.night_dkey(s)]]
+      fall <- FF[FF$district == s & FF$unit %in% u, list(v = sum(votes)), by = "cls"]; tall <- sum(fall$v)
+      fa_all <- sum(fall$v[fall$cls == a]) * ra; fb_all <- sum(fall$v[fall$cls == b]) * rb; rest_all <- tall - fa_all - fb_all
+      cover <- if (tall > 0) z$votes / tall else 0
+      # NO COVER CLIFF (30 Nov 6:40pm, Pete: "Surely we should use it?"). Was: used only at 40%+ cover (25%+ with no booth
+      # count), a threshold set in a 10:35pm election-night fix and never tested. Now a booth-level count, which matches
+      # its own units' first preferences, is preferred whenever it covers more votes; otherwise the seat totals are used at
+      # any cover, with a standard error that widens as cover falls (0.046 at 12%, 0.014 at 90%).
+      # 'More votes' means 5% more: the by-booth page and the seat total come from the same VEC count, and the booth
+      # count is the one matched to its own units, so it wins a near-tie.
+      booth_votes <- if (seat_only) 0 else sum(TT$votes[TT$district == s & TT$unit %in% tu])
+      if (identical(sort(c(z$a, z$b)), sort(c(a, b))) && z$votes >= 1000 && z$votes > 1.05 * booth_votes && cover <= 1.05 && rest_all > 0) {
+        # cover <= 1.05 (review, 29 Nov 3:45am): totals holding MORE votes than the counted first preferences are from
+        # a later moment than this snapshot, and the difference in booth mix would be read as flow at the smallest SE
+        used_seat <- TRUE
+        pa2 <- if (identical(z$a, a)) z$a_share else 1 - z$a_share
+        flow <- min(1, max(0, (pa2 - fa_all / tall) / (rest_all / tall)))
+        se <- 0.01 + 0.04 * max(0, 1 - min(1, cover))   # 0.027 at 58% cover, 0.014 at 90%
+        x <- data.table::data.table(cls = c(a, b), v = c(pa2, 1 - pa2) * z$votes); x_raw <- x
+      } else {
+        # totals were there and NOT used: say which seat and why (review, 29 Nov 4:40pm; before this the seat fell back
+        # to the frozen booth count, or lost its 2CP reading altogether, with nothing in the log)
+        why <- if (!identical(sort(c(z$a, z$b)), sort(c(a, b)))) sprintf("pair %s v %s is not the model's %s v %s", z$a, z$b, a, b)
+               else if (z$votes < 1000) sprintf("%.0f votes, under 1,000", z$votes)
+               else if (cover > 1.05) sprintf("covers %.0f%% of counted first preferences: newer than this snapshot", 100 * cover)
+               else if (rest_all <= 0) "no votes for other candidates"
+               else sprintf("%s votes, not 5%% more than the booth-level count's %s, which matches its own units", format(z$votes, big.mark = ","), format(booth_votes, big.mark = ","))
+        not_used <- c(not_used, sprintf("%s (%s; %s)", s, why, if (seat_only) "no 2CP reading for the seat" else "booth-level count kept"))
+      }
+    }
+    if (seat_only && !used_seat) next   # seat totals too thin to stand in for a booth-level count
     pa <- post[s, a] * ra; pb <- post[s, b] * rb
-    out[[s]] <- data.table::data.table(seat = s, a = a, b = b, flow = flow, flow_se = max(se, 0.02),
+    out[[s]] <- data.table::data.table(seat = s, a = a, b = b, flow = flow, flow_se = max(se, if (used_seat) 0.01 else 0.02),
                                        fp_a = pa, fp_b = pb,
-                                       share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x$v[1] / sum(x$v), votes = sum(x$v))
+                                       share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x_raw$v[1] / sum(x_raw$v), votes = sum(x_raw$v))
   }
+  if (length(not_used)) message(sprintf("NTS2! seat-level two-candidate totals present but NOT used in %d seat(s): %s", length(not_used),
+                                        paste(utils::head(not_used, 12), collapse = "; ")), if (length(not_used) > 12) " ..." else "")
   out <- data.table::rbindlist(out)
   if (!is.null(by_type) && length(PT) && nrow(out)) out <- .night_tcp_type_mix(out, data.table::rbindlist(PT), by_type, .vt)
   out
@@ -769,4 +882,108 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
   if (length(v) != 4L || any(!is.finite(v)) || any(v < 0) || v[1] <= 0 || !v[4] %in% c(0, 1, 2))
     stop("NX33! --booth-knn must be h,k,size_w,types with h > 0, k and size_w >= 0, types 0, 1 or 2 (2 = vote types matched to similar booths; e.g. 10,1,10,2)", call. = FALSE)
   list(h = v[1], k = v[2], size_w = v[3], types = if (v[4] == 2) "knn" else v[4] == 1)
+}
+
+# Seat-level two-candidate totals for night_tcp_obs() (28 Nov 2026, election night): NULL unless the environment variable
+# NIGHT_TCP_SEAT_TOTALS names a readable JSON written by check_tcp.py ({seats: {<seat>: [{party_class, votes, pct}, x2]}}).
+# Returns a list keyed by the district key: a, b (classes), a_share (0-1), votes. Re-read when the file changes.
+.night_tcp_seat_cache <- new.env()
+.night_tcp_seat_totals <- function() {
+  f <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS", "")
+  if (!nzchar(f)) return(NULL)
+  C <- .night_tcp_seat_cache
+  if (!file.exists(f)) {   # asked for and not there (deleted, or a mistyped path): say so once, not never (review 29 Nov)
+    if (!isTRUE(C$missing)) { message(sprintf("NTS3! %s does not exist: no seat-level two-candidate totals", f)); C$missing <- TRUE }
+    C$mt <- NULL   # a file that comes back is always re-read, even with the same timestamp (review round 2)
+    return(NULL) }
+  C$missing <- FALSE
+  # re-read when the file changes. A read that fails (half-written, not JSON, no seats) keeps the LAST GOOD totals and
+  # says so; the age test below is on the totals being served, so a broken file with a new timestamp cannot make old
+  # totals look fresh (review, 29 Nov 4:40pm: the age used to be the file's own, whatever was in it)
+  mt <- as.numeric(file.mtime(f))
+  if (!identical(C$mt, mt)) {
+    C$mt <- mt
+    d <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+    if (is.null(d) || is.null(d$seats)) {
+      message(sprintf("NTS3! %s could not be read (half-written or not the totals file): %s", f,
+                      if (is.null(C$val)) "no seat-level totals" else "keeping the last good read"))
+    } else {
+      out <- list(); odd <- character()
+      for (nm in names(d$seats)) { r <- d$seats[[nm]]
+        if (length(r) != 2L) { odd <- c(odd, nm); next }
+        v <- c(r[[1]]$votes, r[[2]]$votes); pc <- c(r[[1]]$party_class, r[[2]]$party_class)
+        if (length(v) != 2L || !all(is.finite(v)) || sum(v) <= 0 || length(pc) != 2L || !is.character(pc) || anyNA(pc) || !all(nzchar(pc))) { odd <- c(odd, nm); next }
+        out[[gsub("[^a-z0-9]", "", tolower(nm))]] <- list(a = pc[1], b = pc[2], a_share = v[1] / sum(v), votes = sum(v)) }
+      # when the totals were FETCHED: the writer's built_at if it gave one, else the file's time
+      bt <- suppressWarnings(as.POSIXct(substr(as.character(d$built_at %||% ""), 1L, 19L), format = "%Y-%m-%dT%H:%M:%S", tz = "Australia/Sydney"))
+      C$val <- out; C$built <- if (length(bt) == 1L && !is.na(bt)) bt else file.mtime(f); C$warned <- FALSE
+      failed <- unlist(d$failed); kept <- unlist(d$carried)   # carried = last good totals kept for a page that failed (check_tcp.py)
+      if (length(odd) || length(failed) || length(kept)) message(sprintf("NTS4  seat totals read: %d seat(s); %d entry(ies) unusable%s; %d district page(s) failed at the source and dropped%s; %d carried from the last good read%s",
+        length(out), length(odd), if (length(odd)) paste0(" (", paste(utils::head(odd, 6), collapse = ", "), ")") else "",
+        length(failed), if (length(failed)) paste0(" (", paste(utils::head(failed, 6), collapse = ", "), ")") else "",
+        length(kept), if (length(kept)) paste0(" (", paste(utils::head(kept, 6), collapse = ", "), ")") else ""))
+    }
+  }
+  if (is.null(C$val)) return(NULL)
+  # totals nobody has refreshed are not evidence about THIS snapshot (review, 29 Nov 3:45am): older than
+  # NIGHT_TCP_SEAT_MAX_AGE minutes (default 45; "Inf" for a replay of saved files) they are ignored, and said so once
+  max_age <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_SEAT_MAX_AGE", "45"))); if (is.na(max_age)) max_age <- 45
+  age <- as.numeric(difftime(Sys.time(), C$built, units = "mins"))
+  if (is.finite(age) && age > max_age) {
+    if (!isTRUE(C$warned)) { message(sprintf("NTS1! the totals in %s are %.0f minutes old (limit %.0f): seat-level two-candidate totals ignored", f, age, max_age)); C$warned <- TRUE }
+    return(NULL) }
+  C$val
+}
+
+#' Vote-type offsets to the counted preference flow, by pair, shrunk (internal)
+#'
+#' For each seat whose two-candidate count has election-day booths and another vote type: the flow (share of the votes
+#' for neither of the pair reaching the first-named class) per type, read from the units the count covers and those
+#' units' own first preferences. d = type flow - election-day flow. Per type, the precision-weighted mean of d with a
+#' between-seat spread tau^2 (method of moments); per pair, its own mean shrunk toward the type mean by the estimated
+#' spread between pairs. Everything from tonight's count: no fitted constant.
+#' @param TT,FF The two-candidate and first-preference tables of [night_tcp_obs()] (with `cls`, `unit`).
+#' @param units Named list, seat -> counted units.
+#' @param ord_booths Election-day booth names.
+#' @return list(delta = data.table(pair, type, delta, n_seats), detail = per seat and type).
+#' @keywords internal
+.night_type_offsets <- function(TT, FF, units, ord_booths) {
+  rows <- list()
+  for (s in names(units)) {
+    t <- TT[TT$district == s & TT$votes > 0]
+    if (!nrow(t)) next
+    pr <- t[, list(v = sum(votes)), by = "cls"]
+    if (nrow(pr) != 2L) next
+    ab <- sort(pr$cls); a1 <- ab[1]; b1 <- ab[2]
+    t[, ty := ifelse(t$unit %in% ord_booths, "ordinary", t$unit)]
+    tu <- t[, list(ta = sum(votes[cls == a1]), tv = sum(votes)), by = c("unit", "ty")]
+    fu <- FF[FF$district == s & FF$unit %in% tu$unit, list(fa = sum(votes[cls == a1]), fb = sum(votes[cls == b1]), fv = sum(votes)), by = "unit"]
+    m <- merge(tu, fu, by = "unit"); m <- m[m$tv > 0 & m$fv > 0]; m[, rst := fv - fa - fb]; m <- m[m$rst > 0]
+    if (!nrow(m)) next
+    # per type: each unit read from its own batch, units weighted by counted votes times others' share
+    m[, f := (ta / tv - fa / fv) / (rst / fv)]; m[, w := tv * rst / fv]
+    g <- m[, list(f = sum(w * f) / sum(w), n = sum(tv * rst / fv)), by = "ty"]
+    if (!"ordinary" %in% g$ty) next
+    o <- g[g$ty == "ordinary"]
+    for (k in which(g$ty != "ordinary")) if (g$n[k] >= 50)
+      rows[[length(rows) + 1]] <- data.table::data.table(seat = s, pair = paste(a1, b1, sep = "|"), type = g$ty[k], d = g$f[k] - o$f,
+                                                          se2 = 0.25 / g$n[k] + 0.25 / o$n)
+  }
+  if (!length(rows)) return(NULL)
+  D <- data.table::rbindlist(rows); D <- D[is.finite(D$d)]
+  out <- list()
+  for (ty in unique(D$type)) {
+    x <- D[D$type == ty]
+    tau2 <- if (nrow(x) >= 3) max(0, stats::var(x$d) - mean(x$se2)) else 0
+    w <- 1 / (tau2 + x$se2); mu_type <- sum(w * x$d) / sum(w)
+    pm <- x[, list(mu_pair = sum(d / (tau2 + se2)) / sum(1 / (tau2 + se2)), v = 1 / sum(1 / (tau2 + se2)), n_seats = .N), by = "pair"]
+    t2p <- if (nrow(pm) >= 2) max(0, stats::var(pm$mu_pair) - mean(pm$v)) else 0
+    if (!is.finite(t2p)) t2p <- 0
+    shrink_w <- if (t2p > 0) t2p / (t2p + pm$v) else rep(0, nrow(pm))   # computed outside [ ]: no NSE (CLAUDE.md)
+    out[[ty]] <- data.table::data.table(pair = pm$pair, type = ty, delta = mu_type + shrink_w * (pm$mu_pair - mu_type), n_seats = pm$n_seats)
+  }
+  dl <- data.table::rbindlist(out)
+  message(sprintf("NTO3 vote-type offsets (flow to the first-named party, type minus election day), %d seats: %s", data.table::uniqueN(D$seat),
+                  paste(sprintf("%s %s %+.3f (%d)", dl$type, dl$pair, dl$delta, dl$n_seats), collapse = "; ")))
+  list(delta = dl, detail = D)
 }
