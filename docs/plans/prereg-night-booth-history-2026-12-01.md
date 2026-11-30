@@ -246,4 +246,29 @@ traced). **`booths-vic2026-ref.csv`** holds 225 rows from 2018 (seats with no us
 is 0 (they are compared with themselves), so they are simply untreated. Live coverage on that file with vic2018 and
 vic2014 as history: 1,635 reference booths, 93.8% of its ordinary vote with one earlier swing, 91.7% with two.
 
-### Q3, Tier 2: seat winners (TIER2_PENDING)
+### Q3, Tier 2: seat winners and two-candidate share (H1)
+
+Full simulated replays, 20,000 draws, same seeds, the live night's flags in both (`--pair-cal=0.945244,0.681490
+--class-split=1 --cand-ref=copy --rep-sd=0.0458,0 --proj-tails=t --tcp-cand=1 --booth-knn=10,1,10,2`), arm adds
+`--booth-hist --booth-rho`; vic2022 at 7-11pm hourly, federal at the Tier 1 times (the federal replay script runs the
+"projected" denominator, as it always has). Scorer `scripts/night_booth_history_score_seats.R`; outputs in scratch `t2/`.
+Seat-winner log loss of the declared winner (lower is better), at each seat's checkpoint snapshot; dLL arm minus base,
+SE clustered on seat; "right" = seats with the winner above 0.5.
+
+| scope | cells | seats | log loss base | arm | dLL (SE) | right base / arm |
+|---|---:|---:|---:|---:|---:|---|
+| **pooled (guard)** | 1,048 | 388 | 0.0783 | 0.0781 | -0.0002 (0.0007) | 1,024 / 1,025 |
+| vic2022 | 244 | 87 | 0.0575 | 0.0554 | -0.0021 (0.0016) | 239 / 239 |
+| fed2022 | 406 | 151 | 0.0623 | 0.0625 | +0.0001 (0.0009) | 398 / 398 |
+| fed2025 | 398 | 150 | 0.1073 | 0.1080 | +0.0007 (0.0011) | 387 / 388 |
+| 10% / 25% / 50% | 388 / 384 / 276 | | 0.0912 / 0.0761 / 0.0632 | 0.0905 / 0.0761 / 0.0636 | -0.0007 / -0.0001 / +0.0004 | |
+| every seat, every snapshot (reported) | 2,848 | 389 | 0.0990 | 0.0998 | +0.0008 (0.0006) | 2,746 / 2,747 |
+
+Two-candidate share of the declared pair (points; seats whose counted pair is the declared pair by class): pooled RMSE
+1.3689 -> 1.3677, dMSE -0.0034 (SE 0.0177), 943 cells, 352 seats; vic2022 -0.0057 (0.0317), fed2022 -0.0122 (0.0191),
+fed2025 +0.0071 (0.0379).
+
+Guard passes (not worse by 1 SE pooled; no night worse by 2 SE of its own). Most helped: Northcote vic2022, Fowler and
+Bennelong fed2022, Wills fed2025; most hurt: Cowper fed2025 (+0.33), Sturt and Ryan fed2022.
+
+### Q3, H3 (amendment 1): vote-type gap reversion (H3_PENDING)
