@@ -102,3 +102,97 @@ night_flow_shift_apply <- function(cells, est, min_seats = 1L) {
   attr(cells, "moved") <- moved
   cells
 }
+
+# ---------------------------------------------------------------------------------------------------------------------
+# PARTY PULLS (Pete, 30 Nov 2026: "each pair, shrunk to pulls"; and the Williamstown lesson the same day: a shift measured
+# on one kind of voter must not be handed whole to another). One multinomial-logit model for every exclusion:
+#   share of class X's preferences reaching survivor k  is proportional to  h_k(X, S) * exp(p_k + q_{k,X})
+# p_k: party k's pull this election (Labor's fixed at 0); q_{k,X}: how far voters of class X depart from that pull,
+# shrunk to 0. Between the final two a and b there is also d_ab, the pair's own departure, shrunk to 0, so a pair can
+# still move on its own when its seats say so (pulls alone failed on vic2026: Coalition v One Nation +0.54 implied
+# against +1.35 measured). Fitted by penalised maximum likelihood (Student t priors, 3 df) on the counted seats.
+# ---------------------------------------------------------------------------------------------------------------------
+
+#' Party pulls, class departures and pair departures from the counted two-candidate seats
+#'
+#' @inheritParams night_flow_shift_est
+#' @param scale_p,scale_q,scale_d Prior scales (logit) for pulls, class departures and pair departures.
+#' @return list(`p` named pulls, `q` matrix party x class, `d` named by pair key, `n` seats used, `conv` optim code),
+#'   or NULL when nothing could be fitted.
+#' @export
+night_flow_pulls_est <- function(obs, shares, base, spread = 1.5, early = 0, scale_p = 0.35, scale_q = 0.3, scale_d = 0.15) {
+  if (is.null(obs) || !nrow(obs)) return(NULL)
+  lg <- stats::qlogis; ex <- stats::plogis
+  cls <- colnames(shares); P <- setdiff(unique(c(obs$a, obs$b)), character(0))
+  rows <- list()
+  for (i in seq_len(nrow(obs))) {
+    s <- obs$seat[i]; if (!s %in% rownames(shares)) next
+    A <- obs$a[i]; B <- obs$b[i]; oth <- setdiff(cls, c(A, B)); w <- shares[s, oth]; w[!is.finite(w)] <- 0
+    h <- vapply(oth, function(o) { v <- base(s, o, A, B); if (is.null(v) || length(v) != 1L) NA_real_ else v }, 0)
+    ok <- w > 0 & is.finite(h); if (!any(ok) || sum(w[ok]) <= 0) next
+    rest <- max(0.005, (100 - obs$fp_a[i] - obs$fp_b[i]) / 100)
+    nb <- if ("booths" %in% names(obs) && is.finite(obs$booths[i]) && obs$booths[i] > 0) obs$booths[i] else Inf
+    sd <- sqrt(obs$flow_se[i]^2 + (spread / 100 / rest)^2 + (early / 100 / rest / sqrt(nb))^2)
+    if (!is.finite(obs$flow[i]) || !is.finite(sd) || sd <= 0) next
+    rows[[length(rows) + 1L]] <- list(A = A, B = B, X = oth[ok], w = w[ok] / sum(w[ok]), lh = lg(pmin(pmax(h[ok], 0.005), 0.995)),
+                                      y = obs$flow[i], sd = sd)
+  }
+  if (!length(rows)) return(NULL)
+  parties <- sort(unique(unlist(lapply(rows, function(r) c(r$A, r$B)))))
+  free_p <- setdiff(parties, "ALP"); if (!"ALP" %in% parties) free_p <- parties[-1]
+  qkeys <- unique(unlist(lapply(rows, function(r) c(paste(r$A, r$X, sep = "@"), paste(r$B, r$X, sep = "@")))))
+  dkeys <- unique(vapply(rows, function(r) paste(sort(c(r$A, r$B)), collapse = "|"), ""))
+  np <- length(free_p); nq <- length(qkeys); nd <- length(dkeys)
+  t3 <- function(z, s) -2 * log1p((z / s)^2 / 3)
+  unpack <- function(th) list(p = stats::setNames(th[seq_len(np)], free_p), q = stats::setNames(th[np + seq_len(nq)], qkeys),
+                              d = stats::setNames(th[np + nq + seq_len(nd)], dkeys))
+  pull <- function(pp, k) if (k %in% names(pp)) pp[[k]] else 0
+  nll <- function(th) {
+    u <- unpack(th); v <- 0
+    for (r in rows) {
+      key <- paste(sort(c(r$A, r$B)), collapse = "|"); sgn <- if (r$A < r$B) 1 else -1
+      z <- r$lh + pull(u$p, r$A) - pull(u$p, r$B) + u$q[paste(r$A, r$X, sep = "@")] - u$q[paste(r$B, r$X, sep = "@")] + sgn * u$d[[key]]
+      v <- v + 0.5 * ((r$y - sum(r$w * ex(z))) / r$sd)^2
+    }
+    v - sum(t3(u$p, scale_p)) - sum(t3(u$q, scale_q)) - sum(t3(u$d, scale_d))
+  }
+  fit <- stats::optim(rep(0, np + nq + nd), nll, method = "BFGS", control = list(maxit = 500))
+  u <- unpack(fit$par)
+  qm <- matrix(0, nrow = length(parties), ncol = length(cls), dimnames = list(parties, cls))
+  for (k in names(u$q)) { pk <- strsplit(k, "@", fixed = TRUE)[[1]]; if (pk[1] %in% parties && pk[2] %in% cls) qm[pk[1], pk[2]] <- u$q[[k]] }
+  list(p = c(stats::setNames(rep(0, length(setdiff(parties, free_p))), setdiff(parties, free_p)), u$p), q = qm, d = u$d,
+       n = length(rows), conv = fit$convergence)
+}
+
+#' Apply party pulls to a flow table
+#'
+#' Every cell `X|S`: each survivor's share times exp(pull + class departure), renormalised to the cell's old total;
+#' a two-survivor cell then also moves by its pair departure.
+#' @param cells As in [night_flow_shift_apply()].
+#' @param fit [night_flow_pulls_est()] output.
+#' @return `cells`, moved; attribute `moved`.
+#' @export
+night_flow_pulls_apply <- function(cells, fit) {
+  if (is.null(cells) || !length(cells) || is.null(fit)) return(cells)
+  lg <- stats::qlogis; ex <- stats::plogis; moved <- 0L
+  for (nm in names(cells)) {
+    v <- cells[[nm]]; if (!is.numeric(v) || is.null(names(v)) || length(v) < 2L) next
+    X <- sub("[|].*$", "", nm); tot <- sum(v); if (!is.finite(tot) || tot <= 0) next
+    m <- vapply(names(v), function(k) {
+      pk <- if (k %in% names(fit$p)) fit$p[[k]] else 0
+      qk <- if (k %in% rownames(fit$q) && X %in% colnames(fit$q)) fit$q[k, X] else 0
+      exp(pk + qk) }, 0)
+    if (all(m == 1)) next
+    v2 <- v * m; v2 <- v2 / sum(v2) * tot
+    if (length(v2) == 2L) {
+      key <- paste(sort(names(v2)), collapse = "|")
+      if (key %in% names(fit$d) && fit$d[[key]] != 0) {
+        A <- sort(names(v2))[1]; sa <- min(max(v2[[A]] / tot, 1e-4), 1 - 1e-4); na <- ex(lg(sa) + fit$d[[key]])
+        v2[[A]] <- na * tot; v2[[setdiff(names(v2), A)]] <- (1 - na) * tot
+      }
+    }
+    cells[[nm]] <- v2; moved <- moved + 1L
+  }
+  attr(cells, "moved") <- moved
+  cells
+}

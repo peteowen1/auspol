@@ -595,7 +595,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
                              lean = NULL, early_frac = NULL, surge_fade = TRUE, tcp_center = "median", tcp_flow_floor = 0.01, tcp_own_fp = FALSE,
                              tcp_pair_r = NULL, tcp_pair_cal = NULL, cand_ref = FALSE, class_split = NULL, proj_sd = "old", lane_a = NULL,
                              same_class = FALSE, flow_pool = FALSE, tcp_by_type = FALSE, tcp_cand = FALSE,
-                             flow_shift = FALSE, flow_shift_prior = list()) {
+                             flow_shift = FALSE, flow_shift_prior = list(), flow_shift_mode = "pair") {
   total <- match.arg(total)
   la_ok <- c("booth_reg_k", "booth_reg_all", "type_pool_k", "rep_sd", "type_sd", "proj_tails", "booth_knn")
   if (!is.null(lane_a) && (!is.list(lane_a) || !all(names(lane_a) %in% la_ok)))
@@ -647,8 +647,22 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       }
       NA_real_
     }
-    fshift <- night_flow_shift_est(obs0, shares, base, prior = flow_shift_prior)
-    if (nrow(fshift)) {
+    if (identical(flow_shift_mode, "pulls")) {
+      # party pulls + class departures + pair departures (R/night_flow_shift.R, night_flow_pulls_est)
+      pf <- night_flow_pulls_est(obs0, shares, base)
+      if (!is.null(pf)) {
+        shift_ovp <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_pulls_apply, fit = pf); attributes(o2) <- attributes(ov); o2 }
+        st$htv_ov <- shift_ovp(st$htv_ov)
+        if (!is.null(hc)) { hc$labor_above <- shift_ovp(hc$labor_above); hc$greens_above <- shift_ovp(hc$greens_above) }
+        st$fm$conditional <- night_flow_pulls_apply(st$fm$conditional, pf); st$fm$superset <- night_flow_pulls_apply(st$fm$superset, pf)
+        message(sprintf("NFS2  party pulls (logit, Labor 0; %d seats, optim %d): %s | class departures over 0.2: %s | pair departures: %s", pf$n, pf$conv,
+          paste(sprintf("%s %+.2f", names(pf$p), pf$p), collapse = ", "),
+          { big <- which(abs(pf$q) > 0.2, arr.ind = TRUE); if (nrow(big)) paste(sprintf("%s<-%s %+.2f", rownames(pf$q)[big[, 1]], colnames(pf$q)[big[, 2]], pf$q[big]), collapse = ", ") else "none" },
+          paste(sprintf("%s %+.2f", names(pf$d), pf$d), collapse = ", ")))
+        fshift <- data.table::data.table(mode = "pulls", party = names(pf$p), pull = unname(pf$p))
+      }
+    } else fshift <- night_flow_shift_est(obs0, shares, base, prior = flow_shift_prior)
+    if (!identical(flow_shift_mode, "pulls") && nrow(fshift)) {
       shift_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_shift_apply, est = fshift); attributes(o2) <- attributes(ov); o2 }
       st$htv_ov <- shift_ov(st$htv_ov)
       if (!is.null(hc)) { hc$labor_above <- shift_ov(hc$labor_above); hc$greens_above <- shift_ov(hc$greens_above) }
@@ -1097,7 +1111,8 @@ night_cycle <- function(cfg) {
                             tcp_cand = .night_tcp_cand_cfg(cfg$tcp_cand),
                             # flow shift (R/night_flow_shift.R), OFF unless cfg$flow_shift is "on" or NIGHT_FLOW_SHIFT=1 (an
                             # environment switch, so a replay can turn it on without editing the running loop script)
-                            flow_shift = identical(cfg$flow_shift, "on") || identical(Sys.getenv("NIGHT_FLOW_SHIFT"), "1")); stamp_t("update_simulate")
+                            flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls"),
+                            flow_shift_mode = if (identical(Sys.getenv("NIGHT_FLOW_SHIFT"), "pulls")) "pulls" else "pair"); stamp_t("update_simulate")
     if (!is.null(res$class_split)) message(sprintf("NW24  night class split: %d seat(s) counting 2+ candidates of one class separately", nrow(res$class_split)))
     res$denominator <- denom; res$n_placeholder <- conv$n_placeholder_booths; res$n_unlisted <- conv$n_unlisted_booths
     if (length(res$nu$fallback_projected)) message("NW12  ", length(res$nu$fallback_projected), " seat(s) fell back to the projected denominator (no usable expected votes): ", paste(res$nu$fallback_projected, collapse = ", "))
