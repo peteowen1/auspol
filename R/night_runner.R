@@ -749,6 +749,16 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       message("DOP0 published distributions used: ", paste(sprintf("%s (%d cells)", dop_seats, lengths(dcells[dop_seats])), collapse = "; "))
     }
   }
+  # our estimate of the final two and three on the votes counted so far (R/night_counted_est.R), with the seat's flow
+  # cells as they stand after this cycle's shifts; reading only, the simulation does not use it (NIGHT_COUNTED_EST=0: off)
+  cest <- NULL
+  if (!identical(Sys.getenv("NIGHT_COUNTED_EST"), "0") && nrow(conv$live) && all(c("votes", "party") %in% names(conv$live))) {
+    lv <- conv$live[conv$live$votes > 0, ]
+    cv <- tapply(lv$votes, list(lv$district, classify_party(lv$party)), sum)
+    cest <- lapply(stats::setNames(intersect(rownames(cv), seats), intersect(rownames(cv), seats)), function(s) {
+      x <- cv[s, ]; x <- x[!is.na(x)]
+      tryCatch(night_counted_est(x, st$htv_ov[[s]], st$fm), error = function(e) NULL) })
+  }
   sim <- if (!is.null(hc) && is.finite(hc$p)) htv_mix_sims(run(hc$labor_above), run(hc$greens_above), hc$p) else run(st$htv_ov)
   n_tcp <- 0L
   # Lane B switches (R/night_flow.R, docs/plans/prereg-night-lane-b-2026-11-27.md), each OFF by default: off, the
@@ -772,7 +782,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
-       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"))
+       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest)
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
     out$same_class <- sc_det; out$flow_pool <- fpool_det
     out$tcp_by_type <- if (isTRUE(tcp_by_type) && !is.null(obs) && nrow(obs) && "type_mix" %in% names(obs)) obs[obs$type_mix] else NULL
@@ -870,7 +880,10 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
     list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
          favourite = ps[[1]]$party, favourite_prob = ps[[1]]$win_prob, final_two = ft, final_twos = fts,
          counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps, stages = stg,
-         swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL)
+         swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL,
+         # OUR ESTIMATE on the votes counted so far (not a count): the counted first preferences run through the
+         # model's flows (R/night_counted_est.R); null when the seat has no counted votes
+         counted_est = if (!is.null(res$counted_est[[s]])) c(res$counted_est[[s]], list(kind = "estimate")) else NULL)
   })
   list(election = election, election_date = election_date, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
        git_sha = tryCatch(trimws(system2("git", c("rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE)), error = function(e) NA_character_),
