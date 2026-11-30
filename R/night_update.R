@@ -432,9 +432,20 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
       part <- sc[sc$tv < 0.95 * sc$fv]
       if (nrow(part)) message(sprintf("NTS5 %s: %d unit(s) only partly in the two-candidate count, scaled to their first preferences: %s", s, nrow(part),
                                       paste(sprintf("%s %s of %s", part$unit, format(part$tv, big.mark = ","), format(part$fv, big.mark = ",")), collapse = "; ")))
-      xa <- sum(sc$ta / sc$tv * sc$fv); xt <- sum(sc$fv)
-      x <- data.table::data.table(cls = c(a, b), v = c(xa, xt - xa))
-      tu <- sc$unit
+      # Each unit's flow is read from its own counted batch, and units are WEIGHTED BY THE VOTES ACTUALLY IN THE
+      # TWO-CANDIDATE COUNT (times their others' share), not by the size of their pile: 30 Nov 7:15pm, Narre Warren South's
+      # early pile held 188 re-counted votes (the mobile booth) of 21,985, and scaling by the pile gave those 188 votes
+      # the weight of 21,985. The seat's pair totals are then first preferences plus that flow over every unit.
+      fab <- FF[FF$district == s & FF$unit %in% sc$unit, list(fa_u = sum(votes[cls == a]), fb_u = sum(votes[cls == b])), by = "unit"]
+      sc <- merge(sc, fab, by = "unit"); sc[, rst_u := fv - fa_u - fb_u]; sc <- sc[sc$rst_u > 0]
+      if (nrow(sc)) {
+        sc[, f_u := (ta / tv - fa_u / fv) / (rst_u / fv)]   # not clamped here: a fully counted unit must give back its exact count (the flow is clamped below)
+        wu <- sc$tv * sc$rst_u / sc$fv
+        fhat <- sum(wu * sc$f_u) / sum(wu)
+        xt <- sum(sc$fv); xa <- sum(sc$fa_u) + fhat * sum(sc$rst_u)
+        x <- data.table::data.table(cls = c(a, b), v = c(xa, xt - xa))
+        tu <- sc$unit
+      }
     }
     f <- FF[FF$district == s & FF$unit %in% tu, list(v = sum(votes)), by = "cls"]
     tot <- sum(f$v); fa <- sum(f$v[f$cls == a]); fb <- sum(f$v[f$cls == b])
