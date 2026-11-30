@@ -62,9 +62,13 @@ vec_web_parse <- function(path, district) {
     # (the sitting Labor member for Broadmeadows vanished). Such a column is kept, the name rejoined, and its party marked
     # "__SPLIT__" for night_web_read() to fill from the VEC candidate list.
     is_split <- function(p) length(p) >= 2 && !grepl(",", p[1]) && grepl("^[A-Z][A-Z' ]*$", trimws(p[1])) && grepl("^[A-Z][A-Z' ]+, ", trimws(p[2]))
+    # The same bug on a hyphenated GIVEN name (30 Nov 2026, Oakleigh: "HSIEH, Hsiang" over "Han" for HSIEH, Hsiang-Han,
+    # the Greens, whose 20% was read as a party called "Han" and filed as Other). "Han" looks like a one-word party, so
+    # the cell is rejoined only when the rejoined name is a real candidate for this district on the VEC candidate list.
+    gsplit <- function(p) length(p) >= 2 && grepl(",", p[1]) && .vw_is_candidate(district, paste0(trimws(p[1]), "-", trimws(p[2])))
     cc <- which(vapply(hdr, function(p) length(p) >= 1 && (grepl(",", p[1]) || is_split(p)), logical(1)))
-    cands <- vapply(hdr[cc], function(p) if (is_split(p)) paste0(trimws(p[1]), "-", trimws(p[2])) else p[1], "")
-    parties <- vapply(hdr[cc], function(p) if (is_split(p)) "__SPLIT__" else if (length(p) >= 2) p[2] else "", "")
+    cands <- vapply(hdr[cc], function(p) if (is_split(p) || gsplit(p)) paste0(trimws(p[1]), "-", trimws(p[2])) else p[1], "")
+    parties <- vapply(hdr[cc], function(p) if (is_split(p) || gsplit(p)) "__SPLIT__" else if (length(p) >= 2) p[2] else "", "")
     body <- cells[-1]
     # the 2023 variant (Narracan supplementary) puts the parties in a second header row with an empty first cell
     r2 <- if (length(cells) >= 2) cells[[2]] else list()   # a header-only page (nothing counted yet)
@@ -253,4 +257,17 @@ night_web_read <- function(snap) {
     fp[split, `:=`(candidate = full, party = pm)]
   }
   list(fp = fp, tcp = tcp, districts = m$district)
+}
+
+# Is `name` a candidate for `district` on the VEC candidate list (external/reference/vec/2026/vec-candidates-2026.csv)?
+# Read once per session. FALSE when the list is missing, so a page parses exactly as before.
+.vw_cand_cache <- new.env(parent = emptyenv())
+.vw_is_candidate <- function(district, name) {
+  if (is.null(.vw_cand_cache$keys)) {
+    cl <- file.path(getOption("auspol.root", "."), "external", "reference", "vec", "2026", "vec-candidates-2026.csv")
+    nk <- function(x) gsub("[^a-z]", "", tolower(x))
+    .vw_cand_cache$keys <- if (file.exists(cl)) { cc <- data.table::fread(cl, showProgress = FALSE, encoding = "UTF-8"); paste(nk(cc$district), nk(cc$name)) } else character()
+  }
+  nk <- function(x) gsub("[^a-z]", "", tolower(x))
+  paste(nk(district), nk(name)) %in% .vw_cand_cache$keys
 }
