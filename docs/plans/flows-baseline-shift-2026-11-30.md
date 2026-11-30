@@ -126,6 +126,16 @@ preferences) being applied to Socialist, independent and West Party votes: the c
 party-pull call). Not yet built: early per-seat spread fitted on past elections, party pulls, the forecast-pipeline
 side. Not merged; not live.
 
+### Party pulls (`NIGHT_FLOW_SHIFT=pulls`) replayed, 30 Nov 1pm: WORSE than the pair version
+
+Every third fetch (16), same score as above (lower is better): pulls 22.3, pair 16.0, hand 70/30 15.0. Pulls found One
+Nation -1.12 and Greens +0.54 (Labor 0) and no class departure over 0.2, so the Greens' pull from the inner-city Labor v
+Greens seats reached every seat with Labor and the Greens alive: Greens favourites 9-12 (pair 9-11, live model 8) and
+Williamstown Greens 92-96% (pair 64-93%, live model Labor 90%). The data cannot tell "every voter shifted" from "only
+Liberal voters shifted" where Liberal voters supply most of the preferences, and the class departures, shrunk to 0,
+lose that argument. Kept OFF; the pair version stays the candidate. What would settle Williamstown: the VEC's full
+distributions (Socialist and independent preferences counted separately), or how-to-vote cards for those candidates.
+
 ## Step 1 result: thin-cell baseline blend (30 Nov ~8:45am, `scripts/flow_baseline_blend.py`, 47 s)
 
 10,920 exclusion events, 29 target elections wa2005 to sa2026, each predicted from earlier elections only; settings chosen
