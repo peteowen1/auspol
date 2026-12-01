@@ -159,7 +159,7 @@ live walk.
 
 Code t51aed42 era (HEAD after 1c733b6b plus other agents' commits; baseline cache `7a9bd5815227`, its seat log loss
 0.2403 against 0.2392 in the first screen because other lanes' code moved the baseline). Real arm `1a5e4683375b`,
-11:36am-1:03pm. The placebo arm (`AUSPOL_VOTE_TYPE_FEAT=shuffle`, cache `f19f28641c2b`) was stopped by Claude Code's
+12:36pm-1:03pm. The placebo arm (`AUSPOL_VOTE_TYPE_FEAT=shuffle`, cache `f19f28641c2b`) was stopped by Claude Code's
 memory-pressure reaper before any harness finished; nothing of it is on disk. Not restarted: the reaper's rule is that
 a killed job is restarted only when asked.
 
