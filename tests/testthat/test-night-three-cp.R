@@ -28,6 +28,29 @@ test_that("a three-candidate count pulls the seat's cells toward its split of th
   expect_equal(out2$Seat[["ONP|ALP+GRN+LNP"]][["ALP"]], 20, tolerance = 0.01)
 })
 
+test_that("the VEC's three-candidate count is published as a count, only for seats that have one", {
+  three <- list(built_at = "2026-12-02T07:36:27+1100", seats = list(
+    Ivanhoe = list(list(candidate = "CARBINES, Anthony", party = "Australian Labor Party", fp = 6633, flow = 898, total = 7531),
+                   list(candidate = "LOPEZ RIOS, Oscar", party = "Liberal", fp = 11536, flow = 3166, total = 14702),
+                   list(candidate = "CRAWLEY, Nina", party = "The Greens", fp = 5453, flow = 2913, total = 8366)),
+    Williamstown = list(list(candidate = "HOCKING, Ben", party = "The Greens", fp = 4451, flow = 4580, total = 9031),
+                        list(candidate = "HORNE, Melissa", party = "Australian Labor Party", fp = 5815, flow = 1479, total = 7294),
+                        list(candidate = "LINDEMANN, Paul", party = "Liberal", fp = 5943, flow = 4652, total = 10595))))
+  lab <- function(p) c(ALP = "Labor", LNP = "Coalition", GRN = "Greens")[[p]]
+  v <- night_vec_3cp_json(three, "Ivanhoe", lab, cov = 35306)
+  expect_identical(v$kind, "count"); expect_identical(v$built_at, "2026-12-02T07:36:27+1100")
+  expect_equal(v$votes, 30599)
+  expect_identical(vapply(v$candidates, `[[`, "", "party"), c("LNP", "GRN", "ALP"))   # by total, highest first
+  expect_identical(v$candidates[[2]]$label, "Greens"); expect_identical(v$candidates[[2]]$candidate, "CRAWLEY, Nina")
+  expect_equal(vapply(v$candidates, `[[`, 0, "share"), c(48.05, 27.34, 24.61))
+  expect_identical(v$third_out, "ALP"); expect_equal(v$margin_second_third, 2.73)
+  expect_equal(v$counted_pct_of_seat, 86.7)
+  w <- night_vec_3cp_json(three, "Williamstown", NULL)
+  expect_identical(w$third_out, "ALP"); expect_null(w$counted_pct_of_seat); expect_null(w$candidates[[1]]$label)
+  expect_null(night_vec_3cp_json(three, "Kew", lab))                  # no count: no field
+  expect_null(night_vec_3cp_json(NULL, "Ivanhoe", lab))
+})
+
 # Ivanhoe, 2 Dec 2026, in miniature. The others reach the last three through a four-way cell that leaks to One Nation,
 # whose pile then goes mostly Liberal, and the simulation smooths every transfer 0.15 toward an even split. The count
 # (20,000 of the others' votes) has the Greens taking 45% of them and Labor 10%: Greens 19 + 0.45 x 20 = 28 against

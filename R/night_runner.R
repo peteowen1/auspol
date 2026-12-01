@@ -796,7 +796,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
-       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest)
+       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest, three_cp = three)
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
     out$same_class <- sc_det; out$flow_pool <- fpool_det
     out$tcp_by_type <- if (isTRUE(tcp_by_type) && !is.null(obs) && nrow(obs) && "type_mix" %in% names(obs)) obs[obs$type_mix] else NULL
@@ -891,13 +891,18 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
     if (!is.null(nt) && s %in% nt$seat) { r <- nt[nt$seat == s, ][1L, ]
       v2 <- list(a = r$a, b = r$b, vec_share_a = if (is.finite(r$raw_a)) round(r$raw_a, 4) else NULL, flow_share_a = round(r$obs_a, 4), model_share_a = if (is.finite(r$post_a)) round(r$post_a, 4) else NULL,
                  pair_share = round(r$pair_share, 4), wrong_pair = isTRUE(r$flag)) }
-    list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
+    row <- list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
          favourite = ps[[1]]$party, favourite_prob = ps[[1]]$win_prob, final_two = ft, final_twos = fts,
          counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps, stages = stg,
          swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL,
          # OUR ESTIMATE on the votes counted so far (not a count): the counted first preferences run through the
          # model's flows (R/night_counted_est.R); null when the seat has no counted votes
          counted_est = if (!is.null(res$counted_est[[s]])) c(res$counted_est[[s]], list(kind = "estimate")) else NULL)
+    # THE VEC'S OWN three-candidate count (a count, not our estimate), only on seats that have one: the key is absent
+    # elsewhere, so every other seat's JSON is unchanged (Pete, 2 Dec 2026: the page showed only our projections)
+    v3 <- night_vec_3cp_json(res$three_cp, s, labof, cov = if (!is.null(res$counted_est[[s]])) res$counted_est[[s]]$votes_covered else NULL)
+    if (!is.null(v3)) row$vec_3cp <- v3
+    row
   })
   list(election = election, election_date = election_date, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
        git_sha = tryCatch(trimws(system2("git", c("rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE)), error = function(e) NA_character_),

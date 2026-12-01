@@ -84,6 +84,34 @@
   cells
 }
 
+#' The VEC's three-candidate count for one seat, in the shape the night JSON publishes (`seats[].vec_3cp`)
+#'
+#' @param three The parsed three-candidate file (`tcp-3cp.json`: `built_at`, `seats` -> list of `candidate`, `party`,
+#'   `fp`, `flow`, `total`), or `NULL`.
+#' @param seat Seat name.
+#' @param labof Function: class -> the label a reader knows, or `NULL`.
+#' @param cov The seat's counted formal first-preference votes, or `NULL` (then `counted_pct_of_seat` is `NULL`).
+#' @return `NULL` when the seat has no count; else a list: `kind = "count"`, `built_at`, `votes`, `candidates` (by total,
+#'   highest first: `party` class, `label`, `candidate`, `fp`, `flow`, `total`, `share` percent), `third_out`,
+#'   `margin_second_third` (points), `counted_pct_of_seat` (percent).
+#' @export
+night_vec_3cp_json <- function(three, seat, labof = NULL, cov = NULL) {
+  rows <- if (is.null(three) || is.null(three$seats)) NULL else three$seats[[seat]]
+  if (!length(rows)) return(NULL)
+  num <- function(r, k) { x <- suppressWarnings(as.numeric(r[[k]] %||% NA)); if (length(x) == 1L && is.finite(x)) x else NA_real_ }
+  tot <- vapply(rows, num, 0, k = "total")
+  if (anyNA(tot) || sum(tot) <= 0) return(NULL)
+  n <- sum(tot); o <- order(-tot)
+  cls <- classify_party(vapply(rows, function(r) as.character(r$party %||% ""), ""))
+  cand <- lapply(o, function(i) list(party = cls[i], label = if (is.function(labof)) labof(cls[i]) else NULL,
+                                     candidate = rows[[i]]$candidate, fp = num(rows[[i]], "fp"), flow = num(rows[[i]], "flow"),
+                                     total = tot[i], share = round(100 * tot[i] / n, 2)))
+  sh <- 100 * tot[o] / n
+  list(kind = "count", built_at = three$built_at, votes = n, candidates = cand, third_out = cls[o[length(o)]],
+       margin_second_third = if (length(o) >= 3L) round(sh[2] - sh[3], 2) else NULL,
+       counted_pct_of_seat = if (!is.null(cov) && is.finite(cov) && cov > 0) round(100 * n / cov, 1) else NULL)
+}
+
 #' Pull a seat's preference cells toward the VEC's three-candidate count
 #'
 #' The pull is solved so that the seat's exclusion cascade (every class but the three excluded lowest first from the
