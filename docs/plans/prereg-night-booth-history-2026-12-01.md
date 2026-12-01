@@ -315,7 +315,11 @@ dMSE -0.0117 (SE 0.0088), 13,864 cells, 856 seats. vic -0.031 (2.1 SE better), n
 sa -0.039, wa -0.004; worst single election nsw2019 +0.030 (1.8 SE of its own). Passes (not worse by 1 SE pooled; no
 jurisdiction worse by 2 SE).
 
-(KNN_OFF_PENDING)
+**Double count with lane F? No.** H1 in the simulated order with lane F OFF in base and arm (addition 3's knn-off pair,
+run on the sim-order guard only; the Tier 1 knn-off pair was not run): pooled dMSE -0.0378 (SE 0.0118), against -0.0348
+(0.0113) with lane F on; 10% / 25% / 50% -0.070 / -0.037 / -0.006 against -0.067 / -0.033 / -0.005. The same gain with
+or without lane F, so the booth history and lane F's look-alike guess are not counting the same thing, and the fade by
+50% counted is not lane F's doing. In passing: lane F's guess itself cuts the simulated-order base RMSE 1.838 -> 1.698.
 
 ## Recommendation (agent's, for Pete; nothing switched on)
 
