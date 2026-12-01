@@ -107,3 +107,23 @@ Every arm prints what it applied (mean absolute change from A1 in flow points, p
 - Arms on 3CP shares: seat-wide split of the others' votes (A0), by type (B), neighbour (C).
 - 3CP to 2CP: at 60-85% counted, which candidate each approach puts third and the final 2CP it implies (the third's
   votes split by the split counted so far), against the latest 2CP. Two seats: description, not a decision.
+
+## Amendments (added after the first scoring run; the clauses above are left as written)
+
+1. **Baseline changed from A1 to M.** The first run showed A1 is not what ships: the shipped formula (M) mixes the
+   type offsets over the COUNTED units' type mix, which nearly undoes them (M and A0 differ by 0.001 points pooled
+   on the masked replay). A1 applies them to the unseen votes' types, which the model never does. The decision rule
+   is applied against M; verdicts against A1 are reported too. This favours neither arm family (B, C, D are built on
+   A1 and are compared with both).
+2. **Masked replay added as a second design.** The by-booth 2CP pages were frozen from 7:48pm 28 Nov to 30 Nov
+   (61,793 two-candidate votes, under 2% of the count, at every snapshot up to 30 Nov 8am), so the as-published
+   design has almost nothing in the 30-85% bins. The masked replay hides units in the order their first preferences
+   reached 90% of their latest total and gives each seen unit its latest two-candidate count. A pile (postal, early
+   centre) is seen only once 90% counted, so its seen flow leaks at most the last 10%.
+3. **Dry run planted on early as well as postal**: postal piles are never 90% counted before the end, so a postal
+   plant alone never reaches the masked replay's seen data.
+4. The as-published design repeats the frozen 2CP count at six snapshots (only M's first-preference mix changes
+   between them). Results are shown with and without those duplicates; the prereg schedule (with them) is the
+   primary reading.
+
+Results: [reviews/booth-flow-projection-2026-12-02.md](../reviews/booth-flow-projection-2026-12-02.md).
