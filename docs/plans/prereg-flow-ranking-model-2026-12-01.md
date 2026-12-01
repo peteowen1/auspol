@@ -380,3 +380,85 @@ Checks at commit time (1 Dec, 8pm): `scripts/check_like_ci.R` exits 1 on one tes
 code OFS9 printed by both `R/onp_flow_senate.R` and `R/onp_flow_shared.R` (another session's files, not this change); every
 other test passes (6,589 passed, 51 skipped, with no anchor data). Because that stop comes first, its R CMD check half
 was run by hand on a clean copy of the package files: 0 errors, 0 warnings.
+
+---
+
+# AMENDMENT 1 (1 Dec 2026, about 8:15pm; written and committed BEFORE any score of these arms; nothing above is edited)
+
+Pete's call (AskUserQuestion, about 8:10pm): build the next arm. The Senate ballots SET each excluded class's One
+Nation level, instead of a free offset absorbing it, with history shaping around that level; and test stronger
+recency for One Nation pairs as a second arm. Then the AEF-7 seat screen of the "all" arm, and Victoria 2026 reported
+only.
+
+## What I have already seen (declared)
+
+Everything in Results 1 and 2 above, in particular: the base model (setting c11) puts Victoria 2026's Labor-excluded
+Coalition v One Nation cell at 62% against a count of about 83% and a pairwise Senate rate of about 72%; and the other
+agent's measurement that in cells with MORE survivors the House sent less to the Coalition than the pairwise Senate
+rate (Greens about -1.35 logit). So the stated risk, in advance: a Senate-set level should help cells where exactly
+One Nation and one other party are left, and may HURT multi-survivor One Nation cells unless the voter groups absorb
+the difference. That is the thing this arm tests.
+
+## The arms
+
+Base: setting c11 (three groups, full Senate orders with their free offset, 4-year half-life), unchanged.
+
+- **Senate level (weight L)**: for excluded class X (not One Nation) and each of P = Coalition, Labor, Greens (not X),
+  the Senate ballots of the LATEST federal election dated before the target (the target's state; every state for a
+  federal target; a state where no paper ranks One Nation is left out, as `R/onp_flow_senate.R` does) give the share
+  of X's first-preference papers ranking P above One Nation among those ranking either. That share enters X's
+  likelihood as one more observed two-way split between P and One Nation with NO offset, weight
+  L x (papers ranking either)^0.5 x 3 (same place) x the recency factor. With no House evidence the model's P v One
+  Nation split is the Senate's; House exclusions with One Nation alive pull it away in proportion to their own weight
+  (votes^0.5, recency, place). That balance is the fitted equivalent of E/(E+k): no k is chosen. The groups let the
+  same level imply different splits when more candidates survive.
+- **One Nation recency (2 years)**: every piece of evidence involving One Nation (One Nation excluded, or among the
+  survivors, and the Senate level rows) is weighted with a 2-year half-life instead of 4. Everything else stays at 4.
+
+Five settings, fitted time-forward like the first eleven:
+
+| Setting | Senate level weight L | One Nation half-life |
+|---|---|---|
+| d1, d2, d3 | 1, 4, 16 | 4 years |
+| d4 | 0 (none) | 2 years |
+| d5 | 4 | 2 years |
+
+Scored arms, each as the MODEL ALONE (what the switch runs) and with the direct cell (k nested as before):
+**SEN** = d1 to d3, setting nested on earlier targets (first target, or no earlier score: d2); **REC** = d4;
+**SEN+REC** = d5. Reference: RANK-alone (c11 alone) and INC.
+
+## Metric and rule
+
+Same framework, same `score()`, same slices. The change is targeted at One Nation cells, so:
+
+1. **Primary**: on "One Nation among the survivors" (2,220 events, 17 elections), the arm alone better than RANK-alone
+   by more than 1 SE (mean of per-election differences, SE across elections). Reported separately for the cells with
+   exactly two survivors and with three or more, because the stated risk is a reversal between them.
+2. **Guards**: all events, and "One Nation excluded", not worse than RANK-alone by more than 1 SE.
+3. Leave-one-election-out on the primary; no election worse by more than 2 SE of its own seat differences.
+
+Size: in Result 1 the One Nation slice's paired SE without the three outlier events was about 0.007 bits, so an effect
+under about 0.007 on that slice cannot be seen. Senate files exist only from fed2016, so the Senate level can differ
+from the base only at the 16 targets after 2 July 2016 (13 of them with One Nation events); earlier targets are
+identical by construction and count as zero differences.
+
+**What would make an apparent win unacceptable**: a gain on two-survivor One Nation cells bought with a loss of more
+than 1 SE on the three-or-more cells (the reversal named above); the win being recency alone when SEN is the arm
+claimed (SEN and REC are reported side by side so that is visible); either guard failing. **What the rule cannot see**:
+the House pile holds inherited ballots and the Senate papers do not; the flow incumbent is not production.
+
+## Seat screen (Pete asked for it whatever the flow result)
+
+`AUSPOL_FLOW_RANKING_SET` picks the setting for the switch ("c11" default; "d2"; "d5"), registered in
+`scripts/published_flags.R` and `docs/CONSTANTS.md`. Screens, "all" arm with the trees off (the same flag set as
+Result 2), AEF-7, against shipped: **d2** (L = 4, fixed now so no AEF-7 score chooses it), and **d5** as well unless d5
+is worse than d2 by more than 1 SE on the flow-level primary. Verdict as before: better by more than 1 SE with no
+election worse by more than 2 own SE means recommend the all-22 deciding run; within 1 SE goes to Pete; worse by more
+than 1 SE stops. Also reported: each screened setting against the Result 2 "all" run (c11), since that is the change
+this amendment makes.
+
+## Victoria 2026 (reported only, never fitted, no design change after seeing it)
+
+The same four cells, each setting, beside the counts: Labor excluded, Coalition over One Nation about 83%; Greens
+about 100%; Coalition excluded, Labor over One Nation 12%; One Nation excluded, Labor over the Coalition 0 to 3% (this
+last cell has no Senate level row in these arms, so only the recency arm can move it).
