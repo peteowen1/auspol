@@ -1280,7 +1280,8 @@ night_cycle <- function(cfg) {
     rb <- .NIGHT_BOOTH_RHO
     if (!h1 || identical(Sys.getenv("NIGHT_BOOTH_HISTORY_BOOTHS", "1"), "0")) rb[, c("lag1", "l2_e1", "l2_e2")] <- 0
     if (identical(v1, "shrunk")) rb[, c("lag1", "l2_e1", "l2_e2")] <- rb[, c("lag1", "l2_e1", "l2_e2")] * .NIGHT_BOOTH_SHRINK
-    night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE), rho = rb,
+    # readLines() decompresses .gz itself; fread() on a .gz path needs R.utils, which the package does not declare (review)
+    night_booth_history(cache$ref, lapply(fl, function(p) data.table::fread(text = readLines(p, encoding = "UTF-8"), showProgress = FALSE)), rho = rb,
                         rho_type = if (h3) .NIGHT_BOOTH_RHO_TYPE else NULL)
   }, error = function(e) { message("NBH2! booth history could not be built (", conditionMessage(e), "): running WITHOUT it"); NULL })
   if (is.null(bh)) { cache$booth_hist_failed <- TRUE; return(NULL) }
