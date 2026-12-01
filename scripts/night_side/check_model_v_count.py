@@ -90,11 +90,16 @@ if T2:
         try:
             raw = open(pg, encoding="utf-8", errors="replace").read()
             vis = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</(script|style)>", " ", raw)))
-            fresh = abs(os.path.getmtime(pg) - parse_iso(T2["built_at"]).timestamp()) < 1800 if T2.get("built_at") else False
+            fresh = False
+            try:
+                if T2.get("built_at"): fresh = abs(os.path.getmtime(pg) - parse_iso(T2["built_at"]).timestamp()) < 1800
+            except Exception as e:                       # fail closed: an unparseable stamp never suppresses a flag
+                flags.append(dict(code="MVC9", seat=seat, msg="cannot compare page and totals times: %s" % str(e)[:80]))
             if re.search(r"We are removing the 2-candidate-preferred totals", vis):
                 if fresh: withdrawn = True
                 else: flags.append(dict(code="MVC9", seat=seat, msg="the saved page says the pair was withdrawn but it is older than the totals file: not honoured"))
-        except OSError: pass
+        except (OSError, ValueError) as e:
+            if not isinstance(e, FileNotFoundError): flags.append(dict(code="MVC9", seat=seat, msg="district page not readable: %s" % str(e)[:80]))
         if withdrawn:
             notes.append(dict(code="MVC4", seat=seat, msg="the commission has withdrawn its two-candidate count (%s v %s); model gives that pair %.1f%%; not checked" % (a, b, 100 * pp)))
             continue
@@ -104,6 +109,6 @@ json.dump(state, open(state_f, "w", encoding="utf-8"))
 out = dict(checked_at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), model_built_at=F["built_at"], flags=flags, notes=notes)
 json.dump(out, open(os.path.join(NIGHT, "model-v-count.json"), "w", encoding="utf-8"), indent=1)
 print("MVC0 %d seats with a counted 3CP, %d with a counted 2CP; %d flag(s), %d note(s)" % (len((T3 or {}).get("seats") or {}), len((T2 or {}).get("seats") or {}), len(flags), len(notes)))
-for n in notes: print("%s  %s: %s" % (n["code"], n["seat"], n["msg"]))
+for n in notes: print("%s! %s: %s" % (n["code"], n["seat"], n["msg"]))
 for f in flags: print("%s! %s: %s" % (f["code"], f["seat"], f["msg"]))
 sys.exit(1 if flags else 0)
