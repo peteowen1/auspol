@@ -181,3 +181,23 @@ shuffle should, the real arm clears 1 SE (-0.314 against SE about 0.2); that is 
 25 minutes, with at least 3.5 GB free), score with `scripts/score_vote_type_followup.R <cache> 7a9bd5815227
 1a5e4683375b <placebo key>` (if the code version changes first, the baseline key will too, and the real arm must be
 rerun beside it), then, on a pass, register the deciding run.
+
+### Re-screen RESULT, 1 December 2026 1:50pm: independents PASS on the centred code
+
+Placebo rerun detached (12:06-1:27pm, cache `f19f28641c2b`, baseline `7ef25f098f3d`); its baseline differed from the
+first real arm's in fed2022's simulated win probabilities only (another lane's code), so the real arm was rerun beside
+it (1:28-1:50pm, `a5f23f9aef8c`, baseline `7ae012d46826`, byte-identical to `7ef25f098f3d` on all seven elections).
+Scored by `scripts/score_vote_type_followup.R`.
+
+| clause | result | verdict |
+|---|---|---|
+| 1. identity: sa2026 cells moved, real / placebo | 0 / 0 | pass |
+| 2. IND squared error per election, real - placebo (356 seat rows, 6 moved elections) | -0.366 (SE 0.213), 1.7 SE | pass |
+| 2. real better than baseline | 4 of 6 (fed2022, fed2025, vic2022, wa2025; nsw2023 and qld2024 worse) | pass |
+| 3. seat log loss, 681 seats: real - base | +0.0003 (SE 0.0019) | pass (within 1 SE) |
+
+Independents' RMSE (points, lower is better): base 5.062, real 5.030, placebo 5.070. Seat log loss: base 0.2402, real
+0.2406, placebo 0.2404; real minus placebo +0.0002 (SE 0.0019): a tie, as the tie rule expected. vic2022 still +0.0070
+(Shepparton, Mildura), fed2025 -0.0060.
+
+Next, per amendment 1: the 20,000-sim deciding run on all 22 elections, registered for 1:00am. Ship stays Pete's call.
