@@ -1,6 +1,6 @@
 # Data dictionary
 
-**Generated 2026-11-24 by `scripts/build_data_dictionary.R`. Do not hand-edit.**
+**Generated 2026-12-01 by `scripts/build_data_dictionary.R`. Do not hand-edit.**
 
 Companion to `docs/DATA-REGISTRY.md`. The registry answers *do we have this
 file*; this answers *do we have this field*. Four wrong "we don't have it"
@@ -84,6 +84,7 @@ column does not exist.**
 | `ntec-nt-transfers-detail.csv` | 763 | `election`, `seat`, `round`, `count`, `from_candidate`, `from_party`, `to_candidate`, `to_party`, `votes`, `excluded_total` |
 | `ntec-nt-transfers.csv` | 542 | `election`, `seat`, `round`, `from`, `to`, `votes`, `to_n` |
 | `ntec-nt-winners.csv` | 100 | `election`, `seat`, `winner` |
+| `tcp-composite-flows.csv` | 38 | `election`, `seat`, `event_id`, `from`, `surv`, `to`, `votes`, `y`, `basis`, `seat_r`, `shift`, `r_senate`, `fp_votes`, `tcp_votes`, `fp_snapshot`, `tcp_built_at` |
 | `vec-2002-vic-tcp.csv` | 176 | `seat`, `party`, `votes` |
 | `vec-2006-vic-candidates.csv` | 459 | `seat`, `candidate`, `party_code`, `party_name`, `fp`, `class` |
 | `vec-2006-vic-checks.csv` | 88 | `seat`, `n_cand`, `n_rounds`, `fp_match`, `replay_vs_after_table`, `replay_vs_final_row`, `final_two`, `final_two_votes`, `max_abs_diff_vs_tcp_table`, `no_dist_ok` |
@@ -153,6 +154,11 @@ The originals, before any aggregation. **This is where dropped columns live.**
 
 | file | rows | columns |
 |---|---:|---|
+| `upper-house-crowding-inputs.csv` | 113 | `election`, `unit`, `groups`, `seats`, `cls`, `ratio`, `ticket` |
+| `upper-house-group-totals-2018.csv` | 146 | `region`, `group_name`, `votes` |
+| `upper-house-noticket-experiments.csv` | 12 | `V1`, `V2`, `V3`, `V4` |
+| `upper-house-onp-sources.csv` | 43 | `source`, `n`, `lower`, `upper`, `log_ratio`, `se`, `kind` |
+| `upper-house-ratio-inputs.csv` | 1,600 | `election`, `district`, `cls`, `region`, `upper`, `lower` |
 | `vic-district-regions.csv` | 88 | `district`, `region` |
 
 ### ecsa/
@@ -181,8 +187,10 @@ The originals, before any aggregation. **This is where dropped columns live.**
 | `archive/fed_archive_polls.csv` | 136 | `region`, `firm`, `fieldwork_start`, `fieldwork_end`, `ALP`, `LNP`, `GRN`, `ONP`, `DEM`, `FF`, `OTH`, `tpp_alp`, `sample`, `source` |
 | `archive/morgan_rows.csv` | 98 | `label`, `phone`, `start`, `end`, `LNP`, `NAT`, `ALP`, `DEM`, `GRN`, `FF`, `ONP`, `OTH`, `tpp_alp_say`, `tpp_alp_2004` |
 | `archive/newspoll_raw_rows.csv` | 156 | `start`, `end`, `file`, `LIB`, `NAT`, `LNP`, `ALP`, `GRN`, `OTH`, `tpp_lnp`, `tpp_alp` |
+| `demosau-upper-lower-2025-2026.csv` | 29 | `poll`, `fieldwork`, `n`, `house`, `party`, `pct`, `source` |
 | `demosau/crosstabs.csv` | 991 | `poll_id`, `fieldwork_start`, `fieldwork_end`, `jurisdiction`, `sample_n`, `question`, `dimension`, `group`, `response`, `pct`, `source_url` |
 | `demosau/mrp-seats.csv` | 150 | `release`, `fieldwork`, `state`, `division`, `fp_ALP`, `fp_LNP`, `fp_GRN`, `fp_ONP`, `fp_OTH`, `tcp_ALP`, `tcp_LNP`, `tcp_GRN`, `tcp_ONP`, `tcp_OTH`, `notional_leader`, `safety`, `win_ALP`, `win_LNP`, `win_GRN`, `win_ONP`, `win_OTH` |
+| `derived/poll-ra-readings.csv` | 553 | `V1`, `V2`, `V3`, `V4`, `V5`, `V6`, `V7`, `V8`, `V9`, `V10`, `V11`, `V12`, `V13`, `V14`, `V15`, `V16` |
 | `newspoll-quarterly/breakdowns.csv` | 169 | `pollster`, `period_start`, `period_end`, `published`, `sample_n`, `dimension`, `group`, `party`, `fp`, `tpp_alp`, `source_url` |
 | `pollbludger/bludgertrack_polls.csv` | 3,725 | `Id`, `start`, `end`, `median`, `pollster`, `mode`, `scope`, `sample`, `pmSAT`, `pmDIS`, `olSAT`, `olDIS`, `pmPREF`, `olPREF`, `ALP`, `LNC`, `GRN`, `PHON`, `UND`, `ALP2`, `LNC2`, `ALPra`, `LNCra`, `UNDra`, `cycle`, `section`, `file_stamp`, `ONP`, `start_date`, `end_date`, `median_date` |
 | `pollbludger/days_manifest.csv` | 3,694 | `V1`, `V2`, `V3`, `V4`, `V5`, `V6`, `V7` |
@@ -263,7 +271,8 @@ The originals, before any aggregation. **This is where dropped columns live.**
 | `pollbludger/posts.csv` | 72,378 | `post_id`, `url`, `title`, `posted`, `categories`, `text`, `day_file`, `date` |
 | `seat-polls/hand_keyed_primaries.csv` | 17 | `election`, `seat`, `pollster`, `client`, `fieldwork_start`, `fieldwork_end`, `date_raw`, `published`, `sample_n`, `party`, `fp`, `tcp_party_a`, `tcp_party_b`, `tcp_a`, `source_url`, `row_type`, `seat_name`, `source` |
 | `seat-polls/mrp_candidates.csv` | 122 | `election`, `pollster`, `release_date`, `seat`, `label_in_file`, `named_candidate`, `modelled`, `method_note`, `source_url`, `source_date` |
-| `seat-polls/mrp_extra.csv` | 527 | `election`, `seat`, `pollster`, `client`, `fieldwork_start`, `fieldwork_end`, `date_raw`, `published`, `sample_n`, `party`, `fp`, `tcp_party_a`, `tcp_party_b`, `tcp_a`, `source_url`, `row_type`, `seat_name` |
+| `seat-polls/mrp_extra.csv` | 1,023 | `election`, `seat`, `pollster`, `client`, `fieldwork_start`, `fieldwork_end`, `date_raw`, `published`, `sample_n`, `party`, `fp`, `tcp_party_a`, `tcp_party_b`, `tcp_a`, `source_url`, `row_type`, `seat_name` |
+| `seat-polls/mrp_release_levels.csv` | 4 | `election`, `pollster`, `fieldwork_end`, `party`, `level`, `source_url`, `note` |
 | `seat-polls/poll_methods.csv` | 1,211 | `election`, `seat`, `pollster`, `fieldwork_end`, `sample_n`, `pollster_clean`, `method`, `sponsor_type`, `sponsor_name`, `evidence`, `evidence_url`, `confidence`, `sponsor_confidence` |
 | `seat-polls/raw/sources/yougov-vic-mrp-2026-07-full.csv` | 88 | `page`, `seat`, `alp`, `coalition`, `grn`, `onp`, `ind`, `oth_left`, `oth_right`, `winner_2022`, `proj_winner`, `proj_runner_up`, `winner_2pp`, `seat_status` |
 | `seat-polls/seat_poll_corrections.csv` | 3 | `election`, `seat_name`, `pollster`, `fieldwork_end`, `party`, `fp_wrong`, `fp_right`, `source`, `note` |
@@ -279,6 +288,7 @@ The originals, before any aggregation. **This is where dropped columns live.**
 | `statewide-samples/raw/pollbludger_vic2018_sheet_gid0.csv` | 53 | `DATE`, `POLLSTER`, `ALP`, `LNP`, `GRN`, `ALP2`, `LNP2`, `ALPtrend`, `LNPtrend`, `GRNtrend`, `ALP2trend`, `LNP2trend` |
 | `statewide-samples/statewide_polls_wiki.csv` | 5,694 | `V1`, `V2`, `V3`, `V4`, `V5`, `V6`, `V7`, `V8`, `V9`, `V10`, `V11`, `V12`, `V13`, `V14`, `V15`, `V16`, `V17`, `V18`, `V19`, `V20`, `V21`, `V22`, `V23`, `V24`, `V25`, `V26`, `V27`, `V28`, `V29`, `V30`, `V31`, `V32`, `V33`, `V34`, `V35`, `V36`, `V37`, `V38`, `V39`, `V40`, `V41`, `V42`, `V43`, `V44`, `V45`, `V46`, `V47`, `V48`, `V49`, `V50`, `V51`, `V52`, `V53`, `V54`, `V55`, `V56`, `V57`, `V58`, `V59`, `V60`, `V61`, `V62`, `V63`, `V64`, `V65`, `V66`, `V67`, `V68`, `V69`, `V70`, `V71`, `V72`, `V73`, `V74`, `V75`, `V76`, `V77`, `V78`, `V79`, `V80`, `V81`, `V82`, `V83`, `V84`, `V85`, `V86`, `V87`, `V88`, `V89`, `V90`, `V91`, `V92`, `V93`, `V94`, `V95`, `V96`, `V97`, `V98`, `V99`, `V100`, `V101`, `V102`, `V103`, `V104`, `V105`, `V106`, `V107`, `V108`, `V109`, `V110`, `V111`, `V112`, `V113`, `V114`, `V115`, `V116`, `V117`, `V118`, `V119`, `V120`, `V121`, `V122`, `V123`, `V124`, `V125`, `V126`, `V127`, `V128`, `V129`, `V130`, `V131`, `V132`, `V133`, `V134`, `V135`, `V136`, `V137`, `V138`, `V139`, `V140`, `V141`, `V142`, `V143`, `V144`, `V145`, `V146`, `V147`, `V148`, `V149`, `V150`, `V151`, `V152`, `V153`, `V154`, `V155`, `V156`, `V157`, `V158`, `V159`, `V160`, `V161`, `V162`, `V163`, `V164`, `V165`, `V166`, `V167`, `V168`, `V169`, `V170`, `V171`, `V172`, `V173`, `V174`, `V175`, `V176`, `V177`, `V178`, `V179`, `V180`, `V181`, `V182`, `V183`, `V184`, `V185`, `V186`, `V187`, `V188`, `V189`, `V190`, `V191`, `V192`, `V193`, `V194`, `V195`, `V196`, `V197`, `V198`, `V199`, `V200`, `V201`, `V202`, `V203`, `V204`, `V205`, `V206`, `V207`, `V208`, `V209`, `V210`, `V211`, `V212`, `V213`, `V214`, `V215`, `V216`, `V217`, `V218`, `V219`, `V220`, `V221`, `V222`, `V223`, `V224`, `V225`, `V226`, `V227`, `V228`, `V229`, `V230`, `V231`, `V232`, `V233`, `V234`, `V235`, `V236`, `V237`, `V238`, `V239`, `V240`, `V241`, `V242`, `V243`, `V244`, `V245`, `V246`, `V247`, `V248`, `V249`, `V250`, `V251`, `V252`, `V253`, `V254`, `V255`, `V256`, `V257`, `V258`, `V259`, `V260`, `V261`, `V262`, `V263`, `V264`, `V265`, `V266`, `V267`, `V268`, `V269`, `V270`, `V271`, `V272`, `V273`, `V274`, `V275`, `V276`, `V277`, `V278`, `V279`, `V280`, `V281`, `V282`, `V283`, `V284`, `V285`, `V286`, `V287`, `V288`, `V289`, `V290`, `V291`, `V292`, `V293`, `V294`, `V295`, `V296`, `V297`, `V298`, `V299`, `V300`, `V301`, `V302`, `V303`, `V304`, `V305`, `V306`, `V307`, `V308`, `V309`, `V310`, `V311`, `V312`, `V313`, `V314`, `V315`, `V316`, `V317`, `V318`, `V319`, `V320`, `V321`, `V322`, `V323`, `V324`, `V325`, `V326`, `V327`, `V328`, `V329`, `V330`, `V331`, `V332`, `V333`, `V334`, `V335`, `V336`, `V337`, `V338`, `V339`, `V340`, `V341`, `V342`, `V343`, `V344`, `V345`, `V346`, `V347`, `V348`, `V349`, `V350`, `V351`, `V352`, `V353`, `V354`, `V355`, `V356`, `V357`, `V358`, `V359`, `V360`, `V361`, `V362`, `V363`, `V364`, `V365`, `V366`, `V367`, `V368`, `V369`, `V370`, `V371`, `V372`, `V373`, `V374`, `V375`, `V376`, `V377`, `V378`, `V379`, `V380`, `V381`, `V382`, `V383`, `V384`, `V385`, `V386`, `V387`, `V388`, `V389`, `V390`, `V391`, `V392`, `V393`, `V394`, `V395`, `V396`, `V397`, `V398`, `V399`, `V400`, `V401`, `V402`, `V403`, `V404`, `V405`, `V406`, `V407`, `V408`, `V409`, `V410`, `V411`, `V412`, `V413`, `V414`, `V415`, `V416`, `V417`, `V418`, `V419`, `V420`, `V421`, `V422`, `V423`, `V424`, `V425`, `V426`, `V427`, `V428`, `V429`, `V430`, `V431`, `V432`, `V433`, `V434`, `V435`, `V436`, `V437`, `V438`, `V439`, `V440`, `V441`, `V442`, `V443`, `V444`, `V445`, `V446`, `V447`, `V448`, `V449`, `V450`, `V451`, `V452`, `V453`, `V454`, `V455`, `V456`, `V457`, `V458`, `V459`, `V460`, `V461`, `V462`, `V463`, `V464`, `V465`, `V466`, `V467`, `V468`, `V469`, `V470`, `V471`, `V472`, `V473`, `V474`, `V475`, `V476`, `V477`, `V478`, `V479`, `V480`, `V481`, `V482`, `V483`, `V484`, `V485`, `V486`, `V487`, `V488`, `V489`, `V490`, `V491`, `V492`, `V493`, `V494`, `V495`, `V496`, `V497`, `V498`, `V499`, `V500`, `V501`, `V502`, `V503`, `V504`, `V505`, `V506`, `V507`, `V508`, `V509`, `V510`, `V511`, `V512`, `V513`, `V514`, `V515`, `V516`, `V517`, `V518`, `V519`, `V520`, `V521`, `V522`, `V523`, `V524`, `V525`, `V526`, `V527`, `V528`, `V529`, `V530`, `V531`, `V532`, `V533`, `V534`, `V535`, `V536`, `V537`, `V538`, `V539`, `V540`, `V541`, `V542`, `V543`, `V544`, `V545`, `V546`, `V547`, `V548`, `V549`, `V550`, `V551`, `V552`, `V553`, `V554`, `V555`, `V556`, `V557`, `V558`, `V559`, `V560`, `V561`, `V562`, `V563`, `V564`, `V565`, `V566`, `V567`, `V568`, `V569`, `V570`, `V571`, `V572`, `V573`, `V574`, `V575`, `V576`, `V577`, `V578`, `V579`, `V580`, `V581` |
 | `statewide-samples/table_outcomes.csv` | 703 | `page_key`, `table_idx`, `outcome`, `detail` |
+| `yougov-megapoll-regions-2026-11.csv` | 63 | `region`, `party`, `pct` |
 
 ## Columns we download and DROP
 
@@ -302,7 +312,7 @@ processed extract. Every one is recoverable without a new fetch.
 
 ## Derived outputs (`output/`)
 
-1157 files in 665 families (names differing only by numbers are one family, N; rows and columns are its first file's).
+1158 files in 666 families (names differing only by numbers are one family, N; rows and columns are its first file's).
 
 | file (family) | files | rows | columns |
 |---|---:|---:|---|
@@ -527,6 +537,7 @@ processed extract. Every one is recoverable without a new fetch.
 | `onp-senate-vicN.csv` | 1 | 88 | `seat`, `senate_pct`, `curve_a`, `curve_b`, `floor_pct`, `source`, `n_fit`, `r2` |
 | `onp-tcp-comparison.csv` | 1 | 87 | `seat`, `our_win`, `a`, `a_pct`, `b`, `b_pct`, `onp_fp`, `tot`, `onp_tcp`, `made_final`, `yg_win`, `yg_run`, `yg_tpp`, `p_onp` |
 | `onp-vote-sourcing.csv` | 1 | 157 | `seat`, `ONP_a`, `ALP_a`, `LNP_a`, `ONP_b`, `ALP_b`, `LNP_b`, `cycle`, `region`, `d_ONP`, `d_ALP`, `d_LNP`, `pred_ALP`, `pred_LNP`, `excess_ALP`, `excess_LNP`, `dONP_dev`, `exALP_dev`, `exLNP_dev` |
+| `other-upper-house-fp.csv` | 1 | 9,098 | `election`, `house`, `geo_level`, `geo`, `party_raw`, `party_class`, `votes`, `total_votes`, `source_file` |
 | `others-bias-tests-Nregion.csv` | 1 | 190 | `region`, `year`, `party`, `complete`, `act_sum`, `fitted`, `actual`, `prev`, `poll_final`, `poll_mid`, `n_final`, `n_mid`, `bias` |
 | `others-bias-tests.csv` | 1 | 268 | `region`, `year`, `party`, `complete`, `act_sum`, `fitted`, `actual`, `prev`, `poll_final`, `poll_mid`, `n_final`, `n_mid`, `bias` |
 | `others-bucket-history.csv` | 1 | 22 | `pair`, `bucket_fc`, `bucket_act`, `classes`, `date` |

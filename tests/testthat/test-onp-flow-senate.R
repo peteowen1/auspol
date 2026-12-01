@@ -66,3 +66,221 @@ test_that("anchor: cells start from the Senate rate, move toward history by E/(E
   # no anchor argument: the shipped calibration exactly
   expect_identical(onp_flow_cal_apply(ov, rates, 20, "test"), onp_flow_cal_apply(ov, rates, 20, "test", anchor = NULL))
 })
+
+# AUSPOL_ONP_FLOW_SENATE_GAP (R/onp_flow_senate.R senate_house_gap_*; prereg-onp-senate-house-gap-2026-12-01.md)
+gap_hist <- function(el, from, surv, r_house, n = 10000) {
+  data.table::data.table(election = el, event_id = paste(el, from, surv), from = from, surv = surv,
+                         to = c("LNP", "ONP"), votes = c(r_house, 1 - r_house) * n)
+}
+
+test_that("Senate-to-House gap: a planted logit gap is recovered, per cell type, from earlier elections only", {
+  d <- withr::local_tempdir()
+  sen_fixture(d, 2022, "VIC", list(name = "Australian Labor Party", order = c("ALP>COAL>ONP", "ALP>ONP>COAL"), n = c(7500, 2500)))
+  sen_fixture(d, 2025, "SA", list(name = "Australian Labor Party", order = c("ALP>COAL>ONP", "ALP>ONP>COAL"), n = c(6000, 4000)))
+  r_vic <- (7500 + 0.5) / 10001; r_sa <- (6000 + 0.5) / 10001
+  hist <- rbind(gap_hist("vic2022", "ALP", "LNP+ONP", plogis(qlogis(r_vic) + 0.5)),
+                gap_hist("sa2026", "ALP", "LNP+ONP", plogis(qlogis(r_sa) + 0.5)),
+                gap_hist("vic2022", "ALP", "IND+LNP+ONP", plogis(qlogis(r_vic) - 1)),
+                gap_hist("sa2026", "ALP", "IND+LNP+ONP", plogis(qlogis(r_sa) - 1)))
+  obs <- senate_house_gap_obs(hist, dir = d)
+  expect_setequal(obs$election, c("vic2022", "sa2026"))
+  expect_equal(obs$gap[obs$type == "final2"], c(0.5, 0.5), tolerance = 1e-3)
+  fit <- senate_house_gap_fit(obs)
+  expect_equal(senate_house_gap_for(fit, "ALP", "final2"), 0.5, tolerance = 1e-3)
+  expect_equal(senate_house_gap_for(fit, "ALP", "multi"), -1, tolerance = 1e-3)
+  expect_equal(senate_house_gap_for(fit, "GRN", "final2"), 0.5, tolerance = 1e-3)   # no observation: the type mean
+  expect_equal(senate_house_gap_for(fit[0], "ALP", "final2"), 0)                    # nothing measured: no shift
+  # applied: an anchored final-two cell starts at plogis(qlogis(r_sen) + gap); "final2" leaves the multi cell on r_sen
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.5, ONP = 0.5), "ALP|IND+LNP+ONP" = c(IND = 0.5, LNP = 0.25, ONP = 0.25)))
+  anchor <- data.table::data.table(from = "ALP", x = "LNP", r_sen = 0.75)
+  rates0 <- data.table::data.table(from = character(), x = character(), r_hist = numeric(), n_elec = integer())
+  out <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor = anchor, gap = fit, gap_mode = "final2")
+  v <- out[[1]][["ALP|LNP+ONP"]]; m <- out[[1]][["ALP|IND+LNP+ONP"]]
+  expect_equal(v[["LNP"]] / sum(v), plogis(qlogis(0.75) + senate_house_gap_for(fit, "ALP", "final2")))
+  expect_equal(m[["LNP"]] / (m[["LNP"]] + m[["ONP"]]), 0.75)
+  expect_equal(m[["IND"]], 0.5)
+  out1 <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor = anchor, gap = fit, gap_mode = "1")
+  m1 <- out1[[1]][["ALP|IND+LNP+ONP"]]
+  expect_equal(m1[["LNP"]] / (m1[["LNP"]] + m1[["ONP"]]), plogis(qlogis(0.75) + senate_house_gap_for(fit, "ALP", "multi")))
+})
+
+test_that("Senate-to-House gap: \"0\" is byte-identical, the target's own count can never reach the fit, bad modes stop", {
+  # reads the tracked Senate files under external/, which R CMD check's copy of the package does not carry
+  sen_dir <- tryCatch(file.path(pkg_root(), "external", "reference", "upper-house", "derived"), error = function(e) "")
+  skip_if_not(nzchar(sen_dir) && file.exists(file.path(sen_dir, "senate-four-order-2025-VIC.csv")), "Senate four-order files not available")
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.55, ONP = 0.45), "GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2)))
+  hist <- rbind(gap_hist("fed2022", "ALP", "LNP+ONP", 0.6), gap_hist("sa2026", "ALP", "LNP+ONP", 0.7))
+  base <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = NA),
+                             utils::capture.output(o0 <- onp_flow_cal(ov, hist, "vic2026")))
+  withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = "0"),
+                     utils::capture.output(o00 <- onp_flow_cal(ov, hist, "vic2026")))
+  expect_identical(o00, o0)
+  lg <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = "1"),
+                           utils::capture.output(o1 <- onp_flow_cal(ov, hist, "vic2026")))
+  expect_true(any(grepl("^OSG1 vic2026", lg)))
+  expect_false(isTRUE(all.equal(o1, o0)))
+  # the target's (or a later) election in hist: refused, never fitted
+  bad <- rbind(hist, gap_hist("vic2026", "ALP", "LNP+ONP", 0.8))
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = "1"),
+                                  utils::capture.output(onp_flow_cal(ov, bad, "vic2026"))), "OSG9")
+  # fitted only from what hist holds: dropping sa2026 changes the fit (it is read), adding nothing else
+  o_fed <- senate_house_gap_obs(hist[hist$election == "fed2022"])
+  expect_identical(unique(o_fed$election), "fed2022")
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_GAP = "2"), onp_flow_senate_gap_mode()), "must be")
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "0", AUSPOL_ONP_FLOW_SENATE_GAP = "1"),
+                                  onp_flow_cal(ov, hist, "vic2026")), "needs AUSPOL_ONP_FLOW_SENATE=1")
+})
+
+# AUSPOL_ONP_FLOW_SENATE_COND (R/onp_flow_senate.R senate_cond_rates; prereg-onp-flow-vic-conditioned-2026-12-01.md)
+test_that("conditioned Senate rate: only papers whose top of the same survivors is the Coalition or One Nation", {
+  d <- withr::local_tempdir()
+  sen_fixture(d, 2022, "VIC", list(name = rep("The Greens", 5),
+                                   order = c("GRN>ALP>COAL>ONP", "GRN>COAL>ALP>ONP", "GRN>ONP>ALP>COAL", "GRN>ALP>ONP>COAL", "GRN"),
+                                   n = c(500, 100, 50, 300, 50)))
+  r <- senate_cond_rates("vic2022", dir = d)
+  g <- function(ex) r$r_sen[r$from == "GRN" & r$x == "LNP" & r$extra == ex]
+  # pairwise: every paper ranking either; Coalition above One Nation 600 of 950
+  expect_equal(g(""), (600 + 0.5) / (950 + 1))
+  expect_equal(g(""), senate_onp_rates("vic2022", dir = d)$r_sen[1])   # identical to the shipped anchor
+  # Labor also alive: only the papers ranking the Coalition or One Nation above Labor count (100 Coalition, 50 One Nation)
+  expect_equal(g("ALP"), (100 + 0.5) / (150 + 1))
+  expect_false(any(r$from == "GRN" & grepl("GRN", r$extra)))          # a class is never conditioned on itself
+  expect_equal(senate_cond_extra(c("ALP", "LNP", "ONP"), "LNP"), list(extra = "ALP", level = "full"))
+  expect_equal(senate_cond_extra(c("ALP", "IND", "LNP", "ONP"), "LNP"), list(extra = "ALP", level = "partial"))
+  expect_equal(senate_cond_extra(c("IND", "LNP", "ONP"), "LNP"), list(extra = "", level = "none"))
+  expect_equal(senate_cond_extra(c("LNP", "NAT", "ONP"), "LNP"), list(extra = "", level = "pair"))
+  # applied: a three-left cell takes the conditioned rate inside the Coalition + One Nation share; final two unchanged
+  ov <- list(list("GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2), "GRN|LNP+ONP" = c(LNP = 0.5, ONP = 0.5)))
+  rates0 <- data.table::data.table(from = character(), x = character(), r_hist = numeric(), n_elec = integer())
+  anchor <- senate_onp_rates("vic2022", dir = d)
+  out <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor = anchor, anchor_cond = r)
+  m <- out[[1]][["GRN|ALP+LNP+ONP"]]; f2 <- out[[1]][["GRN|LNP+ONP"]]
+  expect_equal(m[["LNP"]] / (m[["LNP"]] + m[["ONP"]]), g("ALP"))
+  expect_equal(m[["ALP"]], 0.6)
+  expect_equal(f2[["LNP"]], g(""))
+  # off (anchor_cond NULL): the multi cell keeps the pairwise rate
+  out0 <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor = anchor)
+  m0 <- out0[[1]][["GRN|ALP+LNP+ONP"]]
+  expect_equal(m0[["LNP"]] / (m0[["LNP"]] + m0[["ONP"]]), g(""))
+  # a BROKEN conditioning (extra ignored) must be caught by this test: the two rates differ here
+  expect_false(isTRUE(all.equal(g("ALP"), g(""))))
+})
+
+test_that("conditioned Senate rate: \"0\" is byte-identical, needs the anchor, bad values stop", {
+  sen_dir <- tryCatch(file.path(pkg_root(), "external", "reference", "upper-house", "derived"), error = function(e) "")
+  skip_if_not(nzchar(sen_dir) && file.exists(file.path(sen_dir, "senate-four-order-2025-VIC.csv")), "Senate four-order files not available")
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.55, ONP = 0.45), "GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2)))
+  hist <- rbind(gap_hist("fed2022", "ALP", "LNP+ONP", 0.6), gap_hist("sa2026", "ALP", "LNP+ONP", 0.7))
+  utils::capture.output(o0 <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0"), onp_flow_cal(ov, hist, "vic2026")))
+  lg <- utils::capture.output(o1 <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = "1"), onp_flow_cal(ov, hist, "vic2026")))
+  # unset = the shipped default ("1" since 1 Dec 2026, Pete's call)
+  utils::capture.output(oNA <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = NA), onp_flow_cal(ov, hist, "vic2026")))
+  expect_identical(oNA, o1)
+  expect_true(any(grepl("^OSC1 vic2026", lg)))
+  expect_identical(o1[[1]][["ALP|LNP+ONP"]], o0[[1]][["ALP|LNP+ONP"]])          # final two: no other survivor, unchanged
+  expect_false(isTRUE(all.equal(o1[[1]][["GRN|ALP+LNP+ONP"]], o0[[1]][["GRN|ALP+LNP+ONP"]])))
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_COND = "2"), onp_flow_senate_cond_on()), "must be")
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "0", AUSPOL_ONP_FLOW_SENATE_COND = "1"),
+                                  onp_flow_cal(ov, hist, "vic2026")), "needs AUSPOL_ONP_FLOW_SENATE=1")
+})
+
+# AUSPOL_ONP_FLOW_TCP_HIST (R/onp_flow_cal.R onp_tcp_hist_add; scripts/build_tcp_composite_flows.R)
+tcp_rows <- function(el, r = 0.8) data.table::data.table(election = el, seat = "X", round = NA_integer_,
+  event_id = paste(el, "X", "tcp", "ALP", sep = "|"), from = "ALP", surv = "LNP+ONP", to = c("LNP", "ONP"),
+  votes = c(r, 1 - r) * 1000, y = c(r, 1 - r), basis = "tcp_composite")
+
+test_that("two-candidate composite history: only elections strictly before the target, never one already in hist", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  data.table::fwrite(rbind(tcp_rows("sa2026", 0.7), tcp_rows("vic2026", 0.81), tcp_rows("nsw2027", 0.99)), f)
+  hist <- gap_hist("fed2025", "ALP", "LNP+ONP", 0.6)
+  # vic2026 as the target: its own composite (and nsw2027's, later) can never reach the history
+  utils::capture.output(h_vic <- onp_tcp_hist_add(hist, "vic2026", file = f))
+  expect_setequal(unique(h_vic$election), c("fed2025", "sa2026"))
+  # nsw2027: vic2026 joins
+  utils::capture.output(h_nsw <- onp_tcp_hist_add(hist, "nsw2027", file = f))
+  expect_setequal(unique(h_nsw$election), c("fed2025", "sa2026", "vic2026"))
+  # an election whose distribution of preferences is already in hist is not added twice
+  utils::capture.output(h2 <- onp_tcp_hist_add(gap_hist("sa2026", "ALP", "LNP+ONP", 0.6), "nsw2027", file = f))
+  expect_equal(sum(h2$election == "sa2026"), 2L)
+  # THE GUARD FAILS ON BROKEN INPUT: hand it the target's own rows (as if the date filter had been removed)
+  expect_error(assert_hist_before(tcp_rows("vic2026"), "vic2026"), "OTC9")
+  expect_error(assert_hist_before(tcp_rows("nsw2027"), "vic2026"), "OTC9")
+  expect_true(assert_hist_before(tcp_rows("sa2026"), "vic2026"))
+  # the rows move the One Nation history rate for nsw2027 and not for vic2026
+  d <- election_dates()
+  r_vic <- onp_pair_rates(h_vic, d[["vic2026"]], 2, d); r_nsw <- onp_pair_rates(h_nsw, d[["nsw2027"]], 2, d)
+  expect_equal(r_vic$n_elec[r_vic$from == "ALP" & r_vic$x == "LNP"], 2L)
+  expect_equal(r_nsw$n_elec[r_nsw$from == "ALP" & r_nsw$x == "LNP"], 3L)
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_TCP_HIST = "yes"), onp_flow_tcp_hist_on()), "must be")
+  expect_error(onp_tcp_hist_add(hist, "nsw2027", file = file.path(tempdir(), "no-such-file.csv")), "OTC9")
+})
+
+# AUSPOL_ONP_FLOW_SENATE_SHARED (R/onp_flow_shared.R; prereg amendment 1): seats with no cell of their own
+test_that("shared-table anchor: a seat with no per-seat cell still gets the anchored split (table, superset, pooled)", {
+  d <- withr::local_tempdir()
+  sen_fixture(d, 2022, "VIC", list(name = c("The Greens", "The Greens", "Australian Labor Party", "Australian Labor Party"),
+                                   order = c("GRN>COAL>ONP", "GRN>ONP>COAL", "ALP>COAL>ONP", "ALP>ONP>COAL"), n = c(8500, 1500, 7000, 3000)))
+  parties <- c("ALP", "GRN", "IND", "LNP", "ONP")
+  fm <- list(conditional = list("GRN|LNP+ONP" = c(LNP = 0.5, ONP = 0.5)),
+             superset = list("IND|LNP+ONP" = c(LNP = 0.4, ONP = 0.6)),
+             pooled = list(ALP = c(GRN = 0.3, IND = 0.1, LNP = 0.4, ONP = 0.2), GRN = c(ALP = 0.7, LNP = 0.2, ONP = 0.1),
+                           IND = c(ALP = 0.3, GRN = 0.2, LNP = 0.3, ONP = 0.2)))
+  hist <- data.table::data.table(election = character(), event_id = character(), from = character(), surv = character(),
+                                 to = character(), votes = numeric())
+  r_grn <- (8500 + 0.5) / 10001; r_alp <- (7000 + 0.5) / 10001
+  out <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_CAL = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0",
+                              AUSPOL_ONP_FLOW_TCP_HIST = "0"),   # external/ is absent inside R CMD check (CI, PR #298)
+    testthat::with_mocked_bindings(onp_anchor_matrix(fm, "vic2022", parties, hist = hist),
+                                   senate_onp_rates = function(e, dir = NULL) senate_cond_rates(e, extra_sets = list(character(0)), dir = d)[, extra := NULL]))
+  # 1. the shared conditional table: anchored (was 50/50)
+  expect_equal(out$conditional[["GRN|LNP+ONP"]][["LNP"]], r_grn)
+  # 2. the pooled fallback: ALP|GRN+LNP+ONP is in neither table; written into the superset, Greens share kept, the
+  #    Coalition:One Nation split anchored
+  v <- out$superset[["ALP|GRN+LNP+ONP"]]
+  expect_false(is.null(v))
+  expect_equal(v[["GRN"]] / sum(v), 0.3 / 0.9)
+  expect_equal(v[["LNP"]] / (v[["LNP"]] + v[["ONP"]]), r_alp)
+  expect_equal(out$superset[["ALP|LNP+ONP"]][["LNP"]] / sum(out$superset[["ALP|LNP+ONP"]]), r_alp)
+  # 3. no Senate rate for independents' first preferences in this fixture: their superset cell is untouched
+  expect_equal(out$superset[["IND|LNP+ONP"]], fm$superset[["IND|LNP+ONP"]])
+  # keys without both the Coalition and One Nation are never written
+  expect_null(out$superset[["ALP|GRN+LNP"]])
+  # BROKEN INPUT: the unanchored matrix fails the same check (so the check can fail)
+  expect_false(isTRUE(all.equal(fm$conditional[["GRN|LNP+ONP"]][["LNP"]], r_grn)))
+  # off: onp_anchor_args returns the arguments exactly
+  a <- list(shares = matrix(1, 1, 5, dimnames = list("s", parties)), matrix = fm)
+  expect_identical(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_SHARED = "0"), onp_anchor_args("vic2022", a)), a)
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_SHARED = "1", AUSPOL_ONP_FLOW_SENATE = "0"), onp_anchor_args("vic2022", a)),
+               "needs AUSPOL_ONP_FLOW_SENATE=1")
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_SHARED = "x"), onp_flow_senate_shared_on()), "must be")
+})
+
+test_that("shared-table anchor: re-anchoring per-seat overrides is idempotent and anchors copied unanchored cells", {
+  s <- list(rates = data.table::data.table(from = "ALP", x = "LNP", r_hist = 0.6, n_elec = 5L, n_excl = 1L, r_min = 0, r_max = 1),
+            k = 20, anchor = data.table::data.table(from = c("ALP", "GRN"), x = "LNP", r_sen = c(0.75, 0.85)),
+            gap = NULL, gap_mode = "0", anchor_cond = NULL)
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.5, ONP = 0.5)), list("GRN|LNP+ONP" = c(LNP = 0.5, ONP = 0.5)))
+  attr(ov, "sd") <- list(NULL, NULL)
+  utils::capture.output(o1 <- onp_anchor_ov(ov, s, "test"))
+  utils::capture.output(o2 <- onp_anchor_ov(o1, s, "test"))
+  expect_equal(o2, o1)                                                   # idempotent
+  expect_equal(o1[[1]][["ALP|LNP+ONP"]][["LNP"]], 0.75 + 5 / 25 * (0.6 - 0.75))
+  expect_equal(o1[[2]][["GRN|LNP+ONP"]][["LNP"]], 0.85)                  # a copied, unanchored cell gets anchored
+  expect_identical(attr(o1, "sd"), attr(ov, "sd"))                       # attributes kept
+  expect_identical(onp_anchor_ov(NULL, s, "test"), NULL)
+})
+
+test_that("shared-table anchor: with Liberals and Nationals both alive the Coalition is anchored jointly (idempotent)", {
+  s <- list(rates = data.table::data.table(from = character(), x = character(), r_hist = numeric(), n_elec = integer()), k = 20,
+            anchor = data.table::data.table(from = "ALP", x = c("LNP", "NAT"), r_sen = 0.75), gap = NULL, gap_mode = "0", anchor_cond = NULL)
+  ov <- list(list("ALP|LNP+NAT+ONP" = c(LNP = 0.3, NAT = 0.3, ONP = 0.4)))
+  utils::capture.output(o1 <- onp_anchor_ov(ov, s, "t"), o2 <- onp_anchor_ov(o1, s, "t"))
+  v <- o1[[1]][["ALP|LNP+NAT+ONP"]]
+  expect_equal((v[["LNP"]] + v[["NAT"]]) / sum(v), 0.75)
+  expect_equal(v[["LNP"]] / v[["NAT"]], 1)
+  expect_equal(o2, o1)
+  # the shipped one-pair-at-a-time path (joint_coal = FALSE) is NOT idempotent here: the check above can fail
+  r0 <- s$rates
+  utils::capture.output(p1 <- onp_flow_cal_apply(ov, r0, 20, "t", anchor = s$anchor), p2 <- onp_flow_cal_apply(p1, r0, 20, "t", anchor = s$anchor))
+  expect_false(isTRUE(all.equal(p1, p2)))
+})

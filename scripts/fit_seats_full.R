@@ -2049,10 +2049,26 @@ if (is.finite(.card_p)) {
   cat(sprintf("HTV2 %s: Liberal card not yet known; P(Labor above Greens) = %.2f, so %d of %d draws use the Labor-above card\n",
               TGT, .card_p, as.integer(round(.card_p * N_SIMS)), N_SIMS))
 }
+# SENATE ANCHOR IN THE SHARED FLOW TABLES (AUSPOL_ONP_FLOW_SENATE_SHARED, R/onp_flow_shared.R): seats with no
+# per-seat cell for a Coalition-and-One-Nation key read the shared conditional / superset tables or the pooled row,
+# which the per-seat anchor never touched. Before the night state is saved, like the carry below. Off: nothing runs.
+if (onp_flow_senate_shared_on()) {
+  .oas <- onp_anchor_setup(TGT)
+  fm <- onp_anchor_matrix(fm, TGT, colnames(shares), s = .oas)
+  # the how-to-vote step copies the WHOLE unanchored table into seats with no override of their own: re-anchor
+  .htv_ov <- onp_anchor_ov(.htv_ov, .oas, TGT)
+  if (is.finite(.card_p)) { .htv_lab <- onp_anchor_ov(.htv_lab, .oas, TGT); .htv_grn <- onp_anchor_ov(.htv_grn, .oas, TGT) }
+}
 # PAIR-SHIFT CARRY (AUSPOL_FLOW_CARRY, R/flow_carry.R; docs/plans/prereg-flow-carry-2026-12-01.md): each preference
 # pair's shift carried from earlier elections (same place's last, recent elsewhere; weights fitted time-forward) moves
 # every flow cell where both of the pair survive, in the shared table and every seat's override, BEFORE the night state
 # is saved so the night starts from the same flows. The harnesses get the same in seat_state_sim(). Off: nothing runs.
+.fr_old <- fm$conditional
+fm <- flow_ranking_matrix(fm, TGT, colnames(shares))   # AUSPOL_FLOW_RANKING (R/flow_ranking.R); "0" returns fm untouched
+if (flow_ranking_mode() == "all") {   # per-seat copies of the old shared table must not hide the model's cells (FRK3)
+  .htv_ov <- flow_ranking_unshadow(.htv_ov, .fr_old, fm$conditional, TGT)
+  if (is.finite(.card_p)) { .htv_lab <- flow_ranking_unshadow(.htv_lab, .fr_old, fm$conditional, TGT); .htv_grn <- flow_ranking_unshadow(.htv_grn, .fr_old, fm$conditional, TGT) }
+}
 .fc_est <- flow_carry_for(TGT)
 if (!is.null(.fc_est)) {
   .fc_est <- flow_carry_levels(.fc_est, shares, .htv_ov, fm, TGT)   # a stated level (AUSPOL_FLOW_CARRY_PRIOR) targets the flows used

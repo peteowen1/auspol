@@ -32,7 +32,11 @@
 seat_state_sim <- function(pair, ...) {
   # AUSPOL_FLOW_CARRY (R/flow_carry.R): the carried pair shifts go into the flows here, so every harness gets them and
   # the dump below holds the flows the simulator actually used. Off: `args` is returned exactly as given.
-  args <- flow_carry_args(pair, list(...))
+  # AUSPOL_ONP_FLOW_SENATE_SHARED (R/onp_flow_shared.R): the Senate anchor also in the shared conditional / superset
+  # tables and the pooled fallback, which seats without their own cell read. Off: `args` returned exactly as given.
+  # AUSPOL_FLOW_RANKING (R/flow_ranking.R): the ranking model's cells go into the shared conditional table first, so the
+  # steps after it and the dump see them. Off ("0"): the list is returned exactly as given.
+  args <- flow_carry_args(pair, onp_anchor_args(pair, flow_ranking_args(pair, list(...))))
   path <- Sys.getenv("AUSPOL_SEAT_STATE_DUMP", "")
   if (nzchar(path) && !grepl("[.]rds$", path)) stop("SKQ9! AUSPOL_SEAT_STATE_DUMP must end in .rds (the pair label is inserted before it), not ", path)
   sim <- do.call(simulate_seat_contests, args)

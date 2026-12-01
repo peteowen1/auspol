@@ -290,18 +290,27 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## Open from 1 Dec: more data for both models (plan: `plans/more-flow-data-2026-12-01.md`; register row in PETE-ASKED-FOR)
 
-- OPEN, IN FLIGHT: `AUSPOL_ONP_FLOW_SENATE` (Pete's choice): Senate ballots anchor every class's Coalition-v-One-Nation
-  split. Fixed (Labor no longer moves); ACT/NT no-One-Nation-group fix owed before ON; then ship ON as his call
-  (7 past contests cannot refuse it). AEF-7 +0.0010 (SE 0.0013), all sa2026's four One Nation wins; flow-only 4.82 -> 4.35.
-- OPEN, IN FLIGHT: recency arms (Pete 10:05am): decayed effective count in `R/onp_flow_cal.R:87`'s shrink weight; 2-year
-  tree half-life for One Nation pairs. Prereg amendment 6 (a899660d).
+- DATED 2 Dec: (a) the 4:30am NSW 2027 daily run on main picked up `AUSPOL_ONP_FLOW_SENATE=1` (read the run's
+  headBranch and conclusion); (b) the 1am vote-type deciding run's marker in
+  `deciding-runs/20261201-1350-vote-type-ind/`, then Pete's ship call (three defaults to flip if yes).
+- NEEDS PETE (1 Dec evening): three switches built, all default "0", results in
+  `plans/prereg-onp-flow-vic-conditioned-2026-12-01.md`: `AUSPOL_ONP_FLOW_SENATE_SHARED` (bug fix: the shipped anchor
+  missed the shared tables; Victoria 54.0 -> 55.7, count 60.5), `AUSPOL_ONP_FLOW_SENATE_COND` (step error -1.45 points,
+  SE 0.39), `AUSPOL_ONP_FLOW_TCP_HIST` (vic2026 composites for nsw2027; Labor-excluded start 67.3 -> 68.8).
+- DATED from 8 Dec, weekly: check vec.vic.gov.au/results/2026-results/election-downloads-page for the district
+  distributions of preferences (none on 1 Dec 7:23am). When up: fetch (copy `scripts/fetch_preferences_vic.R`), add
+  `vec-2026-vic-transfers.csv`, rebuild the flow feature file, and rerun `scripts/score_onp_senate_cond.R` and
+  `scripts/onp_flow_start_nsw2027.R`; the composite rows then drop out by themselves (OTC1).
+- OPEN: an anchor for the other One Nation pairings from the same Senate files (Victoria's count polarised in every
+  pairing). VIC 2025 Senate against the count: Greens voters Labor above One Nation 97.3% (count ~100, model 75), One
+  Nation voters Greens above Coalition 12.7% (count 6, model 26), but Coalition voters Labor above One Nation 26.5%
+  (count 12, model 27) and One Nation voters Labor above Coalition 21.2% (count 0-3, model 27) would not move. Not built.
 - OPEN, NEXT FIX: One Nation PRIMARY under-forecast in sa2026's One Nation seats (Ngadjuri, Hammond...): the old
   pro-One Nation flow was hiding it.
 - OPEN: lane E (booth history + vote-type leans + Census for unreported booths, live model); vote-type IND/OTH_RIGHT
   feature (`AUSPOL_VOTE_TYPE_FEAT`, Pete chose build); lanes G (local-government votes) and H (by-election flows) not started.
-- OPEN: "Ours re-run with fixes" What Swung row for ITG: after the Senate switch ships.
 - OPEN: pulls2 guard test (leave-one-seat-out) never finished; `NIGHT_FLOW_SHIFT=pulls2` stays off until it does.
-- OPEN: ITG asks: per-candidate booth table with informal (Poll Bludger shape); per-booth counted estimates.
+- OPEN: ITG ask: per-booth counted estimates (per-candidate booth table with informal shipped 1 Dec).
 - REFUSED 1 Dec, pre-election (each still owes a live-model verdict, see the plan): polls' preference questions, Senate
   ballots for all flows, upper-house first preferences, booth x Census flows. How-to-vote cards untestable time-forward
   until 2026 distributions publish.
