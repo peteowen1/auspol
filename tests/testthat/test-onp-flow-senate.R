@@ -20,6 +20,17 @@ test_that("Senate rate: Coalition above One Nation among ballots ranking either,
   expect_error(senate_onp_rates("vic2018", dir = d), "senate-four-order-2016-VIC")   # needs fed2016's file, absent here
 })
 
+test_that("AUSPOL_ONP_FLOW_CAL_NEFF=1 counts elections at their recency weight in the shrink weight", {
+  # two elections measuring (ALP, LNP): one at the target's date (weight 1), one 4 years earlier (weight 0.25 at hl 2)
+  hist <- data.table::data.table(election = c("sa2026", "sa2026", "sa2022", "sa2022"), event_id = c("a", "a", "b", "b"),
+                                 from = "ALP", surv = "LNP+ONP", to = c("LNP", "ONP", "LNP", "ONP"), votes = c(80, 20, 60, 40))
+  d <- election_dates()
+  r <- onp_pair_rates(hist, d[["sa2026"]], 2, d)
+  expect_equal(r$n_elec[r$from == "ALP" & r$x == "LNP"], 2L)
+  age <- as.numeric(d[["sa2026"]] - d[["sa2022"]]) / 365.25
+  expect_equal(r$n_eff[r$from == "ALP" & r$x == "LNP"], 1 + 0.5^(age / 2))
+})
+
 test_that("a state with no One Nation group on its Senate ballot is left out (not read as Coalition above One Nation)", {
   d <- withr::local_tempdir()
   for (st in c("NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"))

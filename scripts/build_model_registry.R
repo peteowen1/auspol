@@ -1077,8 +1077,9 @@ CLASSIFY <- list(
   AUSPOL_FLOW_CARRY = "UNIVERSAL VIA R/, off (ARM, plans/prereg-flow-carry-2026-12-01.md): read in R/flow_carry.R, applied in seat_state_sim() (every harness's final simulation) and fit_seats_full.R; the harness columns read NO because the read is in R/, not the scripts.",
   AUSPOL_FLOW_CARRY_PRIOR = "UNIVERSAL VIA R/, off: Pete's stated pair level for AUSPOL_FLOW_CARRY (R/flow_carry.R .fc_prior_env()), same wiring.",
   AUSPOL_ONP_FLOW_SENATE = "UNIVERSAL VIA R/, Pete's call (prereg-flow-carry amendment 4): read in R/onp_flow_senate.R and applied inside onp_flow_cal(), which xgb_flow_conditional_override_for() calls for every harness and fit_seats_full.R.",
-  AUSPOL_FLOW_CARRY_PRIOR_SD ="UNIVERSAL VIA R/: prior sd for AUSPOL_FLOW_CARRY_PRIOR (R/flow_carry.R flow_carry_for()); inert without it.",
-  AUSPOL_SEAT_FLOW_PERSIST_SHRINK ="HARNESS-ONLY, off: per-seat precision shrinkage n/(n+k) for AUSPOL_SEAT_FLOW_PERSIST (prereg amendment 2).",
+  AUSPOL_ONP_FLOW_CAL_NEFF = "UNIVERSAL VIA R/, off (ARM, prereg-flow-carry amendment 6): read in onp_flow_cal(), which every harness and fit_seats_full.R reach through xgb_flow_conditional_override_for().",
+  AUSPOL_FLOW_CARRY_PRIOR_SD = "UNIVERSAL VIA R/: prior sd for AUSPOL_FLOW_CARRY_PRIOR (R/flow_carry.R flow_carry_for()); inert without it.",
+  AUSPOL_SEAT_FLOW_PERSIST_SHRINK = "HARNESS-ONLY, off: per-seat precision shrinkage n/(n+k) for AUSPOL_SEAT_FLOW_PERSIST (prereg amendment 2).",
   AUSPOL_BYELECTION_RESULTS = "DATA PATH, \"\" = the shipped by-election table; a path points the two readers at another copy (screens of a data completion).",
   AUSPOL_NT_TRANSFER = "HARNESS-ONLY, NT: forces candidate transfer on/off; empty (published) keeps it tied to the slope mode.",
   AUSPOL_PARTY_SD = paste(

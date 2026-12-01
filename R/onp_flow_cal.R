@@ -37,13 +37,15 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
     age <- as.numeric(target_date - dates[pe$election]) / 365.25
     if (anyNA(age)) stop("onp_pair_rates: no election date for ", paste(unique(pe$election[is.na(age)]), collapse = ", "))
     pe[, wt := if (is.finite(hl) && hl > 0) 0.5^(age / hl) else 1]
+    # n_eff: the elections counted at their recency weight (AUSPOL_ONP_FLOW_CAL_NEFF; the same weights r_hist uses)
     agg <- pe[, list(r_hist = sum(wt * r) / sum(wt), n_elec = .N, n_excl = sum(n_ev),
-                     r_min = min(r), r_max = max(r)), by = "from"]
+                     r_min = min(r), r_max = max(r), n_eff = sum(wt)), by = "from"]
     agg[, x := x_cls]
     out[[length(out) + 1L]] <- agg
   }
   if (!length(out)) return(data.table::data.table(from = character(), x = character(), r_hist = numeric(),
-                                                  n_elec = integer(), n_excl = integer(), r_min = numeric(), r_max = numeric()))
+                                                  n_elec = integer(), n_excl = integer(), r_min = numeric(), r_max = numeric(),
+                                                  n_eff = numeric()))
   data.table::rbindlist(out, use.names = TRUE)
 }
 
@@ -143,6 +145,16 @@ onp_flow_cal <- function(ov, hist, target_election) {
     cat(sprintf("ONC0 %s history: %-9s between %s and ONP: %.1f%% to %s (%d elections, %d exclusions, range %.1f-%.1f)\n",
                 target_election, rates$from[i], rates$x[i], 100 * rates$r_hist[i], rates$x[i], rates$n_elec[i],
                 rates$n_excl[i], 100 * rates$r_min[i], 100 * rates$r_max[i]))
+  # DECAYED EFFECTIVE COUNT (AUSPOL_ONP_FLOW_CAL_NEFF=1; prereg-flow-carry-2026-12-01.md amendment 6, Pete 1 Dec): the
+  # shrink weight w = E/(E+k) counts each election at its recency weight 0.5^(age/hl), the weight r_hist already uses,
+  # so a recent election earns trust fast and old ones fade. "0" = every election counts 1 (shipped).
+  neff <- Sys.getenv("AUSPOL_ONP_FLOW_CAL_NEFF", "0")
+  if (!neff %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_CAL_NEFF must be \"0\" or \"1\", not '", neff, "'", call. = FALSE)
+  if (identical(neff, "1") && nrow(rates)) {
+    cat(sprintf("ONC2 %s: shrink weight uses the decayed election count: %s\n", target_election,
+                paste(sprintf("%s/%s %d -> %.2f", rates$from, rates$x, rates$n_elec, rates$n_eff), collapse = ", ")))
+    rates$n_elec <- rates$n_eff
+  }
   anchor <- NULL
   if (sen_on) {
     anchor <- senate_onp_rates(target_election)
