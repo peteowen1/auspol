@@ -375,7 +375,15 @@ Seat-winner log loss change, arm minus Senate baseline (lower is better), 7 elec
 | Arm | Pooled change (SE) | sa2026 (47 seats) | fed2025 (150) | Others | vic2026 Labor-excluded cell |
 |---|---|---|---|---|---|
 | N: decayed count in the calibration (`AUSPOL_ONP_FLOW_CAL_NEFF=1`) | +0.0006 (0.0005), worse by >1 SE | +0.0057 | +0.0014 | nsw2023 +0.0002, vic2022 +0.0001, wa2025 -0.0001, qld2024 -0.0001, fed2022 -0.0004 | 73.4% (Senate alone 72.0%) |
-| T: flow trees, 2-year weights on One Nation rows (tag tf2o2) | (to come) | | | | 72.0% (alone, no Senate: 56.2%) |
+| T: flow trees, 2-year weights on One Nation rows (tag tf2o2) | -0.0004 (0.0005), within 1 SE | +0.0005 | -0.0024 | nsw2023 +0.0007, qld2024 +0.0005, vic2022 +0.0003, wa2025 -0.0001, fed2022 -0.0006 | 72.0% (alone, no Senate: 56.2%) |
+
+(Arm T's first launch failed on six elections with a DLL load error from a concurrent package build in another session;
+rerun in full, both arms on the scratch input copy `C:/Users/peteo/AppData/Local/Temp/fc-out`, baseline 0.2402 = the
+Senate arm's own score, so the comparison is consistent.)
+
+Recommendation for amendment 6: neither arm clears 1 SE. N is worse beyond 1 SE (again sa2026); T is within 1 SE in the
+right direction (fed2025 carries it) and its flow-level RMSE is slightly worse. Both are Pete's direction and go to him
+as information: on this evidence, keep N off; T is a candidate to rescreen on all elections, not to ship from AEF-7.
 
 Arm N's effective count for Labor between the Coalition and One Nation falls from 5 elections to 1.95, so history's pull
 on the Senate rate drops from w = 0.20 to 0.09; for the minor classes it falls from 16-18 to about 3.6. With the Senate
