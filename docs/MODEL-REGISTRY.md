@@ -31,7 +31,7 @@ All seven share one `R/` package core (`simulate_seat_contests()`,
 in which switches each one WIRES and which data source each reads, not in
 separate model code.
 
-## Switch parity (351 switches from `published_flags.R`, 7 entry points)
+## Switch parity (352 switches from `published_flags.R`, 7 entry points)
 
 The last column lists the `R/` files whose code (not comments) reads the switch. A row of `NO`s with a file there is shared-function wiring: every entry point that calls that function honours it. Presence is still not value: a hardcoded constant beside the read (audit F3) or a swapped table (F10) scores "yes" here.
 
@@ -229,7 +229,8 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 | `AUSPOL_ONP_FLOW_CAL_K` | NO | NO | NO | NO | NO | NO | NO | onp_flow_cal.R |
 | `AUSPOL_ONP_FLOW_CAL_NEFF` | NO | NO | NO | NO | NO | NO | NO | onp_flow_cal.R |
 | `AUSPOL_ONP_FLOW_KEYS` | NO | NO | NO | NO | NO | NO | NO | xgb_flow_override.R |
-| `AUSPOL_ONP_FLOW_SENATE` | NO | NO | NO | NO | NO | NO | NO | onp_flow_senate.R |
+| `AUSPOL_ONP_FLOW_SENATE` | NO | NO | NO | NO | NO | NO | NO | onp_flow_cal.R, onp_flow_senate.R |
+| `AUSPOL_ONP_FLOW_SENATE_GAP` | NO | NO | NO | NO | NO | NO | NO | onp_flow_cal.R, onp_flow_senate.R |
 | `AUSPOL_ONP_IN_TRAINING` | NO | NO | NO | NO | NO | NO | NO | onp_newseat.R |
 | `AUSPOL_ONP_NEWSEAT_RULE` | yes | NO | yes | yes | yes | NO | yes | new_ind_shrink.R, onp_newseat.R |
 | `AUSPOL_ONP_ORDER` | yes | yes | yes | yes | yes | yes | yes | new_ind_shrink.R, onp_newseat.R |
@@ -559,6 +560,7 @@ The last column lists the `R/` files whose code (not comments) reads the switch.
 - **`AUSPOL_ONP_FLOW_CAL_NEFF`** (intentional / dead experiment): UNIVERSAL VIA R/, off (ARM, prereg-flow-carry amendment 6): read in onp_flow_cal(), which every harness and fit_seats_full.R reach through xgb_flow_conditional_override_for().
 - **`AUSPOL_ONP_FLOW_KEYS`** (intentional / dead experiment): DEAD EXPERIMENT, off: both arms (cond, cond2) refused on 35 elections 24 Nov (plans/prereg-onp-flow-keys-2026-11-24.md). Read in R/xgb_flow_override.R inside xgb_flow_conditional_override_for(), which every harness and fit_seats_full.R call for per-seat flows (ONK1 line).
 - **`AUSPOL_ONP_FLOW_SENATE`** (intentional / dead experiment): UNIVERSAL VIA R/, Pete's call (prereg-flow-carry amendment 4): read in R/onp_flow_senate.R and applied inside onp_flow_cal(), which xgb_flow_conditional_override_for() calls for every harness and fit_seats_full.R.
+- **`AUSPOL_ONP_FLOW_SENATE_GAP`** (intentional / dead experiment): UNIVERSAL VIA R/, off (ARM, plans/prereg-onp-senate-house-gap-2026-12-01.md): read in onp_flow_cal() (R/onp_flow_cal.R), fitted in R/onp_flow_senate.R, so every harness and fit_seats_full.R.
 - **`AUSPOL_ONP_IN_TRAINING`** (**adopted, shared-function wiring**): SHIPPED "1" 2026-11-23 (Pete's override). Was an arm. Read by post_xgb_switches() (R/new_ind_shrink.R) and by scripts/rebuild_forecasts.sh stage 1, not by a harness script, which is why the entry-point columns read NO. '1' trains the as-at trees on a base that already carries One Nation's allocation (docs/plans/prereg-onp-direct-model-2026-11-22.md, Amendment 1); a three-arm rebuild runs 24 Nov.
 - **`AUSPOL_ONP_NEWSEAT_RULE`** (intentional / dead experiment): TESTING (0), UNIVERSAL via R/: read by onp_newseat_rule() (R/onp_newseat.R), which all seven harnesses call (onp_newseat_prepare()/onp_newseat_apply() at the point their no-history One Nation seats are formed) and fit_seats_full.R prints (live: every seat is a no-history seat, so the rule is the live method at both values). fed and WA have no House key (ONN1! under AUSPOL_ONP_ORDER=federal); NT has no One Nation candidates. plans/prereg-onp-newseat-rule-2026-10-25.md
 - **`AUSPOL_OTHERS_SCALE`** (intentional / dead experiment): ARM, REFUSED 2026-09-28 (plans/prereg-others-bucket-size-2026-09-27.md). Backtest path only (R/forecast_mode.R, R/others_bucket.R); published_flags.R says the live script is deliberately not wired because it did not pass.
@@ -752,7 +754,7 @@ A forced value is not automatically a bug, but it must be recorded in `published
 
 ## Coverage check
 
-MR4  every AUSPOL_* switch read in code (476) is registered (332) or listed as not a model switch (144).
+MR4  every AUSPOL_* switch read in code (477) is registered (333) or listed as not a model switch (144).
 
 
 

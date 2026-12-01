@@ -105,6 +105,9 @@ test_that("Senate-to-House gap: a planted logit gap is recovered, per cell type,
 })
 
 test_that("Senate-to-House gap: \"0\" is byte-identical, the target's own count can never reach the fit, bad modes stop", {
+  # reads the tracked Senate files under external/, which R CMD check's copy of the package does not carry
+  sen_dir <- tryCatch(file.path(pkg_root(), "external", "reference", "upper-house", "derived"), error = function(e) "")
+  skip_if_not(nzchar(sen_dir) && file.exists(file.path(sen_dir, "senate-four-order-2025-VIC.csv")), "Senate four-order files not available")
   ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.55, ONP = 0.45), "GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2)))
   hist <- rbind(gap_hist("fed2022", "ALP", "LNP+ONP", 0.6), gap_hist("sa2026", "ALP", "LNP+ONP", 0.7))
   base <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = NA),

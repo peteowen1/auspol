@@ -190,10 +190,27 @@ sent 0.2 logit LESS to the Coalition than the Senate (seat-composite: -0.31, -0.
 Victoria 2026 sent 0.59 MORE (14 seats). Either Victoria 2026 is new behaviour (One Nation's 2025-26 rise, Labor and
 Liberal cards putting One Nation last) or a Victorian quirk; four thin earlier elections cannot tell which. Once the VEC
 distribution of preferences for 2026 is in `xgb-flows-v1-features.csv`, the same fit (no code change) will weigh
-vic2026's exclusions for nsw2027; at 14 seats against 4, the final-two gap would likely turn positive. Rerun this
-scorer then.
+vic2026's exclusions for nsw2027. Rerun this scorer then.
+
+**CORRECTION (same afternoon, after review):** an earlier version of the line above said "at 14 seats against 4, the
+final-two gap would likely turn positive". Wrong: the fit weights each ELECTION once, so vic2026 would be one draw of
+five, not 14 seats against 4. On the seat-level composite (table above): without vic2026 the gap is -0.31 per election
+(mean of -0.31, -0.50, -0.38, -0.06); with vic2026 it is **-0.13 weighting each election equally** and **+0.32 weighting
+each seat equally** (21 seats). For the fit's own Labor final-two cell, vic2026's gap would be about +0.32 (Senate
+74.5%, count about 80%), giving an election-weighted mean of about -0.11. The sign for nsw2027 therefore depends on the
+unit (election or seat), which is a modelling call for Pete; the shipped fit counts elections.
 
 Side finding for the multi-survivor cells: the anchor applies the PAIRWISE Senate rate where the House quantity is the
 split among votes NOT going to a surviving Labor candidate. The survivor-conditional Senate rate (top-ranked survivor
 on the Senate paper) is computable from the same four-order files and removes part of that gap (Greens -1.60 -> -1.10).
 Not built; a candidate replacement for the `multi` pool rather than a fitted shift.
+
+### Checks that the arms applied (after review)
+
+- Every AEF-7 arm run printed its OSG1 gap table and the OFS1 Senate line in every election (7 OSG1 lines each, 8 in
+  sa2026), no OSG9 and no flow fallback (XF4) line; the baseline runs printed none (quick_arm cache run.log files). So
+  `final2` leaving six elections byte-identical is not a silent fallback: its fit there was non-zero (fed2022 +0.26 from
+  fed2019 alone) and simply moved no simulated winner.
+- Cell type: the fit reads it from the survivor string, the apply step from the cell's length. On real override cells
+  they agree everywhere: vic2026 4,224, nsw2023 3,627, sa2026 2,162, fed2025 6,900 Coalition + One Nation cells, 0
+  disagreements.
