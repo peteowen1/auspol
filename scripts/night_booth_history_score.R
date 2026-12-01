@@ -47,7 +47,8 @@ P <- rbind(sc(Z)[, scope := "POOLED (primary)"],
            Z[, sc(.SD), by = "cp"][, scope := paste("checkpoint", cp)][, cp := NULL],
            Z[, sc(.SD), by = c("night", "cp")][, scope := paste(night, cp)][, c("night", "cp") := NULL],
            Z[, sc(.SD), by = "grp"][, scope := paste("class", grp)][, grp := NULL],
-           sc(Z, "qb", "qa")[, scope := "posterior (prior combined), pooled"], fill = TRUE)
+           sc(Z, "qb", "qa")[, scope := "posterior (prior combined), pooled"],
+           Z[, sc(.SD, "qb", "qa"), by = "night"][, scope := paste("posterior", night)][, night := NULL], fill = TRUE)
 for (n0 in unique(Z$night)) P <- rbind(P, sc(Z[Z$night != n0])[, scope := paste("leave out", n0)], fill = TRUE)
 setcolorder(P, "scope")
 cat("NBHS3 projection error of final first preferences (points); dmse = arm minus base squared error (points^2), negative is better; se clustered on night x seat; z = dmse / se\n")

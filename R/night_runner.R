@@ -1250,7 +1250,8 @@ night_cycle <- function(cfg) {
 # Two parts, switched separately (Pete, 1 Dec 2026, 12:05pm):
 #   H3, the vote-type blocks' gap reversion: NIGHT_BOOTH_HISTORY_TYPES unset -> ON by default, but ONLY for an election
 #     after .NIGHT_H3_FROM (28 Nov 2026), so the Victorian 2026 count running now is unchanged; "1" forces it on, "0" off.
-#   H1, polling-booth history: NIGHT_BOOTH_HISTORY unset or "0" -> off; "1" on (refused as a default 1 Dec).
+#   H1, polling-booth history: NIGHT_BOOTH_HISTORY unset or "0" -> off; "1" on at full weight; "shrunk" on at the weight
+#     the replayed nights have earned (.NIGHT_BOOTH_SHRINK, amendment 2).
 # The history tables are found BY ELECTION (.night_history_files(): the two elections before the reference one, from
 # external/reference/night-history/, built by scripts/night_booth_history_prep.R); NIGHT_BOOTH_HISTORY_FILES (comma-separated
 # paths, newest first) overrides. No tables -> NBH4! once, and the night runs without the history, exactly as before.
@@ -1258,12 +1259,12 @@ night_cycle <- function(cfg) {
 .night_booth_hist_cfg <- function(cache) {
   if (!is.null(cache$booth_hist) || isTRUE(cache$booth_hist_failed)) return(cache$booth_hist)
   v1 <- Sys.getenv("NIGHT_BOOTH_HISTORY", "0"); v3 <- Sys.getenv("NIGHT_BOOTH_HISTORY_TYPES", "")
-  bad <- c(if (!v1 %in% c("", "0", "1")) paste0("NIGHT_BOOTH_HISTORY='", v1, "'"), if (!v3 %in% c("", "0", "1")) paste0("NIGHT_BOOTH_HISTORY_TYPES='", v3, "'"))
+  bad <- c(if (!v1 %in% c("", "0", "1", "shrunk")) paste0("NIGHT_BOOTH_HISTORY='", v1, "'"), if (!v3 %in% c("", "0", "1")) paste0("NIGHT_BOOTH_HISTORY_TYPES='", v3, "'"))
   if (length(bad)) {   # a mistyped value must not take the night down: say so once, run without it
-    message("NBH2! ", paste(bad, collapse = ", "), " must be 0 or 1: running WITHOUT the booth history")
+    message("NBH2! ", paste(bad, collapse = ", "), " must be 0 or 1 (or shrunk for NIGHT_BOOTH_HISTORY): running WITHOUT the booth history")
     cache$booth_hist_failed <- TRUE; return(NULL) }
   election <- if (!is.null(cache$st$pair)) as.character(cache$st$pair)[1] else NA_character_
-  h1 <- identical(v1, "1")
+  h1 <- v1 %in% c("1", "shrunk")   # "shrunk" (H1s, amendment 2): the booth slopes times .NIGHT_BOOTH_SHRINK
   h3 <- if (identical(v3, "1")) TRUE else if (identical(v3, "0")) FALSE else .night_h3_default(election)
   if (!h1 && !h3) return(NULL)   # silent, and decided again each cycle: today's behaviour
   fe <- Sys.getenv("NIGHT_BOOTH_HISTORY_FILES")
@@ -1278,6 +1279,7 @@ night_cycle <- function(cfg) {
     # NIGHT_BOOTH_HISTORY_BOOTHS=0 zeroes them even with H1 on (kept for the replays' H3-only arm).
     rb <- .NIGHT_BOOTH_RHO
     if (!h1 || identical(Sys.getenv("NIGHT_BOOTH_HISTORY_BOOTHS", "1"), "0")) rb[, c("lag1", "l2_e1", "l2_e2")] <- 0
+    if (identical(v1, "shrunk")) rb[, c("lag1", "l2_e1", "l2_e2")] <- rb[, c("lag1", "l2_e1", "l2_e2")] * .NIGHT_BOOTH_SHRINK
     night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE), rho = rb,
                         rho_type = if (h3) .NIGHT_BOOTH_RHO_TYPE else NULL)
   }, error = function(e) { message("NBH2! booth history could not be built (", conditionMessage(e), "): running WITHOUT it"); NULL })

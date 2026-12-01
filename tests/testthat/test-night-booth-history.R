@@ -138,3 +138,14 @@ test_that("H3 default: on for an election after 28 Nov 2026 with history tables 
   base <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE)
   expect_identical(night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE, booth_hist = m), base)
 })
+
+test_that("NIGHT_BOOTH_HISTORY=shrunk scales the booth slopes by .NIGHT_BOOTH_SHRINK", {
+  f <- tempfile(fileext = ".csv"); data.table::fwrite(hist2, f)
+  old <- Sys.getenv(c("NIGHT_BOOTH_HISTORY", "NIGHT_BOOTH_HISTORY_FILES", "NIGHT_BOOTH_HISTORY_TYPES"), unset = NA)
+  on.exit({ for (k in names(old)) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, stats::setNames(list(old[[k]]), k)) }, add = TRUE)
+  Sys.setenv(NIGHT_BOOTH_HISTORY = "shrunk", NIGHT_BOOTH_HISTORY_FILES = f, NIGHT_BOOTH_HISTORY_TYPES = "0")
+  cache <- new.env(); cache$ref <- ref
+  bh <- suppressMessages(.night_booth_hist_cfg(cache))
+  expect_equal(bh[bh$cls == "ALP"][order(unit)]$h,
+               .NIGHT_BOOTH_SHRINK * .NIGHT_BOOTH_RHO$lag1[.NIGHT_BOOTH_RHO$cls == "ALP"] * c(0.1, 0.1, -0.1, -0.1), tolerance = 1e-9)
+})

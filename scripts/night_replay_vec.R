@@ -74,6 +74,8 @@ if (!is.null(flag("booth-hist"))) {
   hy <- c(st$from - 4L, st$from - 8L)
   hf <- file.path(flag("booth-hist"), sprintf("vic%d.csv", hy)); hf <- hf[file.exists(hf)]
   rr <- as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]); if (identical(flag("booth-h3-only", "0"), "1")) rr[, c("lag1", "l2_e1", "l2_e2")] <- 0
+  bsc <- as.numeric(flag("booth-rho-scale", "1")); if (!is.finite(bsc) || bsc < 0) stop("--booth-rho-scale must be a number >= 0")
+  rr[, c("lag1", "l2_e1", "l2_e2")] <- rr[, c("lag1", "l2_e1", "l2_e2")] * bsc   # H1s (amendment 2): the shrunk booth weight
   rt <- NULL; if (!is.null(flag("booth-rho-type"))) { t0 <- fread(flag("booth-rho-type")); t0 <- t0[t0$target == pair_lbl]; rt <- stats::setNames(t0$rho, t0$booth_type) }
   cat(sprintf("NRV1E H3 type slopes %s; booth slopes %s\n", if (is.null(rt)) "off" else paste(names(rt), round(rt, 3), collapse = " "), if (identical(flag("booth-h3-only", "0"), "1")) "ZEROED" else "on"))
   booth_hist <- night_booth_history(ref, lapply(hf, fread, showProgress = FALSE), rr, rho_type = rt)

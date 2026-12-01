@@ -27,6 +27,11 @@
 # with NIGHT_BOOTH_HISTORY_TYPES=1. Inventoried in docs/CONSTANTS.md.
 .NIGHT_BOOTH_RHO_TYPE <- c(absent = -0.2356, early = -0.2609, postal = -0.1937, provisional = -0.2754)
 
+# H1s (prereg amendment 2): the weight the replayed nights have earned for the polling-booth history, w x lambda_hat with
+# w = z^2 / (z^2 + 1), from scripts/night_booth_history_lambda.R on fed2022, vic2022 and fed2025 (lambda_hat 0.769, SE 0.218).
+# Multiplies .NIGHT_BOOTH_RHO under NIGHT_BOOTH_HISTORY=shrunk. Refit as replayed nights are added.
+.NIGHT_BOOTH_SHRINK <- 0.7120
+
 # one night-schema booth table -> ordinary booths' class votes (district, unit, cls, v)
 .nbh_ord <- function(X) {
   X <- data.table::as.data.table(X)

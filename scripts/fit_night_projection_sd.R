@@ -74,6 +74,8 @@ bh_for <- function(nm, ref) {
   if (!nrow(rw)) stop("NPSD9! no slopes for target ", nm, " in ", BHRHO)
   hs <- lapply(HIST_OF[[nm]], function(e) fread(file.path(BHDIR, sprintf("%s.csv", e)), showProgress = FALSE))
   rr <- as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]); if (BH3ONLY) rr[, c("lag1", "l2_e1", "l2_e2")] <- 0
+  bsc <- as.numeric(flag("booth-rho-scale", "1")); if (!is.finite(bsc) || bsc < 0) stop("--booth-rho-scale must be a number >= 0")
+  rr[, c("lag1", "l2_e1", "l2_e2")] <- rr[, c("lag1", "l2_e1", "l2_e2")] * bsc   # H1s (amendment 2): the shrunk booth weight
   rt <- NULL
   if (!is.null(BHRT)) { t0 <- fread(BHRT, showProgress = FALSE); t0 <- t0[t0$target == nm]; if (!nrow(t0)) stop("NPSD9! no type slopes for ", nm)
     rt <- stats::setNames(t0$rho, t0$booth_type) }
