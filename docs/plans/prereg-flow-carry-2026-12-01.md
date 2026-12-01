@@ -364,7 +364,24 @@ forecast's final two is Coalition v One Nation where the real one was Labor v On
 let the Coalition beat One Nation in that wrong final two. In MacKillop and Narungga One Nation is 9-11 points low and
 the independent 10 points high. The Senate flows are the better flows (flow-only table); the primaries are the next fix.
 
-(This screen ran before the ACT/NT fix below, which changes only the federal targets' rates: fed2022 and fed2025 here.)
+(This screen ran before the ACT/NT fix, which changes only the federal targets' rates. **Rerun after the fix**: 0.2392 ->
+0.2402, change +0.0010 (SE 0.0013), within 1 SE; per election identical to 4 decimals except fed2022 -0.0005 and fed2025
+-0.0007.)
+
+### Recency arms (amendment 6), AEF-7, against the Senate-anchor baseline (`--base="AUSPOL_ONP_FLOW_SENATE=1"`)
+
+Seat-winner log loss change, arm minus Senate baseline (lower is better), 7 elections, 681 seats, 1,000 sims:
+
+| Arm | Pooled change (SE) | sa2026 (47 seats) | fed2025 (150) | Others | vic2026 Labor-excluded cell |
+|---|---|---|---|---|---|
+| N: decayed count in the calibration (`AUSPOL_ONP_FLOW_CAL_NEFF=1`) | +0.0006 (0.0005), worse by >1 SE | +0.0057 | +0.0014 | nsw2023 +0.0002, vic2022 +0.0001, wa2025 -0.0001, qld2024 -0.0001, fed2022 -0.0004 | 73.4% (Senate alone 72.0%) |
+| T: flow trees, 2-year weights on One Nation rows (tag tf2o2) | (to come) | | | | 72.0% (alone, no Senate: 56.2%) |
+
+Arm N's effective count for Labor between the Coalition and One Nation falls from 5 elections to 1.95, so history's pull
+on the Senate rate drops from w = 0.20 to 0.09; for the minor classes it falls from 16-18 to about 3.6. With the Senate
+anchor on, decaying the count means trusting the Senate MORE and recent counts LESS, not the reverse. The loss is again
+concentrated in sa2026. Arm T's flow trees alone: event RMSE (all flow keys, time-forward) +0.0005 on average against
+tf2, better in 8 of 21 elections, sa2026 +0.0020.
 
 Decision (amendment 4): Pete's call, it ships; the screen does not refuse it (7 past exact contests; the AEF-7 change is
 within 1 SE and comes from 4 seats of one election). Switch left at "0" in `published_flags.R` for the parent to flip,
