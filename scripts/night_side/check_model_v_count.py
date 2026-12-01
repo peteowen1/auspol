@@ -1,0 +1,68 @@
+"""MODEL v COUNT CONSISTENCY (Pete, 2 Dec 2026: "if we don't have the full truth on our website we're being misleading").
+The model may DISAGREE with the Commission's count only when it says so and why; it may never silently contradict it.
+Every cycle, compare what the Commission has counted with what the published model JSON says, seat by seat, and flag every
+contradiction loudly (MVC1!). Exit code 1 when any seat is flagged.
+
+  python scripts/night_side/check_model_v_count.py [night_json]   (default <night>/forecast-night.json)
+
+Checks (each uses ONLY counted facts the Commission published, never our estimate):
+  MVC1  THREE-CANDIDATE COUNT v FINAL-TWO ODDS. A seat with a counted 3CP sample (tcp-3cp.json): the candidate with the fewest
+        3CP votes is the one the count says goes out third. If the model gives the final two WITHOUT that candidate less than
+        50% while the counted gap between 2nd and 3rd is more than 3 standard errors of the sample (n votes), flag it.
+  MVC2  FROZEN SEAT. The 3CP file is newer than the model's built_at by more than 20 minutes, or the seat's counted_pct and votes
+        have not moved while the 3CP sample grew by 20%+ since the last check (state kept in <night>/model-v-count-state.json).
+  MVC3  TWO-CANDIDATE COUNT v PAIR. A seat with a counted two-candidate total (tcp-seat-totals.json) whose pair the model gives
+        under 5% of its draws (wrong_pair or p_pair tiny) and the counted share is not within 2 points of 50: flag.
+Writes <night>/model-v-count.json (the list of flags) for the site and for humans."""
+import json, os, sys, math, datetime
+
+NIGHT = os.environ.get("BB_NIGHT", "C:/night28")
+path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(NIGHT, "forecast-night.json")
+CLS = {"Australian Labor Party": "ALP", "Liberal": "LNP", "The Greens": "GRN", "National": "LNP", "Liberal National": "LNP", "One Nation": "ONP"}
+flags = []
+def rd(p):
+    try: return json.load(open(p, encoding="utf-8"))
+    except Exception as e: return None
+F = rd(path); T3 = rd(os.path.join(NIGHT, "tcpcheck", "tcp-3cp.json")); T2 = rd(os.path.join(NIGHT, "tcpcheck", "tcp-seat-totals.json"))
+if not F: print("MVC9! model json not readable:", path); sys.exit(2)
+seats = {s["seat"]: s for s in F["seats"]}
+state_f = os.path.join(NIGHT, "model-v-count-state.json"); state = rd(state_f) or {}
+def parse_iso(x): return datetime.datetime.fromisoformat(x)
+bt = parse_iso(F["built_at"])
+if T3:
+    t3t = parse_iso(T3["built_at"])
+    for seat, rows in (T3.get("seats") or {}).items():
+        s = seats.get(seat)
+        if not s: flags.append(dict(code="MVC1", seat=seat, msg="seat has a counted 3CP but is absent from the model JSON")); continue
+        tot = [(r["total"], r["party"], r.get("candidate")) for r in rows]; n = sum(t for t, _, _ in tot)
+        tot.sort(); (t_low, p_low, _), (t_mid, p_mid, _), (t_hi, p_hi, _) = tot
+        cl = lambda p: CLS.get(p, p)
+        p2, p_third = t_mid / n, t_low / n
+        se = math.sqrt(max(p2 * (1 - p2) / n + p_third * (1 - p_third) / n + 2 * p2 * p_third / n, 1e-12))   # SE of a difference of two shares in one sample
+        z = (p2 - p_third) / se
+        # probability the model gives to a final two that INCLUDES the counted-third candidate
+        bad = sum(ft["p_pair"] for ft in s.get("final_twos", []) if cl(p_low) in (ft["a"], ft["b"]))
+        if z > 3 and bad > 0.5:
+            flags.append(dict(code="MVC1", seat=seat, msg="the commission's counted three-candidate sample (%d votes) has %s (%.1f%%) behind %s (%.1f%%) by %.1f points (z=%.1f) so %s should go out third, but the model gives a final two that includes %s %.0f%% of the time" % (n, p_low, 100 * p_third, p_mid, 100 * p2, 100 * (p2 - p_third), z, p_low, p_low, 100 * bad), z=round(z, 1), model_p=round(bad, 3)))
+        age = (t3t - bt).total_seconds() / 60
+        last = state.get(seat, {})
+        if age > 20:
+            flags.append(dict(code="MVC2", seat=seat, msg="model output is %.0f minutes older than the latest three-candidate count" % age))
+        if last and n >= 1.2 * last.get("n3", n) and s.get("counted_pct") == last.get("counted_pct") and (s.get("counted_est") or {}).get("votes_covered") == last.get("covered"):
+            flags.append(dict(code="MVC2", seat=seat, msg="the three-candidate sample grew %d -> %d votes but the model's counted share (%s%%) and votes covered did not move: frozen" % (last["n3"], n, s.get("counted_pct"))))
+        state[seat] = dict(n3=n, counted_pct=s.get("counted_pct"), covered=(s.get("counted_est") or {}).get("votes_covered"))
+if T2:
+    for seat, rows in (T2.get("seats") or {}).items():
+        s = seats.get(seat)
+        if not s or len(rows) != 2: continue
+        a, b = rows[0]["party_class"], rows[1]["party_class"]
+        pp = sum(ft["p_pair"] for ft in s.get("final_twos", []) if {ft["a"], ft["b"]} == {a, b})
+        sh = rows[0]["pct"]
+        if pp < 0.05 and abs(sh - 50) > 2:
+            flags.append(dict(code="MVC3", seat=seat, msg="the commission counts %s v %s (%.1f%%/%.1f%%) but the model gives that pair %.1f%% of its draws" % (a, b, sh, 100 - sh, 100 * pp)))
+json.dump(state, open(state_f, "w", encoding="utf-8"))
+out = dict(checked_at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), model_built_at=F["built_at"], flags=flags)
+json.dump(out, open(os.path.join(NIGHT, "model-v-count.json"), "w", encoding="utf-8"), indent=1)
+print("MVC0 %d seats with a counted 3CP, %d with a counted 2CP; %d flag(s)" % (len((T3 or {}).get("seats") or {}), len((T2 or {}).get("seats") or {}), len(flags)))
+for f in flags: print("%s! %s: %s" % (f["code"], f["seat"], f["msg"]))
+sys.exit(1 if flags else 0)

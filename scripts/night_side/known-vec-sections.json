@@ -1,0 +1,70 @@
+{
+ "h1: <seat> District results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "check_tcp.py (seat name)"
+ },
+ "h2: #-candidate-preferred totals": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP3, tcp-3cp.json) -> R/night_three_cp.R pulls; counted order NOT yet used for the final-two odds (2 Dec)"
+ },
+ "h2: Connect with us": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "ignored: page chrome, no data"
+ },
+ "h2: First preference results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "R/vec_web.R, scripts/night_side/upper_parse.py"
+ },
+ "h2: Navigation": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "ignored: page chrome, no data"
+ },
+ "h2: Provisional results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "check_tcp.py / R/vec_web.R (seat page frame)"
+ },
+ "h2: Two candidate preferred results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP2, tcp-seat-totals.json)"
+ },
+ "h2: Votes counted": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "R/vec_web.R (counted share)"
+ },
+ "h3: #CP candidate totals": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP3)"
+ },
+ "h3: Successful candidate": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "ignored: declaration banner; the model does not use the call (ITG shows the VEC call separately)"
+ },
+ "th: #st pref. votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: % preferred votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: % votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: <candidate column>": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP3)"
+ },
+ "th: Candidate": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: Party": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: Preferred votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ }
+}
