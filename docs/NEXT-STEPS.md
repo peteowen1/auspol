@@ -290,18 +290,19 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## Open from 1 Dec: more data for both models (plan: `plans/more-flow-data-2026-12-01.md`; register row in PETE-ASKED-FOR)
 
-- OPEN, IN FLIGHT: `AUSPOL_ONP_FLOW_SENATE` (Pete's choice): Senate ballots anchor every class's Coalition-v-One-Nation
-  split. Fixed (Labor no longer moves); ACT/NT no-One-Nation-group fix owed before ON; then ship ON as his call
-  (7 past contests cannot refuse it). AEF-7 +0.0010 (SE 0.0013), all sa2026's four One Nation wins; flow-only 4.82 -> 4.35.
-- OPEN, IN FLIGHT: recency arms (Pete 10:05am): decayed effective count in `R/onp_flow_cal.R:87`'s shrink weight; 2-year
-  tree half-life for One Nation pairs. Prereg amendment 6 (a899660d).
+- DATED 2 Dec: (a) the 4:30am NSW 2027 daily run on main picked up `AUSPOL_ONP_FLOW_SENATE=1` (read the run's
+  headBranch and conclusion); (b) the 1am vote-type deciding run's marker in
+  `deciding-runs/20261201-1350-vote-type-ind/`, then Pete's ship call (three defaults to flip if yes).
+- OPEN, NEXT: the Senate anchor still leaves Victoria's 14 Coalition v One Nation seats at 54.0 against a count of 60.6.
+  `AUSPOL_ONP_FLOW_SENATE_GAP` (built 1 Dec, stays 0: past House counts ran BELOW the Senate, Victoria ran above;
+  `plans/prereg-onp-senate-house-gap-2026-12-01.md`). Next: add the vic2026 distributions of preferences to the flow
+  feature file so nsw2027 learns from Victoria, and the Senate rate conditioned on the same survivors (four-order files).
 - OPEN, NEXT FIX: One Nation PRIMARY under-forecast in sa2026's One Nation seats (Ngadjuri, Hammond...): the old
   pro-One Nation flow was hiding it.
 - OPEN: lane E (booth history + vote-type leans + Census for unreported booths, live model); vote-type IND/OTH_RIGHT
   feature (`AUSPOL_VOTE_TYPE_FEAT`, Pete chose build); lanes G (local-government votes) and H (by-election flows) not started.
-- OPEN: "Ours re-run with fixes" What Swung row for ITG: after the Senate switch ships.
 - OPEN: pulls2 guard test (leave-one-seat-out) never finished; `NIGHT_FLOW_SHIFT=pulls2` stays off until it does.
-- OPEN: ITG asks: per-candidate booth table with informal (Poll Bludger shape); per-booth counted estimates.
+- OPEN: ITG ask: per-booth counted estimates (per-candidate booth table with informal shipped 1 Dec).
 - REFUSED 1 Dec, pre-election (each still owes a live-model verdict, see the plan): polls' preference questions, Senate
   ballots for all flows, upper-house first preferences, booth x Census flows. How-to-vote cards untestable time-forward
   until 2026 distributions publish.
