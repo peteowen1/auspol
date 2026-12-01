@@ -19,11 +19,11 @@ import json, os, sys, math, datetime
 NIGHT = os.environ.get("BB_NIGHT", "C:/night28")
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(NIGHT, "forecast-night.json")
 def party_class(p):
-    """Same keyword rules as the night model's classes for the parties the commission lists in a 3CP; None = cannot classify (flagged, never passed through)."""
-    q = (p or "").lower()
-    for k, c in (("labor", "ALP"), ("liberal", "LNP"), ("national", "LNP"), ("greens", "GRN"), ("one nation", "ONP")):
-        if k in q: return c
-    return None
+    """EXACTLY check_tcp.py's cls() (external/reference/benchmarks/vic2026-night/check_tcp.py:20), the classifier that wrote these rows:
+    a blank registered party is IND, anything unmatched is OTH. Never None, so no seat is skipped for its parties."""
+    p = (p or "").upper()
+    return ("ALP" if "LABOR PARTY" in p else "LNP" if p.strip() == "LIBERAL" or "NATIONALS" in p else "GRN" if "GREENS" in p
+            else "ONP" if "ONE NATION" in p else "IND" if p.strip() == "" else "OTH")
 flags = []
 import time
 def rd(p, must=False):
@@ -56,8 +56,8 @@ if T3:
         tot = [(r["total"], r["party"], r.get("candidate")) for r in rows]; n = sum(t for t, _, _ in tot)
         if n <= 0: flags.append(dict(code="MVC9", seat=seat, msg="counted 3CP has no votes")); continue
         tot.sort(key=lambda r: r[0]); (t_low, p_low, _), (t_mid, p_mid, _), (t_hi, p_hi, _) = tot
-        if any(party_class(p) is None for _, p, _ in tot):
-            flags.append(dict(code="MVC9", seat=seat, msg="cannot classify a 3CP party: %s" % [p for _, p, _ in tot])); continue
+        if len({party_class(p) for _, p, _ in tot}) < 3:      # two candidates in one class (e.g. two independents) cannot be matched to the model's classes
+            flags.append(dict(code="MVC9", seat=seat, msg="two of the three counted candidates share a party class: %s" % [p for _, p, _ in tot])); continue
         cl = party_class
         p2, p_third = t_mid / n, t_low / n
         se = math.sqrt(max(p2 * (1 - p2) / n + p_third * (1 - p_third) / n + 2 * p2 * p_third / n, 1e-12))   # SE of a difference of two shares in one sample
