@@ -17,7 +17,12 @@ the past elections.
    Coalition too (+0.48), so that is a lift to both majors, not a tilt toward Labor. The Labor-minus-Coalition
    lean of the final seats averages +0.22 (sd 3.34, n 35).
 4. **So Victoria 2026 was a one-off polling miss in direction, and a record one in size.** No Labor-specific
-   correction is supported. What it does support is in "What fix this implies" below.
+   correction is supported. The published spread already covered it: the realised Labor-minus-Coalition miss sat
+   at about the 5th percentile of our own statewide draws. What is left is in "What fix this implies" below.
+
+How this squares with the +4.3 / -4.5 in the brief: those are per-seat means from
+`what-swung-primary-scores-vic2026.csv`. Vote-weighted, our seats minus the like-for-like projection is Labor
++4.32 and Coalition -4.48 (22.34 - 18.02, 31.24 - 35.72). Against the raw count so far it is +4.08 and -4.50.
 
 ## The stage table (Victoria 2026, published forecast)
 
@@ -38,6 +43,10 @@ high). "change" is the step from the row above. The count is the VEC count as of
 | 5 | recent-poll blend (`AUSPOL_LEVEL_RECENT=decay`, `AUSPOL_LEVEL_FED_R=0.15`) = published `forecast_level` | `:651`, printed `FP0` `:700` | 21.66 | 31.75 | +3.40 | -3.99 | -0.70 | -0.51 |
 | 6 | 88 seat forecasts added up, weighted by 2022 formal votes | final `shares`, `:1738` | 22.34 | 31.24 | +4.08 | -4.50 | +0.68 | -0.51 |
 | 7 | count so far (raw counted votes, vote-weighted) | VEC snapshot `20261201_131925` | 18.26 | 35.74 | 0 | 0 | -4.08 | +4.50 |
+
+Rows 1a-1d are **AE's file only** (76 polls this cycle). The run's trend read AE's file plus a live Wikipedia
+scrape that CI fetched and merged at 4:34am on 28 Nov (Sydney time), 90 polls in all (`PZ0`, `PPG2`). That
+merged file lived on the runner and was not saved, so the poll rows here may differ from what the trend saw.
 
 \* 1d computed by me from the AE file alone. The live blend also reads the Wikipedia layer and federal polls'
 state breakdowns, so its target is not exactly this. NOT CONFIRMED (see "Printed vs derived").
@@ -158,7 +167,12 @@ seat layer. n28 is the number of polls in the last 28 days.
 | **vic2026** | 88 | **+2.95** | **+4.10** | **+4.08** | **-0.02** | **-3.66** | **-3.48** | **-4.50** | **-1.02** | 12 |
 
 vic2026 uses the same definitions: the rescaled trend (row 3), the 28-day poll mean (row 1c) and the
-vote-weighted seats (row 6), against the count so far.
+vote-weighted seats (row 6), against the count so far. One caveat: its "polls" column is AE's file alone, while the
+past `avg28` came from the layered source. So vic2026's poll and trend-minus-poll figures are NOT STRICTLY
+COMPARABLE with the rows above.
+
+These 35 elections are the current all-elections shipping set (`quick_arm.R --pairs=all`), which contains the
+22 pairs named in older docs. I did not mark which are which; `scripts/pool_backtests.R` lists the pairs.
 
 Summary over elections. Each value is the mean error in points (positive = too high), with its standard error
 across elections, and how many elections were too high:
@@ -167,7 +181,7 @@ across elections, and how many elections were too high:
 |---|---|---|---|---|---|
 | polls (28-day mean) minus actual | 32 polled | +0.02 (0.44), 15/32 | -0.22 (0.39), 9/32 | +2.95 | -3.66 |
 | trend minus actual | 32 polled | -0.20 (0.61), 16/32 | -0.37 (0.46), 12/32 | +4.10 | -3.48 |
-| trend minus polls | 32 polled | -0.22 (0.33), 10/32 | -0.15 (0.33), 14/32 | +1.15 | +0.18 |
+| trend minus polls | 32 polled | -0.22 (0.33), 10/32 | -0.15 (0.33), 14/32 | +1.15 (AE only) | +0.18 (AE only) |
 | seats (published) minus actual | 32 polled | +0.70 (0.48), 18/32 | +0.48 (0.33), 20/32 | +4.08 | -4.50 |
 | seats minus trend (blend + seat layer) | 32 polled | +0.90 (0.37), 22/32 | +0.85 (0.30), 24/32 | -0.02 | -1.02 |
 | seats minus actual | 17 polled since 2016 | +0.05 (0.71), 9/17 | +0.70 (0.47), 12/17 | | |
@@ -206,8 +220,14 @@ form actual-minus-something on 28-day-mean-minus-trend:
   added +0.5. The blend took -0.7 back. The seat layer added +0.7 over the level, of which the One Nation fill
   (+0.47), the pre-xgb nomination zero (+0.20) and the xgb trees (+0.46) are the Labor-raising pieces, partly
   undone by the seat-poll blend (-0.30).
-- **The Coalition followed the same path in mirror:** polls -3.2 to -3.7, then we took off a further 1.3 (blend
-  -0.5, seat layer -0.5, of which the trees -0.91).
+- **The Coalition followed the same path in mirror:** polls -3.2 to -3.7, then we took off a further 1.26 from
+  the last 8 polls (32.50 to 31.24). Step by step against the 28-day mean: trend -0.56, rescale +0.74, blend
+  -0.51, seat layer -0.51 (of which the trees -0.91).
+- **Not a source:** the fundamentals anchor was off (`AUSPOL_LIVE_LEVEL_ANCHOR=0`); the projection it would have
+  used (46.57 two-party, against the trend's 46.25) leaned further to Labor. `AUSPOL_LEVEL_MODE=pred` only says
+  where the xgb layer's statewide feature comes from; it does not set the live level, which is rows 3-5.
+  `docs/benchmarks/vic2026/2026-11-28/ours-calls.csv` holds win probabilities, not primaries; the seat primaries
+  used here are the final `shares` (and `what-swung-rival-primaries-vic2026.csv` for the per-seat scores).
 
 **General or one-off.**
 
@@ -218,21 +238,27 @@ form actual-minus-something on 28-day-mean-minus-trend:
 - **Victoria 2026's lean (+6.6 in the polls, +8.6 in our seats) is larger than in any past election.**
 - **Against our own history, the conversion was not unusually pro-Labor.** Seats minus trend for Labor was
   -0.02 against a usual +0.90. What was unusual was the Coalition losing 1.0 in conversion against a usual gain
-  of 0.85, and the trend sitting 1.15 above the 28-day polls for Labor against a usual -0.22.
+  of 0.85, and the trend sitting 1.15 above the 28-day polls for Labor against a usual -0.22. That last figure
+  uses AE's polls only, so it is not strictly comparable.
 
 **What fix it implies, and the bar each must pass.**
 
 1. **No Labor-down or Coalition-up correction.** The evidence above says it would be tuning to one election.
-2. **Level uncertainty, not level mean** (already item 1 in the 29 Nov learnings).
-   - The past lean of the poll error has an sd of 3.34 points (n 32). Victoria 2026 was about 2 sd.
-   - The published statewide draws are independent across parties (`AUSPOL_PARTY_COR=off`; the run also logged
-     `CV7 ... DEGRADED: independence assumed`). Independent draws cannot represent the Labor-down, Coalition-up
-     swap that both the record election and fed2019/fed2007/nsw2019 show.
-   - Fix: a fitted negative Labor-Coalition error correlation, or an explicit two-party lean term in the draws.
-   - Bar: pooled seat log loss on all 35 elections better by more than 1 SE (clustered on election), screened on
-     AEF-7 first, no election worse beyond its own guard, and reliability by band for the majors' seat
-     probabilities. It moves spread, not the point forecast, so it would not have changed the published
-     primaries; it changes how surprised the forecast should have been.
+2. **Level uncertainty: measured, and it already covered this miss. No widening is supported.** This was item 1
+   of the 29 Nov learnings ("check what range we published"). Printed from the published state
+   (`night-state-vic-2026.rds`, `swd_all`, 100,000 statewide draws; `swd`, 20,000, agrees):
+   - sd of the Labor draws 2.85, Coalition 2.65 (`psd` 2.55 and 2.60 before the draws' own rebalancing)
+   - Labor-Coalition correlation **-0.38**, so the spread of Labor minus Coalition is **4.57**
+   - The realised miss against the level (Labor -3.40, Coalition +3.99, lean -7.39) sat at z -1.19 for Labor,
+     z +1.51 for the Coalition and z -1.62 for the lean. About 5.2% of draws had a lean at least that far.
+   - History: the lean of the past poll errors has an sd of 3.34 (n 32). The draws' 4.57 is already wider than
+     that, so the draws are not too narrow on this axis.
+   - `AUSPOL_PARTY_COR=off` is in the published flags, and the run logged `CV7 wrote output/statewide-cov.rds
+     (DEGRADED: independence assumed)`. Even so, the draws carry -0.38, presumably from a fixed total being
+     shared out between the parties. I did not trace where the correlation comes from, or whether anything in
+     the published configuration reads `statewide-cov.rds`. That is an observation, not a finding.
+   - So the forecast was surprised about as much as a 1-in-20 event should surprise it. A wider level is not
+     indicated by this election or by the record.
 3. **The two-major lift in the seat layer (+0.9 each over the trend, 22 and 24 of 32).** This is real and
    general, but forcing the seats onto the level was already tried (`AUSPOL_LEVEL_CONSERVE`, three arms plus
    Amendment 1, 29 Oct) and REFUSED: all 35, +0.0147 log loss, 23 of 35 worse. Do not re-run it.
@@ -240,10 +266,11 @@ form actual-minus-something on 28-day-mean-minus-trend:
      every class in proportion, so a class already at its level gets more. `AUSPOL_ONP_FILL=uniform_major` exists
      for live only (TESTING since 25 Oct; no harness has the fill).
    - Bar: it needs a harness port before it can be measured at all (CLAUDE.md "a fix to one harness is a fix to
-     all of them"), then the same all-35 bar as item 2, with sa2026 (the only past One Nation entry on this scale)
-     reported separately.
-4. **The trend sitting above the late polls for Labor (+1.15 here).** Not general (mean -0.22, 10 of 32 above),
-   and its cause is NOT TRACED.
+     all of them"). Then: pooled seat log loss on all 35 elections better by more than 1 SE (clustered on
+     election), screened on AEF-7 first, no election worse beyond its guard, and sa2026 (the only past One Nation
+     entry on this scale) reported separately.
+4. **The trend sitting above the late polls for Labor (+1.15 here, against AE's polls only).** Not general
+   (mean -0.22, 10 of 32 above), and its cause is NOT TRACED.
    - First step, no model change: print the `FSLR` line and the vic2026 house effects in the run log. Rename the
      code to fit `run_all.R`'s filter, or widen the filter. That makes the next trace exact instead of derived.
    - A per-class blend weight is the only lever the regression supports (Labor slope 1.29, Coalition 0.77).
