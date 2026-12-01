@@ -252,3 +252,18 @@ test_that("shared-table anchor: a seat with no per-seat cell still gets the anch
                "needs AUSPOL_ONP_FLOW_SENATE=1")
   expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_SHARED = "x"), onp_flow_senate_shared_on()), "must be")
 })
+
+test_that("shared-table anchor: re-anchoring per-seat overrides is idempotent and anchors copied unanchored cells", {
+  s <- list(rates = data.table::data.table(from = "ALP", x = "LNP", r_hist = 0.6, n_elec = 5L, n_excl = 1L, r_min = 0, r_max = 1),
+            k = 20, anchor = data.table::data.table(from = c("ALP", "GRN"), x = "LNP", r_sen = c(0.75, 0.85)),
+            gap = NULL, gap_mode = "0", anchor_cond = NULL)
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.5, ONP = 0.5)), list("GRN|LNP+ONP" = c(LNP = 0.5, ONP = 0.5)))
+  attr(ov, "sd") <- list(NULL, NULL)
+  utils::capture.output(o1 <- onp_anchor_ov(ov, s, "test"))
+  utils::capture.output(o2 <- onp_anchor_ov(o1, s, "test"))
+  expect_equal(o2, o1)                                                   # idempotent
+  expect_equal(o1[[1]][["ALP|LNP+ONP"]][["LNP"]], 0.75 + 5 / 25 * (0.6 - 0.75))
+  expect_equal(o1[[2]][["GRN|LNP+ONP"]][["LNP"]], 0.85)                  # a copied, unanchored cell gets anchored
+  expect_identical(attr(o1, "sd"), attr(ov, "sd"))                       # attributes kept
+  expect_identical(onp_anchor_ov(NULL, s, "test"), NULL)
+})

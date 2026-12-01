@@ -21,7 +21,7 @@ S14 <- c("Bass", "Eildon", "Euroa", "Gippsland East", "Gippsland South", "Lowan"
          "Narracan", "Ovens Valley", "Pakenham", "Shepparton", "South-West Coast")
 nk <- function(x) gsub("[^a-z]", "", tolower(x))
 stopifnot(all(nk(S14) %in% nk(seats)))
-TT <- jsonlite::fromJSON("C:/night28/tcpcheck/tcp-seat-totals.json", simplifyVector = FALSE)$seats
+TT <- jsonlite::fromJSON(election_data_path("vic2026-tcp-inputs/tcp-seat-totals.json"), simplifyVector = FALSE)$seats   # frozen copy (built 1 Dec 5:52pm)
 cnt <- vapply(S14, function(s) { t <- TT[[s]]; cl <- vapply(t, function(z) z$party_class, ""); t[[which(cl == "LNP")]]$pct }, 0)
 cat(sprintf("RC0 count: mean Coalition share in the 14 Coalition v One Nation seats %.1f\n", mean(cnt)))
 build <- function(gp) {
@@ -36,12 +36,15 @@ build <- function(gp) {
   if (ct[1] == "1" && !any(grepl("^OSC1 ", lg))) stop("conditioned arm did not apply (no OSC1 line)")
   if (ct[2] == "1" && !any(grepl("^OTC1 ", lg))) stop("composite arm did not run (no OTC1 line)")
   # AUSPOL_ONP_FLOW_SENATE_SHARED: the shared tables the simulation falls back to, anchored (as in fit_seats_full.R)
-  FM <<- if (ct[3] == "1") onp_anchor_matrix(st$fm, "vic2026", colnames(st$shares)) else st$fm
+  oas <- if (ct[3] == "1") onp_anchor_setup("vic2026") else NULL
+  FM <<- if (ct[3] == "1") onp_anchor_matrix(st$fm, "vic2026", colnames(st$shares), s = oas) else st$fm
   sh <- function(k) { v <- FM$conditional[[k]]; src <- "table"; if (is.null(v)) { v <- FM$superset[[k]]; src <- "superset" }
     if (is.null(v)) { v <- FM$pooled[[sub("[|].*", "", k)]]; src <- "pooled" }
     sprintf("%s %.1f%% (%s)", k, 100 * v[["LNP"]] / (v[["LNP"]] + v[["ONP"]]), src) }
   cat("RC5 shared-table cells, Coalition share of Coalition + One Nation:", paste(vapply(c("GRN|LNP+ONP", "IND|LNP+ONP", "OTH|LNP+ONP", "OTH_RIGHT|LNP+ONP", "ALP|LNP+ONP", "ALP|GRN+LNP+ONP"), sh, ""), collapse = "; "), "\n")
-  htv_flow_override(ov, st$fm, "vic2026", seats)
+  ov <- htv_flow_override(ov, st$fm, "vic2026", seats)
+  if (ct[3] == "1") ov <- onp_anchor_ov(ov, oas, "vic2026")   # as fit_seats_full.R: copies of the unanchored table re-anchored
+  ov
 }
 FM <- NULL
 grn_cell <- function(ov) { x <- unlist(lapply(ov, function(o) { v <- o[["GRN|ALP+LNP+ONP"]]; if (is.null(v)) NULL else v[["LNP"]] / (v[["LNP"]] + v[["ONP"]]) }))

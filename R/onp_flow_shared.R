@@ -83,22 +83,18 @@ onp_anchor_fill_superset <- function(fm, parties) {
 #' @param hist Flow-feature rows before the target (default: read them, [onp_flow_hist()]).
 #' @return `fm`, anchored; prints OFS2.
 #' @keywords internal
-onp_anchor_matrix <- function(fm, target_election, parties, hist = NULL) {
+onp_anchor_matrix <- function(fm, target_election, parties, hist = NULL, s = NULL) {
   if (is.null(fm)) return(fm)
-  if (is.null(hist)) hist <- onp_flow_hist(target_election)
-  lg <- utils::capture.output(s <- onp_flow_cal_setup(hist, target_election))
-  if (is.null(s) || is.null(s$anchor)) {
+  if (is.null(s)) s <- onp_anchor_setup(target_election, hist)
+  if (is.null(s)) {
     cat(sprintf("OFS2 %s: shared flow tables NOT anchored (no Senate anchor for this target)\n", target_election))
     return(fm)
   }
-  rates <- s$rates[s$rates$x %in% c("LNP", "NAT")]
   fm <- onp_anchor_fill_superset(fm, parties)
   n_add <- attr(fm, "added"); attr(fm, "added") <- NULL
   ap <- function(tab) {
     if (is.null(tab) || !length(tab)) return(tab)
-    utils::capture.output(o <- onp_flow_cal_apply(list(tab), rates, s$k, target_election, anchor = s$anchor, gap = s$gap,
-                                                  gap_mode = s$gap_mode, anchor_cond = s$anchor_cond))
-    o[[1]]
+    onp_anchor_apply(list(tab), s, target_election)[[1]]
   }
   moved <- function(a, b) sum(vapply(names(a), function(k) !isTRUE(all.equal(a[[k]], b[[k]])), logical(1)))
   c0 <- fm$conditional; s0 <- fm$superset
@@ -110,6 +106,56 @@ onp_anchor_matrix <- function(fm, target_election, parties, hist = NULL) {
   fm
 }
 
+#' The anchored-split inputs for one target, restricted to the pairs the Senate anchor covers
+#'
+#' Only (class, Coalition party) pairs with a Senate rate are kept in the history rates, so applying the result is
+#' IDEMPOTENT: an anchored split depends only on the Senate rate and the history, never on the cell's current value,
+#' and no unanchored calibration pull is applied a second time to cells [onp_flow_cal()] already moved.
+#' @param target_election Target label.
+#' @param hist Flow-feature rows before the target (default [onp_flow_hist()]).
+#' @return NULL when there is no Senate anchor for the target; else the [onp_flow_cal_setup()] list.
+#' @keywords internal
+onp_anchor_setup <- function(target_election, hist = NULL) {
+  if (is.null(hist)) hist <- onp_flow_hist(target_election)
+  utils::capture.output(s <- onp_flow_cal_setup(hist, target_election))
+  if (is.null(s) || is.null(s$anchor)) return(NULL)
+  s$rates <- s$rates[paste(s$rates$from, s$rates$x) %in% paste(s$anchor$from, s$anchor$x)]
+  s
+}
+
+#' Apply the anchored split to a list of flow tables (per-seat overrides, or one shared table wrapped in a list)
+#' @param ov List of named lists of flow rows.
+#' @param s [onp_anchor_setup()] output.
+#' @param target_election Target label.
+#' @keywords internal
+onp_anchor_apply <- function(ov, s, target_election) {
+  utils::capture.output(o <- onp_flow_cal_apply(ov, s$rates, s$k, target_election, anchor = s$anchor, gap = s$gap,
+                                                gap_mode = s$gap_mode, anchor_cond = s$anchor_cond))
+  o
+}
+
+#' Re-anchor per-seat overrides after the how-to-vote step
+#'
+#' [htv_flow_override()] gives a seat with no override of its own a copy of the WHOLE shared conditional table, taken
+#' before any anchoring; those copied Coalition v One Nation cells then shadow the anchored shared table. Re-applying
+#' the anchor is idempotent on cells [onp_flow_cal()] already anchored and anchors the copies.
+#' @param ov Per-seat override list (or NULL).
+#' @param s [onp_anchor_setup()] output.
+#' @param target_election Target label.
+#' @return `ov`, attributes kept.
+#' @keywords internal
+onp_anchor_ov <- function(ov, s, target_election) {
+  if (is.null(ov) || is.null(s)) return(ov)
+  at <- attributes(ov)
+  o <- onp_anchor_apply(ov, s, target_election)
+  for (a in setdiff(names(at), "names")) attr(o, a) <- at[[a]]
+  # changed by more than floating-point noise (re-anchoring an anchored cell recomputes it, last bits can differ)
+  n <- sum(vapply(seq_along(ov), function(i) !isTRUE(all.equal(ov[[i]], o[[i]], tolerance = 1e-9)), logical(1)))
+  cat(sprintf("OFS3 %s: Senate anchor re-applied to the per-seat overrides after the how-to-vote step: %d of %d seats changed beyond rounding\n",
+              target_election, n, length(ov)))
+  o
+}
+
 #' Apply the shared-table anchor to a simulate_seat_contests() argument list (every harness, via seat_state_sim())
 #' @param pair Election label.
 #' @param args Argument list.
@@ -119,6 +165,8 @@ onp_anchor_args <- function(pair, args) {
   if (!onp_flow_senate_shared_on()) return(args)
   if (!onp_flow_senate_on()) stop("AUSPOL_ONP_FLOW_SENATE_SHARED needs AUSPOL_ONP_FLOW_SENATE=1", call. = FALSE)
   args <- seat_state_named_args(args)
-  args$matrix <- onp_anchor_matrix(args$matrix, pair, colnames(as.matrix(args$shares)))
+  s <- onp_anchor_setup(pair)
+  args$matrix <- onp_anchor_matrix(args$matrix, pair, colnames(as.matrix(args$shares)), s = s)
+  if (!is.null(args$conditional_override)) args$conditional_override <- onp_anchor_ov(args$conditional_override, s, pair)
   args
 }

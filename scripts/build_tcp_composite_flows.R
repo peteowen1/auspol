@@ -76,7 +76,14 @@ for (s in names(TT$seats)) {
   r1 <- stats::plogis(stats::qlogis(r0) + sh)
   stopifnot(abs(sum(w * r1) - Rc) < 1e-8)
   surv <- paste(sort(c(a, "ONP")), collapse = "+")
-  for (i in seq_len(nrow(oth))) {
+  # ONLY THE CLASS EXCLUDED INTO THE FINAL TWO (prereg amendment 2): a class's row here is its votes' ULTIMATE
+  # destination. For the largest remaining class (Labor in a Coalition v One Nation seat), excluded last, that is the
+  # House quantity of a real final-two exclusion. For the Greens, independents and others it is mostly Labor's split
+  # passed on, NOT their own direct split between the Coalition and One Nation, which is what the history pull feeds
+  # in multi-survivor cells (where the step score shows the House already gives the Coalition less than the Senate).
+  # Every class still enters the shift solve above; only the last one excluded is written.
+  last <- which.max(oth$votes)
+  for (i in last) {
     ev <- paste(EL, s, "tcp", oth$kls[i], sep = "|")
     rows[[length(rows) + 1L]] <- data.table(election = EL, seat = s, round = NA_integer_, event_id = ev, from = oth$kls[i],
                                             surv = surv, to = c(a, "ONP"), votes = oth$votes[i] * c(r1[i], 1 - r1[i]),
@@ -96,10 +103,9 @@ print(S[, list(seat, pair, fp_a = round(fp_a, 1), fp_onp = round(fp_onp, 1), tcp
 for (p in unique(S$pair)) cat(sprintf("TCB3 %s: %d seats, mean R %.1f%% (Senate mix %.1f%%), mean logit shift %+.2f\n",
                                       p, sum(S$pair == p), mean(S$R[S$pair == p]), mean(S$senate_mix[S$pair == p]),
                                       mean(S$shift[S$pair == p])))
-# check: the rows reproduce each seat's R (votes-weighted share to A over the rows)
-chk <- O[, list(r = sum(votes[to != "ONP"]) / sum(votes)), by = "seat"]
-chk <- merge(chk, S[, list(seat, R)], by = "seat")
-if (any(abs(100 * chk$r - pmin(pmax(chk$R, 0.5), 99.5)) > 1e-6)) stop("TCB9! rows do not reproduce the seat composites")
+# check: one excluded class per seat (the shift solve itself is asserted to reproduce each seat's R, above)
+if (any(O[, uniqueN(from), by = "seat"]$V1 != 1L) || uniqueN(O$seat) != nrow(S)) stop("TCB9! expected exactly one class per seat")
+cat("TCB3 class written per seat (the largest remaining, excluded last):", paste(sprintf("%s %s %.1f%%", O$seat[O$to != "ONP"], O$from[O$to != "ONP"], 100 * O$y[O$to != "ONP"]), collapse = "; "), "\n")
 if (any(S$R < 0 | S$R > 100)) cat("TCB3! a seat's composite fell outside 0-100 and was clamped\n")
 fwrite(O, OUT_F)
 cat(sprintf("TCB4 wrote %s: %d rows, %d seats\n", OUT_F, nrow(O), uniqueN(O$seat)))

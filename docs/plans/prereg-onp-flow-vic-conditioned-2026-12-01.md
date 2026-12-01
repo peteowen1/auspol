@@ -140,3 +140,146 @@ Labor, 74.5%, sit far above the unanchored 50.8% and 55.5%). Measured like fix 2
 rule), Victoria after the fact (reported). No step-level primary: the step scorer already scores the anchored split,
 which is what this switch makes the simulator use. Decision: it repairs a shipped switch so that it does what Pete
 chose; recommended to ship if the AEF-7 guard is not worse by more than 1 SE, then Pete's call.
+
+## RESULT (1 Dec 2026, evening)
+
+### Evidence count: steps where the Coalition and One Nation are both still in the count
+
+Distribution-of-preferences steps (one excluded candidate's votes) with the Coalition (LNP or NAT) and One Nation both
+alive and a third class excluded, from `output/xgb-flows-v1-features.csv` (built 15 Sep, no vic2026). "Multi, full" =
+the other survivors are only Labor / Greens (the conditioned rate covers them fully); "partial" = also an independent
+or other. Counts, not rates; more is more evidence.
+
+| Election | Steps | Seats | Final-two steps | Multi, full | Multi, partial | Labor-excluded steps (of them final two) | Senate file before |
+|---|---|---|---|---|---|---|---|
+| fed2004 | 135 | 56 | 0 | 18 | 117 | 0 (0) | no |
+| wa2005 | 47 | 29 | 0 | 7 | 40 | 0 (0) | no |
+| fed2007 | 37 | 21 | 0 | 1 | 36 | 0 (0) | no |
+| fed2010 | 15 | 8 | 0 | 2 | 13 | 0 (0) | no |
+| fed2013 | 9 | 7 | 0 | 0 | 9 | 0 (0) | no |
+| fed2016 | 52 | 15 | 1 | 23 | 28 | 1 (1) | no |
+| wa2017 | 126 | 35 | 0 | 49 | 77 | 0 (0) | yes |
+| nsw2019 | 43 | 12 | 0 | 12 | 31 | 0 (0) | yes |
+| fed2019 | 159 | 58 | 1 | 74 | 84 | 1 (1) | yes |
+| qld2020 | 241 | 87 | 0 | 90 | 151 | 0 (0) | yes |
+| wa2021 | 118 | 38 | 0 | 11 | 107 | 0 (0) | yes |
+| fed2022 | 352 | 120 | 0 | 85 | 267 | 0 (0) | yes |
+| vic2022 | 15 | 3 | 0 | 3 | 12 | 0 (0) | yes |
+| nsw2023 | 49 | 17 | 0 | 26 | 23 | 0 (0) | yes |
+| qld2024 | 176 | 83 | 1 | 87 | 88 | 1 (1) | yes |
+| wa2025 | 113 | 39 | 0 | 41 | 72 | 0 (0) | yes |
+| fed2025 | 360 | 131 | 1 | 110 | 248 | 2 (1) | yes |
+| sa2026 | 223 | 47 | 4 | 56 | 159 | 6 (2) | yes |
+| **total** | **2,270** | **806** | **8** | | | **11 (6)** | 1,975 steps in 12 elections |
+
+`Rscript scripts/score_onp_senate_cond.R` (SCS1 table)
+
+Pete's instinct is right that there are hundreds of instances (2,270 steps in 806 seats), but almost all are Greens,
+independent and other exclusions with Labor still alive: Labor is usually in the final two, so only 11 steps exclude
+Labor while the Coalition and One Nation are both alive. The calibration's history rate (`onp_pair_rates()`) already
+pools every survivor set; the previous prereg's "5 exclusions in 4 elections" was its final-two pool only.
+
+### Fix 2: step-level flow error (primary)
+
+Vote-weighted |predicted - actual| Coalition share of the votes reaching the Coalition or One Nation, points, lower is
+better; steps where Labor and/or the Greens also survive (where the arm acts); time-forward history and Senate file;
+change = conditioned minus pairwise. Bias = predicted minus actual (positive = too much to the Coalition).
+
+| Election | Steps | Seats | Error, pairwise | Error, conditioned | Bias, pairwise | Bias, conditioned | Change |
+|---|---|---|---|---|---|---|---|
+| wa2017 | 126 | 35 | 14.76 | 14.54 | +5.19 | +2.29 | -0.21 |
+| nsw2019 | 43 | 12 | 17.65 | 16.52 | +10.69 | +8.81 | -1.13 |
+| fed2019 | 158 | 58 | 18.60 | 17.49 | +14.76 | +13.12 | -1.11 |
+| qld2020 | 241 | 87 | 16.61 | 13.28 | +15.28 | +11.29 | -3.33 |
+| wa2021 | 110 | 38 | 19.31 | 18.07 | +6.89 | +4.01 | -1.24 |
+| fed2022 | 352 | 120 | 24.91 | 22.99 | +22.12 | +19.70 | -1.92 |
+| vic2022 | 15 | 3 | 12.53 | 13.63 | -4.11 | -6.70 | +1.10 |
+| nsw2023 | 49 | 17 | 17.66 | 14.93 | +13.95 | +9.71 | -2.73 |
+| qld2024 | 175 | 83 | 13.44 | 12.24 | +6.00 | +3.53 | -1.20 |
+| wa2025 | 113 | 39 | 11.11 | 10.95 | +1.29 | -2.11 | -0.17 |
+| fed2025 | 358 | 131 | 14.32 | 12.46 | +12.14 | +8.98 | -1.86 |
+| sa2026 | 190 | 47 | 15.77 | 12.14 | +14.27 | +8.83 | -3.64 |
+| **mean of 12** | **1,930** | | **16.39** | **14.94** | | | **-1.45 (SE 0.39)** |
+
+`Rscript scripts/score_onp_senate_cond.R` (SCS2-SCS4). 11 of 12 elections better; dropping each election in turn the
+change stays between -1.25 and -1.69. All steps with both alive (final two included, unchanged by construction): -1.34
+(SE 0.35).
+
+The remaining bias is large: in multi-survivor cells the House gives the Coalition 2-20 points LESS than even the
+conditioned Senate rate. Conditioning removes about a quarter of it.
+
+### Fix 2: AEF-7 guard
+
+Seat-winner log loss, arm minus baseline (published config), lower is better, SE clustered on election; 1,000 sims,
+681 seats (seats per election in brackets):
+
+| Pooled change (SE) | sa2026 (47) | fed2025 (150) | nsw2023 (93) | vic2022 (88) | wa2025 (59) | fed2022 (151) | qld2024 (93) |
+|---|---|---|---|---|---|---|---|
+| -0.0001 (0.0002) | -0.0022 | -0.0004 | -0.0001 | 0.0000 | +0.0001 | +0.0003 | +0.0005 |
+
+`Rscript scripts/quick_arm.R "AUSPOL_ONP_FLOW_SENATE_COND=1"` (Q3). Arm applied in all 7 (OSC1 in every arm run.log,
+e.g. fed2025: 150 final-two splits, 1,050 fully conditioned, 4,950 partly). Share predictions unchanged (flows only).
+quick_arm does not print per-election paired SEs, so the "no election worse by 2 SE" clause is NOT CHECKED; the
+largest worsening, qld2024 +0.0005 on 93 seats, is the size of the noise in every other flow arm screened today.
+
+### Fix 1: leak proof
+
+`Rscript scripts/quick_arm.R "AUSPOL_ONP_FLOW_TCP_HIST=1"`: byte-identical to baseline in 7 of 7 elections (every cell
+share and every win probability), change +0.0000 (SE 0.0000); every arm run printed "OTC1 <election>: two-candidate
+composite history: no earlier election to add". Unit tests: vic2026 as target cannot see its own or nsw2027's rows;
+`assert_hist_before()` stops on the target's rows.
+
+### Fix 1: what it does for NSW 2027
+
+Coalition share of the Coalition + One Nation part, percent, at the start of a final-two cell, by excluded class.
+Senate = NSW Senate 2025 pairwise; hist = House history rate (half-life 2 years), E = elections measuring it; start =
+Senate + E/(E+20) (hist - Senate). "neff" = elections counted at their recency weight (`AUSPOL_ONP_FLOW_CAL_NEFF=1`,
+closer to Pete's view that recent elections matter most; not shipped).
+
+| Excluded | Senate | Senate, Labor alive | Hist before (E) | Hist after (E) | Start before | Start after | Start before, neff | Start after, neff |
+|---|---|---|---|---|---|---|---|---|
+| Labor | 68.6 | - | 61.8 (5) | 69.4 (6) | 67.3 | 68.8 | 68.1 | 68.7 |
+| Greens | 81.9 | 73.2 | 56.9 (16) | 64.1 (17) | 70.8 | 73.7 | 78.4 | 78.8 |
+| Independent | 35.8 | 29.8 | 52.3 (17) | 57.9 (18) | 43.4 | 46.3 | 38.1 | 39.6 |
+| Other | 52.3 | 46.5 | 39.5 (16) | 39.5 (16) | 46.6 | 46.6 | 50.5 | 50.5 |
+| Small right | 36.6 | 33.8 | 40.9 (18) | 40.9 (18) | 38.6 | 38.6 | 37.2 | 37.2 |
+
+`Rscript scripts/onp_flow_start_nsw2027.R` (after amendment 2: one class per seat). The payoff is small, as stated in advance: NSW's Labor-excluded start
+moves 67.3 to 68.8, inside Pete's 60-70 and well short of Victoria's ~80 (NSW's own Senate rate, 68.6, sits below
+Victoria's 74.5). The history pull E/(E+20) caps what one election can do.
+
+### Labor-excluded Senate-to-House gap under each pooling (coordinator's question)
+
+Logit gap, House share to the Coalition minus Senate; mean over elections (SE, n elections). Negative = the House
+gives the Coalition less than the Senate ballots say.
+
+| Pooling | nsw2027 (same for vic2026), without vic2026 | nsw2027 with vic2026 composites |
+|---|---|---|
+| Labor-excluded, final two only, pairwise (the shipped gap fit's cell) | -0.21 (0.17, 4) | -0.05 (0.21, 5) |
+| Labor-excluded, final two + multi, pairwise | -0.28 (0.20, 4) | -0.10 (0.24, 5) |
+| Labor-excluded, final two + multi, conditioned | -0.28 (0.20, 4) | -0.10 (0.24, 5) |
+| every class, final two + multi, conditioned (borrows from other classes) | -0.31 (0.11, 12) | -0.24 (0.12, 13) |
+| every class, final two only, pairwise | -0.21 (0.17, 4) | -0.05 (0.21, 5) |
+
+`Rscript scripts/score_onp_senate_cond.R` (SCS5). Pooling final-two and multi-survivor Labor steps moves the
+Labor-excluded estimate only a little (-0.21 to -0.28), and conditioning does not move it at all: the multi-survivor
+Labor steps all have an independent as the other survivor, which the Senate files cannot rank. Pooling across classes
+tightens the SE (0.17 to 0.11) by borrowing the Greens' and others' gaps and keeps the sign negative. Adding Victoria
+pulls every estimate toward zero; none turns positive.
+
+## Amendment 2 (1 Dec, evening, AFTER seeing the nsw2027 numbers; a visible change, original text above left as written)
+
+Review of the first build: each composite row is a class's ULTIMATE destination. For the class excluded last into the
+final two that is the House quantity of a real final-two exclusion; for the Greens, independents and others excluded
+earlier it is mostly Labor's split passed on, not their own direct split between the Coalition and One Nation, which
+is what the history pull feeds in multi-survivor cells. The first build wrote every class (170 rows) and lifted the
+Greens', independents' and others' history by 5-7 points for nsw2027, in cells where the step score shows the House
+already gives the Coalition too much. `scripts/build_tcp_composite_flows.R` now writes one class per seat, the
+largest remaining one (excluded last): Labor in 8 of the 14 Coalition v One Nation seats, the Greens in 4
+(Eildon, Gippsland East, Mildura, Narracan), an independent in 2 (Ovens Valley, Shepparton), and the Coalition in all
+5 Labor v One Nation seats; 38 rows, 19 seats (TCB3 in the build log). Every class still enters the shift solve. The leak-proof screen above ran on the first build; the reader is
+unchanged, so it still holds (it never reaches an earlier election either way). Not done: a dry run of the
+imputation on sa2026, where real per-class splits exist.
+
+The composites also move the Labor v One Nation calibration for later targets (the Coalition rows of the 5 Labor v One
+Nation seats; mean share to Labor 48.3% against a Senate mix of 49.8%).

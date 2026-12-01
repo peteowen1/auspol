@@ -4,7 +4,7 @@
 \alias{onp_anchor_matrix}
 \title{Anchor the shared conditional and superset tables (AUSPOL_ONP_FLOW_SENATE_SHARED)}
 \usage{
-onp_anchor_matrix(fm, target_election, parties, hist = NULL)
+onp_anchor_matrix(fm, target_election, parties, hist = NULL, s = NULL)
 }
 \arguments{
 \item{fm}{Flow matrix.}
