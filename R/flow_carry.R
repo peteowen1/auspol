@@ -174,8 +174,12 @@ flow_carry_fit <- function(X, prior_sd = 0.5) {
 #' @param target_election Label, e.g. `"vic2022"`, `"nsw2027"`.
 #' @param hl Baseline recency half-life (0 = pooled; see the file header).
 #' @param history Optional precomputed [flow_carry_history()] output (tests); default reads the transfer files.
+#' @param prior_level Named numeric, a stated level per pair (share to the first-named, e.g. `c("LNP|ONP" = 0.65)`), or
+#'   NULL. Combined with the carry by precision; see [flow_carry_levels()] for how it is applied.
+#' @param prior_sd Prior sd of a stated level, logit scale.
 #' @return data.table `pair` ("A|B"), `a`, `b`, `shift` (toward `a`), `same`, `recent`, `b_same`, `b_recent`,
-#'   `n_train` (election x pair rows the weights were fitted on), `seats` (1, for [night_flow_shift_apply()]).
+#'   `n_train` (election x pair rows the weights were fitted on), `seats` (1, for [night_flow_shift_apply()]),
+#'   `hist_share` (final-two history share to `a`), `carry_shift`, `prior_shift` (NA without a stated level), `s2`.
 #' @export
 flow_carry_shifts <- function(target_election, hl = 0, history = NULL, prior_level = NULL, prior_sd = 0.33) {
   h <- if (is.null(history)) .fc_history_cached(hl) else history
@@ -237,8 +241,10 @@ flow_carry_shifts <- function(target_election, hl = 0, history = NULL, prior_lev
 #' (every class but A and B) weighted by its first-preference share, at the seat's cell "o|A+B" (its own override,
 #' else the shared conditional table, else the superset table), normalised to A over A+B. Seats weighted by
 #' (others' share) x share(A) x share(B), so contests both are in carry the weight, with no cut-off.
-#' A STATED LEVEL is a statement about this composite, not about the history table: on 1 Dec the vic2026 history said
-#' about 63-66% (final two) while the flows used gave 50-57%. So the level arm moves the flows USED to the level.
+#' CAVEAT (prereg-flow-carry-2026-12-01.md amendment 5): this composite takes every class's DIRECT split, while in a real
+#' count most minor votes reach the final two inside Labor's bundle, so it is NOT the "share of everyone else's
+#' preferences" a count reports, and a stated level aimed at it (AUSPOL_FLOW_CARRY_PRIOR) is not a test of that level.
+#' Kept as a diagnostic (FCA3) of the flows used.
 #' @param pair "A|B".
 #' @param shares Seat x class matrix (percent or share).
 #' @param ov Per-seat override list (or NULL).

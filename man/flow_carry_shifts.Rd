@@ -18,10 +18,16 @@ flow_carry_shifts(
 \item{hl}{Baseline recency half-life (0 = pooled; see the file header).}
 
 \item{history}{Optional precomputed \code{\link[=flow_carry_history]{flow_carry_history()}} output (tests); default reads the transfer files.}
+
+\item{prior_level}{Named numeric, a stated level per pair (share to the first-named, e.g. \code{c("LNP|ONP" = 0.65)}), or
+NULL. Combined with the carry by precision; see \code{\link[=flow_carry_levels]{flow_carry_levels()}} for how it is applied.}
+
+\item{prior_sd}{Prior sd of a stated level, logit scale.}
 }
 \value{
 data.table \code{pair} ("A|B"), \code{a}, \code{b}, \code{shift} (toward \code{a}), \code{same}, \code{recent}, \code{b_same}, \code{b_recent},
-\code{n_train} (election x pair rows the weights were fitted on), \code{seats} (1, for \code{\link[=night_flow_shift_apply]{night_flow_shift_apply()}}).
+\code{n_train} (election x pair rows the weights were fitted on), \code{seats} (1, for \code{\link[=night_flow_shift_apply]{night_flow_shift_apply()}}),
+\code{hist_share} (final-two history share to \code{a}), \code{carry_shift}, \code{prior_shift} (NA without a stated level), \code{s2}.
 }
 \description{
 The carried shift per pair for an election, from elections before it only

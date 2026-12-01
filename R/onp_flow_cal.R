@@ -55,6 +55,9 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
 #' @param rates Output of [onp_pair_rates()].
 #' @param k Shrinkage constant: weight E / (E + k) on the history rate, E = elections measured.
 #' @param target_election For the log line.
+#' @param anchor `NULL` (the shipped calibration), or [senate_onp_rates()] output: where it has a rate for (from, x),
+#'   that pair's split starts at the Senate rate, moves toward history by E/(E+k), and is set inside the pair's own
+#'   combined share (other survivors untouched).
 #' @return `ov`, adjusted.
 #' @keywords internal
 onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL) {
@@ -144,7 +147,7 @@ onp_flow_cal <- function(ov, hist, target_election) {
   if (sen_on) {
     anchor <- senate_onp_rates(target_election)
     if (!nrow(anchor)) {
-      cat(sprintf("OFS1 %s: no ballot-level Senate file before this election (they start with fed2016): Coalition v One Nation splits stay on the trees + calibration\n", target_election))
+      cat(sprintf("OFS1 %s: no Senate anchor (no ballot-level Senate file before this election, they start with fed2016; or One Nation had no Senate group in this state): Coalition v One Nation splits stay on the trees + calibration\n", target_election))
       anchor <- NULL
     } else {
       a1 <- anchor[anchor$x == "LNP"]

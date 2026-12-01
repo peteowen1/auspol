@@ -50,6 +50,14 @@ senate_onp_rates <- function(target_election, dir = file.path(pkg_root(), "exter
   B[, from := classify_party(first_name)]
   pos <- function(o, p) vapply(strsplit(o, ">", fixed = TRUE), function(v) { i <- match(p, v); if (is.na(i)) NA_integer_ else i }, 0L)
   B[, pc := pos(order, "COAL")]; B[, po := pos(order, "ONP")]
+  # A STATE WITH NO ONE NATION GROUP (ACT 2016-2025, NT 2016-2022): no paper there can rank One Nation, so every paper
+  # ranking the Coalition would read as "Coalition above One Nation". Such states are left out; a target whose only
+  # state has none gets no anchor (the shipped trees + calibration).
+  st_onp <- B[, list(any_onp = any(!is.na(po))), by = "state"]
+  keep_st <- st_onp$state[st_onp$any_onp]
+  states <- intersect(states, keep_st)
+  if (!length(states)) return(empty)
+  B <- B[B$state %in% keep_st]
   B <- B[!(is.na(B$pc) & is.na(B$po))]
   B[, coal_first := !is.na(pc) & (is.na(po) | pc < po)]
   R <- B[!B$from %in% c("LNP", "NAT", "ONP"), list(r_sen = sum(n * coal_first) / sum(n), ballots = sum(n)), by = "from"]

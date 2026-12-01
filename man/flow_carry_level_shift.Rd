@@ -25,7 +25,9 @@ Composite = over seats, the share of everyone else's votes reaching A when only 
 (every class but A and B) weighted by its first-preference share, at the seat's cell "o|A+B" (its own override,
 else the shared conditional table, else the superset table), normalised to A over A+B. Seats weighted by
 (others' share) x share(A) x share(B), so contests both are in carry the weight, with no cut-off.
-A STATED LEVEL is a statement about this composite, not about the history table: on 1 Dec the vic2026 history said
-about 63-66\% (final two) while the flows used gave 50-57\%. So the level arm moves the flows USED to the level.
+CAVEAT (prereg-flow-carry-2026-12-01.md amendment 5): this composite takes every class's DIRECT split, while in a real
+count most minor votes reach the final two inside Labor's bundle, so it is NOT the "share of everyone else's
+preferences" a count reports, and a stated level aimed at it (AUSPOL_FLOW_CARRY_PRIOR) is not a test of that level.
+Kept as a diagnostic (FCA3) of the flows used.
 }
 \keyword{internal}

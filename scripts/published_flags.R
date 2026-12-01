@@ -931,7 +931,17 @@ apply_published_flags <- function(flags = PUBLISHED_FLAGS) {
 # so a misconfigured arm would score as neither the arm nor the shipped model
 # while its filename fingerprint says it is the arm (review 2026-10-12).
 validate_flow_arm <- function() {
-  tag <- Sys.getenv("AUSPOL_FLOW_MODEL_TAG", PUBLISHED_FLAGS[["AUSPOL_FLOW_MODEL_TAG"]])
+  # AUSPOL_ONP_FLOW_SENATE=1 reads the tracked Senate files (external/reference/upper-house/derived/); a missing one
+  # would surface inside the flow override's tryCatch and fall back silently to the lookup table (XF4!!), so stop HERE.
+  if (identical(Sys.getenv("AUSPOL_ONP_FLOW_SENATE", PUBLISHED_FLAGS[["AUSPOL_ONP_FLOW_SENATE"]]), "1")) {
+    sen <- file.path("external", "reference", "upper-house", "derived",
+                     sprintf("senate-four-order-%d-%s.csv", rep(c(2016L, 2019L, 2022L, 2025L), each = 8L),
+                             rep(c("ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"), 4L)))
+    miss <- sen[!file.exists(sen)]
+    if (length(miss)) stop("AUSPOL_ONP_FLOW_SENATE=1 but ", length(miss), " Senate file(s) are missing, e.g. ", miss[1],
+                           " -- they are tracked in git; restore them or run scripts/senate_four_order_all.sh", call. = FALSE)
+  }
+  tag <-Sys.getenv("AUSPOL_FLOW_MODEL_TAG", PUBLISHED_FLAGS[["AUSPOL_FLOW_MODEL_TAG"]])
   if (identical(tag, "none")) tag <- ""   # the untagged family (R/xgb_flow_override.R .flow_model_tag())
   if (!identical(Sys.getenv("AUSPOL_FLOW_TF", PUBLISHED_FLAGS[["AUSPOL_FLOW_TF"]]), "1")) {
     # The reverse mismatch, possible once tf2 shipped: an "off" arm that sets

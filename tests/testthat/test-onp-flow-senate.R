@@ -20,6 +20,22 @@ test_that("Senate rate: Coalition above One Nation among ballots ranking either,
   expect_error(senate_onp_rates("vic2018", dir = d), "senate-four-order-2016-VIC")   # needs fed2016's file, absent here
 })
 
+test_that("a state with no One Nation group on its Senate ballot is left out (not read as Coalition above One Nation)", {
+  d <- withr::local_tempdir()
+  for (st in c("NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"))
+    sen_fixture(d, 2022, st, list(name = rep("Australian Labor Party", 2), order = c("ALP>COAL>ONP", "ALP>ONP>COAL"), n = c(60, 40)))
+  # ACT: One Nation not on the ballot, so no paper can rank it; every Labor paper ranking the Coalition would count as
+  # "Coalition above One Nation" if the state were kept
+  sen_fixture(d, 2022, "ACT", list(name = "Australian Labor Party", order = "ALP>COAL", n = 1000))
+  r <- senate_onp_rates("fed2025", dir = d)
+  expect_equal(r$r_sen[r$from == "ALP" & r$x == "LNP"], 0.6)
+  expect_false(grepl("ACT", r$state[1]))
+  # a state target with no One Nation group at all: no anchor (falls back), never 100%
+  d2 <- withr::local_tempdir()
+  sen_fixture(d2, 2022, "NT", list(name = "Australian Labor Party", order = "ALP>COAL", n = 1000))
+  expect_equal(nrow(senate_onp_rates("nt2024", dir = d2)), 0L)
+})
+
 test_that("anchor: cells start from the Senate rate, move toward history by E/(E+k), totals kept; off is unchanged", {
   ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.55, ONP = 0.45), "GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2)))
   rates <- data.table::data.table(from = c("ALP", "GRN"), x = "LNP", r_hist = c(0.6, 0.5), n_elec = c(5L, 0L),

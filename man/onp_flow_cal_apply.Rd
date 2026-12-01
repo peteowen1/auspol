@@ -14,6 +14,10 @@ onp_flow_cal_apply(ov, rates, k, target_election, anchor = NULL)
 \item{k}{Shrinkage constant: weight E / (E + k) on the history rate, E = elections measured.}
 
 \item{target_election}{For the log line.}
+
+\item{anchor}{\code{NULL} (the shipped calibration), or \code{\link[=senate_onp_rates]{senate_onp_rates()}} output: where it has a rate for (from, x),
+that pair's split starts at the Senate rate, moves toward history by E/(E+k), and is set inside the pair's own
+combined share (other survivors untouched).}
 }
 \value{
 \code{ov}, adjusted.
