@@ -4,7 +4,15 @@
 \alias{onp_flow_cal_apply}
 \title{Apply the One Nation pairwise calibration to a per-seat conditional override list}
 \usage{
-onp_flow_cal_apply(ov, rates, k, target_election, anchor = NULL)
+onp_flow_cal_apply(
+  ov,
+  rates,
+  k,
+  target_election,
+  anchor = NULL,
+  gap = NULL,
+  gap_mode = "1"
+)
 }
 \arguments{
 \item{ov}{Per-seat override list from \code{\link[=xgb_flow_conditional_override_for]{xgb_flow_conditional_override_for()}}.}
@@ -18,6 +26,11 @@ onp_flow_cal_apply(ov, rates, k, target_election, anchor = NULL)
 \item{anchor}{\code{NULL} (the shipped calibration), or \code{\link[=senate_onp_rates]{senate_onp_rates()}} output: where it has a rate for (from, x),
 that pair's split starts at the Senate rate, moves toward history by E/(E+k), and is set inside the pair's own
 combined share (other survivors untouched).}
+
+\item{gap}{\code{NULL}, or \code{\link[=senate_house_gap_fit]{senate_house_gap_fit()}} output (AUSPOL_ONP_FLOW_SENATE_GAP): an anchored pair's Senate rate
+is first shifted by the fitted logit gap for its excluded class and cell type.}
+
+\item{gap_mode}{"1" (both cell types), "final2" or "multi": which anchored cells take the gap.}
 }
 \value{
 \code{ov}, adjusted.
