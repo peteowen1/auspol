@@ -32,7 +32,7 @@ build <- function(gp) {
       "| _COND =", Sys.getenv("AUSPOL_ONP_FLOW_SENATE_COND"), "| AUSPOL_ONP_FLOW_TCP_HIST =", Sys.getenv("AUSPOL_ONP_FLOW_TCP_HIST"),
       "| AUSPOL_ONP_FLOW_CAL =", Sys.getenv("AUSPOL_ONP_FLOW_CAL"), "\n")
   lg <- utils::capture.output(ov <- xgb_flow_conditional_override_for(st$shares, "vic2026", "vic2022", "vic"))
-  cat(grep("^OFS1|^OSC|^OTC|^ONC1", lg, value = TRUE), sep = "\n")
+  cat(grep("^OFS1|^OSC|^OTC|^ONC1|^OSH", lg, value = TRUE), sep = "\n")
   if (ct[1] == "1" && !any(grepl("^OSC1 ", lg))) stop("conditioned arm did not apply (no OSC1 line)")
   if (ct[2] == "1" && !any(grepl("^OTC1 ", lg))) stop("composite arm did not run (no OTC1 line)")
   # AUSPOL_ONP_FLOW_SENATE_SHARED: the shared tables the simulation falls back to, anchored (as in fit_seats_full.R)

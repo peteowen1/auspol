@@ -27,7 +27,7 @@ onp_flow_senate_shared_on <- function() {
 #' @param feat_f The flow feature file.
 #' @keywords internal
 onp_flow_hist <- function(target_election, feat_f = out_path("xgb-flows-v1-features.csv")) {
-  if (!file.exists(feat_f)) stop("OFS9! ", feat_f, " missing -- the shared-table anchor needs the flow history", call. = FALSE)
+  if (!file.exists(feat_f)) stop("OSH9! ", feat_f, " missing -- the shared-table anchor needs the flow history", call. = FALSE)
   TR <- data.table::fread(feat_f, showProgress = FALSE, select = c("election", "seat", "round", "event_id", "from", "surv", "to", "votes"))
   TR[elections_before(TR$election, target_election)]
 }
@@ -81,13 +81,13 @@ onp_anchor_fill_superset <- function(fm, parties) {
 #' @param target_election Target label.
 #' @param parties The simulator's party classes.
 #' @param hist Flow-feature rows before the target (default: read them, [onp_flow_hist()]).
-#' @return `fm`, anchored; prints OFS2.
+#' @return `fm`, anchored; prints OSH2.
 #' @keywords internal
 onp_anchor_matrix <- function(fm, target_election, parties, hist = NULL, s = NULL) {
   if (is.null(fm)) return(fm)
   if (is.null(s)) s <- onp_anchor_setup(target_election, hist)
   if (is.null(s)) {
-    cat(sprintf("OFS2 %s: shared flow tables NOT anchored (no Senate anchor for this target)\n", target_election))
+    cat(sprintf("OSH2 %s: shared flow tables NOT anchored (no Senate anchor for this target)\n", target_election))
     return(fm)
   }
   fm <- onp_anchor_fill_superset(fm, parties)
@@ -100,7 +100,7 @@ onp_anchor_matrix <- function(fm, target_election, parties, hist = NULL, s = NUL
   c0 <- fm$conditional; s0 <- fm$superset
   fm$conditional <- ap(c0); fm$superset <- ap(s0)
   a1 <- s$anchor[s$anchor$x == "LNP"]
-  cat(sprintf("OFS2 %s: Senate anchor applied to the shared flow tables: %d of %d conditional cells and %d of %d superset cells moved (%d superset cells written from the pairwise / pooled fallback); Senate %s, e.g. %s\n",
+  cat(sprintf("OSH2 %s: Senate anchor applied to the shared flow tables: %d of %d conditional cells and %d of %d superset cells moved (%d superset cells written from the pairwise / pooled fallback); Senate %s, e.g. %s\n",
               target_election, moved(c0, fm$conditional), length(c0), moved(s0, fm$superset), length(s0), n_add,
               a1$senate[1], paste(sprintf("%s %.1f%%", a1$from, 100 * a1$r_sen), collapse = ", ")))
   fm
@@ -151,7 +151,7 @@ onp_anchor_ov <- function(ov, s, target_election) {
   for (a in setdiff(names(at), "names")) attr(o, a) <- at[[a]]
   # changed by more than floating-point noise (re-anchoring an anchored cell recomputes it, last bits can differ)
   n <- sum(vapply(seq_along(ov), function(i) !isTRUE(all.equal(ov[[i]], o[[i]], tolerance = 1e-9)), logical(1)))
-  cat(sprintf("OFS3 %s: Senate anchor re-applied to the per-seat overrides after the how-to-vote step: %d of %d seats changed beyond rounding\n",
+  cat(sprintf("OSH3 %s: Senate anchor re-applied to the per-seat overrides after the how-to-vote step: %d of %d seats changed beyond rounding\n",
               target_election, n, length(ov)))
   o
 }
