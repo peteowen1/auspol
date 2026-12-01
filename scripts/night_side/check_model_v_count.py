@@ -13,6 +13,9 @@ Checks (each uses ONLY counted facts the Commission published, never our estimat
         have not moved while the 3CP sample grew by 20%+ since the last check (state kept in <night>/model-v-count-state.json).
   MVC3  TWO-CANDIDATE COUNT v PAIR. A seat with a counted two-candidate total (tcp-seat-totals.json) whose pair the model gives
         under 5% of its draws (wrong_pair or p_pair tiny) and the counted share is not within 2 points of 50: flag.
+  MVC5  FINAL-THREE FILE v COUNT. <night>/f3/final-three-vic2026.json (F3_FILE overrides): missing or older than 30 minutes,
+        or a seat with a counted 3CP sample whose likeliest third-out party (highest p_excluded) is not the counted third
+        (under MVC1's 3-standard-error test; a closer count is a note).
 Writes <night>/model-v-count.json (the list of flags) for the site and for humans."""
 import json, os, sys, math, datetime, re
 
@@ -75,6 +78,38 @@ if T3:
         state[seat] = dict(n3=n, counted_pct=s.get("counted_pct"), covered=(s.get("counted_est") or {}).get("votes_covered"))
       except Exception as e:
         flags.append(dict(code="MVC9", seat=seat, msg="check crashed on this seat: %s" % str(e)[:120]))
+# MVC5 FINAL-THREE FILE v COUNT (2 Dec 2026). The site's Final three / Final two bars read a SEPARATE side file,
+# final-three-vic2026.json, written by the capture loop (launchers/live_f3.sh) from a copy of the package. That copy went
+# stale for three days (it lacked the 2 Dec three-candidate fixes) and showed Ivanhoe's Greens out third while the count had
+# Labor out. Flag when the file is missing or older than 30 minutes, or when a seat with a counted 3CP sample is absent from
+# it or names a different party as the likeliest to go out third (highest p_excluded) than the count, under the same
+# sample test as MVC1 (gap between 2nd and 3rd more than 3 standard errors; a closer count is a note, not a flag).
+F3_FILE = os.environ.get("F3_FILE", os.path.join(NIGHT, "f3", "final-three-vic2026.json"))
+F3 = rd(F3_FILE)
+if F3 is None and not os.path.exists(F3_FILE):
+    flags.append(dict(code="MVC5", seat="*", msg="final-three file %s is missing" % F3_FILE))
+if F3:
+    f3_age = (time.time() - os.path.getmtime(F3_FILE)) / 60
+    if f3_age > 30:
+        flags.append(dict(code="MVC5", seat="*", msg="final-three file is %.0f minutes old (snapshot %s): the capture loop has stopped or is failing" % (f3_age, F3.get("snapshot_stamp"))))
+    for seat, rows in ((T3 or {}).get("seats") or {}).items():
+        try:
+            if len(rows) != 3: continue                      # MVC9 above already says so
+            tot = sorted((r["total"], party_class(r["party"])) for r in rows); n = sum(t for t, _ in tot)
+            if n <= 0 or len({c for _, c in tot}) < 3: continue
+            (t_low, c_low), (t_mid, c_mid), _ = tot
+            p2, p3 = t_mid / n, t_low / n
+            z = (p2 - p3) / math.sqrt(max(p2 * (1 - p2) / n + p3 * (1 - p3) / n + 2 * p2 * p3 / n, 1e-12))
+            f = (F3.get("seats") or {}).get(seat)
+            if not f or not f.get("parties"):
+                flags.append(dict(code="MVC5", seat=seat, msg="seat has a counted 3CP but no final three in the final-three file")); continue
+            out = max(f["parties"], key=lambda p: p.get("p_excluded", 0))
+            if out["party"] != c_low:
+                m = "final-three file has %s out third (%.0f%%) but the commission's counted 3CP (%d votes) has %s third, %.1f points behind %s (z=%.1f)" % (
+                    out["party"], 100 * out.get("p_excluded", 0), n, c_low, 100 * (p2 - p3), c_mid, z)
+                (flags if z > 3 else notes).append(dict(code="MVC5", seat=seat, msg=m, z=round(z, 1)))
+        except Exception as e:
+            flags.append(dict(code="MVC9", seat=seat, msg="final-three check crashed on this seat: %s" % str(e)[:120]))
 if T2:
     for seat, rows in (T2.get("seats") or {}).items():
         s = seats.get(seat)

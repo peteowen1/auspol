@@ -1,0 +1,15 @@
+--- R/htv_flow.R
++++ R/htv_flow.R
+@@ -469,6 +469,12 @@
+   out <- a
+   for (f in c("totals", "tcp_winner", "tcp_runnerup", "tcp_share")) if (!is.null(a[[f]])) out[[f]][!ia, ] <- b[[f]][!ia, ]
+   if (!is.null(a$fp_draws)) out$fp_draws[!ia, , ] <- b$fp_draws[!ia, , ]
++  # f3pkg capture patch (side build only): the last-three / last-four capture follows the same draws as tcp_winner
++  if (!is.null(a$final3) && !is.null(b$final3)) {
++    for (f in c("a", "b", "c", "sa", "sb", "sc")) out$final3[[f]][!ia, ] <- b$final3[[f]][!ia, ]
++    r4 <- rep(!ia, times = ncol(a$final3$a))   # t4 / s4 rows are sim + n_sims * seat
++    out$final3$t4[r4, ] <- b$final3$t4[r4, ]; out$final3$s4[r4, ] <- b$final3$s4[r4, ]
++  }
+   wa <- data.table::as.data.table(a$win_prob); wb <- data.table::as.data.table(b$win_prob)
+   wa[, prob := prob * n1 / n]; wb[, prob := prob * (n - n1) / n]
+   wp <- data.table::rbindlist(list(wa, wb))[, list(prob = sum(prob)), by = list(seat, party)]
