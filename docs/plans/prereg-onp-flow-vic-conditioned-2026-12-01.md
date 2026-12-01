@@ -120,3 +120,23 @@ now: small. The history pull is E/(E+20); one more election moves the start by a
 - The quick_arm cache key covers `external/reference/` but not `external/elections/`; a rebuilt composite file needs
   `--no-reuse` on any arm run with `AUSPOL_ONP_FLOW_TCP_HIST=1`.
 - Fix 2 cannot condition on independents or others.
+
+## Amendment 1 (1 Dec, evening, written BEFORE any score of it): the shipped anchor misses the shared flow tables
+
+Found by the coordinator (and checked): `AUSPOL_ONP_FLOW_SENATE=1` moves only each seat's own override cells. In the 14
+Victorian Coalition v One Nation seats, GRN|LNP+ONP, IND|LNP+ONP and OTH|LNP+ONP have no per-seat cell, so the
+simulator falls back to the shared conditional table, the superset table or the pooled row, none anchored: the Greens
+split stayed at 50.8% to the Coalition against a Senate rate of 84.6%. Only ALP|LNP+ONP moved (55.5 to 72.0).
+
+New switch `AUSPOL_ONP_FLOW_SENATE_SHARED` (default "0", needs the anchor; `R/onp_flow_shared.R`): the same anchored
+split (Senate rate, history pull, and the gap / conditioning switches when on) is applied to every
+Coalition-and-One-Nation key of the shared conditional and superset tables; every such key in neither table (it would
+fall to the pairwise or pooled row) gets that row, anchored, written into the superset table, which the simulator
+treats as a fallback exactly like the pooled row (same smoothing and extra noise), so only the split moves. Applied
+where the final simulation is called: `seat_state_sim()` (every harness) and `scripts/fit_seats_full.R`.
+
+Expected direction, stated now: Victoria's 14 seats move TOWARD the count (the Senate rates for the Greens, 84.6%, and
+Labor, 74.5%, sit far above the unanchored 50.8% and 55.5%). Measured like fix 2: AEF-7 guard (decides, with the same
+rule), Victoria after the fact (reported). No step-level primary: the step scorer already scores the anchored split,
+which is what this switch makes the simulator use. Decision: it repairs a shipped switch so that it does what Pete
+chose; recommended to ship if the AEF-7 guard is not worse by more than 1 SE, then Pete's call.
