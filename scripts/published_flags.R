@@ -941,7 +941,7 @@ validate_flow_arm <- function() {
     if (length(miss)) stop("AUSPOL_ONP_FLOW_SENATE=1 but ", length(miss), " Senate file(s) are missing, e.g. ", miss[1],
                            " -- they are tracked in git; restore them or run scripts/senate_four_order_all.sh", call. = FALSE)
   }
-  tag <-Sys.getenv("AUSPOL_FLOW_MODEL_TAG", PUBLISHED_FLAGS[["AUSPOL_FLOW_MODEL_TAG"]])
+  tag <- Sys.getenv("AUSPOL_FLOW_MODEL_TAG", PUBLISHED_FLAGS[["AUSPOL_FLOW_MODEL_TAG"]])
   if (identical(tag, "none")) tag <- ""   # the untagged family (R/xgb_flow_override.R .flow_model_tag())
   if (!identical(Sys.getenv("AUSPOL_FLOW_TF", PUBLISHED_FLAGS[["AUSPOL_FLOW_TF"]]), "1")) {
     # The reverse mismatch, possible once tf2 shipped: an "off" arm that sets
