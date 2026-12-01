@@ -154,3 +154,30 @@ so it may pass by less or fail; either is reported.
 **If it passes:** a detached 20,000-sim deciding run on all 22 elections (`scripts/deciding_run.ps1`, real arm, at a
 quiet hour). The shipping decision stays Pete's: seat log loss pooled over the 22 with SE, independents' RMSE, and the
 live walk.
+
+### Re-screen, 1 December 2026 1:05pm: real arm done; PLACEBO ARM KILLED by the session's low-memory guard, so the gate is not yet judged
+
+Code t51aed42 era (HEAD after 1c733b6b plus other agents' commits; baseline cache `7a9bd5815227`, its seat log loss
+0.2403 against 0.2392 in the first screen because other lanes' code moved the baseline). Real arm `1a5e4683375b`,
+11:36am-1:03pm. The placebo arm (`AUSPOL_VOTE_TYPE_FEAT=shuffle`, cache `f19f28641c2b`) was stopped by Claude Code's
+memory-pressure reaper before any harness finished; nothing of it is on disk. Not restarted: the reaper's rule is that
+a killed job is restarted only when asked.
+
+Real arm against its baseline (squared error change per election, averaged; RMSE points, lower is better):
+
+| check | value |
+|---|---|
+| identity, sa2026 cells moved | 0 (pass) |
+| IND, 356 seat rows: RMSE base -> real | 5.062 -> 5.030 |
+| IND squared error change | -0.314 (SE 0.203), better in 4 of 6 moved elections |
+| IND by election | fed2022 -0.54, fed2025 -0.55, nsw2023 +0.45, qld2024 +0.04, vic2022 -0.37, wa2025 -1.22 |
+| seat log loss, 681 seats | 0.2403 -> 0.2406 (+0.0003, SE 0.0019): guard holds |
+
+As expected, the fix removed the level part: -0.314 is close to the first screen's slope part (-0.359). Clause 2
+(real against placebo by more than 1 SE) needs the placebo arm. If the new placebo lands near zero, as a centred
+shuffle should, the real arm clears 1 SE (-0.314 against SE about 0.2); that is a forecast, not a result.
+
+**Still to do:** rerun the placebo arm alone (`quick_arm.R "AUSPOL_VOTE_TYPE_FEAT=shuffle" --reuse --slots=1`, about
+25 minutes, with at least 3.5 GB free), score with `scripts/score_vote_type_followup.R <cache> 7a9bd5815227
+1a5e4683375b <placebo key>` (if the code version changes first, the baseline key will too, and the real arm must be
+rerun beside it), then, on a pass, register the deciding run.
