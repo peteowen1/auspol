@@ -56,6 +56,22 @@ test_that("off means NULL; a seat where the class does not stand, or with no val
   expect_lt(stats::cor(out$IND[1:50], v), -0.8)
 })
 
+test_that("shifts sum to zero over the seats where the class stands: no unestimated level shift", {
+  # The fit centres within election over the rows where independents stood; the apply step must centre over the same
+  # seats. Before 1 Dec 2026 it centred over every seat, so where independents stood in high-postal seats the
+  # election got an independents-down level shift nobody fitted (prereg-vote-type-followup ADDENDUM).
+  fx <- .vt_fixture()
+  v <- fx$tab[pair == "vic2022"]$prev_postal
+  seats <- sprintf("S%02d", 1:60)
+  stands <- rank(-v) <= 30                        # independents stand in the 30 highest-postal seats
+  shares <- matrix(ifelse(stands, 10, 0), ncol = 1, dimnames = list(seats, "IND"))
+  withr::local_envvar(AUSPOL_VOTE_TYPE_FEAT = "1")
+  out <- auspol:::vote_type_adjust(shares, "vic2022", fx$training, "no-such-file.csv", character(0), tab = fx$tab)
+  expect_true(all(out$IND[!stands] == 0))
+  expect_gt(sum(abs(out$IND[stands])), 5)         # it did shift the standing seats
+  expect_lt(abs(sum(out$IND[stands])), 1e-8)      # and the shifts cancel across them
+})
+
 test_that("the placebo permutes the columns within election and announces itself", {
   fx <- .vt_fixture()
   shares <- matrix(10, 60, 1, dimnames = list(sprintf("S%02d", 1:60), "IND"))

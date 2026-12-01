@@ -48,20 +48,24 @@ vote_type_adjust <- function(shares, pair, training, census, feats, tab = NULL) 
   out <- list()
   for (cl in intersect(names(VOTE_TYPE_TERMS), colnames(shares))) {
     terms <- VOTE_TYPE_TERMS[[cl]]
+    stands <- shares[, cl] > 0
     Z <- matrix(0, length(seats), length(terms), dimnames = list(seats, terms))
     usable <- character(0)
     for (tm in terms) {
       v <- rep(NA_real_, length(seats)); ok <- !is.na(idx)
       v[ok] <- as.numeric(tg[[tm]][idx[ok]]); ok <- is.finite(v)
-      if (sum(ok) < 10) next
+      if (sum(ok) < 10 || sum(ok & stands) < 2) next
       s <- stats::sd(v[ok]); if (!is.finite(s) || s <= 0) next
-      Z[ok, tm] <- (v[ok] - mean(v[ok])) / s
+      # Scaled by the spread over every seat with a value (a seat trait), CENTRED over the seats where the class
+      # stands, exactly as vote_type_slope() re-centres its rows: the shifts sum to zero over the seats that receive
+      # one, so no election-wide level shift rides in that the fit never estimated (prereg ADDENDUM 1 Dec 12:20pm).
+      z <- (v[ok] - mean(v[ok])) / s
+      Z[ok, tm] <- z - mean(z[stands[ok]])
       usable <- c(usable, tm)
     }
     if (!length(usable)) { cat(sprintf("VTF1 %s %s: no previous vote-type share on file; no shift\n", pair, cl)); next }
     fit <- vote_type_slope(pair, training, census, feats, vt, cl, usable)
     if (is.null(fit)) { cat(sprintf("VTF1 %s %s: too few earlier elections to fit; no shift\n", pair, cl)); next }
-    stands <- shares[, cl] > 0
     adj <- as.vector(Z[, names(fit$b_shrunk), drop = FALSE] %*% fit$b_shrunk)
     adj[!stands] <- 0
     out[[cl]] <- adj
