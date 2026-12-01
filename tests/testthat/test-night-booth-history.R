@@ -76,7 +76,7 @@ test_that("the live switch: off by default, built once from NIGHT_BOOTH_HISTORY_
   expect_equal(bh[bh$cls == "ALP"][order(unit)]$h, .NIGHT_BOOTH_RHO$lag1[.NIGHT_BOOTH_RHO$cls == "ALP"] * c(0.1, 0.1, -0.1, -0.1), tolerance = 1e-9)
   expect_identical(.night_booth_hist_cfg(cache), bh)   # cached: no second build
   Sys.setenv(NIGHT_BOOTH_HISTORY_FILES = paste0(f, ".missing")); c2 <- new.env(); c2$ref <- ref
-  expect_message(expect_null(.night_booth_hist_cfg(c2)), "NBH2!")
+  expect_message(expect_null(.night_booth_hist_cfg(c2)), "NBH4!")
   Sys.setenv(NIGHT_BOOTH_HISTORY = "yes"); c3 <- new.env(); c3$ref <- ref
   expect_message(expect_null(.night_booth_hist_cfg(c3)), "NBH2!")
 })
@@ -108,4 +108,33 @@ test_that("the live switch can run H3 without H1 (NIGHT_BOOTH_HISTORY_BOOTHS=0)"
   cache <- new.env(); cache$ref <- ref
   bh <- suppressMessages(.night_booth_hist_cfg(cache))
   expect_true(all(bh$h == 0))
+})
+
+test_that("H3 default: on for an election after 28 Nov 2026 with history tables found by election; off for vic2026; missing tables warn and leave the night unchanged", {
+  d <- tempfile("nh"); dir.create(d)
+  for (e in c("nsw2015", "nsw2019", "nsw2023")) data.table::fwrite(hist2, file.path(d, paste0(e, ".csv.gz")), compress = "gzip")
+  old <- Sys.getenv(c("NIGHT_BOOTH_HISTORY", "NIGHT_BOOTH_HISTORY_TYPES", "NIGHT_BOOTH_HISTORY_FILES", "NIGHT_HISTORY_DIR"), unset = NA)
+  on.exit({ for (k in names(old)) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, stats::setNames(list(old[[k]]), k)) }, add = TRUE)
+  Sys.unsetenv(c("NIGHT_BOOTH_HISTORY", "NIGHT_BOOTH_HISTORY_TYPES", "NIGHT_BOOTH_HISTORY_FILES")); Sys.setenv(NIGHT_HISTORY_DIR = d)
+  # by election: nsw2027's reference is nsw2023 (skipped); history nsw2019 then nsw2015
+  expect_equal(basename(.night_history_files("nsw2027")), c("nsw2019.csv.gz", "nsw2015.csv.gz"))
+  expect_true(.night_h3_default("nsw2027")); expect_false(.night_h3_default("vic2026")); expect_false(.night_h3_default("vic2022"))
+  expect_true(.night_h3_default("qld2028"))   # no polling day recorded: the label's year decides
+  # the current Victorian count: off, silently, whatever tables exist
+  cv <- new.env(); cv$ref <- ref; cv$st <- list(pair = "vic2026")
+  expect_silent(expect_null(.night_booth_hist_cfg(cv)))
+  # a future election with tables: on, booths' h zero (H1 off), vote-type rows built
+  ref2 <- rbind(ref, data.table::data.table(district = "Seat", booth = "early", booth_type = "early", candidate = c("A, Al", "L, Lu"),
+                                            party = c("Australian Labor Party", "Liberal National Party"), votes = c(500, 500)))
+  cn <- new.env(); cn$ref <- ref2; cn$st <- list(pair = "nsw2027")
+  expect_message(bh <- .night_booth_hist_cfg(cn), "vote-type history ON, booth history off")
+  expect_true(all(bh$h[bh$unit != "early"] == 0))
+  # NIGHT_BOOTH_HISTORY_TYPES=0 turns it off
+  Sys.setenv(NIGHT_BOOTH_HISTORY_TYPES = "0"); c0 <- new.env(); c0$ref <- ref2; c0$st <- list(pair = "nsw2027")
+  expect_null(.night_booth_hist_cfg(c0)); Sys.unsetenv("NIGHT_BOOTH_HISTORY_TYPES")
+  # a future election with no tables: NBH4! and NULL, so night_booth_update() runs exactly as today
+  cm <- new.env(); cm$ref <- ref; cm$st <- list(pair = "wa2029")
+  expect_message(m <- .night_booth_hist_cfg(cm), "NBH4!"); expect_null(m)
+  base <- night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE)
+  expect_identical(night_booth_update(shares, psd, 1, live, ref, reported = rep, keep_proj = TRUE, booth_hist = m), base)
 })

@@ -1243,33 +1243,83 @@ night_cycle <- function(cfg) {
   }, error = function(e) fail(e, stamp))
 }
 
-# Lane E booth history (docs/plans/prereg-night-booth-history-2026-12-01.md): NIGHT_BOOTH_HISTORY unset or "0" -> off
-# (NULL, the update exactly as before). "1" -> NIGHT_BOOTH_HISTORY_FILES, comma-separated night-schema booth tables of the
-# elections BEFORE the reference one, newest first (for vic2026: vic2018, then vic2014), turned once into each reference
-# booth's expected deviation (night_booth_history(), slopes .NIGHT_BOOTH_RHO) and kept in the cycle cache. A file that
-# cannot be read is reported (NBH2!) and the night runs without the history, as before.
+# Lane E booth history (docs/plans/prereg-night-booth-history-2026-12-01.md), built once per night into each reference
+# booth's and vote-type block's expected deviation (night_booth_history()) and kept in the cycle cache; NULL = the update
+# exactly as before. A file that cannot be read, or a mistyped switch, is reported (NBH2!) and the night runs without it.
+#
+# Two parts, switched separately (Pete, 1 Dec 2026, 12:05pm):
+#   H3, the vote-type blocks' gap reversion: NIGHT_BOOTH_HISTORY_TYPES unset -> ON by default, but ONLY for an election
+#     after .NIGHT_H3_FROM (28 Nov 2026), so the Victorian 2026 count running now is unchanged; "1" forces it on, "0" off.
+#   H1, polling-booth history: NIGHT_BOOTH_HISTORY unset or "0" -> off; "1" on (refused as a default 1 Dec).
+# The history tables are found BY ELECTION (.night_history_files(): the two elections before the reference one, from
+# external/reference/night-history/, built by scripts/night_booth_history_prep.R); NIGHT_BOOTH_HISTORY_FILES (comma-separated
+# paths, newest first) overrides. No tables -> NBH4! once, and the night runs without the history, exactly as before.
+.NIGHT_H3_FROM <- as.Date("2026-11-28")
 .night_booth_hist_cfg <- function(cache) {
-  v <- Sys.getenv("NIGHT_BOOTH_HISTORY", "0")
-  if (v %in% c("", "0")) return(NULL)
   if (!is.null(cache$booth_hist) || isTRUE(cache$booth_hist_failed)) return(cache$booth_hist)
-  if (!identical(v, "1")) {   # a mistyped value must not take the night down: say so once, run without it
-    message("NBH2! NIGHT_BOOTH_HISTORY must be 0 or 1 (got '", v, "'): running WITHOUT the booth history")
+  v1 <- Sys.getenv("NIGHT_BOOTH_HISTORY", "0"); v3 <- Sys.getenv("NIGHT_BOOTH_HISTORY_TYPES", "")
+  bad <- c(if (!v1 %in% c("", "0", "1")) paste0("NIGHT_BOOTH_HISTORY='", v1, "'"), if (!v3 %in% c("", "0", "1")) paste0("NIGHT_BOOTH_HISTORY_TYPES='", v3, "'"))
+  if (length(bad)) {   # a mistyped value must not take the night down: say so once, run without it
+    message("NBH2! ", paste(bad, collapse = ", "), " must be 0 or 1: running WITHOUT the booth history")
     cache$booth_hist_failed <- TRUE; return(NULL) }
-  fl <- trimws(strsplit(Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), ",", fixed = TRUE)[[1]])
+  election <- if (!is.null(cache$st$pair)) as.character(cache$st$pair)[1] else NA_character_
+  h1 <- identical(v1, "1")
+  h3 <- if (identical(v3, "1")) TRUE else if (identical(v3, "0")) FALSE else .night_h3_default(election)
+  if (!h1 && !h3) return(NULL)   # silent, and decided again each cycle: today's behaviour
+  fe <- Sys.getenv("NIGHT_BOOTH_HISTORY_FILES")
+  fl <- if (nzchar(fe)) trimws(strsplit(fe, ",", fixed = TRUE)[[1]]) else .night_history_files(election)
+  if (!length(fl) || !all(nzchar(fl)) || !all(file.exists(fl))) {
+    message(sprintf("NBH4! no booth history tables for %s (%s): running WITHOUT the %s", if (is.na(election)) "this election" else election,
+                    if (nzchar(fe)) paste0("NIGHT_BOOTH_HISTORY_FILES='", fe, "'") else paste0("looked in ", .night_history_dir(), "; build with scripts/night_booth_history_prep.R"),
+                    paste(c(if (h3) "vote-type history", if (h1) "booth history"), collapse = " and ")))
+    cache$booth_hist_failed <- TRUE; return(NULL) }
   bh <- tryCatch({
-    if (!length(fl) || !all(nzchar(fl)) || !all(file.exists(fl))) stop("NIGHT_BOOTH_HISTORY_FILES must list existing booth tables (got '", Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), "')")
-    # NIGHT_BOOTH_HISTORY_TYPES=1 adds H3 (the vote-type blocks' gap reversion, .NIGHT_BOOTH_RHO_TYPE); unset or 0: booths only
-    # NIGHT_BOOTH_HISTORY_BOOTHS=0 zeroes the polling-booth slopes (H1), leaving only H3 (the arm that scored best alone)
-    rb <- .NIGHT_BOOTH_RHO; if (identical(Sys.getenv("NIGHT_BOOTH_HISTORY_BOOTHS", "1"), "0")) rb[, c("lag1", "l2_e1", "l2_e2")] <- 0
+    # H1 off: the polling-booth slopes are zeroed (the booths' h is 0, so only the vote-type blocks move).
+    # NIGHT_BOOTH_HISTORY_BOOTHS=0 zeroes them even with H1 on (kept for the replays' H3-only arm).
+    rb <- .NIGHT_BOOTH_RHO
+    if (!h1 || identical(Sys.getenv("NIGHT_BOOTH_HISTORY_BOOTHS", "1"), "0")) rb[, c("lag1", "l2_e1", "l2_e2")] <- 0
     night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE), rho = rb,
-                        rho_type = if (identical(Sys.getenv("NIGHT_BOOTH_HISTORY_TYPES", "0"), "1")) .NIGHT_BOOTH_RHO_TYPE else NULL)
+                        rho_type = if (h3) .NIGHT_BOOTH_RHO_TYPE else NULL)
   }, error = function(e) { message("NBH2! booth history could not be built (", conditionMessage(e), "): running WITHOUT it"); NULL })
   if (is.null(bh)) { cache$booth_hist_failed <- TRUE; return(NULL) }
   cv <- attr(bh, "coverage")
-  message(sprintf("NBH3  booth history from %s: %d reference booths, %.0f%% of the reference ordinary vote with one earlier swing, %.0f%% with two",
-                  paste(basename(fl), collapse = ", "), data.table::uniqueN(paste(bh$district, bh$unit)), 100 * cv[["one"]], 100 * cv[["two"]]))
+  message(sprintf("NBH3  booth history for %s from %s: vote-type history %s, booth history %s; %d reference booths, %.0f%% of the reference ordinary vote with one earlier swing%s",
+                  election, paste(basename(fl), collapse = ", "), if (h3) "ON" else "off", if (h1) "ON" else "off",
+                  data.table::uniqueN(paste(bh$district, bh$unit)), 100 * cv[["one"]],
+                  if ("type_blocks" %in% names(cv)) sprintf(", %d vote-type blocks", as.integer(cv[["type_blocks"]])) else ""))
   cache$booth_hist <- bh
   bh
+}
+
+# H3 is on by default only for an election after .NIGHT_H3_FROM: its polling day if election_dates() knows it, else the
+# year in its label (a label we have no date for is a future election). vic2026 and anything earlier: off.
+.night_h3_default <- function(election) {
+  if (is.na(election) || !nzchar(election)) return(FALSE)
+  d <- tryCatch(as.Date(unname(election_dates(election))), error = function(e) NA)
+  if (length(d) == 1L && !is.na(d)) return(d > .NIGHT_H3_FROM)
+  yr <- suppressWarnings(as.integer(sub("^[a-z]+", "", election)))
+  !is.na(yr) && yr > as.integer(format(.NIGHT_H3_FROM, "%Y"))
+}
+
+.night_history_dir <- function() Sys.getenv("NIGHT_HISTORY_DIR", file.path(getOption("auspol.root", "."), "external", "reference", "night-history"))
+
+# The history tables for `election`: the same jurisdiction's elections held before it, newest first, found in the
+# history directory, BEFORE the reference election (the jurisdiction's newest election before this one, by election_dates()
+# or the tables: vic2026 for vic2030, nsw2023 for nsw2027), newest first, at most two. Empty when there are none.
+.night_history_files <- function(election, dir = .night_history_dir()) {
+  if (is.na(election) || !dir.exists(dir)) return(character(0))
+  jur <- sub("[0-9]{4}$", "", election); yr <- suppressWarnings(as.integer(sub("^[a-z]+", "", election)))
+  f <- list.files(dir, pattern = paste0("^", jur, "[0-9]{4}[.]csv([.]gz)?$"), full.names = TRUE)
+  if (!length(f) || is.na(yr)) return(character(0))
+  fy <- as.integer(sub("^[a-z]+([0-9]{4}).*$", "\\1", basename(f)))
+  # the reference election = the jurisdiction's newest election before this one, from the known polling days or the tables
+  known <- tryCatch(names(election_dates()), error = function(e) character(0))
+  ky <- suppressWarnings(as.integer(sub("^[a-z]+", "", known[grepl(paste0("^", jur, "[0-9]{4}$"), known)])))
+  ref_yr <- max(c(ky[!is.na(ky) & ky < yr], fy[fy < yr]), -Inf)
+  keep <- fy < ref_yr
+  f <- f[keep][order(-fy[keep])]
+  if (!length(f)) return(character(0))
+  f[seq_len(min(2L, length(f)))]
 }
 
 #' Seat -> region for the cross-seat flow pooling ([night_flow_pool()] `group`), from the base forecast; NULL when

@@ -11,7 +11,14 @@
 # is written as a name classify_party() files under that class, so night_booth_update() reads the same class.
 # booth_type from vote_type: ordinary; postal (any "postal" / "by post"); absent; early (prepoll / pre-poll / early /
 # ivote); everything else provisional. The mapping is printed per election.
-# Never writes under output/. Check codes NBHP1-NBHP3.
+# Never writes under output/. Check codes NBHP1-NBHP4.
+#
+# THE DURABLE COPY THE LIVE NIGHT READS (vote-type history, H3, default on for elections after 28 Nov 2026):
+#   Rscript scripts/night_booth_history_prep.R --out=external/reference/night-history --only=state --gzip=1
+# writes <election>.csv.gz with only the columns the night reads (district, booth, booth_type, party, votes) and
+# vote-types.csv (votes by booth_type per election: an election whose declaration votes are one lump has no split to
+# learn from). Rebuild after any output/booths/ or output/candidacies.csv change; track the files with git add -f
+# (external/ is ignored). R/night_runner.R finds them by election (.night_history_files()).
 options(auspol.root = normalizePath("."))
 suppressMessages({ library(data.table); devtools::load_all(quiet = TRUE) })
 a <- commandArgs(trailingOnly = TRUE)
@@ -19,6 +26,9 @@ flag <- function(name, default = NULL) { h <- grep(paste0("^--", name, "="), a, 
 out_dir <- flag("out"); if (is.null(out_dir)) stop("NBHP1! --out=<dir> is required")
 if (grepl("(^|[/\\\\])output([/\\\\]|$)", normalizePath(out_dir, winslash = "/", mustWork = FALSE))) stop("NBHP1! --out must not be under output/")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+only <- flag("only", "all"); gz <- identical(flag("gzip", "0"), "1")
+want <- function(el) only == "all" || (only == "state" && !grepl("^fed", el)) || el %in% strsplit(only, ",")[[1]]
+manifest <- list()
 
 canon <- c(ALP = "Australian Labor Party", LNP = "Liberal National Party", GRN = "The Greens", ONP = "One Nation",
            IND = "Independent", OTH = "Other", OTH_RIGHT = "Family First", OTH_LEFT = "Animal Justice Party")
@@ -55,13 +65,19 @@ finish <- function(d, el) {
               100 * sum(d$votes[!fb]) / sum(d$votes)))
   print(d[, list(votes = sum(votes)), by = c("booth_type", "cls")][order(booth_type, -votes)][, dcast(.SD, booth_type ~ cls, value.var = "votes", fill = 0)])
   o <- d[, list(district, booth, booth_type, candidate, party, votes, cls)]
-  fwrite(o, file.path(out_dir, sprintf("%s.csv", el)))
+  if (gz) fwrite(o[, list(district, booth, booth_type, party, votes)], file.path(out_dir, sprintf("%s.csv.gz", el)), compress = "gzip") else
+    fwrite(o, file.path(out_dir, sprintf("%s.csv", el)))
+  tv <- o[, list(votes = sum(votes)), by = "booth_type"]
+  manifest[[el]] <<- data.table(election = el, ordinary = sum(tv$votes[tv$booth_type == "ordinary"]), early = sum(tv$votes[tv$booth_type == "early"]),
+                                postal = sum(tv$votes[tv$booth_type == "postal"]), absent = sum(tv$votes[tv$booth_type == "absent"]),
+                                provisional = sum(tv$votes[tv$booth_type == "provisional"]))
   invisible(o)
 }
 
 state_files <- list.files("output/booths", pattern = "^(vic|nsw|qld|sa|wa)[0-9]{4}-booth-fp[.]csv$", full.names = TRUE)
 for (f in state_files) {
   el <- sub("-booth-fp[.]csv$", "", basename(f))
+  if (!want(el)) next
   d <- fread(f, showProgress = FALSE)
   d <- d[d$vote_type != "vote_type"]
   d[, votes := as.numeric(votes)]
@@ -71,14 +87,20 @@ for (f in state_files) {
   finish(d[, list(district, booth, booth_type, candidate, party_raw, votes)], el)
 }
 for (yr in c(2019, 2022, 2025)) {
-  el <- sprintf("fed%d", yr); d <- fread(sprintf("output/booths-%s.csv", el), showProgress = FALSE)
+  el <- sprintf("fed%d", yr); if (!want(el)) next; d <- fread(sprintf("output/booths-%s.csv", el), showProgress = FALSE)
   cat(sprintf("\n== %s (night schema)\n", el))
   finish(d[, list(district, booth, booth_type, candidate, party_raw = party, votes = as.numeric(votes))], el)
 }
+if (want("fed2016")) {
 f16 <- list.files("external/reference/aec/booths", pattern = "^fed2016-[A-Z]+[.]csv$", full.names = TRUE)
 d16 <- rbindlist(lapply(f16, function(f) fread(f, skip = 1, showProgress = FALSE)))
 d16 <- d16[, list(district = DivisionNm, booth = PollingPlace, booth_type = "ordinary", candidate = paste0(Surname, ", ", GivenNm),
                   party_raw = ifelse(nzchar(PartyNm), PartyNm, PartyAb), votes = as.numeric(OrdinaryVotes))]
 cat(sprintf("\n== fed2016 (%s; ordinary only)\n", paste(sub("[.]csv$", "", basename(f16)), collapse = ", ")))
 finish(d16, "fed2016")
-cat(sprintf("NBHP3 wrote %d elections to %s\n", length(list.files(out_dir, pattern = "[.]csv$")), out_dir))
+}
+MF <- rbindlist(manifest)
+MF[, split := ifelse(early > 0 & postal > 0 & absent > 0, "early, postal, absent", ifelse(early + postal + absent > 0, "partial", "none"))]
+fwrite(MF, file.path(out_dir, "vote-types.csv"))
+cat("NBHP4 vote-type split per election (votes; split = which declaration piles are separate):\n"); print(MF)
+cat(sprintf("NBHP3 wrote %d elections to %s\n", length(manifest), out_dir))
