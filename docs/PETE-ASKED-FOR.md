@@ -44,7 +44,7 @@ moved verbatim 2026-10-24. Every row below still has something open.
 | **Coalition v One Nation flow** ("the main reason we lost to other models"). Traced 8:20am: the forecast gave the Coalition 56.4% of Labor's preferences in Coalition v One Nation (history 61.8-65.5%, count ~80%): flow trees guessed 55.1% (`R/xgb_flow_override.R:430`) from only 7 past exact contests, and `AUSPOL_ONP_FLOW_CAL_K=20` (`R/onp_flow_cal.R:80`) let history move it 1 point. **Pete chose (8:30am): Senate ballots** by first-preference class and state, latest federal election before the target, as the starting value, shrunk toward past contests. | IN PROGRESS, agent; switch `AUSPOL_ONP_FLOW_SENATE`; ships as his call (7 past contests cannot refuse it) |
 | Test how-to-vote cards, booth flows x Census, poll preference questions, upper-house ballots, full distributions, booth three-candidate counts | IN PROGRESS, lanes A-D |
 | Party pulls v2 | BUILT, OFF (`NIGHT_FLOW_SHIFT=pulls2`); guard test owed before shipping |
-| "Ours re-run with fixes" row for What Swung (via ITG) | WAITING on the carry-over model; ITG told |
+| "Ours re-run with fixes" row for What Swung (via ITG) | SHIPPED 1:30pm: Senate-anchored One Nation flows only, identity-checked (switch off reproduces all 465 published probabilities); 61/77 calls v 51, log loss 0.485 v 0.602; on R2, ITG told. Told Pete. |
 
 ## 2026-11-30 (Monday, the count)
 
