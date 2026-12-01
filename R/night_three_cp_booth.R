@@ -148,3 +148,53 @@ night_3cp_booth_seats <- function(dir, live = NULL) {
   if (!length(seats)) return(NULL)
   structure(list(seats = lapply(seats, function(r) { attr(r, "detail") <- NULL; r })), detail = data.table::rbindlist(det))
 }
+
+# counting unit -> vote type, from the VEC's labels ("Ivanhoe - EVC 1", "Ivanhoe - MEVC", "Other Early Votes", "Postal",
+# "Absent", "Provisional", "MAV" = marked as voted); anything else is a voting centre on the day
+.t3b_type <- function(u) {
+  l <- tolower(trimws(u))
+  ifelse(grepl(" - (evc|mevc)", l) | grepl("early", l), "early",
+  ifelse(l == "postal", "postal", ifelse(l == "absent", "absent", ifelse(l == "provisional", "provisional",
+  ifelse(l == "mav", "marked_as_voted", "ordinary")))))
+}
+
+# one seat's entry in the site document, from night_3cp_booth_parse() rows
+.t3b_seat_doc <- function(b, workbook = NULL, fetched_at = NULL, print_time = NULL) {
+  b <- data.table::copy(data.table::as.data.table(b))
+  b[, cls := classify_party(party)]
+  if (anyDuplicated(unique(b[, c("cand", "cls")])$cls)) b[, cls := cand]   # two of one class: key by candidate instead
+  tot <- b[, list(fp = sum(fp), flow = sum(flow)), by = c("cand", "party", "cls")]
+  tot[, total := fp + flow]; n <- sum(tot$total); tot <- tot[order(-tot$total)]
+  cand <- lapply(seq_len(nrow(tot)), function(i) list(party = tot$cls[i], party_name = tot$party[i], candidate = tot$cand[i],
+                                                     fp = tot$fp[i], flow = tot$flow[i], total = tot$total[i], share = round(100 * tot$total[i] / n, 2)))
+  units <- lapply(unique(b$unit), function(u) { x <- b[b$unit == u]
+    list(unit = u, type = .t3b_type(u), fp = as.list(stats::setNames(x$fp, x$cls)), flow = as.list(stats::setNames(x$flow, x$cls)),
+         total = as.list(stats::setNames(x$fp + x$flow, x$cls)), votes = sum(x$fp + x$flow)) })
+  list(workbook = workbook, fetched_at = fetched_at, print_time = print_time, votes = n, candidates = cand,
+       third_out = tot$cls[nrow(tot)], units = units)
+}
+
+#' The VEC's three-candidate counts by voting centre, for the site (`3cp-booths-vic2026.json`)
+#'
+#' A count as published, not a model output: each unit's first preferences, flows and 3CP totals for the three, by party
+#' class (flows read as 3CP minus first preferences, [night_3cp_booth_parse()]).
+#' @param paths Workbook paths (one per seat).
+#' @param fetched Optional named character, file path -> fetch time; default the files' modification times.
+#' @return list(built_at, source, seats = list(<seat> = list(workbook, fetched_at, print_time, votes, candidates, units))).
+#' @export
+night_3cp_booths_doc <- function(paths, fetched = NULL) {
+  seats <- list()
+  for (f in paths) {
+    b <- tryCatch(night_3cp_booth_read(f), error = function(e) { message("T3J1! ", basename(f), " not read: ", conditionMessage(e)); NULL })
+    if (is.null(b)) next
+    s <- b$seat[1]
+    pt <- tryCatch({ x <- suppressMessages(readxl::read_excel(f, sheet = 1, col_names = FALSE, range = "A1:A4", col_types = "text"))
+                     v <- grep("^Print Date/Time:", unlist(x), value = TRUE); if (length(v)) trimws(sub("^Print Date/Time:", "", v[1])) else NULL },
+                   error = function(e) NULL)
+    ft <- if (!is.null(fetched) && f %in% names(fetched)) fetched[[f]] else format(file.mtime(f), "%Y-%m-%dT%H:%M:%S%z")
+    seats[[s]] <- .t3b_seat_doc(b, basename(f), ft, pt)
+  }
+  list(built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
+       source = "VEC '3CP results by voting centre' workbooks (indicative three-candidate-preferred count, by counting unit)",
+       seats = seats)
+}
