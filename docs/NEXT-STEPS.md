@@ -290,8 +290,9 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## Open from 1 Dec: more data for both models (plan: `plans/more-flow-data-2026-12-01.md`; register row in PETE-ASKED-FOR)
 
-- DATED 2 Dec: (a) the 4:30am NSW 2027 daily run on main picked up `AUSPOL_ONP_FLOW_SENATE=1` (read the run's
-  headBranch and conclusion); (b) the 1am vote-type deciding run's marker in
+- (a) WRONG, corrected 1 Dec 10pm: there is no daily run; `forecast.yaml` is disabled since polling day (Pete's call
+  to re-enable). The merged flow switches (PR #297, #298) reach a published forecast only on the next run.
+- DATED 2 Dec: (b) the 1am vote-type deciding run's marker in
   `deciding-runs/20261201-1350-vote-type-ind/`, then Pete's ship call (three defaults to flip if yes).
 - NEEDS PETE (1 Dec evening): three switches built, all default "0", results in
   `plans/prereg-onp-flow-vic-conditioned-2026-12-01.md`: `AUSPOL_ONP_FLOW_SENATE_SHARED` (bug fix: the shipped anchor
