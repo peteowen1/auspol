@@ -27,7 +27,13 @@ CONFIGS <- data.table(config = sprintf("c%02d", 1:11),
 # 2-year half-life on One Nation evidence.
 CONFIGS <- rbind(CONFIGS, data.table(config = sprintf("d%d", 1:5), G = 3, lambda = 1, stage_w = 1,
                                      sen_level = c(1, 4, 16, 0, 4), hl_onp = c(4, 4, 4, 2, 2)))
+CONFIGS[, sen_own := 0]
+# AMENDMENT 2 (1 Dec 2026): d2 plus One Nation voters' own Labor / Greens v Coalition level from their Senate papers.
+CONFIGS <- rbind(CONFIGS, data.table(config = sprintf("e%d", 1:3), G = 3, lambda = 1, stage_w = 1, sen_level = 4, hl_onp = 4,
+                                     sen_own = c(4, 16, 64)))
 cf <- arg("configs", "all")
+# A partial run (--configs=e1,e2 --tag=e) writes pred-<E>-<tag>.csv and so on, beside the full files, never over them.
+TAG <- if (cf == "all") "" else paste0("-", arg("tag", stop("FRS9! --configs needs --tag=<name>: a partial run must not overwrite the full files")))
 if (cf != "all") CONFIGS <- CONFIGS[CONFIGS$config %in% strsplit(cf, ",")[[1]]]
 stopifnot(nrow(CONFIGS) > 0)
 
@@ -63,7 +69,7 @@ for (E in want) {
   for (r in seq_len(nrow(CONFIGS))) {
     cfg <- CONFIGS[r]
     fit <- auspol:::flow_ranking_fit(cut$ev, cut$senate, E, G = cfg$G, lambda = cfg$lambda, stage_w = cfg$stage_w,
-                                     sen_level = cfg$sen_level, hl_onp = cfg$hl_onp)
+                                     sen_level = cfg$sen_level, hl_onp = cfg$hl_onp, sen_own = cfg$sen_own)
     conv <- vapply(fit$by_from, function(b) b$convergence, 0L)
     if (any(conv != 0L, na.rm = TRUE)) cat(sprintf("FRS2! %s %s: optimiser code %s for %s\n", E, cfg$config,
                                                    paste(conv[which(conv != 0L)], collapse = ","), paste(names(conv)[which(conv != 0L)], collapse = ",")))
@@ -83,9 +89,9 @@ for (E in want) {
         senate_level = { sl <- fit$by_from[[z[1]]]$sen_level; if (is.null(sl) || !z[4] %in% names(sl)) NA_real_ else sl[[z[4]]] })))
     }
   }
-  if (length(preds)) fwrite(rbindlist(preds), file.path(OUT, sprintf("pred-%s.csv", E)))
-  fwrite(rbindlist(fits), file.path(OUT, sprintf("fits-%s.csv", E)))
-  if (length(vic)) fwrite(rbindlist(vic), file.path(OUT, "vic2026.csv"))
+  if (length(preds)) fwrite(rbindlist(preds), file.path(OUT, sprintf("pred-%s%s.csv", E, TAG)))
+  fwrite(rbindlist(fits), file.path(OUT, sprintf("fits-%s%s.csv", E, TAG)))
+  if (length(vic)) fwrite(rbindlist(vic), file.path(OUT, sprintf("vic2026%s.csv", TAG)))
   cat(sprintf("FRS3 %-8s %5d events to predict, %5d earlier events, %d Senate elections before it, %d settings | %.0f s (total %.0f s)\n",
               E, length(i), nrow(cut$ev$V), length(unique(cut$senate$election)), nrow(CONFIGS),
               as.numeric(difftime(Sys.time(), t1, units = "secs")), as.numeric(difftime(Sys.time(), t0, units = "secs"))))

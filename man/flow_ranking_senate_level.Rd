@@ -12,8 +12,9 @@ flow_ranking_senate_level(senate, region)
 \item{region}{Target jurisdiction ("vic", "fed", ...).}
 }
 \value{
-data.frame \code{from}, \code{p} (LNP / ALP / GRN), \code{a} (share ranking p above One Nation, +0.5 / +1 smoothed), \code{n}
-(papers ranking either), \code{election}, \code{states}, \code{day}; zero rows when there is nothing to use.
+data.frame \code{from}, \code{p} (LNP / ALP / GRN), \code{a} (share ranking p above \code{q}, +0.5 / +1 smoothed), \code{n}
+(papers ranking either), \code{q} (the other side: "ONP", or "LNP" on One Nation voters' own rows), \code{election},
+\code{states}, \code{day}; zero rows when there is nothing to use.
 }
 \description{
 The definition of \code{R/onp_flow_senate.R} (the shipped anchor): among papers ranking P or One Nation, P is "above"

@@ -7,7 +7,8 @@
 flow_ranking_setting()
 }
 \value{
-\code{.FR_SHIPPED} plus the \code{sen_level} / \code{hl_onp} of AUSPOL_FLOW_RANKING_SET ("c11", "d2" or "d5") and its \code{name}.
+\code{.FR_SHIPPED} plus the \code{sen_level} / \code{hl_onp} / \code{sen_own} of AUSPOL_FLOW_RANKING_SET ("c11", "d2", "d5" or
+"e1") and its \code{name}.
 }
 \description{
 The ranking setting the switch runs

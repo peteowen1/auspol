@@ -945,7 +945,7 @@ validate_flow_arm <- function() {
   if (identical(rk_m, "all") && !identical(Sys.getenv("AUSPOL_XGB_FLOWS", PUBLISHED_FLAGS[["AUSPOL_XGB_FLOWS"]]), "0"))
     stop("AUSPOL_FLOW_RANKING=all needs AUSPOL_XGB_FLOWS=0 AUSPOL_FLOW_TF=0 AUSPOL_FLOW_MODEL_TAG=none", call. = FALSE)
   rs_m <- Sys.getenv("AUSPOL_FLOW_RANKING_SET", PUBLISHED_FLAGS[["AUSPOL_FLOW_RANKING_SET"]])
-  if (!rs_m %in% c("c11", "d2", "d5")) stop("AUSPOL_FLOW_RANKING_SET must be \"c11\", \"d2\" or \"d5\", not '", rs_m, "'", call. = FALSE)
+  if (!rs_m %in% c("c11", "d2", "d5", "e1")) stop("AUSPOL_FLOW_RANKING_SET must be \"c11\", \"d2\", \"d5\" or \"e1\", not '", rs_m, "'", call. = FALSE)   # e1 (amendment 2): d2 plus One Nation voters' own Labor / Greens v Coalition level from their Senate papers
   # AUSPOL_ONP_FLOW_SENATE=1 reads the tracked Senate files (external/reference/upper-house/derived/); a missing one
   # would surface inside the flow override's tryCatch and fall back silently to the lookup table (XF4!!), so stop HERE.
   sen_m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE", PUBLISHED_FLAGS[["AUSPOL_ONP_FLOW_SENATE"]])
