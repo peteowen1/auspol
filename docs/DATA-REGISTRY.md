@@ -84,6 +84,7 @@ cannot pass as a working one.
 | `ntec-nt-transfers-detail.csv` | 47 KB |
 | `ntec-nt-transfers.csv` | 17 KB |
 | `ntec-nt-winners.csv` | 2 KB |
+| `tcp-composite-flows.csv` | 8 KB |
 | `vec-2002-vic-tcp.csv` | 4 KB |
 | `vec-2006-vic-candidates.csv` | 36 KB |
 | `vec-2006-vic-checks.csv` | 6 KB |
@@ -140,7 +141,7 @@ cannot pass as a working one.
   - e.g. election-cycles-extra.csv, poll-data-act.csv, poll-data-nt.csv, poll-data-tas.csv
 - **antonygreen-vic2022-early/** -- 41 files, 299 KB
   - e.g. 2022-victorian-election-early-voting-by-district.html, datawrapper/GPdbH-v1.csv, datawrapper/GPdbH-v2.csv, datawrapper/gZEYU-v1.csv
-- **benchmarks/** -- 2834 files, 356.2 MB. **2 ZERO-BYTE: loop.err, watch.err**
+- **benchmarks/** -- 2969 files, 369.1 MB. **2 ZERO-BYTE: loop.err, watch.err**
   - e.g. vic2026-extra/2026-10-24/betfair/markets-1.240828208-113207.json, vic2026-extra/2026-10-24/manifest.tsv, vic2026-extra/2026-10-24/sportsbet/event-10277242-markets-113206.json, vic2026-extra/2026-10-24/sportsbet/event-10952080-markets-113206.json
 - **boundaries/** -- 85 files, 849.9 MB
   - e.g. AEC-2025-esri.zip, AEC_2025/AUS_ELB_region.dbf, AEC_2025/AUS_ELB_region.prj, AEC_2025/AUS_ELB_region.shp
@@ -168,6 +169,8 @@ cannot pass as a working one.
   - e.g. coalition-card-order-researched.csv, flow-htv-beta.csv, liberal-alp-grn-order.csv, news-recommendations.csv
 - **leaders/** -- 2 files, 66 KB
   - e.g. leaders-supplement.csv, leaders.csv
+- **night-history/** -- 23 files, 1.7 MB
+  - e.g. nsw2011.csv.gz, nsw2015.csv.gz, nsw2019.csv.gz, nsw2023.csv.gz
 - **nsw/** -- 5889 files, 81.0 MB
   - e.g. byelections/SB1602-orange-fp.html, byelections/SB1801-wagga-wagga-fp.html, council/2008/lgeindex.html, council/2008/pages/result.Albury.html
 - **nswec/** -- 1049 files, 139.3 MB
@@ -190,6 +193,8 @@ cannot pass as a working one.
   - e.g. 2006/vc/fpv-albertpark.html, 2006/vc/fpv-altona.html, 2006/vc/fpv-ballarateast.html, 2006/vc/fpv-ballaratwest.html
 - **vec-early-vote-2026/** -- 9 files, 444 KB
   - e.g. headers-20261125-1017.txt, headers-20261126-0930.txt, headers-20261127-0910.txt, headers-20261128-1234.txt
+- **vote-type/** -- 1 files, 83 KB
+  - e.g. prev-vote-type-share.csv
 - **waec/** -- 2307 files, 63.7 MB
   - e.g. app.html, app.min.js, config-loader.js, config.json
 - **wikipedia/** -- 34 files, 4.9 MB

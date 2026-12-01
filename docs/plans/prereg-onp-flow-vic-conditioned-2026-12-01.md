@@ -1,6 +1,6 @@
 # Pre-registration: Victoria 2026 in the One Nation flow history, and a survivor-conditioned Senate rate
 
-Status as at 1 Dec 2026: live (written and committed BEFORE any score of either arm).
+Status as at 1 Dec 2026: done, awaiting Pete's calls (prereg committed BEFORE any score; results and decision at the end).
 
 ## Rules this work must never break
 
@@ -283,3 +283,88 @@ imputation on sa2026, where real per-class splits exist.
 
 The composites also move the Labor v One Nation calibration for later targets (the Coalition rows of the 5 Labor v One
 Nation seats; mean share to Labor 48.3% against a Senate mix of 49.8%).
+
+### Victoria 2026 after the fact (all switches; reported, not decisive)
+
+Polling-day state (`C:/night28/replay70/orig/`), 100,000 sims, seed 42, gap "0". Labor-excluded / Greens-excluded =
+the per-seat cells ALP|LNP+ONP and GRN|ALP+LNP+ONP (Coalition share of Coalition + One Nation, median over 88 seats);
+GRN|LNP+ONP = the cell the 14 seats fall back to (no per-seat cell); 14 seats = mean simulated median Coalition
+two-candidate share in the Coalition v One Nation pairing (count 60.5, frozen 1 Dec 5:52pm copy; higher is closer);
+win prob = mean Coalition win probability over the 14 (the Coalition won all 14; higher is better).
+
+| Arm (COND:TCP:SHARED) | Labor-excluded | Greens-excluded, Labor alive | GRN\|LNP+ONP (fallback) | 14 seats, mean Coalition | Win prob |
+|---|---|---|---|---|---|
+| shipped (0:0:0) | 72.0% | 72.3% | 50.8% (superset) | 54.0 | 0.758 |
+| shared tables anchored (0:0:1) | 72.0% | 72.3% | 72.3% | **55.7** | **0.852** |
+| conditioned rate (1:0:0) | 72.0% | 65.6% | 50.8% | 53.8 | 0.748 |
+| conditioned + shared (1:0:1) | 72.0% | 65.6% | 72.3% | 55.5 | 0.840 |
+| composites (0:1:0) | identical to shipped (RC4: TRUE) | | | | |
+| all three (1:1:1) | identical to 1:0:1 (RC4: TRUE) | | | | |
+| **count** | ~80% | | | **60.5** | won 14 |
+
+`Rscript scripts/night_side/what_swung/rerun_onp_cond.R 100000 "0:0:0,0:0:1,1:0:0,1:0:1,0:1:0,1:1:1"` (RC1, RC4,
+RC5). The shipped row reproduces the earlier 72.0% / 54.0 / 0.758, so the `onp_flow_cal()` refactor changed nothing
+there. The shared-table fix moved 37 of 78 conditional cells and 128 of 489 superset cells and wrote 14 fallback rows
+(OSH2); ALP|GRN+LNP+ONP, which had no cell anywhere (pooled row, 80.4% to the Coalition), now takes the anchored 72.0%.
+Re-anchoring the per-seat overrides after the how-to-vote step changed nothing in Victoria beyond rounding (OSH3: every
+seat had its own overrides, so no unanchored table copies). As declared, conditioning moves Victoria AWAY from the
+count (0.2 points); the shared fix moves it TOWARD (1.7 points), and still leaves the 14 seats about 5 points short.
+
+### Amendment 1 (shared tables): AEF-7 guard, and the per-election clause for both arms
+
+Seat-winner log loss, arm minus baseline (published config), lower is better; paired SE over the election's seats
+(t = change / SE; the rule refuses an election worse by more than 2 SE). 1,000 sims.
+
+| Election (seats) | Shared tables: change (paired SE) | Conditioned rate: change (paired SE) |
+|---|---|---|
+| sa2026 (47) | +0.0079 (0.0098) | -0.0022 (0.0026) |
+| fed2025 (150) | -0.0003 (0.0004) | -0.0004 (0.0003) |
+| fed2022 (151) | +0.0002 (0.0001) | +0.0003 (0.0002) |
+| qld2024 (93) | -0.0001 (0.0001) | +0.0005 (0.0005) |
+| vic2022 (88) | -0.0001 (0.0001) | 0.0000 (0.0000) |
+| nsw2023 (93) | 0.0000 (0.0000) | -0.0001 (0.0002) |
+| wa2025 (59) | 0.0000 (byte-identical) | +0.0001 (0.0002) |
+| **pooled, SE clustered on election** | **+0.0005 (0.0006)** | **-0.0001 (0.0002)** |
+
+Shared: `AUSPOL_QUICK_DIR=$TEMP/auspol-quickarm-onpcond Rscript scripts/quick_arm.R "AUSPOL_ONP_FLOW_SENATE_SHARED=1" --slots=1`
+(Q3); paired SEs from the cached allprobs files (scratch `paired_ll.R <quick dir> a1b4e23b4125 b3645fad12c0`;
+conditioned: `<default quick dir> 32f617de2aee 2de68c5a8d21`). Largest |t|: shared fed2022 1.7, conditioned fed2025
+-1.8; no election worse by 2 SE in either arm.
+
+The shared-table arm's sa2026 loss is almost all MacKillop (One Nation won; winner probability 0.31 -> 0.21) and
+Hammond (0.34 -> 0.30), against Flinders (Coalition-held, 0.69 -> 0.82): anchoring the fallback cells gives the
+Coalition more of everyone else's preferences, which is right for Victoria 2026 and costs the seats One Nation won in
+South Australia. Off-switch identity: every baseline sa2026 `allprobs.csv` since 9:45am today has the same md5
+(e77f068402), including the ones run on this code, so the refactor and hooks change nothing when off.
+
+### Amendment 3 (1 Dec, evening, after the shared-table screen): Liberals and Nationals anchored jointly on the shared path
+
+Checking why re-anchoring moved 135 of 151 fed2022 seats' overrides (OFS3) found a defect in the SHIPPED anchor: with
+both the Liberals and Nationals alive, `onp_flow_cal_apply()` sets the Liberal:One Nation split, then the
+National:One Nation split, and the second undoes the first's ratio (a 0.30 / 0.30 / 0.40 cell at a 75% rate becomes
+0.525 / 0.356 / 0.119: the Liberals end at 82% against One Nation, not 75%), and every re-application drifts further.
+Fixed on the shared path only (`joint_coal = TRUE`): the Coalition's combined share against One Nation is set once and
+the Liberal:National ratio kept, which is idempotent (tested). The shipped per-seat path is unchanged; recommendation:
+make the joint version the only one when the shared switch ships. Victoria is unaffected (the Nationals are counted
+as LNP there). The shared-table screen above was rerun on the fixed code: see the next table.
+
+Rerun of the shared-table screen on the joint-Coalition code (`AUSPOL_QUICK_DIR=$TEMP/auspol-quickarm-onpcond Rscript
+scripts/quick_arm.R "AUSPOL_ONP_FLOW_SENATE_SHARED=1"`, baseline ac51302a02d7, arm 2a93c9920d82): identical to the
+table above to four decimals (pooled +0.0005, SE 0.0006; sa2026 +0.0079, paired SE 0.0098). NOT TRACED: re-anchoring
+the per-seat overrides still changes 135 of 151 fed2022 and 123 of 150 fed2025 seats beyond rounding (OSH3; 0 in every
+state election), so something in the federal harness leaves per-seat Coalition v One Nation cells unanchored after
+`onp_flow_cal()`; it is not the how-to-vote copy (every federal seat has its own override, XF9) and not the
+Liberal/National order (the joint fix changed nothing). Its effect is inside the federal rows of the table above.
+
+Shared + conditioned together (`quick_arm.R "AUSPOL_ONP_FLOW_SENATE_SHARED=1 AUSPOL_ONP_FLOW_SENATE_COND=1"`, before
+the joint fix; Victoria and the state elections are unaffected by it): pooled +0.0003 (SE 0.0004); sa2026 +0.0049
+(paired SE 0.0088), fed2025 -0.0008 (0.0003), fed2022 +0.0003 (0.0002), qld2024 +0.0004 (0.0005), others within
+0.0001. No election worse by 2 SE.
+
+## DECISION (1 Dec, evening; all three stay "0" until Pete calls them)
+
+| Switch | Pre-registered rule | Result | Recommendation |
+|---|---|---|---|
+| `AUSPOL_ONP_FLOW_SENATE_COND` | primary better by > 1 SE (3+ elections), guard not worse by > 1 SE, drop-one stays better, no election worse by 2 SE | primary -1.45 points (SE 0.39, 12 elections, 11 better); guard -0.0001 (SE 0.0002); drop-one -1.25 to -1.69; worst election t +1.6 | **PASSES. Ship.** It moves Victoria 0.2 points further from the count, as declared. |
+| `AUSPOL_ONP_FLOW_SENATE_SHARED` | guard not worse by > 1 SE (amendment 1) | +0.0005 (SE 0.0006); no election worse by 2 SE; sa2026 +0.0079 (One Nation winners MacKillop, Hammond); Victoria 54.0 -> 55.7, win prob 0.758 -> 0.852 | **PASSES the rule; Pete's call.** It makes the shipped switch do what he chose, at a small, not significant cost on AEF-7 carried by South Australia's One Nation wins. The federal re-anchoring effect is not traced. |
+| `AUSPOL_ONP_FLOW_TCP_HIST` | leak proof exact, tests pass | AEF-7 byte-identical 7 of 7; Victoria arms identical (RC4); guard tests fail on the target's own rows | **Ship (Pete's call), small payoff:** nsw2027 Labor-excluded start 67.3 -> 68.8. Retire once the VEC distributions are in the flow file. |
