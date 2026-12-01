@@ -1,3 +1,13 @@
+# auspol 0.4.213
+
+One Nation preference flows, second pass (1 Dec 2026 evening). Three changes to the published forecast; the rest is off.
+
+- **Published forecast: the Senate anchor now reaches every Coalition v One Nation flow** (`AUSPOL_ONP_FLOW_SENATE_SHARED=1`, Pete's call). The 0.4.212 anchor moved only per-seat cells, so Greens, independent and other votes kept the old table split. Victoria 2026 after the fact: Greens to the Coalition over One Nation 50.8% -> 72.3% (count ~100%); Liberals and Nationals now anchored jointly.
+- **Published forecast: Senate rate matched to the remaining candidates** (`AUSPOL_ONP_FLOW_SENATE_COND=1`): where Labor or the Greens also survive, the Senate rate uses ballots that skip them. Past step-level error 16.39 -> 14.94 points (12 elections, 11 better).
+- **Published forecast: Victoria 2026's counted results join the One Nation flow history** for later targets (`AUSPOL_ONP_FLOW_TCP_HIST=1`, `external/elections/tcp-composite-flows.csv`, until the VEC publishes distributions). NSW 2027 Labor-excluded start 67.3% -> 68.8%.
+- Victoria's 14 Coalition v One Nation seats after the fact: mean Coalition two-candidate share 54.0 -> 55.5 (count 60.5). AEF-7 seat log loss +0.0003 (SE 0.0004).
+- Built and off: Senate-to-House gap (`AUSPOL_ONP_FLOW_SENATE_GAP`, refused), preference ranking model (`AUSPOL_FLOW_RANKING`, flow level -0.0233 bits SE 0.0096, seats a tie; next arm in progress).
+
 # auspol 0.4.212
 
 More data for both models (1 Dec 2026). One change to the published forecast; the rest is off or night-only.
