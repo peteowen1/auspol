@@ -65,8 +65,35 @@ bb_seat_model <- function(night = Sys.getenv("BB_NIGHT", "C:/night28/forecast-ni
 bb_norm <- function(v) { v <- pmax(0, v); if (sum(v) > 0) round(100 * v / sum(v), 1) else NULL }
 bb_tcp_of <- function(fp6, fl) { if (is.null(fp6) || is.null(fl)) return(NULL); names(fp6) <- BB_CLS
   rest <- 100 - fp6[[fl$a]] - fp6[[fl$b]]; list(a = fl$a, b = fl$b, a_pct = round(min(100, max(0, fp6[[fl$a]] + fl$flow * rest)), 1)) }
-build_booths <- function(w, stamp) {
+# Informal votes per booth / vote type (ITG for Pete, 1 Dec 2026: Poll Bludger's polling-place table shape). The
+# first-preference page carries an "Informal votes" column the night parser does not keep, so it is read here from the
+# same snapshot's saved pages. Returns dk, uk, informal (summed, as the booth rows are: every early voting centre into
+# "early"). NULL when the snapshot folder or its manifest is missing; a page that cannot be read is skipped.
+bb_informal <- function(snap) {
+  mf <- file.path(snap, "manifest.csv"); if (!file.exists(mf)) return(NULL)
+  m <- data.table::fread(mf, showProgress = FALSE)
+  out <- lapply(seq_len(nrow(m)), function(i) tryCatch({
+    h <- paste(readLines(file.path(snap, m$fp[i]), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    tb <- regmatches(h, gregexpr("(?s)<table.*?</table>", h, perl = TRUE))[[1]]; if (length(tb) != 1L) return(NULL)
+    rows <- lapply(regmatches(tb, gregexpr("(?s)<tr.*?</tr>", tb, perl = TRUE))[[1]], auspol:::.vw_cells)
+    hd <- vapply(rows[[1]], function(p) if (length(p)) tolower(p[1]) else "", "")
+    ji <- match("informal votes", hd); if (is.na(ji)) return(NULL)
+    sec <- NA_character_; acc <- list()
+    for (cl in rows[-1]) {
+      l <- if (length(cl) && length(cl[[1]])) tolower(cl[[1]][1]) else ""
+      v <- if (ji <= length(cl) && length(cl[[ji]])) suppressWarnings(as.integer(gsub(",", "", cl[[ji]][1]))) else NA_integer_
+      if (!nzchar(l) || grepl("^percentage|^all votes|^total", l) || grepl(" total$", l)) next
+      if (grepl("^(ordinary votes|early votes|early voting centres|declaration votes)$", l) && is.na(v)) { sec <- sub(" .*$", "", l); next }
+      uk <- if (l %in% names(auspol:::.vw_decl)) auspol:::.vw_decl[[l]] else if (identical(sec, "ordinary")) bb_lk(cl[[1]][1]) else if (identical(sec, "early")) "early" else NA
+      if (!is.na(uk) && !is.na(v)) acc[[length(acc) + 1]] <- data.table::data.table(dk = bb_lk(m$district[i]), uk = uk, informal = v)
+    }
+    data.table::rbindlist(acc) }, error = function(e) NULL))
+  x <- data.table::rbindlist(out); if (!nrow(x)) return(NULL)
+  x[, .(informal = sum(informal)), by = .(dk, uk)]
+}
+build_booths <- function(w, stamp, snap = file.path(Sys.getenv("BB_WEB", "C:/night28/web"), stamp)) {
   R <- bb_ref()
+  INF <- tryCatch(bb_informal(snap), error = function(e) NULL)
   MOD <- bb_model()
   SM <- bb_seat_model()
   fp <- data.table::as.data.table(w$fp)[!booth_type %in% c("marked_as_voted", "none")]
@@ -111,7 +138,12 @@ build_booths <- function(w, stamp) {
         else if (!is.null(sm)) { mfp <- bb_norm(sm$post); msrc <- "seat forecast (no 2022 result for this unit)" }
       }
       pfp <- if (is.null(sm)) NULL else if (!is.null(ln)) bb_norm(sm$prior + ln) else bb_norm(sm$prior)
+      # every candidate's votes at this unit (ballot name, the VEC's party label, our class) and the informal count
+      cands <- if (counted) { cx <- fp[dk == dk0 & uk == u, .(votes = sum(votes, na.rm = TRUE)), by = .(candidate, party, cls)][order(-votes)]
+        lapply(seq_len(nrow(cx)), function(k) list(name = cx$candidate[k], party = cx$party[k], cls = cx$cls[k], votes = cx$votes[k])) } else NULL
+      inf <- if (counted && !is.null(INF)) { q <- INF$informal[INF$dk == dk0 & INF$uk == u]; if (length(q)) q[1] else NULL } else NULL
       list(booth = name, type = ty, status = if (counted) "counted" else "not yet", expected_votes = if (is.na(est)) NULL else round(est), votes = if (counted) v else NULL,
+           formal = if (counted) v else NULL, informal = inf, cands = cands,
            fp = f, last_time = lt, no_match = is.null(lt), swing = if (!is.null(f) && !is.null(lt)) round(f - lt, 1) else NULL,
            model_fp = mfp, model_fp_source = msrc, model_tcp = if (!counted) bb_tcp_of(mfp, if (is.null(sm)) NULL else sm$flow) else NULL,
            pre_fp = pfp, pre_tcp = bb_tcp_of(pfp, if (is.null(sm)) NULL else sm$flow_pre),
@@ -126,7 +158,7 @@ build_booths <- function(w, stamp) {
     seats[[d]] <- list(matched_votes = mv, swing_so_far = sw_seat, rows = rows[o])
   }
   list(election = "vic2026", kind = "booths", model_snapshot_stamp = if (is.null(MOD)) NULL else MOD$stamp, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"), snapshot_stamp = stamp, classes = BB_CLS,
-       note = "Tonight's count per booth against the same booth last time (2022 results on tonight's districts). EVERY unit not yet counted has model_fp, with model_fp_source saying how: 'model' = taken from inside the forecast model; otherwise the seat's live forecast plus the unit's lean last time, or the seat's live forecast alone. model_tcp = the seat's preference flow (from the live forecast's final two) applied to model_fp. pre_fp and pre_tcp = what we expected for the unit BEFORE the count: the pre-election seat forecast plus the unit's lean last time, and the pre-election preference flow. surprise = tonight's first preferences minus pre_fp, for counted units. 'model_fp' from source 'model' is the forecast model's own estimate for a booth or vote type that has not reported (first preferences, percent, same class order; from the model run at model_snapshot_stamp; null for a seat the model treats as fully counted on the night). 'projected' is a simple projection (last time plus the seat's swing so far on matched counted booths), not the forecast model's own booth estimate. In tcp, a is the alphabetically first of the two party classes.",
+       note = "Tonight's count per booth against the same booth last time (2022 results on tonight's districts). EVERY unit not yet counted has model_fp, with model_fp_source saying how: 'model' = taken from inside the forecast model; otherwise the seat's live forecast plus the unit's lean last time, or the seat's live forecast alone. model_tcp = the seat's preference flow (from the live forecast's final two) applied to model_fp. pre_fp and pre_tcp = what we expected for the unit BEFORE the count: the pre-election seat forecast plus the unit's lean last time, and the pre-election preference flow. surprise = tonight's first preferences minus pre_fp, for counted units. 'model_fp' from source 'model' is the forecast model's own estimate for a booth or vote type that has not reported (first preferences, percent, same class order; from the model run at model_snapshot_stamp; null for a seat the model treats as fully counted on the night). 'projected' is a simple projection (last time plus the seat's swing so far on matched counted booths), not the forecast model's own booth estimate. In tcp, a is the alphabetically first of the two party classes. For counted units: formal = formal votes (= votes); informal = informal votes from the VEC page (null if the page could not be read); cands = every candidate's votes (name as on the ballot, party as the VEC prints it, cls = our class), largest first.",
        seats = seats)
 }
 bb_upload <- function(doc, out, key, noup = FALSE) {
