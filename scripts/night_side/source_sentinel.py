@@ -13,7 +13,7 @@ It is reported loudly (log code SRC1!, a JSON file the loop and a human can read
 
 The known list stores, per heading, who reads it. 'read_by' null means we have seen it and nobody consumes it: it keeps alerting
 every cycle until a reader exists or a person marks it "ignored: <reason>". That is the point: no silent ignoring."""
-import json, os, re, sys, html, glob, datetime
+import json, os, re, sys, html, glob, datetime, subprocess, time
 
 NIGHT = os.environ.get("BB_NIGHT", "C:/night28")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +42,37 @@ for f in sorted(glob.glob(os.path.join(pages, "*.html"))):
         if len(k) > 160 or k.endswith(": "):
             k = "%s: <unclassifiable heading, %s>" % (tag.lower(), "empty" if k.endswith(": ") else "over 160 characters")
         found.setdefault(k, []).append(seat)
+
+# DOWNLOADABLE FILES (2 Dec 2026: the VEC's "3CP results by voting centre" spreadsheet sat one link away from the three-candidate table the model
+# read, unfetched for 14 hours). Every link to a data file on the saved district pages and on the VEC's election-downloads page is inventoried
+# by shape (seat names and file ids removed). The downloads page is re-fetched here at most every 10 minutes (one request).
+IDX_DIR = os.path.join(NIGHT, "vec-index"); os.makedirs(IDX_DIR, exist_ok=True)
+IDX_PAGE = os.path.join(IDX_DIR, "election-downloads-page.html")
+if not os.path.exists(IDX_PAGE) or time.time() - os.path.getmtime(IDX_PAGE) > 600:
+    r = subprocess.run(["curl", "-s", "-L", "-A", "Mozilla/5.0", "--max-time", "40", "-o", IDX_PAGE + ".tmp", "-w", "%{http_code}",
+                        "https://www.vec.vic.gov.au/results/2026-results/election-downloads-page"], capture_output=True, text=True)
+    if r.stdout.strip() == "200" and os.path.getsize(IDX_PAGE + ".tmp") > 100000: os.replace(IDX_PAGE + ".tmp", IDX_PAGE)
+    else: print("SRC4! could not refresh the VEC downloads page (http %s): inventory uses the saved copy" % r.stdout.strip())
+LINK = re.compile(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', re.S | re.I)
+DATA = re.compile(r"(?i)\.(xlsx?|csv|zip|json|xml)(\?|$)|/-/media/|/api/sitecore/Downloads/|/Downloads/")
+def link_key(href, label):
+    from urllib.parse import unquote
+    label = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", label))).strip()
+    h = unquote(html.unescape(href))
+    h = re.sub(r"/-/media/[0-9a-f]{32}", "/-/media/<id>", h)
+    h = re.sub(r"fileName=.*?([A-Za-z -]*Results by Voting Centre\.xls)", r"fileName=<seat> District-\1".replace("District-Results", "District-Results"), h)
+    h = re.sub(r"(fileName=<seat> District-)(?:.*District-)?", r"\1", h)
+    label = re.sub(r"(?i)^[A-Za-z' -]+ District$", "<seat> District", label)
+    label = re.sub(r"(?i)^[A-Za-z' -]+ Region$", "<region> Region", label)
+    return "link: %s -> %s" % (label[:70], h[:110])
+for f in sorted(glob.glob(os.path.join(pages, "*.html"))) + [IDX_PAGE]:
+    if not os.path.exists(f): continue
+    seat = os.path.splitext(os.path.basename(f))[0]
+    for href, label in LINK.findall(open(f, encoding="utf-8", errors="replace").read()):
+        if DATA.search(href) and not href.startswith("#"):
+            k = link_key(href, label)
+            if re.search(r"(?i)^link: (3CP results by voting centre|Primary results for .* District|Latest results by voting centre) ", k) or True:
+                found.setdefault(k, []).append(seat)
 
 known = json.load(open(KNOWN, encoding="utf-8")) if os.path.exists(KNOWN) else {}
 new = {k: v for k, v in found.items() if k not in known}
