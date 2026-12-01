@@ -130,7 +130,7 @@ onp_anchor_setup <- function(target_election, hist = NULL) {
 #' @keywords internal
 onp_anchor_apply <- function(ov, s, target_election) {
   utils::capture.output(o <- onp_flow_cal_apply(ov, s$rates, s$k, target_election, anchor = s$anchor, gap = s$gap,
-                                                gap_mode = s$gap_mode, anchor_cond = s$anchor_cond))
+                                                gap_mode = s$gap_mode, anchor_cond = s$anchor_cond, joint_coal = TRUE))
   o
 }
 

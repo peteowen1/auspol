@@ -267,3 +267,18 @@ test_that("shared-table anchor: re-anchoring per-seat overrides is idempotent an
   expect_identical(attr(o1, "sd"), attr(ov, "sd"))                       # attributes kept
   expect_identical(onp_anchor_ov(NULL, s, "test"), NULL)
 })
+
+test_that("shared-table anchor: with Liberals and Nationals both alive the Coalition is anchored jointly (idempotent)", {
+  s <- list(rates = data.table::data.table(from = character(), x = character(), r_hist = numeric(), n_elec = integer()), k = 20,
+            anchor = data.table::data.table(from = "ALP", x = c("LNP", "NAT"), r_sen = 0.75), gap = NULL, gap_mode = "0", anchor_cond = NULL)
+  ov <- list(list("ALP|LNP+NAT+ONP" = c(LNP = 0.3, NAT = 0.3, ONP = 0.4)))
+  utils::capture.output(o1 <- onp_anchor_ov(ov, s, "t"), o2 <- onp_anchor_ov(o1, s, "t"))
+  v <- o1[[1]][["ALP|LNP+NAT+ONP"]]
+  expect_equal((v[["LNP"]] + v[["NAT"]]) / sum(v), 0.75)
+  expect_equal(v[["LNP"]] / v[["NAT"]], 1)
+  expect_equal(o2, o1)
+  # the shipped one-pair-at-a-time path (joint_coal = FALSE) is NOT idempotent here: the check above can fail
+  r0 <- s$rates
+  utils::capture.output(p1 <- onp_flow_cal_apply(ov, r0, 20, "t", anchor = s$anchor), p2 <- onp_flow_cal_apply(p1, r0, 20, "t", anchor = s$anchor))
+  expect_false(isTRUE(all.equal(p1, p2)))
+})

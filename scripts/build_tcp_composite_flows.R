@@ -85,7 +85,8 @@ for (s in names(TT$seats)) {
   last <- which.max(oth$votes)
   for (i in last) {
     ev <- paste(EL, s, "tcp", oth$kls[i], sep = "|")
-    rows[[length(rows) + 1L]] <- data.table(election = EL, seat = s, round = NA_integer_, event_id = ev, from = oth$kls[i],
+    rows[[length(rows) + 1L]] <- data.table(election = EL, seat = s, event_id = ev,   # no `round`: a composite has no count round
+ from = oth$kls[i],
                                             surv = surv, to = c(a, "ONP"), votes = oth$votes[i] * c(r1[i], 1 - r1[i]),
                                             y = c(r1[i], 1 - r1[i]), basis = "tcp_composite", seat_r = R, shift = sh,
                                             r_senate = r0[i], fp_votes = tot, tcp_votes = sum(tv),

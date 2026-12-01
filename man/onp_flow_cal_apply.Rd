@@ -12,7 +12,8 @@ onp_flow_cal_apply(
   anchor = NULL,
   gap = NULL,
   gap_mode = "1",
-  anchor_cond = NULL
+  anchor_cond = NULL,
+  joint_coal = FALSE
 )
 }
 \arguments{
@@ -36,6 +37,10 @@ is first shifted by the fitted logit gap for its excluded class and cell type.}
 \item{anchor_cond}{\code{NULL}, or \code{\link[=senate_cond_rates]{senate_cond_rates()}} output (AUSPOL_ONP_FLOW_SENATE_COND): an anchored pair in a cell
 where Labor and/or the Greens also survive starts from the Senate rate conditioned on those survivors instead of
 the pairwise \code{anchor} rate.}
+
+\item{joint_coal}{FALSE (shipped): with both the Liberals and Nationals alive, each is anchored against One Nation
+in turn. TRUE (the shared-table path, AUSPOL_ONP_FLOW_SENATE_SHARED): their combined share against One Nation is
+set once, their own ratio kept (idempotent).}
 }
 \value{
 \code{ov}, adjusted.

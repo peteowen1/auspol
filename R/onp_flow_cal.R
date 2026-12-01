@@ -66,9 +66,13 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
 #' @param anchor_cond `NULL`, or [senate_cond_rates()] output (AUSPOL_ONP_FLOW_SENATE_COND): an anchored pair in a cell
 #'   where Labor and/or the Greens also survive starts from the Senate rate conditioned on those survivors instead of
 #'   the pairwise `anchor` rate.
+#' @param joint_coal FALSE (shipped): with both the Liberals and Nationals alive, each is anchored against One Nation
+#'   in turn. TRUE (the shared-table path, AUSPOL_ONP_FLOW_SENATE_SHARED): their combined share against One Nation is
+#'   set once, their own ratio kept (idempotent).
 #' @return `ov`, adjusted.
 #' @keywords internal
-onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap = NULL, gap_mode = "1", anchor_cond = NULL) {
+onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap = NULL, gap_mode = "1", anchor_cond = NULL,
+                               joint_coal = FALSE) {
   # ANCHOR (AUSPOL_ONP_FLOW_SENATE, R/onp_flow_senate.R): where `anchor` has a rate for (from, x) the split starts there
   # instead of at the tree, then moves toward history by the same w: r = r_anchor + w (r_hist - r_anchor); no history
   # row for the pair = the anchor itself. NULL = the shipped calibration exactly.
@@ -106,6 +110,33 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
       # ANCHORED PAIRS move only INSIDE their own combined share (X + One Nation), every other survivor untouched: a
       # Senate ranking of the Coalition against One Nation says nothing about Labor. (Amendment 5: the first version
       # went through the odds-and-rescale step above and took Labor's share from 0.60 to 0.23 in a three-left cell.)
+      # BOTH COALITION PARTIES ALIVE (joint_coal, AUSPOL_ONP_FLOW_SENATE_SHARED): the Senate's COAL is one party, so
+      # the Liberal + National share against One Nation is set once, the Liberal:National ratio kept. One pair after
+      # the other (the shipped path, below) lets the second pair undo the first's ratio and drifts if re-applied.
+      if (joint_coal && all(c("LNP", "NAT") %in% anchored)) {
+        rn <- vapply(c("LNP", "NAT"), function(x_cls) {
+          j <- match(paste(f_cls, x_cls), rkey); a <- match(paste(f_cls, x_cls), akey)
+          r_base <- anchor$r_sen[a]
+          if (!is.null(anchor_cond)) {
+            ce <- senate_cond_extra(names(v), x_cls)
+            if (nzchar(ce$extra)) { ci <- match(paste(f_cls, x_cls, ce$extra), ckey); if (!is.na(ci)) r_base <- anchor_cond$r_sen[ci] }
+          }
+          if (!is.null(gap)) {
+            ty <- if (length(v) == 2L) "final2" else "multi"
+            if (gap_mode %in% c("1", ty)) r_base <- stats::plogis(stats::qlogis(r_base) + senate_house_gap_for(gap, f_cls, ty))
+          }
+          r <- if (is.na(j)) r_base else r_base + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_base)
+          min(max(r, 0), 1)
+        }, 0)
+        t3 <- v[["LNP"]] + v[["NAT"]] + v[["ONP"]]; tc <- v[["LNP"]] + v[["NAT"]]
+        if (t3 > 0 && tc > 0) {
+          r_tree <- tc / t3; r_new <- mean(rn)
+          v[["LNP"]] <- r_new * t3 * v[["LNP"]] / tc; v[["NAT"]] <- r_new * t3 * v[["NAT"]] / tc; v[["ONP"]] <- (1 - r_new) * t3
+          changed <- TRUE
+          d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
+        }
+        anchored <- character(0)
+      }
       for (x_cls in anchored) {
         j <- match(paste(f_cls, x_cls), rkey); a <- match(paste(f_cls, x_cls), akey)
         t2 <- v[[x_cls]] + v[["ONP"]]
@@ -297,7 +328,9 @@ onp_tcp_hist_add <- function(hist, target_election, file = election_data_path("t
                 target_election, paste(unique(tcp$election), collapse = ", ")))
     return(hist)
   }
-  cols <- c("election", "event_id", "seat", "round", "from", "surv", "to", "votes", "y")
+  cols <- c("election", "event_id", "seat", "from", "surv", "to", "votes", "y")   # no `round`: a composite has none
+  miss <- setdiff(cols, names(add))
+  if (length(miss)) stop("OTC9! ", file, " lacks column(s) ", paste(miss, collapse = ", "), call. = FALSE)
   add <- add[, cols, with = FALSE]
   cat(sprintf("OTC1 %s: two-candidate composite history added: %s (%d seats, %d rows; per-class split imputed, seat composite measured)\n",
               target_election, paste(unique(add$election), collapse = ", "), data.table::uniqueN(paste(add$election, add$seat)), nrow(add)))
