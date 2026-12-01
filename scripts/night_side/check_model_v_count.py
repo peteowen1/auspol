@@ -18,13 +18,30 @@ import json, os, sys, math, datetime
 
 NIGHT = os.environ.get("BB_NIGHT", "C:/night28")
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(NIGHT, "forecast-night.json")
-CLS = {"Australian Labor Party": "ALP", "Liberal": "LNP", "The Greens": "GRN", "National": "LNP", "Liberal National": "LNP", "One Nation": "ONP"}
+def party_class(p):
+    """Same keyword rules as the night model's classes for the parties the commission lists in a 3CP; None = cannot classify (flagged, never passed through)."""
+    q = (p or "").lower()
+    for k, c in (("labor", "ALP"), ("liberal", "LNP"), ("national", "LNP"), ("greens", "GRN"), ("one nation", "ONP")):
+        if k in q: return c
+    return None
 flags = []
-def rd(p):
-    try: return json.load(open(p, encoding="utf-8"))
-    except Exception as e: return None
-F = rd(path); T3 = rd(os.path.join(NIGHT, "tcpcheck", "tcp-3cp.json")); T2 = rd(os.path.join(NIGHT, "tcpcheck", "tcp-seat-totals.json"))
-if not F: print("MVC9! model json not readable:", path); sys.exit(2)
+import time
+def rd(p, must=False):
+    """None = the file does not exist (nothing published yet). A file that exists but cannot be read or parsed is a FLAG (MVC9), after one retry
+    for a mid-write read: an unreadable count must never read as 'nothing to check'."""
+    if not os.path.exists(p):
+        if must: flags.append(dict(code="MVC9", seat="*", msg="%s is missing" % p))
+        return None
+    for attempt in (0, 1):
+        try: return json.load(open(p, encoding="utf-8"))
+        except Exception as e:
+            if attempt == 0: time.sleep(2)
+            else: flags.append(dict(code="MVC9", seat="*", msg="%s exists but cannot be read: %s" % (os.path.basename(p), str(e)[:100])))
+    return None
+F = rd(path, must=True); T3 = rd(os.path.join(NIGHT, "tcpcheck", "tcp-3cp.json")); T2 = rd(os.path.join(NIGHT, "tcpcheck", "tcp-seat-totals.json"))
+if not F:
+    for f in flags: print("%s! %s: %s" % (f["code"], f["seat"], f["msg"]))
+    sys.exit(2)
 seats = {s["seat"]: s for s in F["seats"]}
 state_f = os.path.join(NIGHT, "model-v-count-state.json"); state = rd(state_f) or {}
 def parse_iso(x): return datetime.datetime.fromisoformat(x)
@@ -32,11 +49,16 @@ bt = parse_iso(F["built_at"])
 if T3:
     t3t = parse_iso(T3["built_at"])
     for seat, rows in (T3.get("seats") or {}).items():
+      try:
         s = seats.get(seat)
         if not s: flags.append(dict(code="MVC1", seat=seat, msg="seat has a counted 3CP but is absent from the model JSON")); continue
+        if len(rows) != 3: flags.append(dict(code="MVC9", seat=seat, msg="counted 3CP has %d candidates, expected 3" % len(rows))); continue
         tot = [(r["total"], r["party"], r.get("candidate")) for r in rows]; n = sum(t for t, _, _ in tot)
-        tot.sort(); (t_low, p_low, _), (t_mid, p_mid, _), (t_hi, p_hi, _) = tot
-        cl = lambda p: CLS.get(p, p)
+        if n <= 0: flags.append(dict(code="MVC9", seat=seat, msg="counted 3CP has no votes")); continue
+        tot.sort(key=lambda r: r[0]); (t_low, p_low, _), (t_mid, p_mid, _), (t_hi, p_hi, _) = tot
+        if any(party_class(p) is None for _, p, _ in tot):
+            flags.append(dict(code="MVC9", seat=seat, msg="cannot classify a 3CP party: %s" % [p for _, p, _ in tot])); continue
+        cl = party_class
         p2, p_third = t_mid / n, t_low / n
         se = math.sqrt(max(p2 * (1 - p2) / n + p_third * (1 - p_third) / n + 2 * p2 * p_third / n, 1e-12))   # SE of a difference of two shares in one sample
         z = (p2 - p_third) / se
@@ -51,6 +73,8 @@ if T3:
         if last and n >= 1.2 * last.get("n3", n) and s.get("counted_pct") == last.get("counted_pct") and (s.get("counted_est") or {}).get("votes_covered") == last.get("covered"):
             flags.append(dict(code="MVC2", seat=seat, msg="the three-candidate sample grew %d -> %d votes but the model's counted share (%s%%) and votes covered did not move: frozen" % (last["n3"], n, s.get("counted_pct"))))
         state[seat] = dict(n3=n, counted_pct=s.get("counted_pct"), covered=(s.get("counted_est") or {}).get("votes_covered"))
+      except Exception as e:
+        flags.append(dict(code="MVC9", seat=seat, msg="check crashed on this seat: %s" % str(e)[:120]))
 if T2:
     for seat, rows in (T2.get("seats") or {}).items():
         s = seats.get(seat)

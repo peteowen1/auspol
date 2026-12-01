@@ -24,9 +24,10 @@ accept = "--accept" in sys.argv
 
 TAG = re.compile(r"<(h[1-4]|caption|th|summary|legend)[^>]*>(.*?)</\1>", re.S | re.I)
 # names, candidate columns and counts vary by seat: reduce to the shape, not the content
-def norm(x):
+def norm(x, tag=""):
     x = html.unescape(re.sub(r"<[^>]+>", "", x)); x = re.sub(r"\s+", " ", x).strip()
-    x = re.sub(r"^[A-Z][A-Z' -]+, .*$", "<candidate column>", x)            # "CARBINES, Anthony Australian Labor Party"
+    if tag.lower() in ("th", "caption"):    # candidate columns only: "CARBINES, Anthony Australian Labor Party" (SURNAME, Given Party)
+        x = re.sub(r"^[A-Z][A-Z' -]+, [A-Z][A-Za-z' .-]+$", "<candidate column>", x)
     x = re.sub(r"(?i)^[A-Za-z' -]+ district results$", "<seat> District results", x)
     x = re.sub(r"\d[\d,.]*%?", "#", x)
     return x
@@ -36,8 +37,10 @@ for f in sorted(glob.glob(os.path.join(pages, "*.html"))):
     seat = os.path.splitext(os.path.basename(f))[0]
     t = open(f, encoding="utf-8", errors="replace").read()
     for tag, x in TAG.findall(t):
-        k = "%s: %s" % (tag.lower(), norm(x))
-        if len(k) > 160 or k.endswith(": "): continue
+        k = "%s: %s" % (tag.lower(), norm(x, tag))
+        if k.endswith(": ") and tag.lower() == "th": continue        # the empty corner cell of a table: carries no information
+        if len(k) > 160 or k.endswith(": "):
+            k = "%s: <unclassifiable heading, %s>" % (tag.lower(), "empty" if k.endswith(": ") else "over 160 characters")
         found.setdefault(k, []).append(seat)
 
 known = json.load(open(KNOWN, encoding="utf-8")) if os.path.exists(KNOWN) else {}
