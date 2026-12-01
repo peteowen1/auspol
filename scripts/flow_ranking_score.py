@@ -85,6 +85,7 @@ def pair_ce(p, ev, A="LNP", B="ONP"):
 
 TARGETS = [e for e in ELS if sum(1 for x in ELS if DAY[x] < DAY[e]) >= 3]
 CONFIGS = ["c%02d" % i for i in range(1, 12)] + ["d%d" % i for i in range(1, 6)]   # d1 to d5: prereg amendment 1, scored by scripts/flow_ranking_score2.py
+CONFIGS += ["e%d" % i for i in range(1, 4)]                                           # e1 to e3: amendment 2, scripts/flow_ranking_score3.py
 SETS = {"PL1": ["c01", "c02"], "MIXH": ["c05", "c06"], "RANK": ["c07", "c08", "c09", "c10", "c11"], "PL1+Senate (reported)": ["c03", "c04"]}
 DEFAULT = {"PL1": "c01", "MIXH": "c05", "RANK": "c07", "PL1+Senate (reported)": "c03"}
 # the model's predictions: MP[config][(election, seat, round, from)] = {to: p}
@@ -92,8 +93,9 @@ MP = {c: {} for c in CONFIGS}
 for E in TARGETS:
     f = PRED + "/pred-%s.csv" % E
     if not os.path.exists(f): raise SystemExit("FRQ0! %s missing: run Rscript scripts/fit_flow_ranking.R" % f)
-    for r in csv.DictReader(open(f, encoding="utf-8")):
-        MP[r["config"]].setdefault((r["election"], r["seat"], r["round"], r["from"]), {})[r["to"]] = float(r["p"])
+    for f2 in [f] + sorted(glob.glob(PRED + "/pred-%s-*.csv" % E)):   # partial runs (fit_flow_ranking.R --configs --tag) sit beside the full file
+        for r in csv.DictReader(open(f2, encoding="utf-8")):
+            MP[r["config"]].setdefault((r["election"], r["seat"], r["round"], r["from"]), {})[r["to"]] = float(r["p"])
 evs_by = collections.defaultdict(list)
 for ev in EV: evs_by[ev["e"]].append(ev)
 # PASS 1: every candidate prediction's score for every target event. ev["ce"][key], key = "INC", ("W30", k), (config, k)
