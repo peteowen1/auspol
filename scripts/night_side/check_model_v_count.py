@@ -82,8 +82,15 @@ if T2:
         a, b = rows[0]["party_class"], rows[1]["party_class"]
         pp = sum(ft["p_pair"] for ft in s.get("final_twos", []) if {ft["a"], ft["b"]} == {a, b})
         sh = rows[0]["pct"]
+        # a pair the commission has WITHDRAWN ("We are removing the 2-candidate-preferred totals ...") is not its pick any more: note, do not flag
+        pg = os.path.join(NIGHT, "tcpcheck", "district-pages", "".join(c for c in seat.lower() if c.isalnum()) + ".html")
+        try: withdrawn = "removing the 2-candidate" in open(pg, encoding="utf-8", errors="replace").read()
+        except OSError: withdrawn = False
+        if withdrawn:
+            if pp < 0.05: print("MVC4  %s: the commission has withdrawn its two-candidate count (%s v %s); not checked" % (seat, a, b))
+            continue
         if pp < 0.05 and abs(sh - 50) > 2:
-            flags.append(dict(code="MVC3", seat=seat, msg="the commission counts %s v %s (%.1f%%/%.1f%%) but the model gives that pair %.1f%% of its draws" % (a, b, sh, 100 - sh, 100 * pp)))
+            flags.append(dict(code="MVC3", seat=seat, msg="the commission is counting %s v %s (%.1f%%/%.1f%%), its pick of the final two, but the model gives that pair %.1f%% of its draws" % (a, b, sh, 100 - sh, 100 * pp)))
 json.dump(state, open(state_f, "w", encoding="utf-8"))
 out = dict(checked_at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), model_built_at=F["built_at"], flags=flags)
 json.dump(out, open(os.path.join(NIGHT, "model-v-count.json"), "w", encoding="utf-8"), indent=1)
