@@ -17,11 +17,13 @@ vote_type_mode <- function() {
   v
 }
 
-# Path of the table (scripts/build_prev_vote_type_share.R). AUSPOL_VOTE_TYPE_FILE overrides it, so a screen can read a
-# table written outside output/.
+# Path of the table (scripts/build_prev_vote_type_share.R): external/reference/vote-type/prev-vote-type-share.csv.
+# AUSPOL_VOTE_TYPE_FILE overrides it, so a screen can read another copy.
+# The table is tracked in git (it is small and changes only when an election's vote-type counts do), so a deciding
+# run from a worktree snapshot and the promote step read the same vintage.
 vote_type_path <- function() {
   f <- Sys.getenv("AUSPOL_VOTE_TYPE_FILE", "")
-  if (nzchar(f)) f else out_path("prev-vote-type-share.csv")
+  if (nzchar(f)) f else file.path(pkg_root(), "external", "reference", "vote-type", "prev-vote-type-share.csv")
 }
 
 # Per-class shifts for one election. `shares` is the seat x class matrix (rows named by seat). Returns NULL when off or

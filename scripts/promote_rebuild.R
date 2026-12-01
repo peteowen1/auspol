@@ -176,11 +176,31 @@ if (!identical(.es_flag, "0")) {
   if (file.mtime(.esf) < file.mtime(file.path(OUT, "candidacies.csv")))
     stop("prev-early-share.csv is older than candidacies.csv -- rerun scripts/early_vote_panel.R then scripts/build_prev_early_share.R")
 }
-.dr_log <- utils::capture.output(withr::with_envvar(c(AUSPOL_DEMO_RESID = "2", AUSPOL_DEMO_RESID_EARLY = .es_flag), demographic_residual_apply(
-  matrix(50, length(.v26), 2, dimnames = list(.v26, c("ALP", "GRN"))), "vic2026", write_table = TRUE)))
+# The independents' vote-type shift (AUSPOL_VOTE_TYPE_FEAT, R/vote_type_adjust.R) rides in the same table, under the
+# same rules: the switch passed explicitly, the input required, the shift announcing itself. It only shifts seats where
+# an independent stands, so the placeholder matrix carries an IND column that is non-zero exactly there (vic2026
+# candidates in candidacies.csv).
+.vt_flag <- .flag("AUSPOL_VOTE_TYPE_FEAT")
+.dr_m <- matrix(50, length(.v26), 2, dimnames = list(.v26, c("ALP", "GRN")))
+if (!identical(.vt_flag, "0")) {
+  .vtf <- withr::with_envvar(c(AUSPOL_VOTE_TYPE_FILE = .flag("AUSPOL_VOTE_TYPE_FILE")), vote_type_path())
+  if (!file.exists(.vtf)) stop("AUSPOL_VOTE_TYPE_FEAT=", .vt_flag, " but ", .vtf, " is missing -- run scripts/build_prev_vote_type_share.R")
+  .vtt <- data.table::fread(.vtf, showProgress = FALSE)
+  if (sum(.vtt$pair == "vic2026") < 80L) stop(basename(.vtf), " has ", sum(.vtt$pair == "vic2026"), " vic2026 seats -- rerun scripts/build_prev_vote_type_share.R")
+  .cand26 <- data.table::fread(file.path(OUT, "candidacies.csv"), select = c("election", "seat", "party"), showProgress = FALSE)
+  .ind26 <- unique(.cand26$seat[.cand26$election == "vic2026" & .cand26$party == "IND"])
+  if (!length(.ind26)) stop("candidacies.csv lists no vic2026 independent: the vote-type shift would have nowhere to act")
+  .dr_m <- cbind(.dr_m, IND = ifelse(.v26 %in% .ind26, 10, 0))
+}
+.dr_log <- utils::capture.output(withr::with_envvar(c(AUSPOL_DEMO_RESID = "2", AUSPOL_DEMO_RESID_EARLY = .es_flag,
+                                                      AUSPOL_VOTE_TYPE_FEAT = .vt_flag,
+                                                      AUSPOL_VOTE_TYPE_FILE = .flag("AUSPOL_VOTE_TYPE_FILE")),
+  demographic_residual_apply(.dr_m, "vic2026", write_table = TRUE)))
 cat(.dr_log, sep = "\n")
 if (identical(.es_flag, "1") && !any(grepl("^DRE1 vic2026: Labor early-share shift ON", .dr_log)))
   stop("AUSPOL_DEMO_RESID_EARLY=1 but the vic2026 demographic table was written WITHOUT Labor's early-share shift (no DRE1 ... ON line)")
+if (identical(.vt_flag, "1") && !any(grepl("^VTF1 vic2026 IND vote-type shift ON", .dr_log)))
+  stop("AUSPOL_VOTE_TYPE_FEAT=1 but the vic2026 demographic table was written WITHOUT the independents' vote-type shift (no VTF1 ... ON line)")
 # NEW SOUTH WALES 2027 (AUSPOL_PUBLISH_NSW2027=1, off by default so Victoria's
 # promotion is unchanged until Pete turns NSW on; plans/nsw2027-itg-scope-2026-10-08.md).
 # The same per-target tables as Victoria above, written for nsw2027, plus the two

@@ -105,6 +105,12 @@ _tmp_*.R
 !external/reference/upper-house/derived/
 !external/reference/upper-house/derived/senate-four-order-*.csv
 
+# Previous election's postal and absent share by seat (2026-12-01, AUSPOL_VOTE_TYPE_FEAT,
+# plans/prereg-vote-type-followup-2026-12-01.md). 2,240 rows, ~70 KB, built by scripts/build_prev_vote_type_share.R
+# from output/booths/ and the candidate corpus; tracked so a deciding run's worktree and the promote step read it.
+!external/reference/vote-type/
+!external/reference/vote-type/prev-vote-type-share.csv
+
 # python bytecode (scripts/fetch_abc_guide_snapshots.py)
 __pycache__/
 

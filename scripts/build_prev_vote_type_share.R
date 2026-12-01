@@ -3,7 +3,9 @@
 # (plans/prereg-vote-type-followup-2026-12-01.md).
 #
 # Run:  Rscript scripts/build_prev_vote_type_share.R [--out=PATH]
-# Out:  output/prev-vote-type-share.csv (pair, seat, prev_el, prev_postal, prev_absent; % of formal votes), or PATH.
+# Out:  external/reference/vote-type/prev-vote-type-share.csv (pair, seat, prev_el, prev_postal, prev_absent; % of
+#       formal votes; TRACKED in git, so every checkout and worktree reads one vintage), or PATH.
+#       Rerun by rebuild_forecasts.sh when AUSPOL_VOTE_TYPE_FEAT is on; commit the table when it changes.
 #
 # Sources: state booth files output/booths/*-booth-fp.csv (vote type per row); federal: the candidate file's postal
 # and absent columns (output/candidacies.csv, 2004 on). Labels as in scripts/vote_type_screen.R: "absent" anywhere in
@@ -14,7 +16,7 @@
 # rather than an older election's value. Log codes VTB1-VTB2.
 suppressPackageStartupMessages(library(data.table))
 args <- commandArgs(trailingOnly = TRUE)
-OUT <- sub("^--out=", "", c(grep("^--out=", args, value = TRUE), "--out=output/prev-vote-type-share.csv")[1])
+OUT <- sub("^--out=", "", c(grep("^--out=", args, value = TRUE), "--out=external/reference/vote-type/prev-vote-type-share.csv")[1])
 NO_SPLIT <- c("sa2018", "sa2022", "nsw2011")   # ordinary vs "declaration" only
 
 files <- list.files("output/booths", pattern = "-booth-fp\\.csv$", full.names = TRUE)
