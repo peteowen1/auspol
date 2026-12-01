@@ -136,3 +136,21 @@ plus Shepparton and Mildura; only the 20,000-simulation run can judge the guard.
 promote step needs `AUSPOL_VOTE_TYPE_FEAT` passed the same way, and `rebuild_forecasts.sh` the builder.
 
 HEAD differs from the screened arm only by removing the OTH_RIGHT term (its largest shift was 0.01 points).
+
+## AMENDMENT 1, 1 December 2026, before the re-screen (the original clauses above are unedited)
+
+Pete/coordinator chose (12:15pm): fix the centring and re-screen. Commit 958c3e39 centres the apply-time z over the
+seats where an independent stands (a test that fails on the previous code); 526f7f0d moves the table to the tracked
+`external/reference/vote-type/prev-vote-type-share.csv` (byte-identical to the screened copy) and wires the promote step
+and `rebuild_forecasts.sh` (switch still "0"). OTH_RIGHT is no longer read.
+
+**Re-screen**, same design as the Screen section: AEF-7, 1,000 sims, real arm `AUSPOL_VOTE_TYPE_FEAT=1` and placebo
+`AUSPOL_VOTE_TYPE_FEAT=shuffle` against the shipped configuration, scored by `scripts/score_vote_type_followup.R`.
+Pass for independents: identity on sa2026; real better than placebo on independents' squared error by more than 1 SE
+and better than baseline in more than half the elections that move; guard: pooled seat log loss not worse than
+baseline beyond 1 SE. Expected: about two thirds of the first screen's gain (the slope part, -0.36 per election),
+so it may pass by less or fail; either is reported.
+
+**If it passes:** a detached 20,000-sim deciding run on all 22 elections (`scripts/deciding_run.ps1`, real arm, at a
+quiet hour). The shipping decision stays Pete's: seat log loss pooled over the 22 with SE, independents' RMSE, and the
+live walk.
