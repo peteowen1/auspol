@@ -97,6 +97,20 @@ _tmp_*.R
 !external/reference/byelections/
 !external/reference/byelections/byelection-results.csv
 
+# Senate ballot orders of the four main parties by first-preference group, state and federal election 2016-2025
+# (2026-12-01, AUSPOL_ONP_FLOW_SENATE; prereg-flow-carry-2026-12-01.md amendment 4). 32 files, 2.9 MB, read by
+# R/onp_flow_senate.R; the daily run must have them or the switch cannot run (validate_flow_arm() stops). Built by
+# scripts/senate_four_order_all.sh from the AEC formal-preference zips beside them (552 MB, NOT tracked).
+!external/reference/upper-house/
+!external/reference/upper-house/derived/
+!external/reference/upper-house/derived/senate-four-order-*.csv
+
+# Previous election's postal and absent share by seat (2026-12-01, AUSPOL_VOTE_TYPE_FEAT,
+# plans/prereg-vote-type-followup-2026-12-01.md). 2,240 rows, ~70 KB, built by scripts/build_prev_vote_type_share.R
+# from output/booths/ and the candidate corpus; tracked so a deciding run's worktree and the promote step read it.
+!external/reference/vote-type/
+!external/reference/vote-type/prev-vote-type-share.csv
+
 # python bytecode (scripts/fetch_abc_guide_snapshots.py)
 __pycache__/
 

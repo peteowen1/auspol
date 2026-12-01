@@ -288,6 +288,24 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 - OPEN (bucket split, SHIPPED 6 Nov; DECISIONS): `minor-class-shares-resid-v2.csv` is built in `rebuild_forecasts.sh` (cached when
   current). vic2026 rows SHIPPED 10 Nov (DECISIONS; `MC_LIVE_EL` in the rebuild). Still open: v3 as its own screen. `backlog/overnight-2026-11-04.md` item 3.
 
+## Open from 1 Dec: more data for both models (plan: `plans/more-flow-data-2026-12-01.md`; register row in PETE-ASKED-FOR)
+
+- OPEN, IN FLIGHT: `AUSPOL_ONP_FLOW_SENATE` (Pete's choice): Senate ballots anchor every class's Coalition-v-One-Nation
+  split. Fixed (Labor no longer moves); ACT/NT no-One-Nation-group fix owed before ON; then ship ON as his call
+  (7 past contests cannot refuse it). AEF-7 +0.0010 (SE 0.0013), all sa2026's four One Nation wins; flow-only 4.82 -> 4.35.
+- OPEN, IN FLIGHT: recency arms (Pete 10:05am): decayed effective count in `R/onp_flow_cal.R:87`'s shrink weight; 2-year
+  tree half-life for One Nation pairs. Prereg amendment 6 (a899660d).
+- OPEN, NEXT FIX: One Nation PRIMARY under-forecast in sa2026's One Nation seats (Ngadjuri, Hammond...): the old
+  pro-One Nation flow was hiding it.
+- OPEN: lane E (booth history + vote-type leans + Census for unreported booths, live model); vote-type IND/OTH_RIGHT
+  feature (`AUSPOL_VOTE_TYPE_FEAT`, Pete chose build); lanes G (local-government votes) and H (by-election flows) not started.
+- OPEN: "Ours re-run with fixes" What Swung row for ITG: after the Senate switch ships.
+- OPEN: pulls2 guard test (leave-one-seat-out) never finished; `NIGHT_FLOW_SHIFT=pulls2` stays off until it does.
+- OPEN: ITG asks: per-candidate booth table with informal (Poll Bludger shape); per-booth counted estimates.
+- REFUSED 1 Dec, pre-election (each still owes a live-model verdict, see the plan): polls' preference questions, Senate
+  ballots for all flows, upper-house first preferences, booth x Census flows. How-to-vote cards untestable time-forward
+  until 2026 distributions publish.
+
 ## Open from 30 Nov (pre-merge review of 361 dev commits, four Sonnet reviewers; none blocks)
 
 - OPEN `R/vec_web.R:64` `is_split()` matches only an ASCII-capitals first cell, so a mixed-case or accented hyphenated

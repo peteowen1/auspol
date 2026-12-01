@@ -65,6 +65,22 @@ cat(sprintf("NRF1 %s: %d seats in state, %d places with a night return, %d place
             label, surge_fade, tcp_center, tcp_floor)); cat(sprintf("NRF1 tcp-own-fp %s, cand-ref %s, proj-sd %s, pair-r %s, pair-cal %s\n", own_fp, cand_ref, proj_sd, if (is.null(pair_r)) "off" else format(pair_r), if (is.null(pair_cal)) "off" else paste(format(pair_cal), collapse = ",")))
 cat(sprintf("NRF1 lane B: same-class %s, flow-pool %s, tcp-by-type %s, tcp-cand %s\n", if (isFALSE(same_class)) "off" else paste("g", paste(names(same_class), sprintf("%.3f", same_class), collapse = " ")), flow_pool, tcp_by_type, tcp_cand))
 miss <- setdiff(unique(pp$division), seats); if (length(miss)) cat("NRF1 feed divisions not in the state:", paste(miss, collapse = ", "), "\n")
+# lane E (docs/plans/prereg-night-booth-history-2026-12-01.md), off by default: --booth-hist=<dir of
+# scripts/night_booth_history_prep.R tables> --booth-rho=<rho-wide.csv> (slopes of target fed<to>, time-forward)
+booth_hist <- NULL
+if (!is.null(flag("booth-hist"))) {
+  rw <- fread(flag("booth-rho"), showProgress = FALSE); rw <- rw[rw$target == pair_lbl]
+  if (!nrow(rw)) stop("NRF1! no booth-history slopes for ", pair_lbl)
+  hf <- file.path(flag("booth-hist"), sprintf("fed%d.csv", c(2016L, 2019L, 2022L))); hf <- rev(hf[file.exists(hf) & c(2016L, 2019L, 2022L) < st$from])
+  rr <- as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]); if (identical(flag("booth-h3-only", "0"), "1")) rr[, c("lag1", "l2_e1", "l2_e2")] <- 0
+  bsc <- as.numeric(flag("booth-rho-scale", "1")); if (!is.finite(bsc) || bsc < 0) stop("--booth-rho-scale must be a number >= 0")
+  rr[, c("lag1", "l2_e1", "l2_e2")] <- rr[, c("lag1", "l2_e1", "l2_e2")] * bsc   # H1s (amendment 2): the shrunk booth weight
+  rt <- NULL; if (!is.null(flag("booth-rho-type"))) { t0 <- fread(flag("booth-rho-type")); t0 <- t0[t0$target == pair_lbl]; rt <- stats::setNames(t0$rho, t0$booth_type) }
+  cat(sprintf("NRF1E H3 type slopes %s; booth slopes %s\n", if (is.null(rt)) "off" else paste(names(rt), round(rt, 3), collapse = " "), if (identical(flag("booth-h3-only", "0"), "1")) "ZEROED" else "on"))
+  booth_hist <- night_booth_history(R, lapply(hf, fread, showProgress = FALSE), rr, rho_type = rt)
+  cat(sprintf("NRF1E lane E booth history from %s: coverage one %.3f, two %.3f\n", paste(basename(hf), collapse = ","),
+              attr(booth_hist, "coverage")[["one"]], attr(booth_hist, "coverage")[["two"]]))
+} else cat("NRF1E lane E booth history: off\n")
 
 # The pair on screen per division per snapshot. Usable while it is on screen and not flagged maverick AT THAT
 # SNAPSHOT, and only when it is the DECLARED final pair: the booth two-candidate votes (Tc) exist for that pair
@@ -110,7 +126,7 @@ for (k in seq_along(at)) {
   conv <- list(live = L, counted = rep_pp, tcp = tcp_rows)
   r <- night_run_update(st, conv, R, gap_k = 5, total = "projected", use_tcp = nrow(tcp_rows) > 0,
                         surge_fade = surge_fade, tcp_center = tcp_center, tcp_flow_floor = tcp_floor, tcp_own_fp = own_fp, tcp_pair_r = pair_r, tcp_pair_cal = pair_cal, cand_ref = cand_ref, class_split = cls_split, proj_sd = proj_sd, lane_a = lane_a,
-                        same_class = same_class, flow_pool = flow_pool, tcp_by_type = tcp_by_type, tcp_cand = tcp_cand)
+                        same_class = same_class, flow_pool = flow_pool, tcp_by_type = tcp_by_type, tcp_cand = tcp_cand, booth_hist = booth_hist)
   tot <- r$sim$totals; alp <- tot[, "ALP"]
   oth <- tot[, setdiff(colnames(tot), "ALP"), drop = FALSE]
   wp <- as.data.table(r$sim$win_prob)

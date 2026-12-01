@@ -1006,6 +1006,8 @@ for (K in PAIRS) {
   FLOW_UNC <- identical(Sys.getenv("AUSPOL_FLOW_UNC", "0"), "1")
   if (FLOW_UNC && !is.na(night_replay_frac()))
     stop("NX4! AUSPOL_NIGHT_REPLAY_FRAC is only wired into the single-flow branch; with AUSPOL_FLOW_UNC=1 it would silently not run")
+  if (FLOW_UNC && !identical(Sys.getenv("AUSPOL_FLOW_CARRY", "0"), "0"))
+    stop("FCA9! AUSPOL_FLOW_CARRY is applied in seat_state_sim(), which the AUSPOL_FLOW_UNC=1 branch does not call; it would silently not run")
   if (FLOW_UNC) {
     sds <- readRDS("output/flow-uncertainty-sd.rds")
     R_ENS <- 40L; per <- N_SIMS %/% R_ENS

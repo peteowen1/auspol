@@ -37,6 +37,17 @@ TAG <- a[1]; HL <- as.numeric(a[2])
 if (!nzchar(TAG) || !grepl("^[A-Za-z0-9]+$", TAG)) stop("tag must be alphanumeric")
 if (!is.finite(HL) || HL < 0) stop("half-life must be a number >= 0")
 OUT <- "output"
+# WRITE folder (AUSPOL_FLOW_TREE_OUT, "" = output/): a scratch copy of the inputs for screening a retrained tag without
+# touching output/ (prereg-flow-carry-2026-12-01.md amendment 6). Inputs are still read from output/.
+OUT_W <- Sys.getenv("AUSPOL_FLOW_TREE_OUT", "")
+if (!nzchar(OUT_W)) OUT_W <- OUT
+if (!dir.exists(OUT_W)) stop("AUSPOL_FLOW_TREE_OUT folder does not exist: ", OUT_W)
+# ONE NATION PAIR ROWS RECENCY-WEIGHTED (AUSPOL_FLOW_TREE_ONP_HL, years; "0" = no sample weights, the shipped trees):
+# for each as-at model, a training row whose survivors include One Nation counts 0.5^(age / h), age in years from its
+# election to the target's polling day; every other row counts 1 (Pete 1 Dec: "SA26 is really relevant as ON has become
+# a major party in only the past year").
+ONP_HL <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_TREE_ONP_HL", "0")))
+if (!is.finite(ONP_HL) || ONP_HL < 0) stop("AUSPOL_FLOW_TREE_ONP_HL must be a number >= 0")
 feat_f <- file.path(OUT, "xgb-flows-v1-features.csv")
 cols_f <- file.path(OUT, "xgb-flows-v1-final-cols.json")
 man0_f <- file.path(OUT, "xgb-flows-asat-manifest.csv")
@@ -80,10 +91,19 @@ cat(sprintf("XFT1  rate columns rebuilt: cond_rate populated (>0 n) on %d of %d 
 .a <- TF[from == "ONP" & surv == "ALP+LNP" & to == "LNP", list(feature = round(100 * mean(cond_rate), 1),
                                                                actual = round(100 * sum(votes) / sum(event_votes), 1)), by = election]
 cat("XFT2  ON -> Lib (ALP+LNP left): time-forward feature vs actual, percent\n"); print(.a[order(dates[election])])
-tf_feat_f <- file.path(OUT, sprintf("xgb-flows-v1-%s-features.csv", TAG))
+tf_feat_f <- file.path(OUT_W, sprintf("xgb-flows-v1-%s-features.csv", TAG))
 fwrite(TF, tf_feat_f)
 
 # ---- 2. one as-at model per election ------------------------------------------
+# Sample weights for the rows `keep` (NULL when AUSPOL_FLOW_TREE_ONP_HL is 0: the call is then the shipped one).
+.onp_row <- grepl("(^|[+])ONP([+]|$)", TF$surv)
+.onp_w <- function(keep, tday) {
+  if (!(ONP_HL > 0)) return(NULL)
+  age <- as.numeric(tday - tf_dates[keep]) / 365.25
+  ifelse(.onp_row[keep], 0.5^(pmax(age, 0) / ONP_HL), 1)
+}
+cat(sprintf("XFT6  One Nation pair rows (survivors include ONP): %d of %d; sample weights %s\n", sum(.onp_row), nrow(TF),
+            if (ONP_HL > 0) sprintf("0.5^(age / %.2f y) on those rows, 1 elsewhere", ONP_HL) else "none (shipped)"))
 X <- as.matrix(TF[, ..feat_cols]); y <- TF$y
 params <- list(objective = "reg:squarederror", eta = 0.05, max_depth = 4,
                subsample = 0.8, colsample_bytree = 0.8, min_child_weight = 5)
@@ -94,9 +114,10 @@ for (e in elections) {
   if (length(prior) < MIN_PAIRS) { cat(sprintf("XFT3! %-8s only %d prior election(s): no model\n", e, length(prior))); next }
   keep <- TF$election %in% prior
   set.seed(as.integer(Sys.getenv("AUSPOL_XGB_SEED", "42")))
-  m <- xgb.train(params = params, data = xgb.DMatrix(X[keep, , drop = FALSE], label = y[keep], missing = NA),
+  m <- xgb.train(params = params, data = xgb.DMatrix(X[keep, , drop = FALSE], label = y[keep], missing = NA,
+                                                     weight = .onp_w(keep, dates[[e]])),
                  nrounds = NROUNDS, verbose = 0)
-  f <- file.path(OUT, sprintf("xgb-flows-v1-%s-asat-%s.model", TAG, e))
+  f <- file.path(OUT_W, sprintf("xgb-flows-v1-%s-asat-%s.model", TAG, e))
   xgb.save(m, f)
   te <- TF$election == e
   pe <- pmax(0, predict(m, X[te, , drop = FALSE]))
@@ -114,13 +135,14 @@ for (e in LIVE) {
   if (!all(TF$election %in% names(dates)[dates < dates[[e]]]))
     stop("live target ", e, ": the corpus holds elections on or after it, so an all-rows model would leak")
   set.seed(as.integer(Sys.getenv("AUSPOL_XGB_SEED", "42")))
-  m <- xgb.train(params = params, data = xgb.DMatrix(X, label = y, missing = NA), nrounds = NROUNDS, verbose = 0)
-  f <- file.path(OUT, sprintf("xgb-flows-v1-%s-asat-%s.model", TAG, e))
+  m <- xgb.train(params = params, data = xgb.DMatrix(X, label = y, missing = NA, weight = .onp_w(rep(TRUE, nrow(TF)), dates[[e]])),
+                 nrounds = NROUNDS, verbose = 0)
+  f <- file.path(OUT_W, sprintf("xgb-flows-v1-%s-asat-%s.model", TAG, e))
   xgb.save(m, f)
   cat(sprintf("XFT5  %-8s LIVE: all %d corpus elections, %d rows -> %s\n", e, uniqueN(TF$election), nrow(TF), basename(f)))
   man[[e]] <- data.table(election = e, n_prior = uniqueN(TF$election), n_train = nrow(TF), nrounds = NROUNDS,
                          half_life = HL, rmse = NA_real_, file = basename(f))
 }
 M <- rbindlist(man)
-fwrite(M, file.path(OUT, sprintf("xgb-flows-%s-asat-manifest.csv", TAG)))
+fwrite(M, file.path(OUT_W, sprintf("xgb-flows-%s-asat-manifest.csv", TAG)))
 cat(sprintf("\nXFT4  wrote %d as-at flow models (tag %s) and %s\n", nrow(M), TAG, basename(tf_feat_f)))

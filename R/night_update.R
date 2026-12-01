@@ -132,6 +132,9 @@ night_prior_sd <- function(shares, level_sd, level_mult = NULL, sd_override = NU
 #'   the same variance ([combine_prior_projection_t()], df `.NIGHT_T_DF` from lane C).
 #' @param booth_knn Lane F, the per-booth best guess: `NULL` (default, byte-identical) or `list(h, k, size_w, types)`, passed to
 #'   [project_seat_from_booths()] (`docs/plans/prereg-night-booth-guess-2026-11-28.md`). Cannot be combined with `booth_reg_k`.
+#' @param booth_hist Lane E, booth history: `NULL` (default, byte-identical) or [night_booth_history()]'s table (`district,
+#'   unit, cls, h`, keyed to `ref`'s names). Carried onto this year's units through the same booth match as the reference
+#'   and passed per seat to [project_seat_from_booths()] (`docs/plans/prereg-night-booth-history-2026-12-01.md`).
 #' @return List: `shares` (posterior means, rows renormalised to 100), `sd` (posterior sds),
 #'   `counted` (named per-seat share of the final night vote counted), `resolved` (mean over
 #'   updated cells of 1 - posterior sd / prior sd), `n_updated` (seats with booths), `units`
@@ -142,7 +145,7 @@ night_booth_update <- function(shares, prior_sd, frac, live, ref, seed = 2022L, 
                                reported = NULL, total = c("table", "projected", "expected"), expected = NULL, lean = NULL,
                                early_frac = NULL, cand_ref = FALSE, keep_proj = FALSE, proj_sd = c("old", "fitted", "max"),
                                booth_reg_k = NULL, type_pool_k = NULL, rep_sd = NULL, proj_diag = FALSE, booth_reg_all = FALSE,
-                               type_sd = NULL, proj_tails = c("normal", "t"), booth_knn = NULL) {
+                               type_sd = NULL, proj_tails = c("normal", "t"), booth_knn = NULL, booth_hist = NULL) {
   total <- match.arg(total); proj_sd <- match.arg(proj_sd); proj_tails <- match.arg(proj_tails)
   type_k <- .night_type_sd_k(type_sd)
   if (!is.null(rep_sd)) stopifnot(is.numeric(rep_sd), length(rep_sd) == 2L, all(is.finite(rep_sd)), all(rep_sd >= 0))
@@ -206,6 +209,14 @@ night_booth_update <- function(shares, prior_sd, frac, live, ref, seed = 2022L, 
     Lk <- merge(ln, M, by.x = c("district", "unit"), by.y = c("ref_district", "ref_unit"), suffixes = c(".ref", ".live"))
     Lk <- Lk[, list(district = district.live, unit = unit.live, cls, share)]
   }
+  # Lane E booth history, keyed to the reference names: onto this year's units through the same match as the reference
+  BH <- NULL
+  if (!is.null(booth_hist)) {
+    bh0 <- data.table::as.data.table(booth_hist)
+    stopifnot(all(c("district", "unit", "cls", "h") %in% names(bh0)))
+    BH <- merge(bh0, M, by.x = c("district", "unit"), by.y = c("ref_district", "ref_unit"), suffixes = c(".ref", ".live"))
+    BH <- BH[, list(h = sum(h)), by = list(district = district.live, unit = unit.live, cls)]
+  }
   seq_units <- if (is.null(reported)) .night_order(Lc, seed, early)
   night_total <- Lc[Lc$booth_type %in% c("ordinary", "early", "postal"), list(nt = sum(v)), by = "district"]
 
@@ -239,7 +250,8 @@ night_booth_update <- function(shares, prior_sd, frac, live, ref, seed = 2022L, 
     p <- project_seat_from_booths(ld, rd, units, type_gap = type_gap, total = total, expected_total = if (is.null(expected)) NA_real_ else unname(expected[s]),
                                   lean = if (is.null(Lk)) NULL else Lk[Lk$district == s],
                                   early_frac = if (is.null(early_frac) || !s %in% names(early_frac)) NA_real_ else unname(early_frac[s]),
-                                  booth_reg = booth_reg, type_pool_k = type_pool_k, diag = lane_diag, type_sd = type_k, booth_knn = booth_knn)
+                                  booth_reg = booth_reg, type_pool_k = type_pool_k, diag = lane_diag, type_sd = type_k, booth_knn = booth_knn,
+                                  booth_hist = if (is.null(BH)) NULL else BH[BH$district == s, list(unit, cls, h)])
     if (is.null(p) || !nrow(p)) next
     cs <- p$counted_share[1]
     proj_total[s] <- sum(p$projected)
@@ -289,6 +301,7 @@ night_booth_update <- function(shares, prior_sd, frac, live, ref, seed = 2022L, 
        resolved = if (length(res)) mean(res) else 0, n_updated = n_up, units = units_by_seat, type_gap = type_gap,
        fallback_projected = fallback_projected, proj_total = proj_total, n_cand_ref = n_cand_ref)
   if (isTRUE(keep_proj)) out$proj_detail <- data.table::rbindlist(proj_rows)   # only when asked: the default list is unchanged
+  if (!is.null(BH)) out$booth_hist_units <- nrow(unique(BH[, list(district, unit)]))   # lane E: live units given a history (only when on)
   out
 }
 

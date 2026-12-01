@@ -1,0 +1,466 @@
+district,call_class,prob
+Albert Park,ALP,0.47868
+Albert Park,GRN,0.32168
+Albert Park,IND,0.00077
+Albert Park,LNP,0.19786
+Albert Park,ONP,0.00101
+Ashwood,ALP,0.20781
+Ashwood,GRN,0.00646
+Ashwood,LNP,0.78563
+Ashwood,ONP,5e-05
+Ashwood,OTH_RIGHT,5e-05
+Bass,ALP,0.00359
+Bass,GRN,0.00032
+Bass,LNP,0.76438
+Bass,ONP,0.23024
+Bass,OTH_RIGHT,0.00147
+Bayswater,ALP,0.13499
+Bayswater,GRN,0.00432
+Bayswater,IND,1e-05
+Bayswater,LNP,0.82764
+Bayswater,ONP,0.03234
+Bayswater,OTH_RIGHT,7e-04
+Bellarine,ALP,0.2428
+Bellarine,GRN,0.00681
+Bellarine,LNP,0.74405
+Bellarine,ONP,0.00634
+Benambra,GRN,2e-05
+Benambra,IND,0.002
+Benambra,LNP,0.81804
+Benambra,ONP,0.17734
+Benambra,OTH_RIGHT,0.0026
+Bendigo East,ALP,0.05878
+Bendigo East,GRN,0.00134
+Bendigo East,IND,0.00039
+Bendigo East,LNP,0.8926
+Bendigo East,ONP,0.04526
+Bendigo East,OTH_RIGHT,0.00163
+Bendigo West,ALP,0.23795
+Bendigo West,GRN,0.01108
+Bendigo West,LNP,0.34082
+Bendigo West,ONP,0.4075
+Bendigo West,OTH,6e-05
+Bendigo West,OTH_RIGHT,0.00259
+Bentleigh,ALP,0.21918
+Bentleigh,GRN,0.00204
+Bentleigh,LNP,0.77747
+Bentleigh,ONP,0.00123
+Bentleigh,OTH_RIGHT,8e-05
+Berwick,ALP,0.0116
+Berwick,GRN,0.00103
+Berwick,LNP,0.96548
+Berwick,ONP,0.01854
+Berwick,OTH_RIGHT,0.00335
+Box Hill,ALP,0.50672
+Box Hill,GRN,0.00976
+Box Hill,LNP,0.48254
+Box Hill,ONP,4e-04
+Box Hill,OTH_RIGHT,0.00058
+Brighton,ALP,0.00144
+Brighton,GRN,0.00499
+Brighton,LNP,0.9934
+Brighton,ONP,0.00014
+Brighton,OTH_RIGHT,3e-05
+Broadmeadows,ALP,0.7976
+Broadmeadows,GRN,0.01276
+Broadmeadows,IND,0.00038
+Broadmeadows,LNP,0.1046
+Broadmeadows,ONP,0.08025
+Broadmeadows,OTH,0.00216
+Broadmeadows,OTH_RIGHT,0.00225
+Brunswick,ALP,0.00844
+Brunswick,GRN,0.9906
+Brunswick,IND,2e-05
+Brunswick,LNP,0.00038
+Brunswick,ONP,0.00021
+Brunswick,OTH,0.00035
+Bulleen,ALP,0.00573
+Bulleen,GRN,0.00152
+Bulleen,IND,1e-05
+Bulleen,LNP,0.99243
+Bulleen,ONP,0.00027
+Bulleen,OTH_RIGHT,4e-05
+Bundoora,ALP,0.75817
+Bundoora,GRN,0.01081
+Bundoora,LNP,0.21031
+Bundoora,ONP,0.01841
+Bundoora,OTH_RIGHT,0.0023
+Carrum,ALP,0.25674
+Carrum,GRN,0.00142
+Carrum,LNP,0.51873
+Carrum,ONP,0.22156
+Carrum,OTH_RIGHT,0.00155
+Caulfield,ALP,0.00506
+Caulfield,GRN,0.00841
+Caulfield,LNP,0.98634
+Caulfield,ONP,1e-04
+Caulfield,OTH_RIGHT,9e-05
+Clarinda,ALP,0.63357
+Clarinda,GRN,0.00262
+Clarinda,IND,7e-04
+Clarinda,LNP,0.35399
+Clarinda,ONP,0.00763
+Clarinda,OTH_RIGHT,0.00149
+Cranbourne,ALP,0.29641
+Cranbourne,GRN,0.00104
+Cranbourne,LNP,0.38874
+Cranbourne,ONP,0.30486
+Cranbourne,OTH_RIGHT,0.00895
+Croydon,ALP,0.03307
+Croydon,GRN,0.00433
+Croydon,LNP,0.94418
+Croydon,ONP,0.01534
+Croydon,OTH_RIGHT,0.00308
+Dandenong,ALP,0.92785
+Dandenong,GRN,0.00053
+Dandenong,LNP,0.0339
+Dandenong,ONP,0.03226
+Dandenong,OTH_RIGHT,0.00546
+Eildon,ALP,0.00062
+Eildon,GRN,0.00024
+Eildon,LNP,0.94928
+Eildon,ONP,0.04929
+Eildon,OTH_RIGHT,0.00057
+Eltham,ALP,0.51179
+Eltham,GRN,0.00936
+Eltham,LNP,0.47642
+Eltham,ONP,0.00225
+Eltham,OTH_RIGHT,0.00018
+Essendon,ALP,0.45454
+Essendon,GRN,0.15335
+Essendon,IND,0.01434
+Essendon,LNP,0.36933
+Essendon,ONP,0.00844
+Eureka,ALP,0.05411
+Eureka,GRN,0.00225
+Eureka,IND,0.0031
+Eureka,LNP,0.47877
+Eureka,ONP,0.45996
+Eureka,OTH_RIGHT,0.00181
+Euroa,ALP,4e-05
+Euroa,LNP,0.85093
+Euroa,ONP,0.14864
+Euroa,OTH_RIGHT,0.00039
+Evelyn,ALP,0.00154
+Evelyn,GRN,4e-04
+Evelyn,LNP,0.9864
+Evelyn,ONP,0.0104
+Evelyn,OTH_RIGHT,0.00126
+Footscray,ALP,0.56103
+Footscray,GRN,0.41738
+Footscray,IND,0.01526
+Footscray,LNP,0.00281
+Footscray,ONP,0.0018
+Footscray,OTH,6e-04
+Footscray,OTH_RIGHT,0.00112
+Frankston,ALP,0.35828
+Frankston,GRN,0.01654
+Frankston,IND,7e-05
+Frankston,LNP,0.50918
+Frankston,ONP,0.11332
+Frankston,OTH_RIGHT,0.00261
+Geelong,ALP,0.63152
+Geelong,GRN,0.0373
+Geelong,LNP,0.30857
+Geelong,ONP,0.02114
+Geelong,OTH_RIGHT,0.00147
+Gippsland East,LNP,0.5825
+Gippsland East,ONP,0.41738
+Gippsland East,OTH_RIGHT,0.00012
+Gippsland South,ALP,1e-05
+Gippsland South,LNP,0.84227
+Gippsland South,ONP,0.15772
+Glen Waverley,ALP,0.04644
+Glen Waverley,GRN,0.00101
+Glen Waverley,LNP,0.95211
+Glen Waverley,ONP,1e-04
+Glen Waverley,OTH_RIGHT,0.00034
+Greenvale,ALP,0.25965
+Greenvale,GRN,0.00227
+Greenvale,IND,0.00136
+Greenvale,LNP,0.57135
+Greenvale,ONP,0.15791
+Greenvale,OTH_RIGHT,0.00746
+Hastings,ALP,0.01252
+Hastings,GRN,0.00127
+Hastings,LNP,0.6887
+Hastings,ONP,0.29751
+Hawthorn,ALP,0.0023
+Hawthorn,GRN,0.00484
+Hawthorn,IND,0.00297
+Hawthorn,LNP,0.98981
+Hawthorn,ONP,6e-05
+Hawthorn,OTH_RIGHT,2e-05
+Ivanhoe,ALP,0.7938
+Ivanhoe,GRN,0.04181
+Ivanhoe,IND,3e-05
+Ivanhoe,LNP,0.16274
+Ivanhoe,ONP,0.00123
+Ivanhoe,OTH_RIGHT,0.00039
+Kalkallo,ALP,0.59141
+Kalkallo,GRN,0.00065
+Kalkallo,LNP,0.19958
+Kalkallo,ONP,0.20595
+Kalkallo,OTH_RIGHT,0.00241
+Kew,ALP,0.00018
+Kew,GRN,0.00017
+Kew,IND,0.0114
+Kew,LNP,0.98824
+Kew,OTH_RIGHT,1e-05
+Kororoit,ALP,0.24669
+Kororoit,GRN,0.003
+Kororoit,LNP,0.5077
+Kororoit,ONP,0.2378
+Kororoit,OTH,2e-04
+Kororoit,OTH_RIGHT,0.00461
+Lara,ALP,0.60369
+Lara,GRN,0.00795
+Lara,LNP,0.08909
+Lara,ONP,0.2971
+Lara,OTH,1e-05
+Lara,OTH_RIGHT,0.00216
+Laverton,ALP,0.85176
+Laverton,GRN,0.02003
+Laverton,LNP,0.0665
+Laverton,ONP,0.05632
+Laverton,OTH,0.00081
+Laverton,OTH_RIGHT,0.00458
+Lowan,LNP,0.63855
+Lowan,ONP,0.36143
+Lowan,OTH_RIGHT,2e-05
+Macedon,ALP,0.18902
+Macedon,GRN,0.01018
+Macedon,IND,0.03639
+Macedon,LNP,0.72534
+Macedon,ONP,0.03796
+Macedon,OTH_RIGHT,0.00111
+Malvern,ALP,0.00201
+Malvern,GRN,0.00534
+Malvern,IND,2e-05
+Malvern,LNP,0.99258
+Malvern,ONP,4e-05
+Malvern,OTH_RIGHT,1e-05
+Melbourne,ALP,0.01384
+Melbourne,GRN,0.98342
+Melbourne,LNP,0.00247
+Melbourne,ONP,2e-04
+Melbourne,OTH_RIGHT,7e-05
+Melton,ALP,0.02483
+Melton,GRN,0.00096
+Melton,IND,0.00017
+Melton,LNP,0.62253
+Melton,ONP,0.3471
+Melton,OTH_RIGHT,0.00441
+Mildura,LNP,0.77964
+Mildura,ONP,0.22033
+Mildura,OTH_RIGHT,3e-05
+Mill Park,ALP,0.21253
+Mill Park,GRN,0.00194
+Mill Park,IND,0.0012
+Mill Park,LNP,0.64141
+Mill Park,ONP,0.13912
+Mill Park,OTH_RIGHT,0.0038
+Monbulk,ALP,0.34825
+Monbulk,GRN,0.03805
+Monbulk,LNP,0.39512
+Monbulk,ONP,0.21684
+Monbulk,OTH_RIGHT,0.00174
+Mordialloc,ALP,0.40683
+Mordialloc,GRN,0.00395
+Mordialloc,LNP,0.58488
+Mordialloc,ONP,0.00362
+Mordialloc,OTH_RIGHT,0.00072
+Mornington,ALP,0.00045
+Mornington,GRN,0.00056
+Mornington,IND,0.00582
+Mornington,LNP,0.98839
+Mornington,ONP,0.00478
+Morwell,ALP,2e-04
+Morwell,LNP,0.83244
+Morwell,ONP,0.1672
+Morwell,OTH_RIGHT,0.00016
+Mulgrave,ALP,0.65382
+Mulgrave,GRN,0.00147
+Mulgrave,IND,0.03178
+Mulgrave,LNP,0.29349
+Mulgrave,ONP,0.01831
+Mulgrave,OTH_RIGHT,0.00113
+Murray Plains,LNP,0.455
+Murray Plains,ONP,0.54489
+Murray Plains,OTH_RIGHT,0.00011
+Narracan,ALP,2e-05
+Narracan,GRN,3e-05
+Narracan,LNP,0.72462
+Narracan,ONP,0.27298
+Narracan,OTH_RIGHT,0.00235
+Narre Warren North,ALP,0.51727
+Narre Warren North,GRN,7e-04
+Narre Warren North,LNP,0.03438
+Narre Warren North,ONP,0.44421
+Narre Warren North,OTH_RIGHT,0.00344
+Narre Warren South,ALP,0.37308
+Narre Warren South,GRN,0.00173
+Narre Warren South,LNP,0.38999
+Narre Warren South,ONP,0.22831
+Narre Warren South,OTH_RIGHT,0.00689
+Nepean,ALP,0.00328
+Nepean,GRN,0.0013
+Nepean,LNP,0.99496
+Nepean,ONP,0.00045
+Nepean,OTH_RIGHT,1e-05
+Niddrie,ALP,0.10658
+Niddrie,GRN,0.00124
+Niddrie,LNP,0.8724
+Niddrie,ONP,0.01721
+Niddrie,OTH_RIGHT,0.00257
+Northcote,ALP,0.58725
+Northcote,GRN,0.41148
+Northcote,LNP,0.00046
+Northcote,ONP,0.00023
+Northcote,OTH_RIGHT,0.00058
+Oakleigh,ALP,0.88686
+Oakleigh,GRN,0.02299
+Oakleigh,LNP,0.08773
+Oakleigh,ONP,0.00207
+Oakleigh,OTH_RIGHT,0.00035
+Ovens Valley,ALP,2e-05
+Ovens Valley,LNP,0.65796
+Ovens Valley,ONP,0.34033
+Ovens Valley,OTH_RIGHT,0.00169
+Pakenham,ALP,0.00593
+Pakenham,GRN,0.00091
+Pakenham,IND,0.00231
+Pakenham,LNP,0.59031
+Pakenham,ONP,0.39681
+Pakenham,OTH_RIGHT,0.00373
+Pascoe Vale,ALP,0.42208
+Pascoe Vale,GRN,0.57133
+Pascoe Vale,LNP,0.00393
+Pascoe Vale,ONP,0.00167
+Pascoe Vale,OTH,0.00018
+Pascoe Vale,OTH_RIGHT,0.00081
+Point Cook,ALP,0.42562
+Point Cook,GRN,0.00496
+Point Cook,LNP,0.41205
+Point Cook,ONP,0.15142
+Point Cook,OTH,6e-05
+Point Cook,OTH_RIGHT,0.00589
+Polwarth,ALP,0.00245
+Polwarth,GRN,0.00238
+Polwarth,LNP,0.98294
+Polwarth,ONP,0.01146
+Polwarth,OTH_RIGHT,0.00077
+Prahran,ALP,0.01527
+Prahran,GRN,0.8951
+Prahran,IND,2e-05
+Prahran,LNP,0.08898
+Prahran,ONP,0.00063
+Preston,ALP,0.7789
+Preston,GRN,0.19148
+Preston,IND,0.00753
+Preston,LNP,0.0112
+Preston,ONP,0.00753
+Preston,OTH,0.00111
+Preston,OTH_RIGHT,0.00225
+Richmond,ALP,0.0239
+Richmond,GRN,0.97251
+Richmond,IND,1e-05
+Richmond,LNP,0.0033
+Richmond,ONP,0.00018
+Richmond,OTH,3e-05
+Richmond,OTH_RIGHT,7e-05
+Ringwood,ALP,0.27982
+Ringwood,GRN,0.03135
+Ringwood,IND,0.00136
+Ringwood,LNP,0.68433
+Ringwood,ONP,0.00137
+Ringwood,OTH_RIGHT,0.00177
+Ripon,ALP,0.00314
+Ripon,GRN,7e-05
+Ripon,LNP,0.64634
+Ripon,ONP,0.3436
+Ripon,OTH_RIGHT,0.00685
+Rowville,ALP,0.01248
+Rowville,GRN,0.00121
+Rowville,LNP,0.98493
+Rowville,ONP,0.00057
+Rowville,OTH_RIGHT,0.00081
+Sandringham,ALP,0.00175
+Sandringham,GRN,0.00433
+Sandringham,LNP,0.99381
+Sandringham,ONP,0.00011
+Shepparton,IND,0.00063
+Shepparton,LNP,0.96684
+Shepparton,ONP,0.0325
+Shepparton,OTH_RIGHT,3e-05
+South Barwon,ALP,0.39641
+South Barwon,GRN,0.02599
+South Barwon,IND,0.00114
+South Barwon,LNP,0.55717
+South Barwon,ONP,0.01903
+South Barwon,OTH_RIGHT,0.00026
+South-West Coast,ALP,3e-05
+South-West Coast,GRN,2e-05
+South-West Coast,LNP,0.97239
+South-West Coast,ONP,0.02735
+South-West Coast,OTH_RIGHT,0.00021
+St Albans,ALP,0.377
+St Albans,GRN,0.00736
+St Albans,IND,3e-05
+St Albans,LNP,0.42059
+St Albans,ONP,0.18893
+St Albans,OTH,0.00016
+St Albans,OTH_RIGHT,0.00593
+Sunbury,ALP,0.06269
+Sunbury,GRN,0.00109
+Sunbury,IND,1e-05
+Sunbury,LNP,0.54439
+Sunbury,ONP,0.38891
+Sunbury,OTH,1e-05
+Sunbury,OTH_RIGHT,0.0029
+Sydenham,ALP,0.03311
+Sydenham,GRN,0.00084
+Sydenham,IND,0.00079
+Sydenham,LNP,0.61858
+Sydenham,ONP,0.33624
+Sydenham,OTH,2e-05
+Sydenham,OTH_RIGHT,0.01042
+Tarneit,ALP,0.62104
+Tarneit,GRN,0.00239
+Tarneit,LNP,0.31247
+Tarneit,ONP,0.06151
+Tarneit,OTH,1e-05
+Tarneit,OTH_RIGHT,0.00258
+Thomastown,ALP,0.56939
+Thomastown,GRN,0.00083
+Thomastown,LNP,0.26801
+Thomastown,ONP,0.15795
+Thomastown,OTH_RIGHT,0.00382
+Warrandyte,ALP,0.00451
+Warrandyte,GRN,0.00157
+Warrandyte,LNP,0.9937
+Warrandyte,ONP,0.00022
+Wendouree,ALP,0.25087
+Wendouree,GRN,0.00398
+Wendouree,LNP,0.61978
+Wendouree,ONP,0.1232
+Wendouree,OTH_RIGHT,0.00217
+Werribee,ALP,0.20574
+Werribee,GRN,0.00606
+Werribee,IND,0.00037
+Werribee,LNP,0.4082
+Werribee,ONP,0.37799
+Werribee,OTH,0.00023
+Werribee,OTH_RIGHT,0.00141
+Williamstown,ALP,0.73508
+Williamstown,GRN,0.09834
+Williamstown,IND,0.00524
+Williamstown,LNP,0.14093
+Williamstown,ONP,0.01667
+Williamstown,OTH,1e-05
+Williamstown,OTH_RIGHT,0.00373
+Yan Yean,ALP,0.04995
+Yan Yean,GRN,0.00069
+Yan Yean,LNP,0.8477
+Yan Yean,ONP,0.10054
+Yan Yean,OTH_RIGHT,0.00112

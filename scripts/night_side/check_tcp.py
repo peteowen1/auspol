@@ -12,6 +12,11 @@ night = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]; os.ma
 UA = "auspol election-night reader (personal, non-commercial)"
 B = "https://www.vec.vic.gov.au/results/2026-results/district-election-page/results-by-district/"
 lk = lambda x: re.sub("[^a-z]", "", x.lower())
+import csv
+CANDS = {}   # seat key -> VEC candidate list rows (name, party), for the three-candidate table
+for _r in csv.DictReader(open("external/reference/vec/2026/vec-candidates-2026.csv", encoding="utf-8")):
+    CANDS.setdefault(lk(_r["district"]), []).append({"name": _r["name"], "party": _r["registered_name"]})
+THREE = {}
 def cls(p):
     p = p.upper()
     return ("ALP" if "LABOR PARTY" in p else "LNP" if p.strip() == "LIBERAL" or "NATIONALS" in p else "GRN" if "GREENS" in p
@@ -36,6 +41,16 @@ for s in night["seats"]:
         # preferred count once recheck begins") has no two-candidate table; pending = the page still says it will start
         if re.search(r"(?i)three.candidate.preferred|3.candidate.preferred", t):
             status[seat] = "three_pending" if re.search(r"(?i)once recheck begins", t) else "three_counting"
+            # THREE-CANDIDATE COUNT (30 Nov 10pm, Pete: "we ignore entirely?"): the page's 3CP totals table, read into
+            # tcp-3cp.json for the night model. Candidates matched by name to the VEC list in the order the page gives them.
+            m3 = re.search(r"3CP candidate totals (.*?) First preferences ([\d,]+) ([\d,]+) ([\d,]+) Preference flows ([\d,]+) ([\d,]+) ([\d,]+) 3CP ([\d,]+) ([\d,]+) ([\d,]+)", t)
+            if m3:
+                seg = m3.group(1); n = [int(x.replace(",", "")) for x in m3.groups()[1:]]
+                cands = sorted(((seg.find(c["name"]), c) for c in CANDS.get(lk(seat), []) if seg.find(c["name"]) >= 0), key=lambda z: z[0])
+                ok3 = len(cands) == 3 and len({z[0] for z in cands}) == 3 and all(n[i] + n[3 + i] == n[6 + i] for i in range(3))   # three distinct columns; each fp + flow = total
+                if ok3:
+                    THREE[seat] = [{"candidate": c["name"], "party": c["party"], "fp": n[i], "flow": n[3 + i], "total": n[6 + i]} for i, (_, c) in enumerate(cands)]
+                else: print("TCP3! %s: three-candidate table NOT used (%d candidates matched, or a column's first preferences plus flows do not equal its total)" % (seat, len(cands)))
         continue
     status[seat] = "table_unread"
     # an independent has no party text, so the first row can start with the name: the party part is optional (29 Nov:
@@ -118,3 +133,7 @@ print("seat-level two-candidate count vs the model's projected final share for t
 for r in sorted(rows, key=lambda x: -abs(x[0])): print("  ", r)
 d = [r[0] for r in rows if r[0] != 999]
 print(f"seats compared {len(d)}; mean gap {sum(d)/len(d):+.1f}; mean absolute gap {sum(abs(x) for x in d)/len(d):.1f}; leader differs in {sum(1 for r in rows if r[-1] == 'LEADER DIFFERS')}")
+with open(os.path.join(out, "tcp-3cp.json") + ".tmp", "w", encoding="utf-8") as _f:
+    json.dump({"built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "source": "VEC district result pages, 3-candidate-preferred indicative count", "seats": THREE}, _f)
+os.replace(os.path.join(out, "tcp-3cp.json") + ".tmp", os.path.join(out, "tcp-3cp.json"))
+print("TCP3 three-candidate counts: %s" % ("; ".join("%s %s" % (k, ", ".join("%s %d" % (c["party"] or "Independent", c["total"]) for c in v)) for k, v in THREE.items()) or "none"))

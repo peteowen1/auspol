@@ -1,0 +1,12 @@
+election,district,candidate,party,fp_votes,card_order_alp_lib_grn,alp_rank,lib_rank,grn_rank,card_file,how_read,note
+vic2026,Williamstown,"MARTIN, Oskar",Victorian Socialists,2596,GRN>ALP>LIB,3,7,2,f43d8404-769e-4915-84ce-cb17904e8bbd_victorian_socialists_combined_western_metropolitan_williamstown_1.pdf,text layer,
+vic2026,Williamstown,"GANNON, Gill",The West Party,3056,GRN>LIB>ALP,8,7,3,fcb2c79f-4eb2-42c2-9459-8116e9e77335_htv_the_west_party_gill_gannon_williamstown_.pdf,text layer,
+vic2026,Williamstown,"O'REGAN, Bruce",Family First,490,LIB>ALP>GRN,7,4,8,540a48c6-6594-4941-8e59-306988dedb89_williamstown.pdf,text layer,three Family First cards registered; version 1 read
+vic2026,Williamstown,"LOUGHNAN, Catherine",One Nation Victoria,5824,LIB>ALP>GRN,6,3,8,d9bedaab-ecff-4cac-8b15-98d7ba74a1ff_onv_-_combined_-_western_metropolitan_region_-_williamstown_-_2.pdf,text layer,
+vic2026,Williamstown,"BRIFFA, Tony",Independent,2853,OPEN,,,,3d219fdf-2647-4c3c-a75c-8bb66f9599b2_htvc_williamstown_final_-_briffa.pdf,text layer,"four printed orders (preference to Labor / Greens / Liberal / One Nation), voter's choice; card says the Liberal candidate was disendorsed"
+vic2026,Williamstown,"YARRA, Sagar Reddy",The Republican,55,OPEN,,,,bb4b9eec-1c30-4ce9-ad7a-cf74ab316996_the_republican_-_combined_-_western_metro_williamstown.pdf,image,"1 then 'order of your choosing'"
+vic2026,Ivanhoe,"MILNE, Ben",Victorian Socialists,2010,GRN>ALP>LIB,4,6,2,d3036303-0201-48bb-bf80-a0cee5a70723_victorian_socialists_combined_north-eastern_metropolitan_ivanhoe_1.pdf,image,text layer misplaces numbers (reads 6 beside CARBINES); image shows 4
+vic2026,Ivanhoe,"HUTCHINSON, Wayne",One Nation Victoria,3523,LIB>ALP>GRN,4,3,7,3235394c-0886-434c-8c4a-ced25d5cceb8_onv_-_combined_-_north-eastern_metropolitan_region_-_ivanhoe_-_2.pdf,image,
+vic2026,Ivanhoe,"CASONATO, Ren",Family First,354,ALP>LIB>GRN,3,4,7,cf85f7cc-0d60-4488-be53-b517608469f9_familyfirst_ivanhoe_version1.pdf,image,Labor's Carbines marked pro-life
+vic2026,Ivanhoe,"KENNEDY, Michelle",Independent,2078,OPEN,,,,a39a599f-ebe9-477b-9732-fe68ce17093a_ivanhoe_-_kennedy_michelle_-_htvc_2.pdf,text layer,1 then number every remaining box
+vic2026,Ivanhoe,"BERGMAN, Dora",Independent,176,GRN>LIB>ALP,8,6,3,4142aba2-2dbe-4772-bf05-e372bad7309e_bergman_dora.pdf,image,image-only card (no text layer)

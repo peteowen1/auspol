@@ -1,0 +1,2241 @@
+pair,seat,prev_el,prev_postal,prev_absent
+fed2007,Adelaide,fed2004,5.356,7.004
+fed2007,Aston,fed2004,6.274,5.299
+fed2007,Ballarat,fed2004,5.984,4.526
+fed2007,Banks,fed2004,5.358,5.83
+fed2007,Barker,fed2004,4.048,5.189
+fed2007,Barton,fed2004,4.842,5.312
+fed2007,Bass,fed2004,5.325,4.193
+fed2007,Batman,fed2004,6.128,6.086
+fed2007,Bendigo,fed2004,5.4,4.535
+fed2007,Bennelong,fed2004,5.727,5.827
+fed2007,Berowra,fed2004,4.944,6.525
+fed2007,Blair,fed2004,6.241,6.19
+fed2007,Blaxland,fed2004,4.484,5.485
+fed2007,Bonner,fed2004,6.649,6.077
+fed2007,Boothby,fed2004,4.82,6.946
+fed2007,Bowman,fed2004,5.505,4.237
+fed2007,Braddon,fed2004,4.285,2.937
+fed2007,Bradfield,fed2004,5.784,6.38
+fed2007,Brand,fed2004,3.449,6.917
+fed2007,Brisbane,fed2004,6.402,8.854
+fed2007,Bruce,fed2004,5.992,5.388
+fed2007,Calare,fed2004,3.744,5.187
+fed2007,Calwell,fed2004,3.844,6.334
+fed2007,Canberra,fed2004,3.569,2.055
+fed2007,Canning,fed2004,3.49,8.879
+fed2007,Capricornia,fed2004,7.49,5.836
+fed2007,Casey,fed2004,6.021,5.97
+fed2007,Charlton,fed2004,5.516,6.2
+fed2007,Chifley,fed2004,3.553,5.966
+fed2007,Chisholm,fed2004,7.065,6.49
+fed2007,Cook,fed2004,4.894,6.054
+fed2007,Corangamite,fed2004,6.251,5.79
+fed2007,Corio,fed2004,5.375,4.215
+fed2007,Cowan,fed2004,3.031,7.906
+fed2007,Cowper,fed2004,3.855,5.555
+fed2007,Cunningham,fed2004,6.577,4.199
+fed2007,Curtin,fed2004,4.302,7.885
+fed2007,Dawson,fed2004,4.992,4.619
+fed2007,Deakin,fed2004,8.22,6.273
+fed2007,Denison,fed2004,5.452,4.486
+fed2007,Dickson,fed2004,5.081,6.215
+fed2007,Dobell,fed2004,5.26,7.3
+fed2007,Dunkley,fed2004,6.081,4.608
+fed2007,Eden-Monaro,fed2004,5.369,3.982
+fed2007,Fadden,fed2004,4.784,4.985
+fed2007,Fairfax,fed2004,4.746,5.399
+fed2007,Farrer,fed2004,5.518,2.823
+fed2007,Fisher,fed2004,5.489,5.553
+fed2007,Flinders,fed2004,6.044,5.732
+fed2007,Forde,fed2004,5.719,6.342
+fed2007,Forrest,fed2004,2.6,8.52
+fed2007,Fowler,fed2004,3.315,6.383
+fed2007,Franklin,fed2004,4.81,5.286
+fed2007,Fraser,fed2004,3.585,1.974
+fed2007,Fremantle,fed2004,3.205,7.59
+fed2007,Gellibrand,fed2004,4.578,5.337
+fed2007,Gilmore,fed2004,4.632,5.494
+fed2007,Gippsland,fed2004,5.627,3.581
+fed2007,Goldstein,fed2004,6.281,5.971
+fed2007,Gorton,fed2004,3.842,5.009
+fed2007,Grayndler,fed2004,4.241,7.465
+fed2007,Greenway,fed2004,4.403,6.041
+fed2007,Grey,fed2004,4.797,5.772
+fed2007,Griffith,fed2004,6.525,7.358
+fed2007,Groom,fed2004,5.983,5.629
+fed2007,Hasluck,fed2004,3.448,8.755
+fed2007,Herbert,fed2004,4.684,4.333
+fed2007,Higgins,fed2004,6.88,7.836
+fed2007,Hindmarsh,fed2004,5.203,6.937
+fed2007,Hinkler,fed2004,7.299,4.531
+fed2007,Holt,fed2004,4.879,6.585
+fed2007,Hotham,fed2004,5.752,6.86
+fed2007,Hughes,fed2004,3.86,6.687
+fed2007,Hume,fed2004,4.561,6.807
+fed2007,Hunter,fed2004,3.996,5.488
+fed2007,Indi,fed2004,5.336,3.891
+fed2007,Isaacs,fed2004,5.788,5.882
+fed2007,Jagajaga,fed2004,6.443,5.204
+fed2007,Kalgoorlie,fed2004,3.31,10.91
+fed2007,Kennedy,fed2004,6.149,5.997
+fed2007,Kingsford Smith,fed2004,4.661,5.929
+fed2007,Kingston,fed2004,4.687,5.583
+fed2007,Kooyong,fed2004,6.073,6.985
+fed2007,La Trobe,fed2004,7.105,6.871
+fed2007,Lalor,fed2004,3.522,4.879
+fed2007,Leichhardt,fed2004,4.229,4.082
+fed2007,Lilley,fed2004,7.062,6.562
+fed2007,Lindsay,fed2004,3.998,6.128
+fed2007,Lingiari,fed2004,3.437,2.726
+fed2007,Longman,fed2004,5.549,5.26
+fed2007,Lowe,fed2004,5.583,5.384
+fed2007,Lyne,fed2004,3.585,5.608
+fed2007,Lyons,fed2004,4.795,6.312
+fed2007,Macarthur,fed2004,3.337,6.493
+fed2007,Mackellar,fed2004,4.589,6.242
+fed2007,Macquarie,fed2004,4.697,6.655
+fed2007,Makin,fed2004,4.17,6.091
+fed2007,Mallee,fed2004,4.866,3.845
+fed2007,Maranoa,fed2004,12.614,7.502
+fed2007,Maribyrnong,fed2004,4.938,5.818
+fed2007,Mayo,fed2004,4.676,5.995
+fed2007,McEwen,fed2004,7.776,7.079
+fed2007,McMillan,fed2004,5.966,4.754
+fed2007,McPherson,fed2004,5.261,3.971
+fed2007,Melbourne,fed2004,4.079,9.745
+fed2007,Melbourne Ports,fed2004,9.161,8.151
+fed2007,Menzies,fed2004,5.614,5.424
+fed2007,Mitchell,fed2004,4.57,6.716
+fed2007,Moncrieff,fed2004,5.267,4.513
+fed2007,Moore,fed2004,3.188,8.077
+fed2007,Moreton,fed2004,6.347,6.28
+fed2007,Murray,fed2004,4.024,4.536
+fed2007,New England,fed2004,4.852,5.43
+fed2007,Newcastle,fed2004,5.598,6.418
+fed2007,North Sydney,fed2004,5.606,7.357
+fed2007,O'Connor,fed2004,3.222,12.8
+fed2007,Oxley,fed2004,5.498,6.385
+fed2007,Page,fed2004,5.231,4.871
+fed2007,Parkes,fed2004,4.495,6.463
+fed2007,Parramatta,fed2004,6.239,7.04
+fed2007,Paterson,fed2004,5.359,5.516
+fed2007,Pearce,fed2004,3.608,10.631
+fed2007,Perth,fed2004,3.951,8.99
+fed2007,Petrie,fed2004,6.396,6.708
+fed2007,Port Adelaide,fed2004,4.348,6.42
+fed2007,Prospect,fed2004,3.22,6.06
+fed2007,Rankin,fed2004,5.879,5.485
+fed2007,Reid,fed2004,4.53,5.621
+fed2007,Richmond,fed2004,6.764,3.474
+fed2007,Riverina,fed2004,3.282,4.465
+fed2007,Robertson,fed2004,5.405,6.088
+fed2007,Ryan,fed2004,5.484,7.032
+fed2007,Scullin,fed2004,4.66,5.084
+fed2007,Shortland,fed2004,5.634,6.536
+fed2007,Solomon,fed2004,3.303,1.621
+fed2007,Stirling,fed2004,3.987,8.738
+fed2007,Sturt,fed2004,4.92,6.615
+fed2007,Swan,fed2004,4.228,8.606
+fed2007,Sydney,fed2004,4.776,9.539
+fed2007,Tangney,fed2004,3.481,7.605
+fed2007,Throsby,fed2004,4.754,4.749
+fed2007,Wakefield,fed2004,4.16,6.007
+fed2007,Wannon,fed2004,5.923,4.857
+fed2007,Warringah,fed2004,4.789,6.694
+fed2007,Watson,fed2004,4.454,6.154
+fed2007,Wentworth,fed2004,6.755,6.344
+fed2007,Werriwa,fed2004,3.658,7.653
+fed2007,Wide Bay,fed2004,6.455,5.036
+fed2007,Wills,fed2004,5.415,6.484
+fed2010,Adelaide,fed2007,5.9,7.305
+fed2010,Aston,fed2007,7.338,5.509
+fed2010,Ballarat,fed2007,6.4,4.225
+fed2010,Banks,fed2007,5.182,5.555
+fed2010,Barker,fed2007,4.859,4.769
+fed2010,Barton,fed2007,5.05,5.78
+fed2010,Bass,fed2007,5.134,3.816
+fed2010,Batman,fed2007,6.091,6.745
+fed2010,Bendigo,fed2007,6.592,4.204
+fed2010,Bennelong,fed2007,6.461,5.298
+fed2010,Berowra,fed2007,4.795,7.033
+fed2010,Blair,fed2007,5.977,4.887
+fed2010,Blaxland,fed2007,4.12,6.449
+fed2010,Bonner,fed2007,7.271,6.596
+fed2010,Boothby,fed2007,5.855,6.811
+fed2010,Bowman,fed2007,5.836,3.905
+fed2010,Braddon,fed2007,4.55,2.759
+fed2010,Bradfield,fed2007,5.954,6.216
+fed2010,Brand,fed2007,3.639,5.748
+fed2010,Brisbane,fed2007,6.604,7.864
+fed2010,Bruce,fed2007,7.526,5.371
+fed2010,Calare,fed2007,4.678,5.337
+fed2010,Calwell,fed2007,4.953,5.223
+fed2010,Canberra,fed2007,4.118,1.386
+fed2010,Canning,fed2007,4.042,7.759
+fed2010,Capricornia,fed2007,6.452,4.992
+fed2010,Casey,fed2007,7.367,6.012
+fed2010,Charlton,fed2007,4.947,5.733
+fed2010,Chifley,fed2007,3.316,5.852
+fed2010,Chisholm,fed2007,8.225,6.992
+fed2010,Cook,fed2007,5.003,5.541
+fed2010,Corangamite,fed2007,6.706,5.386
+fed2010,Corio,fed2007,6.458,4.236
+fed2010,Cowan,fed2007,3.706,7.424
+fed2010,Cowper,fed2007,4.319,4.362
+fed2010,Cunningham,fed2007,5.353,4.382
+fed2010,Curtin,fed2007,4.898,7.338
+fed2010,Dawson,fed2007,5.476,4.991
+fed2010,Deakin,fed2007,8.572,6.499
+fed2010,Denison,fed2007,5.676,4.96
+fed2010,Dickson,fed2007,6.12,7.133
+fed2010,Dobell,fed2007,5.361,6.426
+fed2010,Dunkley,fed2007,7.439,4.89
+fed2010,Eden-Monaro,fed2007,6.202,3.768
+fed2010,Fadden,fed2007,6.286,4.987
+fed2010,Fairfax,fed2007,6.077,5.809
+fed2010,Farrer,fed2007,6.271,1.824
+fed2010,Fisher,fed2007,6.081,6.407
+fed2010,Flinders,fed2007,8.405,5.256
+fed2010,Flynn,fed2007,9.493,7.378
+fed2010,Forde,fed2007,6.678,6.067
+fed2010,Forrest,fed2007,3.079,5.607
+fed2010,Fowler,fed2007,3.399,6.65
+fed2010,Franklin,fed2007,5.469,5.366
+fed2010,Fraser,fed2007,4.713,1.288
+fed2010,Fremantle,fed2007,3.511,6.966
+fed2010,Gellibrand,fed2007,6.734,5.489
+fed2010,Gilmore,fed2007,5.408,4.482
+fed2010,Gippsland,fed2007,4.411,3.432
+fed2010,Goldstein,fed2007,8.135,6.088
+fed2010,Gorton,fed2007,3.823,5.073
+fed2010,Grayndler,fed2007,3.987,7.655
+fed2010,Greenway,fed2007,3.969,7.014
+fed2010,Grey,fed2007,4.617,4.867
+fed2010,Griffith,fed2007,5.872,7.267
+fed2010,Groom,fed2007,6.383,4.99
+fed2010,Hasluck,fed2007,4.345,8.441
+fed2010,Herbert,fed2007,5.351,4.166
+fed2010,Higgins,fed2007,8.024,8.268
+fed2010,Hindmarsh,fed2007,5.797,6.755
+fed2010,Hinkler,fed2007,6.934,4.338
+fed2010,Holt,fed2007,7.424,6.306
+fed2010,Hotham,fed2007,6.888,6.959
+fed2010,Hughes,fed2007,4.356,6.261
+fed2010,Hume,fed2007,4.662,4.501
+fed2010,Hunter,fed2007,3.666,5.086
+fed2010,Indi,fed2007,6.303,3.658
+fed2010,Isaacs,fed2007,6.762,6.528
+fed2010,Jagajaga,fed2007,6.312,5.671
+fed2010,Kennedy,fed2007,6.183,5.356
+fed2010,Kingsford Smith,fed2007,4.995,4.726
+fed2010,Kingston,fed2007,5.055,5.217
+fed2010,Kooyong,fed2007,7.645,7.524
+fed2010,La Trobe,fed2007,8.159,6.795
+fed2010,Lalor,fed2007,4.244,4.591
+fed2010,Leichhardt,fed2007,4.543,3.522
+fed2010,Lilley,fed2007,6.357,6.494
+fed2010,Lindsay,fed2007,4.346,5.236
+fed2010,Lingiari,fed2007,3.128,2.25
+fed2010,Longman,fed2007,5.717,5.182
+fed2010,Lyne,fed2007,4.144,5.741
+fed2010,Lyons,fed2007,5.197,6.176
+fed2010,Macarthur,fed2007,3.981,5.651
+fed2010,Mackellar,fed2007,4.693,6.024
+fed2010,Macquarie,fed2007,4.916,5.262
+fed2010,Makin,fed2007,4.833,5.95
+fed2010,Mallee,fed2007,5.017,3.478
+fed2010,Maranoa,fed2007,10.572,6.812
+fed2010,Maribyrnong,fed2007,5.816,5.509
+fed2010,Mayo,fed2007,5.115,5.651
+fed2010,McEwen,fed2007,7.484,8.407
+fed2010,McMillan,fed2007,6.69,4.438
+fed2010,McPherson,fed2007,5.858,4.068
+fed2010,Melbourne,fed2007,5.263,10.017
+fed2010,Melbourne Ports,fed2007,10.017,8.578
+fed2010,Menzies,fed2007,7.05,5.717
+fed2010,Mitchell,fed2007,4.882,6.543
+fed2010,Moncrieff,fed2007,6.339,4.515
+fed2010,Moore,fed2007,3.687,6.533
+fed2010,Moreton,fed2007,6.834,6.807
+fed2010,Murray,fed2007,4.795,3.931
+fed2010,New England,fed2007,4.88,4.45
+fed2010,Newcastle,fed2007,5.293,6.613
+fed2010,North Sydney,fed2007,5.97,7.123
+fed2010,O'Connor,fed2007,4.158,8.452
+fed2010,Oxley,fed2007,4.634,6.475
+fed2010,Page,fed2007,5.56,3.672
+fed2010,Parkes,fed2007,4.491,5.169
+fed2010,Parramatta,fed2007,5.845,6.76
+fed2010,Paterson,fed2007,5.434,5.775
+fed2010,Pearce,fed2007,4.033,9.213
+fed2010,Perth,fed2007,4.446,8.72
+fed2010,Petrie,fed2007,7.116,6.808
+fed2010,Port Adelaide,fed2007,4.667,6.085
+fed2010,Rankin,fed2007,5.979,5.548
+fed2010,Reid,fed2007,4.211,6.416
+fed2010,Richmond,fed2007,6.389,3.509
+fed2010,Riverina,fed2007,3.256,3.727
+fed2010,Robertson,fed2007,5.947,5.802
+fed2010,Ryan,fed2007,5.809,7.023
+fed2010,Scullin,fed2007,4.441,5.882
+fed2010,Shortland,fed2007,6.012,6.155
+fed2010,Solomon,fed2007,3.762,1.501
+fed2010,Stirling,fed2007,4.609,8.057
+fed2010,Sturt,fed2007,5.505,6.248
+fed2010,Swan,fed2007,5.27,7.789
+fed2010,Sydney,fed2007,5.311,10.551
+fed2010,Tangney,fed2007,4.111,6.36
+fed2010,Throsby,fed2007,4.087,4.32
+fed2010,Wakefield,fed2007,4.766,5.686
+fed2010,Wannon,fed2007,6.697,4.047
+fed2010,Warringah,fed2007,4.791,6.318
+fed2010,Watson,fed2007,4.988,6.443
+fed2010,Wentworth,fed2007,6.758,6.454
+fed2010,Werriwa,fed2007,3.899,6.877
+fed2010,Wide Bay,fed2007,6.881,5.018
+fed2010,Wills,fed2007,5.877,6.491
+fed2013,Adelaide,fed2010,7.845,7.365
+fed2013,Aston,fed2010,7.273,4.952
+fed2013,Ballarat,fed2010,6.66,3.831
+fed2013,Banks,fed2010,5.611,5.443
+fed2013,Barker,fed2010,6.265,5.099
+fed2013,Barton,fed2010,5.399,5.001
+fed2013,Bass,fed2010,7.74,3.511
+fed2013,Batman,fed2010,7.756,6.142
+fed2013,Bendigo,fed2010,7.617,3.805
+fed2013,Bennelong,fed2010,6.973,4.448
+fed2013,Berowra,fed2010,4.566,5.953
+fed2013,Blair,fed2010,7.766,5.153
+fed2013,Blaxland,fed2010,5.05,6.445
+fed2013,Bonner,fed2010,8.741,6.767
+fed2013,Boothby,fed2010,8.06,6.886
+fed2013,Bowman,fed2010,7.683,3.971
+fed2013,Braddon,fed2010,6.351,3.157
+fed2013,Bradfield,fed2010,5.726,5.222
+fed2013,Brand,fed2010,4.465,6.244
+fed2013,Brisbane,fed2010,7.012,8.596
+fed2013,Bruce,fed2010,8.111,5.36
+fed2013,Calare,fed2010,3.127,3.767
+fed2013,Calwell,fed2010,5.308,5.166
+fed2013,Canberra,fed2010,3.781,1.397
+fed2013,Canning,fed2010,6.013,8.457
+fed2013,Capricornia,fed2010,7.453,5.275
+fed2013,Casey,fed2010,7.736,5.175
+fed2013,Charlton,fed2010,5.584,5.012
+fed2013,Chifley,fed2010,3.954,6.369
+fed2013,Chisholm,fed2010,9.14,6.586
+fed2013,Cook,fed2010,4.339,4.35
+fed2013,Corangamite,fed2010,7.315,5.006
+fed2013,Corio,fed2010,7.361,3.95
+fed2013,Cowan,fed2010,5.25,7.279
+fed2013,Cowper,fed2010,4.906,3.79
+fed2013,Cunningham,fed2010,5.353,4.478
+fed2013,Curtin,fed2010,5.317,7
+fed2013,Dawson,fed2010,6.277,5.461
+fed2013,Deakin,fed2010,8.839,5.662
+fed2013,Denison,fed2010,6.614,4.42
+fed2013,Dickson,fed2010,7.606,6.115
+fed2013,Dobell,fed2010,5.61,5.222
+fed2013,Dunkley,fed2010,8.361,4.684
+fed2013,Durack,fed2010,3.722,7.025
+fed2013,Eden-Monaro,fed2010,6.128,2.697
+fed2013,Fadden,fed2010,6.664,5.208
+fed2013,Fairfax,fed2010,6.267,5.371
+fed2013,Farrer,fed2010,6.055,1.74
+fed2013,Fisher,fed2010,6.489,6.062
+fed2013,Flinders,fed2010,8.928,5.136
+fed2013,Flynn,fed2010,9.792,6.996
+fed2013,Forde,fed2010,8.331,6.482
+fed2013,Forrest,fed2010,3.55,7.019
+fed2013,Fowler,fed2010,3.886,5.801
+fed2013,Franklin,fed2010,7.181,5.361
+fed2013,Fraser,fed2010,3.656,1.438
+fed2013,Fremantle,fed2010,5.808,6.693
+fed2013,Gellibrand,fed2010,8.884,4.965
+fed2013,Gilmore,fed2010,5.276,3.958
+fed2013,Gippsland,fed2010,3.697,3.056
+fed2013,Goldstein,fed2010,8.521,5.717
+fed2013,Gorton,fed2010,6.189,4.614
+fed2013,Grayndler,fed2010,3.978,7.361
+fed2013,Greenway,fed2010,4.996,5.606
+fed2013,Grey,fed2010,7.05,4.837
+fed2013,Griffith,fed2010,7.51,7.4
+fed2013,Groom,fed2010,8.221,4.95
+fed2013,Hasluck,fed2010,6,8.136
+fed2013,Herbert,fed2010,5.48,4.164
+fed2013,Higgins,fed2010,9.384,6.973
+fed2013,Hindmarsh,fed2010,7.611,7.35
+fed2013,Hinkler,fed2010,7.728,4.084
+fed2013,Holt,fed2010,8.479,6.2
+fed2013,Hotham,fed2010,8.204,6.065
+fed2013,Hughes,fed2010,4.463,5.469
+fed2013,Hume,fed2010,4.346,5.037
+fed2013,Hunter,fed2010,3.922,4.27
+fed2013,Indi,fed2010,7.374,3.15
+fed2013,Isaacs,fed2010,7.54,6.186
+fed2013,Jagajaga,fed2010,7.572,4.903
+fed2013,Kennedy,fed2010,6.565,6.094
+fed2013,Kingsford Smith,fed2010,4.878,4.828
+fed2013,Kingston,fed2010,7.312,5.385
+fed2013,Kooyong,fed2010,8.041,6.577
+fed2013,La Trobe,fed2010,8.756,6.055
+fed2013,Lalor,fed2010,7.539,3.777
+fed2013,Leichhardt,fed2010,5.351,3.593
+fed2013,Lilley,fed2010,7.593,6.381
+fed2013,Lindsay,fed2010,4.873,4.345
+fed2013,Lingiari,fed2010,2.826,2.022
+fed2013,Longman,fed2010,7.739,4.915
+fed2013,Lyne,fed2010,4.77,4.532
+fed2013,Lyons,fed2010,6.76,6.894
+fed2013,Macarthur,fed2010,4.279,4.795
+fed2013,Mackellar,fed2010,4.305,5.395
+fed2013,Macquarie,fed2010,5.028,4.595
+fed2013,Makin,fed2010,6.759,6.279
+fed2013,Mallee,fed2010,5.575,3.321
+fed2013,Maranoa,fed2010,12.551,6.35
+fed2013,Maribyrnong,fed2010,7.046,5.318
+fed2013,Mayo,fed2010,7.05,5.668
+fed2013,McEwen,fed2010,7.874,6.828
+fed2013,McMahon,fed2010,4.226,5.498
+fed2013,McMillan,fed2010,6.928,4.028
+fed2013,McPherson,fed2010,6.018,3.79
+fed2013,Melbourne,fed2010,6.467,8.032
+fed2013,Melbourne Ports,fed2010,11.122,7.802
+fed2013,Menzies,fed2010,7.767,5.38
+fed2013,Mitchell,fed2010,4.493,4.977
+fed2013,Moncrieff,fed2010,7.487,4.604
+fed2013,Moore,fed2010,4.083,7.385
+fed2013,Moreton,fed2010,7.934,6.918
+fed2013,Murray,fed2010,5.715,3.69
+fed2013,New England,fed2010,4.379,3.73
+fed2013,Newcastle,fed2010,5.639,5.657
+fed2013,North Sydney,fed2010,5.116,5.85
+fed2013,O'Connor,fed2010,4.116,8.513
+fed2013,Oxley,fed2010,5.597,5.971
+fed2013,Page,fed2010,6.27,3.011
+fed2013,Parkes,fed2010,5.223,5.268
+fed2013,Parramatta,fed2010,6.378,6.995
+fed2013,Paterson,fed2010,5.62,4.962
+fed2013,Pearce,fed2010,4.738,10.473
+fed2013,Perth,fed2010,5.249,8.198
+fed2013,Petrie,fed2010,8.491,5.759
+fed2013,Port Adelaide,fed2010,6.029,6.49
+fed2013,Rankin,fed2010,7.553,6.033
+fed2013,Reid,fed2010,5.257,5.799
+fed2013,Richmond,fed2010,6.188,3.136
+fed2013,Riverina,fed2010,4.996,3.181
+fed2013,Robertson,fed2010,6.181,5.323
+fed2013,Ryan,fed2010,7.25,6.94
+fed2013,Scullin,fed2010,6.018,6.017
+fed2013,Shortland,fed2010,6.356,5.359
+fed2013,Solomon,fed2010,3.929,1.474
+fed2013,Stirling,fed2010,6.378,7.723
+fed2013,Sturt,fed2010,8.115,6.93
+fed2013,Swan,fed2010,6.328,7.722
+fed2013,Sydney,fed2010,5.107,9.374
+fed2013,Tangney,fed2010,4.59,6.653
+fed2013,Throsby,fed2010,4.038,4.71
+fed2013,Wakefield,fed2010,6.663,6.22
+fed2013,Wannon,fed2010,6.739,3.893
+fed2013,Warringah,fed2010,4.919,6.291
+fed2013,Watson,fed2010,5.097,6.398
+fed2013,Wentworth,fed2010,6.228,5.907
+fed2013,Werriwa,fed2010,4.064,6.299
+fed2013,Wide Bay,fed2010,6.993,5.435
+fed2013,Wills,fed2010,6.58,6.149
+fed2013,Wright,fed2010,8.351,8.218
+fed2016,Adelaide,fed2013,8.723,7.106
+fed2016,Aston,fed2013,9.587,3.904
+fed2016,Ballarat,fed2013,9.246,3.042
+fed2016,Banks,fed2013,8.222,4.456
+fed2016,Barker,fed2013,6.613,3.825
+fed2016,Barton,fed2013,7.117,4.467
+fed2016,Bass,fed2013,7.418,2.946
+fed2016,Batman,fed2013,9.721,6.312
+fed2016,Bendigo,fed2013,10.505,3.085
+fed2016,Bennelong,fed2013,9.362,3.592
+fed2016,Berowra,fed2013,7.886,4.923
+fed2016,Blair,fed2013,9.857,4.753
+fed2016,Blaxland,fed2013,7.237,4.984
+fed2016,Bonner,fed2013,11.815,6.023
+fed2016,Boothby,fed2013,8.459,6.068
+fed2016,Bowman,fed2013,9.048,3.352
+fed2016,Braddon,fed2013,6.288,2.3
+fed2016,Bradfield,fed2013,8.376,4.83
+fed2016,Brand,fed2013,6.933,5.326
+fed2016,Brisbane,fed2013,10.752,7.086
+fed2016,Bruce,fed2013,11.931,4.617
+fed2016,Calare,fed2013,3.87,2.718
+fed2016,Calwell,fed2013,9.753,5.536
+fed2016,Canberra,fed2013,4.552,1.306
+fed2016,Canning,fed2013,7.586,7.05
+fed2016,Capricornia,fed2013,9.215,4.312
+fed2016,Casey,fed2013,11.037,4.227
+fed2016,Chifley,fed2013,6.501,4.446
+fed2016,Chisholm,fed2013,13.873,5.862
+fed2016,Cook,fed2013,6.461,3.632
+fed2016,Corangamite,fed2013,11.01,4.654
+fed2016,Corio,fed2013,9.729,3.624
+fed2016,Cowan,fed2013,6.753,6.508
+fed2016,Cowper,fed2013,4.962,2.915
+fed2016,Cunningham,fed2013,6.879,3.821
+fed2016,Curtin,fed2013,7.89,6.349
+fed2016,Dawson,fed2013,8.732,4.527
+fed2016,Deakin,fed2013,12.457,5.02
+fed2016,Denison,fed2013,9.287,4.008
+fed2016,Dickson,fed2013,9.519,5.655
+fed2016,Dobell,fed2013,7.374,4.098
+fed2016,Dunkley,fed2013,12.699,4.288
+fed2016,Durack,fed2013,6.212,5.65
+fed2016,Eden-Monaro,fed2013,7.642,2.006
+fed2016,Fadden,fed2013,10.333,4.675
+fed2016,Fairfax,fed2013,7.495,4.782
+fed2016,Farrer,fed2013,7.414,1.305
+fed2016,Fisher,fed2013,8.355,4.744
+fed2016,Flinders,fed2013,10.082,4.654
+fed2016,Flynn,fed2013,10.499,5.542
+fed2016,Forde,fed2013,10.931,5.749
+fed2016,Forrest,fed2013,5.86,5.885
+fed2016,Fowler,fed2013,6.884,4.66
+fed2016,Franklin,fed2013,8.09,4.559
+fed2016,Fremantle,fed2013,7.564,6.285
+fed2016,Gellibrand,fed2013,10.465,4.549
+fed2016,Gilmore,fed2013,6.08,3.168
+fed2016,Gippsland,fed2013,4.991,2.468
+fed2016,Goldstein,fed2013,11.073,4.742
+fed2016,Gorton,fed2013,10.62,4.749
+fed2016,Grayndler,fed2013,6.52,5.992
+fed2016,Greenway,fed2013,7.566,4.286
+fed2016,Grey,fed2013,7.834,4.297
+fed2016,Griffith,fed2013,10.397,6.169
+fed2016,Groom,fed2013,10.76,4.519
+fed2016,Hasluck,fed2013,7.82,7.926
+fed2016,Herbert,fed2013,7.904,3.324
+fed2016,Higgins,fed2013,12.511,6.219
+fed2016,Hindmarsh,fed2013,8.437,7.398
+fed2016,Hinkler,fed2013,7.807,3.106
+fed2016,Holt,fed2013,11.671,4.844
+fed2016,Hotham,fed2013,11.213,5.539
+fed2016,Hughes,fed2013,6.44,4.711
+fed2016,Hume,fed2013,6.277,4.127
+fed2016,Hunter,fed2013,5.671,3.266
+fed2016,Indi,fed2013,9.877,2.495
+fed2016,Isaacs,fed2013,13,5.438
+fed2016,Jagajaga,fed2013,10.827,4.193
+fed2016,Kennedy,fed2013,7.825,4.704
+fed2016,Kingsford Smith,fed2013,8.353,3.549
+fed2016,Kingston,fed2013,6.936,5.443
+fed2016,Kooyong,fed2013,12.453,5.383
+fed2016,La Trobe,fed2013,12.55,5.513
+fed2016,Lalor,fed2013,8.761,3.674
+fed2016,Leichhardt,fed2013,6.305,2.786
+fed2016,Lilley,fed2013,10.694,5.416
+fed2016,Lindsay,fed2013,6.344,3.627
+fed2016,Lingiari,fed2013,3.327,2.038
+fed2016,Longman,fed2013,10.294,4.098
+fed2016,Lyne,fed2013,4.854,3.536
+fed2016,Lyons,fed2013,7.621,6.104
+fed2016,Macarthur,fed2013,5.917,3.927
+fed2016,Mackellar,fed2013,7.048,4.55
+fed2016,Macquarie,fed2013,6.88,3.889
+fed2016,Makin,fed2013,6.793,5.947
+fed2016,Mallee,fed2013,6.917,2.525
+fed2016,Maranoa,fed2013,14.008,4.893
+fed2016,Maribyrnong,fed2013,12.018,5.448
+fed2016,Mayo,fed2013,7.836,5.057
+fed2016,McEwen,fed2013,12.035,5.283
+fed2016,McMahon,fed2013,6.636,4.78
+fed2016,McMillan,fed2013,8.436,3.789
+fed2016,McPherson,fed2013,8.829,3.159
+fed2016,Melbourne,fed2013,11.889,6.683
+fed2016,Melbourne Ports,fed2013,15.639,7
+fed2016,Menzies,fed2013,11.727,4.821
+fed2016,Mitchell,fed2013,7.124,4.004
+fed2016,Moncrieff,fed2013,9.38,4.068
+fed2016,Moore,fed2013,6.686,7.601
+fed2016,Moreton,fed2013,10.535,6.254
+fed2016,Murray,fed2013,5.936,3.047
+fed2016,New England,fed2013,5.364,2.759
+fed2016,Newcastle,fed2013,7.857,4.752
+fed2016,North Sydney,fed2013,8.585,4.831
+fed2016,O'Connor,fed2013,6.672,7.026
+fed2016,Oxley,fed2013,9.002,5.355
+fed2016,Page,fed2013,6.934,2.347
+fed2016,Parkes,fed2013,6.603,4.018
+fed2016,Parramatta,fed2013,9.966,5.211
+fed2016,Paterson,fed2013,6.863,3.982
+fed2016,Pearce,fed2013,7.593,8.452
+fed2016,Perth,fed2013,8.102,6.962
+fed2016,Petrie,fed2013,10.059,4.733
+fed2016,Port Adelaide,fed2013,6.986,6.64
+fed2016,Rankin,fed2013,10.081,4.949
+fed2016,Reid,fed2013,8.11,4.642
+fed2016,Richmond,fed2013,6.689,2.429
+fed2016,Riverina,fed2013,4.831,2.571
+fed2016,Robertson,fed2013,7.714,4.409
+fed2016,Ryan,fed2013,9.458,6.053
+fed2016,Scullin,fed2013,9.794,5.472
+fed2016,Shortland,fed2013,8.281,4.447
+fed2016,Solomon,fed2013,4.433,1.726
+fed2016,Stirling,fed2013,8.204,7.655
+fed2016,Sturt,fed2013,8.223,6.278
+fed2016,Swan,fed2013,7.776,7.301
+fed2016,Sydney,fed2013,8.775,7.442
+fed2016,Tangney,fed2013,7.542,6.004
+fed2016,Wakefield,fed2013,6.507,5.725
+fed2016,Wannon,fed2013,7.512,3.078
+fed2016,Warringah,fed2013,7.629,4.76
+fed2016,Watson,fed2013,7.913,4.784
+fed2016,Wentworth,fed2013,9.782,4.94
+fed2016,Werriwa,fed2013,6.488,5.078
+fed2016,Wide Bay,fed2013,8.441,4.268
+fed2016,Wills,fed2013,10.007,5.742
+fed2016,Wright,fed2013,11.936,6.689
+fed2019,Adelaide,fed2016,8.781,6.896
+fed2019,Aston,fed2016,11.016,4.209
+fed2019,Ballarat,fed2016,8.483,3.311
+fed2019,Banks,fed2016,7.738,4.221
+fed2019,Barker,fed2016,6.954,3.067
+fed2019,Barton,fed2016,6.457,5.952
+fed2019,Bass,fed2016,7.633,2.703
+fed2019,Bendigo,fed2016,8.882,3.257
+fed2019,Bennelong,fed2016,9.2,4.418
+fed2019,Berowra,fed2016,8.492,4.669
+fed2019,Blair,fed2016,11.916,4.179
+fed2019,Blaxland,fed2016,5.887,5.532
+fed2019,Bonner,fed2016,15.206,5.167
+fed2019,Boothby,fed2016,8.067,5.711
+fed2019,Bowman,fed2016,9.226,2.836
+fed2019,Braddon,fed2016,6.664,1.93
+fed2019,Bradfield,fed2016,9.974,4.531
+fed2019,Brand,fed2016,7.842,5.426
+fed2019,Brisbane,fed2016,12.666,7.296
+fed2019,Bruce,fed2016,13.419,4.592
+fed2019,Burt,fed2016,8.214,5.664
+fed2019,Calare,fed2016,3.783,2.822
+fed2019,Calwell,fed2016,7.627,5.705
+fed2019,Canberra,fed2016,4.947,1.017
+fed2019,Canning,fed2016,8.528,6.292
+fed2019,Capricornia,fed2016,10.733,3.633
+fed2019,Casey,fed2016,12.476,4.365
+fed2019,Chifley,fed2016,4.672,5.144
+fed2019,Chisholm,fed2016,15.006,5.748
+fed2019,Cook,fed2016,7.346,4.546
+fed2019,Corangamite,fed2016,11.787,4.141
+fed2019,Corio,fed2016,9.654,3.505
+fed2019,Cowan,fed2016,7.137,7.445
+fed2019,Cowper,fed2016,4.841,2.915
+fed2019,Cunningham,fed2016,5.684,4.044
+fed2019,Curtin,fed2016,9.885,6.077
+fed2019,Dawson,fed2016,7.684,3.81
+fed2019,Deakin,fed2016,14.348,5.048
+fed2019,Dickson,fed2016,12.597,4.689
+fed2019,Dobell,fed2016,6.282,4.099
+fed2019,Dunkley,fed2016,14.381,4.248
+fed2019,Durack,fed2016,7.249,5.402
+fed2019,Eden-Monaro,fed2016,7.287,2.023
+fed2019,Fadden,fed2016,9.736,4.868
+fed2019,Fairfax,fed2016,8.772,4.344
+fed2019,Farrer,fed2016,7.224,1.552
+fed2019,Fenner,fed2016,4.877,1.436
+fed2019,Fisher,fed2016,9.659,4.472
+fed2019,Flinders,fed2016,10.674,4.36
+fed2019,Flynn,fed2016,14.043,4.523
+fed2019,Forde,fed2016,13.376,4.893
+fed2019,Forrest,fed2016,6.403,5.035
+fed2019,Fowler,fed2016,5.403,4.45
+fed2019,Franklin,fed2016,7.596,4.399
+fed2019,Fremantle,fed2016,8.124,6.454
+fed2019,Gellibrand,fed2016,8.534,4.619
+fed2019,Gilmore,fed2016,5.968,2.946
+fed2019,Gippsland,fed2016,4.664,2.183
+fed2019,Goldstein,fed2016,14.418,4.703
+fed2019,Gorton,fed2016,9.04,4.058
+fed2019,Grayndler,fed2016,6.666,6.567
+fed2019,Greenway,fed2016,5.815,4.723
+fed2019,Grey,fed2016,7.085,3.666
+fed2019,Griffith,fed2016,13.068,5.896
+fed2019,Groom,fed2016,14.12,3.548
+fed2019,Hasluck,fed2016,8.006,8.273
+fed2019,Herbert,fed2016,9.732,3.192
+fed2019,Higgins,fed2016,14.055,6.223
+fed2019,Hindmarsh,fed2016,9.027,6.585
+fed2019,Hinkler,fed2016,8.564,2.542
+fed2019,Holt,fed2016,11.891,5.212
+fed2019,Hotham,fed2016,11.097,5.071
+fed2019,Hughes,fed2016,6.395,4.895
+fed2019,Hume,fed2016,5.931,4.631
+fed2019,Hunter,fed2016,4.725,4.131
+fed2019,Indi,fed2016,9.416,2.2
+fed2019,Isaacs,fed2016,9.246,5.667
+fed2019,Jagajaga,fed2016,10.083,4.721
+fed2019,Kennedy,fed2016,7.572,3.977
+fed2019,Kingsford Smith,fed2016,6.381,4.276
+fed2019,Kingston,fed2016,7.248,4.887
+fed2019,Kooyong,fed2016,15.718,5.319
+fed2019,La Trobe,fed2016,14.353,5.214
+fed2019,Lalor,fed2016,9.342,3.622
+fed2019,Leichhardt,fed2016,8.294,2.379
+fed2019,Lilley,fed2016,13.246,4.679
+fed2019,Lindsay,fed2016,6.3,3.806
+fed2019,Lingiari,fed2016,3.412,1.614
+fed2019,Longman,fed2016,11.761,3.437
+fed2019,Lyne,fed2016,5.621,3.945
+fed2019,Lyons,fed2016,8.804,5.682
+fed2019,Macarthur,fed2016,5.006,4.797
+fed2019,Mackellar,fed2016,7.461,4.679
+fed2019,Macquarie,fed2016,6.42,3.871
+fed2019,Makin,fed2016,6.606,5.879
+fed2019,Mallee,fed2016,5.347,2.464
+fed2019,Maranoa,fed2016,16.439,4.177
+fed2019,Maribyrnong,fed2016,11.299,5.191
+fed2019,Mayo,fed2016,7.959,4.422
+fed2019,McEwen,fed2016,10.445,4.846
+fed2019,McMahon,fed2016,5.514,6.254
+fed2019,McPherson,fed2016,10.492,3.394
+fed2019,Melbourne,fed2016,10.495,8.313
+fed2019,Menzies,fed2016,14.225,4.512
+fed2019,Mitchell,fed2016,8.194,4.903
+fed2019,Moncrieff,fed2016,10.335,4.453
+fed2019,Moore,fed2016,7.207,5.88
+fed2019,Moreton,fed2016,13.781,5.516
+fed2019,New England,fed2016,6.219,2.61
+fed2019,Newcastle,fed2016,6.139,4.113
+fed2019,North Sydney,fed2016,10.756,4.487
+fed2019,O'Connor,fed2016,6.634,5.933
+fed2019,Oxley,fed2016,9.818,4.56
+fed2019,Page,fed2016,4.848,2.378
+fed2019,Parkes,fed2016,6.111,3.325
+fed2019,Parramatta,fed2016,7.222,6.693
+fed2019,Paterson,fed2016,6.04,3.568
+fed2019,Pearce,fed2016,7.952,8.731
+fed2019,Perth,fed2016,8.381,6.95
+fed2019,Petrie,fed2016,12.78,3.909
+fed2019,Rankin,fed2016,10.804,4.536
+fed2019,Reid,fed2016,8.562,5.051
+fed2019,Richmond,fed2016,5.723,2.024
+fed2019,Riverina,fed2016,4.579,2.774
+fed2019,Robertson,fed2016,6.929,4.383
+fed2019,Ryan,fed2016,12.897,5.848
+fed2019,Scullin,fed2016,11.448,4.791
+fed2019,Shortland,fed2016,6.092,4.35
+fed2019,Solomon,fed2016,6.472,1.609
+fed2019,Stirling,fed2016,9.018,7.47
+fed2019,Sturt,fed2016,9.302,5.768
+fed2019,Swan,fed2016,8.473,7.921
+fed2019,Sydney,fed2016,8.168,7.89
+fed2019,Tangney,fed2016,8.685,5.641
+fed2019,Wannon,fed2016,8.193,2.953
+fed2019,Warringah,fed2016,8.697,5.209
+fed2019,Watson,fed2016,5.679,5.79
+fed2019,Wentworth,fed2016,11.169,5.343
+fed2019,Werriwa,fed2016,5.178,4.809
+fed2019,Whitlam,fed2016,4.537,3.449
+fed2019,Wide Bay,fed2016,9.476,3.325
+fed2019,Wills,fed2016,9.991,5.867
+fed2019,Wright,fed2016,13.584,5.841
+fed2022,Adelaide,fed2019,10.987,6.637
+fed2022,Aston,fed2019,8.707,3.656
+fed2022,Ballarat,fed2019,9.334,3.064
+fed2022,Banks,fed2019,7.067,4.102
+fed2022,Barker,fed2019,7.983,2.92
+fed2022,Barton,fed2019,5.104,6.028
+fed2022,Bass,fed2019,8.181,2.412
+fed2022,Bean,fed2019,4.196,1.818
+fed2022,Bendigo,fed2019,7.886,2.554
+fed2022,Bennelong,fed2019,9.021,3.547
+fed2022,Berowra,fed2019,8.215,4.603
+fed2022,Blair,fed2019,10.271,3.695
+fed2022,Blaxland,fed2019,5.596,4.997
+fed2022,Bonner,fed2019,14.334,4.213
+fed2022,Boothby,fed2019,11.482,4.625
+fed2022,Bowman,fed2019,10.42,2.533
+fed2022,Braddon,fed2019,6.573,1.642
+fed2022,Bradfield,fed2019,8.322,4.029
+fed2022,Brand,fed2019,8.619,4.495
+fed2022,Brisbane,fed2019,12.49,6.065
+fed2022,Bruce,fed2019,12.133,4.393
+fed2022,Burt,fed2019,9.526,5.074
+fed2022,Calare,fed2019,3.312,2.469
+fed2022,Calwell,fed2019,10.027,3.942
+fed2022,Canberra,fed2019,5.89,1.709
+fed2022,Canning,fed2019,8.017,5.238
+fed2022,Capricornia,fed2019,9.035,2.855
+fed2022,Casey,fed2019,12.178,4.272
+fed2022,Chifley,fed2019,4.978,4.906
+fed2022,Chisholm,fed2019,13.265,4.828
+fed2022,Clark,fed2019,8.399,3.654
+fed2022,Cook,fed2019,6.759,4.37
+fed2022,Cooper,fed2019,10.31,5.248
+fed2022,Corangamite,fed2019,11.022,4.846
+fed2022,Corio,fed2019,9.31,3.837
+fed2022,Cowan,fed2019,7.894,6.497
+fed2022,Cowper,fed2019,4.27,2.352
+fed2022,Cunningham,fed2019,5.239,3.572
+fed2022,Curtin,fed2019,10.466,5.039
+fed2022,Dawson,fed2019,7.361,3.146
+fed2022,Deakin,fed2019,13.031,4.546
+fed2022,Dickson,fed2019,12.872,3.787
+fed2022,Dobell,fed2019,6.254,3.872
+fed2022,Dunkley,fed2019,12.315,4.125
+fed2022,Durack,fed2019,7.461,4.848
+fed2022,Eden-Monaro,fed2019,5.831,1.826
+fed2022,Fadden,fed2019,10.572,3.895
+fed2022,Fairfax,fed2019,7.849,3.249
+fed2022,Farrer,fed2019,6.047,1.301
+fed2022,Fenner,fed2019,5.111,2.273
+fed2022,Fisher,fed2019,9.955,3.373
+fed2022,Flinders,fed2019,10.114,3.04
+fed2022,Flynn,fed2019,11.166,3.627
+fed2022,Forde,fed2019,13.254,4.38
+fed2022,Forrest,fed2019,6.859,4.368
+fed2022,Fowler,fed2019,5.232,4.612
+fed2022,Franklin,fed2019,7.466,3.728
+fed2022,Fraser,fed2019,7.723,3.66
+fed2022,Fremantle,fed2019,9.426,4.916
+fed2022,Gellibrand,fed2019,8.33,4.348
+fed2022,Gilmore,fed2019,5.624,2.507
+fed2022,Gippsland,fed2019,4.371,1.93
+fed2022,Goldstein,fed2019,11.962,4.521
+fed2022,Gorton,fed2019,8.896,4.078
+fed2022,Grayndler,fed2019,5.452,5.849
+fed2022,Greenway,fed2019,5.711,4.528
+fed2022,Grey,fed2019,9.402,3.499
+fed2022,Griffith,fed2019,10.573,5.176
+fed2022,Groom,fed2019,13.495,2.642
+fed2022,Hasluck,fed2019,9.513,6.318
+fed2022,Herbert,fed2019,8.333,2.28
+fed2022,Higgins,fed2019,11.591,5.68
+fed2022,Hindmarsh,fed2019,10.488,4.322
+fed2022,Hinkler,fed2019,7.936,1.93
+fed2022,Holt,fed2019,12.743,4.519
+fed2022,Hotham,fed2019,11.16,4.96
+fed2022,Hughes,fed2019,5.809,4.293
+fed2022,Hume,fed2019,5.678,4.876
+fed2022,Hunter,fed2019,4.24,3.882
+fed2022,Indi,fed2019,7.521,2.034
+fed2022,Isaacs,fed2019,9.338,4.642
+fed2022,Jagajaga,fed2019,8.239,4.29
+fed2022,Kennedy,fed2019,6.74,3.246
+fed2022,Kingsford Smith,fed2019,5.549,4.139
+fed2022,Kingston,fed2019,9.674,4.502
+fed2022,Kooyong,fed2019,12.813,4.667
+fed2022,La Trobe,fed2019,13.07,4.016
+fed2022,Lalor,fed2019,9.103,3.129
+fed2022,Leichhardt,fed2019,7.1,1.926
+fed2022,Lilley,fed2019,10.366,4.434
+fed2022,Lindsay,fed2019,6.325,3.65
+fed2022,Lingiari,fed2019,2.971,1.982
+fed2022,Longman,fed2019,9.42,2.61
+fed2022,Lyne,fed2019,4.787,3.455
+fed2022,Lyons,fed2019,8.833,5.329
+fed2022,Macarthur,fed2019,4.383,4.922
+fed2022,Mackellar,fed2019,6.596,4.189
+fed2022,Macnamara,fed2019,15.297,6.472
+fed2022,Macquarie,fed2019,5.716,3.738
+fed2022,Makin,fed2019,8.66,5.352
+fed2022,Mallee,fed2019,7.378,2.511
+fed2022,Maranoa,fed2019,16.013,3.385
+fed2022,Maribyrnong,fed2019,11.785,5.281
+fed2022,Mayo,fed2019,8.692,3.588
+fed2022,McEwen,fed2019,10.818,4.678
+fed2022,McMahon,fed2019,5.717,5.574
+fed2022,McPherson,fed2019,9.982,2.649
+fed2022,Melbourne,fed2019,9.67,7.203
+fed2022,Menzies,fed2019,11.09,4.834
+fed2022,Mitchell,fed2019,8.116,4.535
+fed2022,Monash,fed2019,7.25,3.18
+fed2022,Moncrieff,fed2019,8.422,3.752
+fed2022,Moore,fed2019,6.518,5.098
+fed2022,Moreton,fed2019,12.725,4.549
+fed2022,New England,fed2019,4.622,2.54
+fed2022,Newcastle,fed2019,5.999,3.844
+fed2022,Nicholls,fed2019,5.286,2.52
+fed2022,North Sydney,fed2019,8.848,4.465
+fed2022,O'Connor,fed2019,7.226,4.683
+fed2022,Oxley,fed2019,10.518,4.143
+fed2022,Page,fed2019,4.427,2.322
+fed2022,Parkes,fed2019,5.161,3.149
+fed2022,Parramatta,fed2019,7.324,5.765
+fed2022,Paterson,fed2019,4.342,3.231
+fed2022,Pearce,fed2019,9.549,6.28
+fed2022,Perth,fed2019,8.982,5.588
+fed2022,Petrie,fed2019,11.259,3.62
+fed2022,Rankin,fed2019,10.873,4.159
+fed2022,Reid,fed2019,7.582,4.525
+fed2022,Richmond,fed2019,4.142,1.715
+fed2022,Riverina,fed2019,4.046,2.555
+fed2022,Robertson,fed2019,6.402,3.734
+fed2022,Ryan,fed2019,11.787,4.691
+fed2022,Scullin,fed2019,12.795,4.08
+fed2022,Shortland,fed2019,6.659,4.12
+fed2022,Solomon,fed2019,3.829,2.066
+fed2022,Spence,fed2019,7.871,5.132
+fed2022,Sturt,fed2019,11.723,4.57
+fed2022,Swan,fed2019,9.319,6.643
+fed2022,Sydney,fed2019,7.041,6.656
+fed2022,Tangney,fed2019,9.358,5.006
+fed2022,Wannon,fed2019,6.225,2.582
+fed2022,Warringah,fed2019,7.222,3.989
+fed2022,Watson,fed2019,5.688,6.053
+fed2022,Wentworth,fed2019,9.905,3.882
+fed2022,Werriwa,fed2019,5.13,5.318
+fed2022,Whitlam,fed2019,4.12,3.311
+fed2022,Wide Bay,fed2019,9.52,2.752
+fed2022,Wills,fed2019,10.255,5.688
+fed2022,Wright,fed2019,14.162,4.836
+fed2025,Adelaide,fed2022,16.558,5.435
+fed2025,Aston,fed2022,16.855,2.881
+fed2025,Ballarat,fed2022,14.213,2.346
+fed2025,Banks,fed2022,12.039,2.708
+fed2025,Barker,fed2022,12.319,2.386
+fed2025,Barton,fed2022,9.782,4.306
+fed2025,Bass,fed2022,16.107,1.966
+fed2025,Bean,fed2022,8.679,1.692
+fed2025,Bendigo,fed2022,12.805,1.919
+fed2025,Bennelong,fed2022,15.569,2.424
+fed2025,Berowra,fed2022,13.731,2.791
+fed2025,Blair,fed2022,18.675,3.098
+fed2025,Blaxland,fed2022,11.459,3.701
+fed2025,Bonner,fed2022,21.649,3.373
+fed2025,Boothby,fed2022,17.542,3.857
+fed2025,Bowman,fed2022,17.822,2.048
+fed2025,Braddon,fed2022,11.063,1.378
+fed2025,Bradfield,fed2022,15.098,2.486
+fed2025,Brand,fed2022,15.134,3.759
+fed2025,Brisbane,fed2022,20.551,4.973
+fed2025,Bruce,fed2022,18.316,4.083
+fed2025,Burt,fed2022,15.286,4.75
+fed2025,Calare,fed2022,6.306,1.944
+fed2025,Calwell,fed2022,15.504,3.816
+fed2025,Canberra,fed2022,10.798,1.812
+fed2025,Canning,fed2022,14.586,4.237
+fed2025,Capricornia,fed2022,14.874,2.777
+fed2025,Casey,fed2022,17.205,3.091
+fed2025,Chifley,fed2022,10.074,2.934
+fed2025,Chisholm,fed2022,21.467,3.064
+fed2025,Clark,fed2022,15.138,3.73
+fed2025,Cook,fed2022,10.358,2.821
+fed2025,Cooper,fed2022,15.318,4.21
+fed2025,Corangamite,fed2022,18.985,3.504
+fed2025,Corio,fed2022,16.604,3.252
+fed2025,Cowan,fed2022,16.57,5.127
+fed2025,Cowper,fed2022,7.928,1.856
+fed2025,Cunningham,fed2022,8.589,2.45
+fed2025,Curtin,fed2022,17.693,4.004
+fed2025,Dawson,fed2022,11.348,2.851
+fed2025,Deakin,fed2022,19.161,3.286
+fed2025,Dickson,fed2022,21.758,3.252
+fed2025,Dobell,fed2022,11.106,2.825
+fed2025,Dunkley,fed2022,18.668,3.225
+fed2025,Durack,fed2022,12.497,3.926
+fed2025,Eden-Monaro,fed2022,12.476,1.176
+fed2025,Fadden,fed2022,17.643,3.242
+fed2025,Fairfax,fed2022,15.483,2.757
+fed2025,Farrer,fed2022,10.408,0.876
+fed2025,Fenner,fed2022,8.915,1.731
+fed2025,Fisher,fed2022,16.116,3.013
+fed2025,Flinders,fed2022,17.761,2.655
+fed2025,Flynn,fed2022,16.228,3.069
+fed2025,Forde,fed2022,21.187,3.83
+fed2025,Forrest,fed2022,13.442,3.658
+fed2025,Fowler,fed2022,10.1,3.181
+fed2025,Franklin,fed2022,15.322,3.187
+fed2025,Fraser,fed2022,16.326,4.089
+fed2025,Fremantle,fed2022,15.098,4.727
+fed2025,Gellibrand,fed2022,16.566,3.217
+fed2025,Gilmore,fed2022,11.62,1.797
+fed2025,Gippsland,fed2022,8.111,1.735
+fed2025,Goldstein,fed2022,17.557,3.102
+fed2025,Gorton,fed2022,17.181,3.182
+fed2025,Grayndler,fed2022,11.661,3.178
+fed2025,Greenway,fed2022,12.264,2.895
+fed2025,Grey,fed2022,13.871,2.43
+fed2025,Griffith,fed2022,18.49,4.283
+fed2025,Groom,fed2022,21.195,2.049
+fed2025,Hasluck,fed2022,15.932,4.579
+fed2025,Hawke,fed2022,14.905,3.051
+fed2025,Herbert,fed2022,14.373,2.162
+fed2025,Hindmarsh,fed2022,17.024,3.429
+fed2025,Hinkler,fed2022,14.851,1.77
+fed2025,Holt,fed2022,14.463,4.202
+fed2025,Hotham,fed2022,17.849,3.96
+fed2025,Hughes,fed2022,10.568,2.705
+fed2025,Hume,fed2022,10.232,2.995
+fed2025,Hunter,fed2022,9.315,2.639
+fed2025,Indi,fed2022,13.393,1.726
+fed2025,Isaacs,fed2022,17.787,3.527
+fed2025,Jagajaga,fed2022,14.977,3.338
+fed2025,Kennedy,fed2022,9.444,2.998
+fed2025,Kingsford Smith,fed2022,11.733,2.557
+fed2025,Kingston,fed2022,17.164,3.45
+fed2025,Kooyong,fed2022,18.804,3.227
+fed2025,La Trobe,fed2022,17.989,4.212
+fed2025,Lalor,fed2022,14.983,3.009
+fed2025,Leichhardt,fed2022,12.115,2.107
+fed2025,Lilley,fed2022,19.876,3.846
+fed2025,Lindsay,fed2022,10.488,2.253
+fed2025,Lingiari,fed2022,4.66,1.847
+fed2025,Longman,fed2022,19.008,2.457
+fed2025,Lyne,fed2022,8.513,2.504
+fed2025,Lyons,fed2022,15.829,4.564
+fed2025,Macarthur,fed2022,9.456,3.215
+fed2025,Mackellar,fed2022,12.195,2.723
+fed2025,Macnamara,fed2022,20.8,4.874
+fed2025,Macquarie,fed2022,11.189,2.483
+fed2025,Makin,fed2022,15.886,4.247
+fed2025,Mallee,fed2022,10.818,1.747
+fed2025,Maranoa,fed2022,21.23,2.679
+fed2025,Maribyrnong,fed2022,18.408,3.308
+fed2025,Mayo,fed2022,13.179,3.087
+fed2025,McEwen,fed2022,17.683,4.756
+fed2025,McMahon,fed2022,12.136,3.966
+fed2025,McPherson,fed2022,16.05,2.796
+fed2025,Melbourne,fed2022,15.788,6.407
+fed2025,Menzies,fed2022,19.092,3.371
+fed2025,Mitchell,fed2022,13.598,3.186
+fed2025,Monash,fed2022,14.06,2.684
+fed2025,Moncrieff,fed2022,17.175,3.349
+fed2025,Moore,fed2022,15.594,4.138
+fed2025,Moreton,fed2022,22.985,3.703
+fed2025,New England,fed2022,7.766,1.933
+fed2025,Newcastle,fed2022,11.164,2.675
+fed2025,Nicholls,fed2022,10.016,2.032
+fed2025,O'Connor,fed2022,13.658,3.818
+fed2025,Oxley,fed2022,19.066,3.377
+fed2025,Page,fed2022,8.682,1.962
+fed2025,Parkes,fed2022,8.308,2.309
+fed2025,Parramatta,fed2022,15.626,3.964
+fed2025,Paterson,fed2022,10.346,2.221
+fed2025,Pearce,fed2022,17.624,4.493
+fed2025,Perth,fed2022,15.647,5.601
+fed2025,Petrie,fed2022,19.513,3.185
+fed2025,Rankin,fed2022,20.862,3.15
+fed2025,Reid,fed2022,15.551,3.011
+fed2025,Richmond,fed2022,10.802,1.286
+fed2025,Riverina,fed2022,6.868,1.995
+fed2025,Robertson,fed2022,11.813,2.687
+fed2025,Ryan,fed2022,20.678,3.782
+fed2025,Scullin,fed2022,17.176,4.082
+fed2025,Shortland,fed2022,12.23,2.925
+fed2025,Solomon,fed2022,6.413,1.816
+fed2025,Spence,fed2022,15.687,3.872
+fed2025,Sturt,fed2022,17.579,3.865
+fed2025,Swan,fed2022,16.859,5.508
+fed2025,Sydney,fed2022,12.895,4.627
+fed2025,Tangney,fed2022,17.301,4.123
+fed2025,Wannon,fed2022,11.611,2.175
+fed2025,Warringah,fed2022,12.13,3.127
+fed2025,Watson,fed2022,11.605,4.024
+fed2025,Wentworth,fed2022,14.673,2.663
+fed2025,Werriwa,fed2022,10.421,3.414
+fed2025,Whitlam,fed2022,7.572,2.262
+fed2025,Wide Bay,fed2022,16.342,2.283
+fed2025,Wills,fed2022,16.478,4.413
+fed2025,Wright,fed2022,20.342,4.324
+nsw2019,Albury,nsw2015,6.164,2.686
+nsw2019,Auburn,nsw2015,4.696,6.429
+nsw2019,Ballina,nsw2015,4.06,4.773
+nsw2019,Balmain,nsw2015,3.497,8.549
+nsw2019,Bankstown,nsw2015,4.188,7.185
+nsw2019,Barwon,nsw2015,5.179,7.156
+nsw2019,Bathurst,nsw2015,2.066,5.16
+nsw2019,Baulkham Hills,nsw2015,5.31,6.585
+nsw2019,Bega,nsw2015,5.782,4.003
+nsw2019,Blacktown,nsw2015,4.215,7.021
+nsw2019,Blue Mountains,nsw2015,5.602,5.174
+nsw2019,Cabramatta,nsw2015,3.723,5.56
+nsw2019,Camden,nsw2015,3.339,6.085
+nsw2019,Campbelltown,nsw2015,4.365,5.714
+nsw2019,Canterbury,nsw2015,3.567,7.272
+nsw2019,Castle Hill,nsw2015,5.465,6.754
+nsw2019,Cessnock,nsw2015,2.402,7.508
+nsw2019,Charlestown,nsw2015,4.319,5.609
+nsw2019,Clarence,nsw2015,2.386,4.964
+nsw2019,Coffs Harbour,nsw2015,2.834,5.008
+nsw2019,Coogee,nsw2015,5.766,7.355
+nsw2019,Cootamundra,nsw2015,3.626,6.46
+nsw2019,Cronulla,nsw2015,4.918,4.906
+nsw2019,Davidson,nsw2015,6.25,6.549
+nsw2019,Drummoyne,nsw2015,6.027,6.951
+nsw2019,Dubbo,nsw2015,2.599,5.18
+nsw2019,East Hills,nsw2015,6.06,5.28
+nsw2019,Epping,nsw2015,6.585,5.681
+nsw2019,Fairfield,nsw2015,3.814,6.185
+nsw2019,Gosford,nsw2015,5.012,5.822
+nsw2019,Goulburn,nsw2015,5.052,4.84
+nsw2019,Granville,nsw2015,6.291,6.173
+nsw2019,Hawkesbury,nsw2015,5.409,5.725
+nsw2019,Heathcote,nsw2015,4.887,5.74
+nsw2019,Heffron,nsw2015,3.041,10.169
+nsw2019,Holsworthy,nsw2015,5.395,6.272
+nsw2019,Hornsby,nsw2015,4.943,6.117
+nsw2019,Keira,nsw2015,3.984,6.628
+nsw2019,Kiama,nsw2015,4.814,6.895
+nsw2019,Kogarah,nsw2015,5.777,4.935
+nsw2019,Ku-ring-gai,nsw2015,7.486,6.611
+nsw2019,Lake Macquarie,nsw2015,4.474,7.338
+nsw2019,Lakemba,nsw2015,3.708,6.902
+nsw2019,Lane Cove,nsw2015,6.645,6.982
+nsw2019,Lismore,nsw2015,3.618,4.547
+nsw2019,Liverpool,nsw2015,3.403,6.781
+nsw2019,Londonderry,nsw2015,5.267,7.65
+nsw2019,Macquarie Fields,nsw2015,3.757,6.607
+nsw2019,Maitland,nsw2015,4.723,4.907
+nsw2019,Manly,nsw2015,3.981,7.246
+nsw2019,Maroubra,nsw2015,3.633,6.837
+nsw2019,Miranda,nsw2015,5.51,5.735
+nsw2019,Monaro,nsw2015,3.863,4.303
+nsw2019,Mount Druitt,nsw2015,2.663,7.647
+nsw2019,Mulgoa,nsw2015,4.339,8.823
+nsw2019,Murray,nsw2015,3.78,3.015
+nsw2019,Myall Lakes,nsw2015,3.747,4.916
+nsw2019,Newcastle,nsw2015,5.12,6.796
+nsw2019,Newtown,nsw2015,3.185,9.657
+nsw2019,North Shore,nsw2015,4.622,8.576
+nsw2019,Northern Tablelands,nsw2015,3.957,3.901
+nsw2019,Oatley,nsw2015,6.019,5.134
+nsw2019,Orange,nsw2015,2.308,5.215
+nsw2019,Oxley,nsw2015,3.665,6.565
+nsw2019,Parramatta,nsw2015,7.344,8.256
+nsw2019,Penrith,nsw2015,5.065,5.585
+nsw2019,Pittwater,nsw2015,4.795,6.352
+nsw2019,Port Macquarie,nsw2015,2.978,5.527
+nsw2019,Port Stephens,nsw2015,5.158,5.564
+nsw2019,Prospect,nsw2015,5.163,9.607
+nsw2019,Riverstone,nsw2015,5.231,7.503
+nsw2019,Rockdale,nsw2015,4.196,6.886
+nsw2019,Ryde,nsw2015,5.007,6.326
+nsw2019,Seven Hills,nsw2015,7.082,7.794
+nsw2019,Shellharbour,nsw2015,3.088,4.424
+nsw2019,South Coast,nsw2015,4.251,5.529
+nsw2019,Strathfield,nsw2015,6.084,7.513
+nsw2019,Summer Hill,nsw2015,3.014,7.207
+nsw2019,Swansea,nsw2015,3.574,9.59
+nsw2019,Sydney,nsw2015,3.107,10.043
+nsw2019,Tamworth,nsw2015,2.589,4.452
+nsw2019,Terrigal,nsw2015,4.8,7.687
+nsw2019,The Entrance,nsw2015,4.218,7.116
+nsw2019,Tweed,nsw2015,3.372,2.519
+nsw2019,Upper Hunter,nsw2015,4.157,7.61
+nsw2019,Vaucluse,nsw2015,7.89,7.049
+nsw2019,Wagga Wagga,nsw2015,3.527,3.883
+nsw2019,Wakehurst,nsw2015,6.189,7.272
+nsw2019,Wallsend,nsw2015,5.076,6.76
+nsw2019,Willoughby,nsw2015,5.768,6.421
+nsw2019,Wollondilly,nsw2015,5.237,6.392
+nsw2019,Wollongong,nsw2015,3.659,7.651
+nsw2019,Wyong,nsw2015,5.016,6.312
+nsw2023,Albury,nsw2019,4.201,2.526
+nsw2023,Auburn,nsw2019,2.306,8.434
+nsw2023,Ballina,nsw2019,3.429,4.754
+nsw2023,Balmain,nsw2019,3.678,7.732
+nsw2023,Bankstown,nsw2019,2.573,7.066
+nsw2023,Barwon,nsw2019,4.182,6.716
+nsw2023,Bathurst,nsw2019,2.341,4.91
+nsw2023,Bega,nsw2019,2.83,3.383
+nsw2023,Blacktown,nsw2019,2.705,7.877
+nsw2023,Blue Mountains,nsw2019,2.541,5.227
+nsw2023,Cabramatta,nsw2019,1.96,6.643
+nsw2023,Camden,nsw2019,2.903,6.834
+nsw2023,Campbelltown,nsw2019,2.054,6.229
+nsw2023,Canterbury,nsw2019,2.469,8.087
+nsw2023,Castle Hill,nsw2019,3.991,7.653
+nsw2023,Cessnock,nsw2019,1.784,9.013
+nsw2023,Charlestown,nsw2019,3.437,9.295
+nsw2023,Clarence,nsw2019,2.024,4.435
+nsw2023,Coffs Harbour,nsw2019,2.603,3.908
+nsw2023,Coogee,nsw2019,3.265,7.64
+nsw2023,Cootamundra,nsw2019,3.035,5.136
+nsw2023,Cronulla,nsw2019,2.826,5.989
+nsw2023,Davidson,nsw2019,4.088,6.862
+nsw2023,Drummoyne,nsw2019,3.485,8.408
+nsw2023,Dubbo,nsw2019,2.285,4.722
+nsw2023,East Hills,nsw2019,3.431,5.581
+nsw2023,Epping,nsw2019,4.967,6.005
+nsw2023,Fairfield,nsw2019,2.024,8.129
+nsw2023,Gosford,nsw2019,2.181,6.66
+nsw2023,Goulburn,nsw2019,3.525,5.051
+nsw2023,Granville,nsw2019,3.643,6.995
+nsw2023,Hawkesbury,nsw2019,3.412,6.408
+nsw2023,Heathcote,nsw2019,3.023,6.321
+nsw2023,Heffron,nsw2019,2.158,13.625
+nsw2023,Holsworthy,nsw2019,3.012,7.829
+nsw2023,Hornsby,nsw2019,3.48,6.428
+nsw2023,Keira,nsw2019,2.578,6.044
+nsw2023,Kiama,nsw2019,3.007,6.673
+nsw2023,Kogarah,nsw2019,2.021,6.168
+nsw2023,Lake Macquarie,nsw2019,3.89,7.771
+nsw2023,Lane Cove,nsw2019,4.205,7.66
+nsw2023,Lismore,nsw2019,3.286,5.515
+nsw2023,Liverpool,nsw2019,1.75,7.492
+nsw2023,Londonderry,nsw2019,2.099,8.655
+nsw2023,Macquarie Fields,nsw2019,1.802,8.841
+nsw2023,Maitland,nsw2019,2.072,5.112
+nsw2023,Manly,nsw2019,2.707,7.128
+nsw2023,Maroubra,nsw2019,2.44,6.423
+nsw2023,Miranda,nsw2019,3.351,7.364
+nsw2023,Monaro,nsw2019,3.359,3.786
+nsw2023,Mount Druitt,nsw2019,1.686,8.422
+nsw2023,Murray,nsw2019,3.595,2.363
+nsw2023,Myall Lakes,nsw2019,3.098,4.293
+nsw2023,Newcastle,nsw2019,2.888,8.394
+nsw2023,Newtown,nsw2019,1.974,10.77
+nsw2023,North Shore,nsw2019,2.757,7.946
+nsw2023,Northern Tablelands,nsw2019,3.379,3.854
+nsw2023,Oatley,nsw2019,3.367,6.041
+nsw2023,Orange,nsw2019,2.32,4.227
+nsw2023,Oxley,nsw2019,2.666,6.867
+nsw2023,Parramatta,nsw2019,3.247,9.637
+nsw2023,Penrith,nsw2019,2.872,6.796
+nsw2023,Pittwater,nsw2019,2.655,6.865
+nsw2023,Port Macquarie,nsw2019,2.683,6.419
+nsw2023,Port Stephens,nsw2019,3.124,4.966
+nsw2023,Prospect,nsw2019,2.423,11.995
+nsw2023,Riverstone,nsw2019,2.945,6.01
+nsw2023,Rockdale,nsw2019,1.956,8.074
+nsw2023,Ryde,nsw2019,4.256,6.42
+nsw2023,Shellharbour,nsw2019,1.907,5.345
+nsw2023,South Coast,nsw2019,3.284,5.587
+nsw2023,Strathfield,nsw2019,2.638,10.037
+nsw2023,Summer Hill,nsw2019,2.066,8.308
+nsw2023,Swansea,nsw2019,3.19,8.987
+nsw2023,Sydney,nsw2019,2.708,10.907
+nsw2023,Tamworth,nsw2019,2.43,4.492
+nsw2023,Terrigal,nsw2019,3.606,6.646
+nsw2023,The Entrance,nsw2019,3.413,7.9
+nsw2023,Tweed,nsw2019,3.127,3.172
+nsw2023,Upper Hunter,nsw2019,2.893,7.238
+nsw2023,Vaucluse,nsw2019,4.643,6.988
+nsw2023,Wagga Wagga,nsw2019,2.793,3.166
+nsw2023,Wakehurst,nsw2019,3.673,9.209
+nsw2023,Wallsend,nsw2019,3.451,8.341
+nsw2023,Willoughby,nsw2019,4.716,8.678
+nsw2023,Wollondilly,nsw2019,3.45,6.227
+nsw2023,Wollongong,nsw2019,2.485,6.669
+nsw2023,Wyong,nsw2019,2.064,7.136
+nsw2027,Albury,nsw2023,10.239,2.573
+nsw2027,Auburn,nsw2023,8.407,6.582
+nsw2027,Badgerys Creek,nsw2023,8.17,8.04
+nsw2027,Ballina,nsw2023,6.76,5.905
+nsw2027,Balmain,nsw2023,7.596,7.144
+nsw2027,Bankstown,nsw2023,7.675,8.039
+nsw2027,Barwon,nsw2023,9.645,6.91
+nsw2027,Bathurst,nsw2023,5.605,5.017
+nsw2027,Bega,nsw2023,9.216,4.024
+nsw2027,Blacktown,nsw2023,7.631,7.931
+nsw2027,Blue Mountains,nsw2023,7.183,4.998
+nsw2027,Cabramatta,nsw2023,7.099,6.388
+nsw2027,Camden,nsw2023,7.823,4.57
+nsw2027,Campbelltown,nsw2023,6.156,6.084
+nsw2027,Canterbury,nsw2023,7.15,7.483
+nsw2027,Castle Hill,nsw2023,9.941,6.701
+nsw2027,Cessnock,nsw2023,5.241,6.627
+nsw2027,Charlestown,nsw2023,10.838,7.718
+nsw2027,Clarence,nsw2023,6.75,4.76
+nsw2027,Coffs Harbour,nsw2023,7.376,4.148
+nsw2027,Coogee,nsw2023,7.903,9.181
+nsw2027,Cootamundra,nsw2023,7.042,6.586
+nsw2027,Cronulla,nsw2023,8.861,6.073
+nsw2027,Davidson,nsw2023,11.435,6.124
+nsw2027,Drummoyne,nsw2023,9.009,6.789
+nsw2027,Dubbo,nsw2023,5.129,4.973
+nsw2027,East Hills,nsw2023,9.608,5.358
+nsw2027,Epping,nsw2023,13.167,5.8
+nsw2027,Fairfield,nsw2023,7.41,9.481
+nsw2027,Gosford,nsw2023,6.394,6.228
+nsw2027,Goulburn,nsw2023,9.243,4.876
+nsw2027,Granville,nsw2023,10.28,7.215
+nsw2027,Hawkesbury,nsw2023,7.134,7.253
+nsw2027,Heathcote,nsw2023,8.349,6.94
+nsw2027,Heffron,nsw2023,9.07,10.108
+nsw2027,Holsworthy,nsw2023,8.723,6.925
+nsw2027,Hornsby,nsw2023,10.014,5.254
+nsw2027,Keira,nsw2023,6.681,5.873
+nsw2027,Kellyville,nsw2023,10.319,5.706
+nsw2027,Kiama,nsw2023,8.1,6.351
+nsw2027,Kogarah,nsw2023,8.36,5.838
+nsw2027,Lake Macquarie,nsw2023,9.081,6.886
+nsw2027,Lane Cove,nsw2023,11.033,6.612
+nsw2027,Leppington,nsw2023,9.182,11.542
+nsw2027,Lismore,nsw2023,8.586,6.425
+nsw2027,Liverpool,nsw2023,6.93,7.873
+nsw2027,Londonderry,nsw2023,9.073,8.746
+nsw2027,Macquarie Fields,nsw2023,6.619,7.981
+nsw2027,Maitland,nsw2023,6.056,5.173
+nsw2027,Manly,nsw2023,7.917,7.379
+nsw2027,Maroubra,nsw2023,7.727,6.821
+nsw2027,Miranda,nsw2023,9.26,5.756
+nsw2027,Monaro,nsw2023,8.862,3.807
+nsw2027,Mount Druitt,nsw2023,6.243,6.729
+nsw2027,Murray,nsw2023,9.351,2.884
+nsw2027,Myall Lakes,nsw2023,7.344,4.622
+nsw2027,Newcastle,nsw2023,6.916,7.263
+nsw2027,Newtown,nsw2023,7.424,10.688
+nsw2027,North Shore,nsw2023,10.648,6.887
+nsw2027,Northern Tablelands,nsw2023,7.925,4.308
+nsw2027,Oatley,nsw2023,10.678,5.747
+nsw2027,Orange,nsw2023,5.044,4.792
+nsw2027,Oxley,nsw2023,6.889,5.722
+nsw2027,Parramatta,nsw2023,11.561,8.432
+nsw2027,Penrith,nsw2023,9.546,5.943
+nsw2027,Pittwater,nsw2023,7.952,6.617
+nsw2027,Port Macquarie,nsw2023,8.768,6.227
+nsw2027,Port Stephens,nsw2023,6.93,5.226
+nsw2027,Prospect,nsw2023,9.652,8.859
+nsw2027,Riverstone,nsw2023,8.943,5.447
+nsw2027,Rockdale,nsw2023,7.739,7.911
+nsw2027,Ryde,nsw2023,14.153,5.095
+nsw2027,Shellharbour,nsw2023,5.251,5.766
+nsw2027,South Coast,nsw2023,9.864,5.674
+nsw2027,Strathfield,nsw2023,9.929,6.361
+nsw2027,Summer Hill,nsw2023,7.297,8.867
+nsw2027,Swansea,nsw2023,7.424,6.84
+nsw2027,Sydney,nsw2023,9.04,10.837
+nsw2027,Tamworth,nsw2023,5.71,4.236
+nsw2027,Terrigal,nsw2023,10.135,7.101
+nsw2027,The Entrance,nsw2023,9.081,7.597
+nsw2027,Tweed,nsw2023,9.062,3.157
+nsw2027,Upper Hunter,nsw2023,7.044,6.778
+nsw2027,Vaucluse,nsw2023,11.288,7.807
+nsw2027,Wagga Wagga,nsw2023,6.344,3.955
+nsw2027,Wakehurst,nsw2023,9.206,6.374
+nsw2027,Wallsend,nsw2023,7.694,8.804
+nsw2027,Willoughby,nsw2023,13.759,5.798
+nsw2027,Winston Hills,nsw2023,12.591,6.587
+nsw2027,Wollondilly,nsw2023,9.723,6.189
+nsw2027,Wollongong,nsw2023,7.906,6.573
+nsw2027,Wyong,nsw2023,8.64,5.99
+qld2017,Algester,qld2015,10.602,9.04
+qld2017,Aspley,qld2015,11.003,8.196
+qld2017,Barron River,qld2015,6.174,5.64
+qld2017,Broadwater,qld2015,8.67,6.665
+qld2017,Buderim,qld2015,8.183,8.042
+qld2017,Bulimba,qld2015,11.36,10.605
+qld2017,Bundaberg,qld2015,6.838,4.421
+qld2017,Bundamba,qld2015,6.599,8.88
+qld2017,Burdekin,qld2015,7.787,6.115
+qld2017,Burleigh,qld2015,7.608,8.661
+qld2017,Burnett,qld2015,8.301,6.385
+qld2017,Cairns,qld2015,5.736,6.412
+qld2017,Callide,qld2015,16.271,7.696
+qld2017,Caloundra,qld2015,7.935,5.43
+qld2017,Capalaba,qld2015,8.834,6.909
+qld2017,Chatsworth,qld2015,12.372,10.368
+qld2017,Clayfield,qld2015,9.615,9.92
+qld2017,Condamine,qld2015,10.589,8.218
+qld2017,Cook,qld2015,5.795,5.323
+qld2017,Coomera,qld2015,10.774,8.627
+qld2017,Currumbin,qld2015,7.346,6.285
+qld2017,Everton,qld2015,10.809,7.876
+qld2017,Ferny Grove,qld2015,11.175,8.186
+qld2017,Gaven,qld2015,9.653,9.841
+qld2017,Gladstone,qld2015,3.708,4.549
+qld2017,Glass House,qld2015,8.699,7.23
+qld2017,Greenslopes,qld2015,11.199,8.107
+qld2017,Gregory,qld2015,13.801,9.212
+qld2017,Gympie,qld2015,8.364,4.78
+qld2017,Hervey Bay,qld2015,10.424,4.813
+qld2017,Hinchinbrook,qld2015,5.745,9.241
+qld2017,Inala,qld2015,7.916,7.604
+qld2017,Ipswich,qld2015,9.063,7.691
+qld2017,Ipswich West,qld2015,8.614,6.966
+qld2017,Kawana,qld2015,9.126,7.273
+qld2017,Keppel,qld2015,7.353,8.1
+qld2017,Lockyer,qld2015,11.505,8.063
+qld2017,Logan,qld2015,10.432,7.44
+qld2017,Lytton,qld2015,8.731,6.354
+qld2017,Mackay,qld2015,4.832,6.891
+qld2017,Mansfield,qld2015,13.893,8.732
+qld2017,Maroochydore,qld2015,7.967,9.234
+qld2017,Maryborough,qld2015,8.299,5.222
+qld2017,Mermaid Beach,qld2015,9.092,10.472
+qld2017,Mirani,qld2015,9.433,9.696
+qld2017,Moggill,qld2015,8.491,6.861
+qld2017,Morayfield,qld2015,9.504,7.587
+qld2017,Mount Ommaney,qld2015,8.271,7.434
+qld2017,Mudgeeraba,qld2015,8.668,8.14
+qld2017,Mulgrave,qld2015,4.773,5.374
+qld2017,Mundingburra,qld2015,6.909,8.07
+qld2017,Murrumba,qld2015,9.004,7.195
+qld2017,Nanango,qld2015,13.329,8.096
+qld2017,Nicklin,qld2015,4.83,6.781
+qld2017,Noosa,qld2015,8.089,4.425
+qld2017,Nudgee,qld2015,10.297,8.309
+qld2017,Pine Rivers,qld2015,9.138,8.812
+qld2017,Pumicestone,qld2015,10.591,6.53
+qld2017,Redcliffe,qld2015,8.736,4.934
+qld2017,Redlands,qld2015,9.357,6.22
+qld2017,Rockhampton,qld2015,5.082,5.363
+qld2017,Sandgate,qld2015,9.559,6.888
+qld2017,South Brisbane,qld2015,8.619,12.214
+qld2017,Southern Downs,qld2015,6.365,5.46
+qld2017,Southport,qld2015,9.643,8.454
+qld2017,Springwood,qld2015,11.552,7.49
+qld2017,Stafford,qld2015,9.768,8.337
+qld2017,Stretton,qld2015,11.672,9.215
+qld2017,Surfers Paradise,qld2015,9.018,9.613
+qld2017,Thuringowa,qld2015,6.698,7.698
+qld2017,Toowoomba North,qld2015,11.58,6.566
+qld2017,Toowoomba South,qld2015,13.137,6.357
+qld2017,Townsville,qld2015,6.155,7.723
+qld2017,Warrego,qld2015,19.285,8.712
+qld2017,Waterford,qld2015,9.85,10.161
+qld2017,Whitsunday,qld2015,7.996,6.877
+qld2017,Woodridge,qld2015,7.89,8.913
+qld2020,Algester,qld2017,12.912,5.669
+qld2020,Aspley,qld2017,13.573,5.715
+qld2020,Bancroft,qld2017,11.33,5.628
+qld2020,Barron River,qld2017,7.878,2.521
+qld2020,Bonney,qld2017,10.923,6.623
+qld2020,Broadwater,qld2017,11.579,4.213
+qld2020,Buderim,qld2017,9.933,4.806
+qld2020,Bulimba,qld2017,13.587,6.296
+qld2020,Bundaberg,qld2017,8.028,3.237
+qld2020,Bundamba,qld2017,8.265,6.229
+qld2020,Burdekin,qld2017,7.128,4.808
+qld2020,Burleigh,qld2017,10.473,5.427
+qld2020,Burnett,qld2017,8.803,4.43
+qld2020,Cairns,qld2017,5.97,5.509
+qld2020,Callide,qld2017,15.046,6.978
+qld2020,Caloundra,qld2017,8.491,4.105
+qld2020,Capalaba,qld2017,10.122,3.93
+qld2020,Chatsworth,qld2017,16.484,6.012
+qld2020,Clayfield,qld2017,12.059,7.715
+qld2020,Condamine,qld2017,16.431,5.521
+qld2020,Cook,qld2017,5.071,4.373
+qld2020,Coomera,qld2017,12.132,5.902
+qld2020,Cooper,qld2017,12.115,6.663
+qld2020,Currumbin,qld2017,9.328,4.193
+qld2020,Everton,qld2017,14.956,6.485
+qld2020,Ferny Grove,qld2017,14.409,5.576
+qld2020,Gaven,qld2017,9.792,6.204
+qld2020,Gladstone,qld2017,3.492,4.273
+qld2020,Glass House,qld2017,11.236,4.734
+qld2020,Greenslopes,qld2017,13.829,6.726
+qld2020,Gregory,qld2017,13.031,6.906
+qld2020,Gympie,qld2017,10.423,4.152
+qld2020,Hervey Bay,qld2017,12.59,3.237
+qld2020,Hill,qld2017,5.973,3.623
+qld2020,Hinchinbrook,qld2017,8.685,5.396
+qld2020,Inala,qld2017,10.946,5.61
+qld2020,Ipswich,qld2017,10.588,4.22
+qld2020,Ipswich West,qld2017,9.004,5.319
+qld2020,Jordan,qld2017,10.706,5.315
+qld2020,Kawana,qld2017,10.759,4.646
+qld2020,Keppel,qld2017,6.819,4.376
+qld2020,Kurwongbah,qld2017,8.782,11.849
+qld2020,Lockyer,qld2017,14.027,5.16
+qld2020,Logan,qld2017,13.018,5.095
+qld2020,Lytton,qld2017,9.735,4.085
+qld2020,Macalister,qld2017,10.625,5.379
+qld2020,Mackay,qld2017,5.361,4.844
+qld2020,Maiwar,qld2017,13.521,7.846
+qld2020,Mansfield,qld2017,17.975,5.502
+qld2020,Maroochydore,qld2017,8.774,6.385
+qld2020,Maryborough,qld2017,7.483,3.33
+qld2020,McConnel,qld2017,12.536,9.576
+qld2020,Mermaid Beach,qld2017,9.461,5.499
+qld2020,Miller,qld2017,12.452,6.906
+qld2020,Mirani,qld2017,9.856,6.043
+qld2020,Moggill,qld2017,11.1,5.45
+qld2020,Morayfield,qld2017,8.246,5.078
+qld2020,Mount Ommaney,qld2017,9.093,4.928
+qld2020,Mudgeeraba,qld2017,10.362,5.277
+qld2020,Mulgrave,qld2017,5.334,4.579
+qld2020,Mundingburra,qld2017,8.019,5.783
+qld2020,Murrumba,qld2017,10.603,5.872
+qld2020,Nanango,qld2017,11.722,4.93
+qld2020,Nicklin,qld2017,4.992,5.671
+qld2020,Ninderry,qld2017,8.21,5.19
+qld2020,Noosa,qld2017,8.161,3.524
+qld2020,Nudgee,qld2017,10.171,6.336
+qld2020,Oodgeroo,qld2017,9.809,4.335
+qld2020,Pine Rivers,qld2017,10.801,5.122
+qld2020,Pumicestone,qld2017,10.896,4.188
+qld2020,Redcliffe,qld2017,10.318,4.177
+qld2020,Redlands,qld2017,11.456,3.828
+qld2020,Rockhampton,qld2017,5.658,3.68
+qld2020,Sandgate,qld2017,6.686,4.861
+qld2020,Scenic Rim,qld2017,13.61,4.383
+qld2020,South Brisbane,qld2017,9.151,9.637
+qld2020,Southern Downs,qld2017,6.546,3.896
+qld2020,Southport,qld2017,10.457,5.458
+qld2020,Springwood,qld2017,12.583,4.926
+qld2020,Stafford,qld2017,10.817,7.25
+qld2020,Stretton,qld2017,14.025,5.254
+qld2020,Surfers Paradise,qld2017,12.315,6.449
+qld2020,Theodore,qld2017,13.393,5.806
+qld2020,Thuringowa,qld2017,7.487,5.441
+qld2020,Toohey,qld2017,13.607,6.221
+qld2020,Toowoomba North,qld2017,13.316,5.043
+qld2020,Toowoomba South,qld2017,13.631,4.394
+qld2020,Townsville,qld2017,6.473,6.022
+qld2020,Traeger,qld2017,8.765,5.9
+qld2020,Warrego,qld2017,20.539,6.066
+qld2020,Waterford,qld2017,13.621,5.53
+qld2020,Whitsunday,qld2017,5.497,6.362
+qld2020,Woodridge,qld2017,10.271,5.701
+qld2024,Algester,qld2020,29.02,19.576
+qld2024,Aspley,qld2020,32.135,11.089
+qld2024,Bancroft,qld2020,26.79,15.47
+qld2024,Barron River,qld2020,19.721,17.64
+qld2024,Bonney,qld2020,24.025,31.307
+qld2024,Broadwater,qld2020,23.471,14.581
+qld2024,Buderim,qld2020,23.873,13.551
+qld2024,Bulimba,qld2020,29.034,9.362
+qld2024,Bundaberg,qld2020,19.093,3.538
+qld2024,Bundamba,qld2020,24.743,10.506
+qld2024,Burdekin,qld2020,15.841,9.414
+qld2024,Burleigh,qld2020,20.837,16.008
+qld2024,Burnett,qld2020,19.72,7.693
+qld2024,Cairns,qld2020,17.809,7.463
+qld2024,Callide,qld2020,29.487,12.958
+qld2024,Caloundra,qld2020,24.682,18.025
+qld2024,Capalaba,qld2020,23.926,9.782
+qld2024,Chatsworth,qld2020,38.229,18.47
+qld2024,Clayfield,qld2020,27.151,11.968
+qld2024,Condamine,qld2020,29.928,23.75
+qld2024,Cook,qld2020,7.288,6.558
+qld2024,Coomera,qld2020,26.726,12.483
+qld2024,Cooper,qld2020,23.492,8.344
+qld2024,Currumbin,qld2020,19.145,8.682
+qld2024,Everton,qld2020,30.598,9.852
+qld2024,Ferny Grove,qld2020,34.543,11.261
+qld2024,Gaven,qld2020,24.453,15.706
+qld2024,Gladstone,qld2020,10.172,4.284
+qld2024,Glass House,qld2020,22.327,18.268
+qld2024,Greenslopes,qld2020,30.021,8.303
+qld2024,Gregory,qld2020,26.697,7.29
+qld2024,Gympie,qld2020,25.476,4.98
+qld2024,Hervey Bay,qld2020,24.148,3.389
+qld2024,Hill,qld2020,9.001,5.246
+qld2024,Hinchinbrook,qld2020,17.365,31.164
+qld2024,Inala,qld2020,24.304,7.957
+qld2024,Ipswich,qld2020,24.352,27.869
+qld2024,Ipswich West,qld2020,23.395,9.147
+qld2024,Jordan,qld2020,28.143,11.631
+qld2024,Kawana,qld2020,23.394,19.855
+qld2024,Keppel,qld2020,17.929,19.825
+qld2024,Kurwongbah,qld2020,29.262,24.322
+qld2024,Lockyer,qld2020,27.596,6.147
+qld2024,Logan,qld2020,24.927,19.417
+qld2024,Lytton,qld2020,22.265,6.92
+qld2024,Macalister,qld2020,25.844,11.908
+qld2024,Mackay,qld2020,13.624,4.621
+qld2024,Maiwar,qld2020,29.023,9.437
+qld2024,Mansfield,qld2020,34.672,15.428
+qld2024,Maroochydore,qld2020,19.922,14.234
+qld2024,Maryborough,qld2020,21.233,16.369
+qld2024,McConnel,qld2020,27.957,11.719
+qld2024,Mermaid Beach,qld2020,19.775,29.624
+qld2024,Miller,qld2020,27.958,11.357
+qld2024,Mirani,qld2020,18.991,30.675
+qld2024,Moggill,qld2020,31.203,15.189
+qld2024,Morayfield,qld2020,19.509,15.789
+qld2024,Mount Ommaney,qld2020,22.823,6.842
+qld2024,Mudgeeraba,qld2020,21.887,14.399
+qld2024,Mulgrave,qld2020,13.51,27.834
+qld2024,Mundingburra,qld2020,21.03,8.071
+qld2024,Murrumba,qld2020,29.201,16.829
+qld2024,Nanango,qld2020,27.813,9.312
+qld2024,Nicklin,qld2020,23.061,17.236
+qld2024,Ninderry,qld2020,22.168,25.787
+qld2024,Noosa,qld2020,22.763,6.133
+qld2024,Nudgee,qld2020,29.03,13.34
+qld2024,Oodgeroo,qld2020,24.544,11.934
+qld2024,Pine Rivers,qld2020,28.431,9.081
+qld2024,Pumicestone,qld2020,23.663,15.968
+qld2024,Redcliffe,qld2020,27.02,6.601
+qld2024,Redlands,qld2020,28.22,12.019
+qld2024,Rockhampton,qld2020,16.981,3.735
+qld2024,Sandgate,qld2020,21.419,11.552
+qld2024,Scenic Rim,qld2020,25.831,12.511
+qld2024,South Brisbane,qld2020,23.473,13.289
+qld2024,Southern Downs,qld2020,20.966,4.271
+qld2024,Southport,qld2020,23.548,25.552
+qld2024,Springwood,qld2020,33.715,10.657
+qld2024,Stafford,qld2020,25.069,14.676
+qld2024,Stretton,qld2020,35.639,13.26
+qld2024,Surfers Paradise,qld2020,20.142,20.766
+qld2024,Theodore,qld2020,27.902,11.511
+qld2024,Thuringowa,qld2020,20.995,9.446
+qld2024,Toohey,qld2020,32.829,14.265
+qld2024,Toowoomba North,qld2020,30.652,8.897
+qld2024,Toowoomba South,qld2020,30.479,15.601
+qld2024,Townsville,qld2020,18.164,11.078
+qld2024,Traeger,qld2020,9.434,6.092
+qld2024,Warrego,qld2020,34.612,5.483
+qld2024,Waterford,qld2020,25.583,20.16
+qld2024,Whitsunday,qld2020,14.863,31.109
+qld2024,Woodridge,qld2020,16.913,12.52
+vic2010,Albert Park,vic2006,7.226,9.11
+vic2010,Altona,vic2006,3.43,7.865
+vic2010,Ballarat East,vic2006,6.088,6.719
+vic2010,Ballarat West,vic2006,5.623,5.351
+vic2010,Bass,vic2006,8.541,8.088
+vic2010,Bayswater,vic2006,8.321,6.775
+vic2010,Bellarine,vic2006,7.034,0.038
+vic2010,Benalla,vic2006,6.248,6.263
+vic2010,Benambra,vic2006,7.113,2.963
+vic2010,Bendigo East,vic2006,6.489,3.884
+vic2010,Bendigo West,vic2006,6.87,5.975
+vic2010,Bentleigh,vic2006,8.28,4.883
+vic2010,Box Hill,vic2006,9.706,8.392
+vic2010,Brighton,vic2006,8.641,8.079
+vic2010,Broadmeadows,vic2006,3.967,5.684
+vic2010,Brunswick,vic2006,4.596,8.607
+vic2010,Bulleen,vic2006,7.294,5.459
+vic2010,Bundoora,vic2006,5.514,6.118
+vic2010,Burwood,vic2006,8.941,7.375
+vic2010,Carrum,vic2006,6.435,5.206
+vic2010,Caulfield,vic2006,14.021,6.94
+vic2010,Clayton,vic2006,5.185,6.842
+vic2010,Cranbourne,vic2006,7.358,6.86
+vic2010,Dandenong,vic2006,6.415,5.745
+vic2010,Derrimut,vic2006,3.916,6.885
+vic2010,Doncaster,vic2006,7.964,6.153
+vic2010,Eltham,vic2006,7.136,5.081
+vic2010,Essendon,vic2006,5.4,5.796
+vic2010,Evelyn,vic2006,7.751,6.913
+vic2010,Footscray,vic2006,5.242,6.399
+vic2010,Forest Hill,vic2006,7.338,6.148
+vic2010,Frankston,vic2006,7.947,5.989
+vic2010,Geelong,vic2006,7.652,7.873
+vic2010,Gembrook,vic2006,7.924,7.939
+vic2010,Gippsland East,vic2006,4.852,7.075
+vic2010,Gippsland South,vic2006,4.453,7.874
+vic2010,Hastings,vic2006,7.118,7.505
+vic2010,Hawthorn,vic2006,7.547,8.665
+vic2010,Ivanhoe,vic2006,6.534,3.736
+vic2010,Keilor,vic2006,3.76,5.898
+vic2010,Kew,vic2006,7.444,8.166
+vic2010,Kilsyth,vic2006,8.705,6.353
+vic2010,Kororoit,vic2006,3.97,6.53
+vic2010,Lara,vic2006,5.557,5.985
+vic2010,Lowan,vic2006,5.488,4.545
+vic2010,Lyndhurst,vic2006,6.213,6.462
+vic2010,Macedon,vic2006,6.3,4.831
+vic2010,Malvern,vic2006,7.038,9.272
+vic2010,Melbourne,vic2006,6.113,12.031
+vic2010,Melton,vic2006,2.984,8.667
+vic2010,Mildura,vic2006,3.486,3.091
+vic2010,Mill Park,vic2006,3.865,5.643
+vic2010,Mitcham,vic2006,9.119,5.576
+vic2010,Monbulk,vic2006,7.183,7.685
+vic2010,Mordialloc,vic2006,7.163,6.985
+vic2010,Mornington,vic2006,7.19,6.102
+vic2010,Morwell,vic2006,4.507,4.839
+vic2010,Mount Waverley,vic2006,9.528,4.954
+vic2010,Mulgrave,vic2006,6.241,6.755
+vic2010,Murray Valley,vic2006,3.082,4.957
+vic2010,Narracan,vic2006,6.367,4.283
+vic2010,Narre Warren North,vic2006,7.436,5.579
+vic2010,Narre Warren South,vic2006,7.92,5.477
+vic2010,Nepean,vic2006,11.485,6.851
+vic2010,Niddrie,vic2006,5.557,4.462
+vic2010,Northcote,vic2006,5.897,8.202
+vic2010,Oakleigh,vic2006,8.223,6.62
+vic2010,Pascoe Vale,vic2006,5.127,7.396
+vic2010,Polwarth,vic2006,5.852,6.879
+vic2010,Prahran,vic2006,7.736,10.94
+vic2010,Preston,vic2006,5.138,6.491
+vic2010,Richmond,vic2006,5.045,9.325
+vic2010,Ripon,vic2006,5.542,6.356
+vic2010,Rodney,vic2006,3.976,8.105
+vic2010,Sandringham,vic2006,8.688,6.443
+vic2010,Scoresby,vic2006,8.115,5.589
+vic2010,Seymour,vic2006,8.141,6.759
+vic2010,Shepparton,vic2006,2.797,4.298
+vic2010,South Barwon,vic2006,7.197,7.052
+vic2010,South-West Coast,vic2006,5.316,4.61
+vic2010,Swan Hill,vic2006,4.046,6.444
+vic2010,Tarneit,vic2006,5.017,6.278
+vic2010,Thomastown,vic2006,3.621,5.64
+vic2010,Warrandyte,vic2006,7.919,6.388
+vic2010,Williamstown,vic2006,5.627,9.377
+vic2010,Yan Yean,vic2006,6.386,8.21
+vic2010,Yuroke,vic2006,4.556,7.28
+vic2014,Albert Park,vic2010,8.58,12.186
+vic2014,Altona,vic2010,7.749,5.493
+vic2014,Bass,vic2010,7.766,5.923
+vic2014,Bayswater,vic2010,7.827,6.248
+vic2014,Bellarine,vic2010,7.744,5.285
+vic2014,Benambra,vic2010,6.285,2.692
+vic2014,Bendigo East,vic2010,7.26,5.124
+vic2014,Bendigo West,vic2010,6.281,6.368
+vic2014,Bentleigh,vic2010,9.483,6.071
+vic2014,Box Hill,vic2010,9.608,7.64
+vic2014,Brighton,vic2010,8.682,7.319
+vic2014,Broadmeadows,vic2010,6.227,7.595
+vic2014,Brunswick,vic2010,6.843,18.532
+vic2014,Bulleen,vic2010,8.586,6.856
+vic2014,Bundoora,vic2010,6.231,6.474
+vic2014,Burwood,vic2010,10.077,5.118
+vic2014,Carrum,vic2010,8.953,5.965
+vic2014,Caulfield,vic2010,14.274,7.955
+vic2014,Cranbourne,vic2010,9.319,6.019
+vic2014,Dandenong,vic2010,9.314,6.279
+vic2014,Eltham,vic2010,7.569,6.09
+vic2014,Essendon,vic2010,6.451,4.573
+vic2014,Evelyn,vic2010,8.464,5.28
+vic2014,Ferntree Gully,vic2010,6.848,5.027
+vic2014,Footscray,vic2010,7.523,7.036
+vic2014,Forest Hill,vic2010,9.486,5.579
+vic2014,Frankston,vic2010,9.534,6.554
+vic2014,Geelong,vic2010,8.631,6.61
+vic2014,Gembrook,vic2010,8.672,5.987
+vic2014,Gippsland East,vic2010,5.644,3.886
+vic2014,Gippsland South,vic2010,3.168,5.485
+vic2014,Hastings,vic2010,7.552,5.044
+vic2014,Hawthorn,vic2010,8.195,12.349
+vic2014,Ivanhoe,vic2010,7.836,5.127
+vic2014,Kew,vic2010,8.518,8.844
+vic2014,Kororoit,vic2010,5.764,6.67
+vic2014,Lara,vic2010,5.821,5.423
+vic2014,Lowan,vic2010,4.469,4.25
+vic2014,Macedon,vic2010,7.247,5.353
+vic2014,Malvern,vic2010,9.26,4.87
+vic2014,Melbourne,vic2010,8.788,11.717
+vic2014,Melton,vic2010,6.612,4.661
+vic2014,Mildura,vic2010,3.119,1.67
+vic2014,Mill Park,vic2010,7.434,10.211
+vic2014,Monbulk,vic2010,7.95,5.941
+vic2014,Mordialloc,vic2010,8.797,6.74
+vic2014,Mornington,vic2010,9.009,5.277
+vic2014,Morwell,vic2010,2.753,3.615
+vic2014,Mount Waverley,vic2010,10.45,5.438
+vic2014,Mulgrave,vic2010,8.213,6.813
+vic2014,Narracan,vic2010,5.995,3.481
+vic2014,Narre Warren North,vic2010,9.201,5.594
+vic2014,Narre Warren South,vic2010,10.701,6.136
+vic2014,Nepean,vic2010,10.511,5.253
+vic2014,Niddrie,vic2010,6.668,4.978
+vic2014,Northcote,vic2010,8.131,9.903
+vic2014,Oakleigh,vic2010,8.993,7.289
+vic2014,Pascoe Vale,vic2010,6.552,4.763
+vic2014,Polwarth,vic2010,6.36,7.022
+vic2014,Prahran,vic2010,10.555,10.706
+vic2014,Preston,vic2010,7.591,10.124
+vic2014,Richmond,vic2010,6.421,19.677
+vic2014,Ripon,vic2010,7.95,6.071
+vic2014,Sandringham,vic2010,8.345,5.792
+vic2014,Shepparton,vic2010,1.936,4.779
+vic2014,South Barwon,vic2010,7.713,6.127
+vic2014,South-West Coast,vic2010,4.322,4.049
+vic2014,Tarneit,vic2010,6.23,4.92
+vic2014,Thomastown,vic2010,5.586,6.691
+vic2014,Warrandyte,vic2010,7.935,5.367
+vic2014,Williamstown,vic2010,6.238,5.896
+vic2014,Yan Yean,vic2010,8.183,12.647
+vic2014,Yuroke,vic2010,5.741,6.137
+vic2018,Albert Park,vic2014,9.569,9.703
+vic2018,Altona,vic2014,5.546,5.287
+vic2018,Bass,vic2014,6.59,5.248
+vic2018,Bayswater,vic2014,9.83,5.537
+vic2018,Bellarine,vic2014,11.937,5.146
+vic2018,Benambra,vic2014,6.63,4.115
+vic2018,Bendigo East,vic2014,6.406,4.079
+vic2018,Bendigo West,vic2014,6.598,5.321
+vic2018,Bentleigh,vic2014,11.44,4.132
+vic2018,Box Hill,vic2014,12.634,5.807
+vic2018,Brighton,vic2014,10.381,8.339
+vic2018,Broadmeadows,vic2014,4.644,10.129
+vic2018,Brunswick,vic2014,6.4,8.301
+vic2018,Bulleen,vic2014,12.135,5.601
+vic2018,Bundoora,vic2014,8.061,7.261
+vic2018,Buninyong,vic2014,6.275,7.141
+vic2018,Burwood,vic2014,12.378,7.616
+vic2018,Carrum,vic2014,12.629,6.848
+vic2018,Caulfield,vic2014,15.791,8.56
+vic2018,Clarinda,vic2014,8.578,6.268
+vic2018,Cranbourne,vic2014,10.798,5.757
+vic2018,Croydon,vic2014,11.583,6.82
+vic2018,Dandenong,vic2014,8.55,5.827
+vic2018,Eildon,vic2014,12.598,6.477
+vic2018,Eltham,vic2014,10.168,3.446
+vic2018,Essendon,vic2014,6.406,6.625
+vic2018,Euroa,vic2014,8.555,5.04
+vic2018,Evelyn,vic2014,10.621,5.84
+vic2018,Ferntree Gully,vic2014,9.032,4.672
+vic2018,Footscray,vic2014,7.147,5.761
+vic2018,Forest Hill,vic2014,13.439,5.093
+vic2018,Frankston,vic2014,12.265,5.57
+vic2018,Geelong,vic2014,10.804,5.527
+vic2018,Gembrook,vic2014,11.048,6.936
+vic2018,Gippsland East,vic2014,3.501,3.433
+vic2018,Gippsland South,vic2014,3.178,4.652
+vic2018,Hastings,vic2014,9.881,6.127
+vic2018,Hawthorn,vic2014,10.708,9.451
+vic2018,Ivanhoe,vic2014,8.053,3.399
+vic2018,Kew,vic2014,11.637,6.365
+vic2018,Keysborough,vic2014,8.877,4.836
+vic2018,Kororoit,vic2014,3.866,5.253
+vic2018,Lara,vic2014,4.973,4.872
+vic2018,Lowan,vic2014,3.958,3.325
+vic2018,Macedon,vic2014,10.13,6.149
+vic2018,Malvern,vic2014,10.721,8.899
+vic2018,Melbourne,vic2014,7.749,12.922
+vic2018,Melton,vic2014,5.55,3.998
+vic2018,Mildura,vic2014,3.016,2.297
+vic2018,Mill Park,vic2014,7.353,7.033
+vic2018,Monbulk,vic2014,10.373,6.482
+vic2018,Mordialloc,vic2014,10.833,10.195
+vic2018,Mornington,vic2014,11.965,9.031
+vic2018,Morwell,vic2014,2.726,3.496
+vic2018,Mount Waverley,vic2014,12.506,4.146
+vic2018,Mulgrave,vic2014,10.883,5.488
+vic2018,Murray Plains,vic2014,2.986,3.98
+vic2018,Narracan,vic2014,8.02,3.54
+vic2018,Narre Warren North,vic2014,11.481,5.969
+vic2018,Narre Warren South,vic2014,10.905,7.231
+vic2018,Nepean,vic2014,9.919,9.39
+vic2018,Niddrie,vic2014,8.814,4.324
+vic2018,Northcote,vic2014,5.333,14.08
+vic2018,Oakleigh,vic2014,9.433,5.826
+vic2018,Ovens Valley,vic2014,2.953,5.316
+vic2018,Pascoe Vale,vic2014,5.432,5.833
+vic2018,Polwarth,vic2014,7.024,5.709
+vic2018,Preston,vic2014,6.264,6.506
+vic2018,Richmond,vic2014,6.371,11.498
+vic2018,Ringwood,vic2014,12.122,7.712
+vic2018,Ripon,vic2014,10.408,5.769
+vic2018,Rowville,vic2014,8.229,5.25
+vic2018,Sandringham,vic2014,8.241,6.321
+vic2018,Shepparton,vic2014,2.197,4.64
+vic2018,South Barwon,vic2014,9.707,5.376
+vic2018,South-West Coast,vic2014,4.512,2.185
+vic2018,St Albans,vic2014,4.315,5.094
+vic2018,Sunbury,vic2014,6.902,4.969
+vic2018,Sydenham,vic2014,6.064,5.504
+vic2018,Tarneit,vic2014,3.93,6.486
+vic2018,Thomastown,vic2014,6.13,5.884
+vic2018,Warrandyte,vic2014,10.736,11.243
+vic2018,Wendouree,vic2014,6.895,4.982
+vic2018,Werribee,vic2014,5.13,4.626
+vic2018,Williamstown,vic2014,7.734,3.876
+vic2018,Yan Yean,vic2014,11.303,6.368
+vic2018,Yuroke,vic2014,3.634,5.712
+vic2022,Albert Park,vic2018,10.728,7.677
+vic2022,Bass,vic2018,6.37,5.792
+vic2022,Bayswater,vic2018,8.018,7.155
+vic2022,Bellarine,vic2018,7.78,6.221
+vic2022,Benambra,vic2018,5.445,4.67
+vic2022,Bendigo East,vic2018,4.287,14.347
+vic2022,Bendigo West,vic2018,4.965,9.752
+vic2022,Bentleigh,vic2018,10.46,5.779
+vic2022,Box Hill,vic2018,13.838,6.824
+vic2022,Brighton,vic2018,11.827,8.024
+vic2022,Broadmeadows,vic2018,6.572,7.254
+vic2022,Brunswick,vic2018,6.4,8.301
+vic2022,Bulleen,vic2018,10.261,5.945
+vic2022,Bundoora,vic2018,6.701,6.932
+vic2022,Carrum,vic2018,9.454,18.933
+vic2022,Caulfield,vic2018,13.838,15
+vic2022,Clarinda,vic2018,7.078,6.967
+vic2022,Cranbourne,vic2018,7.461,6.593
+vic2022,Croydon,vic2018,9.723,6.358
+vic2022,Dandenong,vic2018,7.195,6.805
+vic2022,Eildon,vic2018,12.933,6.295
+vic2022,Eltham,vic2018,7.297,5.011
+vic2022,Essendon,vic2018,7.12,9.018
+vic2022,Euroa,vic2018,7.4,6.467
+vic2022,Evelyn,vic2018,8.479,7.399
+vic2022,Footscray,vic2018,7.629,7.047
+vic2022,Frankston,vic2018,9.65,6.193
+vic2022,Geelong,vic2018,6.697,6.617
+vic2022,Gippsland East,vic2018,4.963,2.91
+vic2022,Gippsland South,vic2018,3.457,4.041
+vic2022,Hastings,vic2018,7.242,7.223
+vic2022,Hawthorn,vic2018,9.672,7.655
+vic2022,Ivanhoe,vic2018,6.466,4.996
+vic2022,Kew,vic2018,10.323,6.074
+vic2022,Kororoit,vic2018,6.031,6.14
+vic2022,Lara,vic2018,5.668,11.284
+vic2022,Lowan,vic2018,4.426,5.926
+vic2022,Macedon,vic2018,10.57,6.548
+vic2022,Malvern,vic2018,8.139,7.921
+vic2022,Melbourne,vic2018,8.267,9.111
+vic2022,Melton,vic2018,6.92,4.587
+vic2022,Mildura,vic2018,3.032,2.26
+vic2022,Mill Park,vic2018,5.774,7.192
+vic2022,Monbulk,vic2018,8.832,6.736
+vic2022,Mordialloc,vic2018,7.509,4.742
+vic2022,Mornington,vic2018,8.092,5.066
+vic2022,Morwell,vic2018,4.345,3.037
+vic2022,Mulgrave,vic2018,9.136,5.98
+vic2022,Murray Plains,vic2018,3.508,4.364
+vic2022,Narre Warren North,vic2018,9.349,6.212
+vic2022,Narre Warren South,vic2018,8.898,12.788
+vic2022,Nepean,vic2018,7.511,5.154
+vic2022,Niddrie,vic2018,7.051,5.356
+vic2022,Northcote,vic2018,6.044,6.829
+vic2022,Oakleigh,vic2018,10.073,8.224
+vic2022,Ovens Valley,vic2018,3.478,3.326
+vic2022,Pascoe Vale,vic2018,7.155,6.243
+vic2022,Polwarth,vic2018,5.64,5.444
+vic2022,Prahran,vic2018,11.773,9.247
+vic2022,Preston,vic2018,6.598,6.118
+vic2022,Richmond,vic2018,7.411,9.645
+vic2022,Ringwood,vic2018,9.602,7.345
+vic2022,Rowville,vic2018,7.031,6.629
+vic2022,Sandringham,vic2018,10.717,6.06
+vic2022,Shepparton,vic2018,5.665,3.11
+vic2022,South Barwon,vic2018,7.494,5.582
+vic2022,South-West Coast,vic2018,3.132,2.535
+vic2022,St Albans,vic2018,5.261,5.309
+vic2022,Sunbury,vic2018,6.379,5.134
+vic2022,Sydenham,vic2018,5.083,5.805
+vic2022,Tarneit,vic2018,5.758,6.177
+vic2022,Thomastown,vic2018,6.245,6.046
+vic2022,Warrandyte,vic2018,8.241,6.179
+vic2022,Wendouree,vic2018,4.524,3.624
+vic2022,Werribee,vic2018,4.785,4.521
+vic2022,Williamstown,vic2018,7.346,6.163
+vic2022,Yan Yean,vic2018,7.959,7.233
+vic2026,Albert Park,vic2022,13.922,6.799
+vic2026,Ashwood,vic2022,14.433,4.715
+vic2026,Bass,vic2022,10.61,4.857
+vic2026,Bayswater,vic2022,11.148,4.552
+vic2026,Bellarine,vic2022,12.415,3.442
+vic2026,Benambra,vic2022,9.17,1.872
+vic2026,Bendigo East,vic2022,6.766,3.353
+vic2026,Bendigo West,vic2022,7.121,4.211
+vic2026,Bentleigh,vic2022,13.91,4.082
+vic2026,Berwick,vic2022,13.308,4.775
+vic2026,Box Hill,vic2022,15.727,4.804
+vic2026,Brighton,vic2022,12.14,5.275
+vic2026,Broadmeadows,vic2022,11.555,6.975
+vic2026,Brunswick,vic2022,9.417,5.952
+vic2026,Bulleen,vic2022,15.61,4.528
+vic2026,Bundoora,vic2022,10.437,5.194
+vic2026,Carrum,vic2022,9.667,4.965
+vic2026,Caulfield,vic2022,17.282,6.484
+vic2026,Clarinda,vic2022,11.636,5.956
+vic2026,Cranbourne,vic2022,10.191,4.412
+vic2026,Croydon,vic2022,13.28,5.204
+vic2026,Dandenong,vic2022,10.107,5.217
+vic2026,Eildon,vic2022,12.984,4.887
+vic2026,Eltham,vic2022,12.1,3.538
+vic2026,Essendon,vic2022,11.439,4.708
+vic2026,Eureka,vic2022,8.807,3.087
+vic2026,Euroa,vic2022,10.056,5.113
+vic2026,Evelyn,vic2022,11.918,5.396
+vic2026,Footscray,vic2022,11.393,4.849
+vic2026,Frankston,vic2022,10.886,4.937
+vic2026,Geelong,vic2022,9.412,5.328
+vic2026,Gippsland East,vic2022,6.941,2.452
+vic2026,Gippsland South,vic2022,6.482,3.786
+vic2026,Glen Waverley,vic2022,15.022,4.614
+vic2026,Greenvale,vic2022,10.81,4.959
+vic2026,Hastings,vic2022,9.114,3.905
+vic2026,Hawthorn,vic2022,11.605,5.387
+vic2026,Ivanhoe,vic2022,8.695,4.197
+vic2026,Kalkallo,vic2022,12.554,5.948
+vic2026,Kew,vic2022,12.702,4.661
+vic2026,Kororoit,vic2022,10.269,4.208
+vic2026,Lara,vic2022,9.281,4.881
+vic2026,Laverton,vic2022,10.801,6.242
+vic2026,Lowan,vic2022,7.617,2.023
+vic2026,Macedon,vic2022,11.455,3.703
+vic2026,Malvern,vic2022,12.681,5.87
+vic2026,Melbourne,vic2022,12.204,8.464
+vic2026,Melton,vic2022,9.586,3.352
+vic2026,Mildura,vic2022,8.456,1.502
+vic2026,Mill Park,vic2022,9.329,4.426
+vic2026,Monbulk,vic2022,11.869,6.288
+vic2026,Mordialloc,vic2022,9.571,4.154
+vic2026,Mornington,vic2022,13.934,3.212
+vic2026,Morwell,vic2022,6.237,2.21
+vic2026,Mulgrave,vic2022,12.312,4.548
+vic2026,Murray Plains,vic2022,5.989,2.911
+vic2026,Narre Warren North,vic2022,11.354,4.399
+vic2026,Narre Warren South,vic2022,10.11,5.39
+vic2026,Nepean,vic2022,12.125,4.381
+vic2026,Niddrie,vic2022,11.647,4.593
+vic2026,Northcote,vic2022,8.142,5.896
+vic2026,Oakleigh,vic2022,14.115,6.069
+vic2026,Ovens Valley,vic2022,6.207,3.105
+vic2026,Pakenham,vic2022,10.307,3.484
+vic2026,Pascoe Vale,vic2022,10.779,5.542
+vic2026,Point Cook,vic2022,10.627,4.276
+vic2026,Polwarth,vic2022,7.421,4.172
+vic2026,Prahran,vic2022,12.323,8.417
+vic2026,Preston,vic2022,10.222,5.507
+vic2026,Richmond,vic2022,8.804,6.431
+vic2026,Ringwood,vic2022,13.859,4.306
+vic2026,Ripon,vic2022,12.853,3.25
+vic2026,Rowville,vic2022,11.218,3.629
+vic2026,Sandringham,vic2022,11.742,3.972
+vic2026,Shepparton,vic2022,8.988,2.792
+vic2026,South Barwon,vic2022,12.141,5.316
+vic2026,South-West Coast,vic2022,6.482,2.174
+vic2026,St Albans,vic2022,10.469,3.881
+vic2026,Sunbury,vic2022,9.062,2.92
+vic2026,Sydenham,vic2022,10.915,3.916
+vic2026,Tarneit,vic2022,8.761,3.83
+vic2026,Thomastown,vic2022,10.022,4.04
+vic2026,Warrandyte,vic2022,13.577,4.947
+vic2026,Wendouree,vic2022,6.943,3.282
+vic2026,Werribee,vic2022,8.468,3.344
+vic2026,Williamstown,vic2022,9.216,3.253
+vic2026,Yan Yean,vic2022,12.816,6.408
+wa2008,Albany,wa2005,3.66,9.55
+wa2008,Alfred Cove,wa2005,4.428,8.24
+wa2008,Armadale,wa2005,3.391,7.865
+wa2008,Balcatta,wa2005,3.851,13.007
+wa2008,Bassendean,wa2005,3.672,9.861
+wa2008,Belmont,wa2005,4.222,10.176
+wa2008,Bunbury,wa2005,3.167,10.186
+wa2008,Carine,wa2005,3.49,11.349
+wa2008,Churchlands,wa2005,3.72,11.614
+wa2008,Cockburn,wa2005,2.977,11.867
+wa2008,Cottesloe,wa2005,3.113,11.065
+wa2008,Darling Range,wa2005,3.7,10.897
+wa2008,Dawesville,wa2005,2.862,10.006
+wa2008,Fremantle,wa2005,3.257,14.612
+wa2008,Geraldton,wa2005,2.413,9.702
+wa2008,Girrawheen,wa2005,3.068,12.202
+wa2008,Hillarys,wa2005,3.053,9.634
+wa2008,Joondalup,wa2005,3.24,10.17
+wa2008,Kalgoorlie,wa2005,2.972,10.706
+wa2008,Kimberley,wa2005,3.132,9.621
+wa2008,Kingsley,wa2005,3.111,7.094
+wa2008,Mandurah,wa2005,4.31,9.259
+wa2008,Maylands,wa2005,4.279,12.177
+wa2008,Midland,wa2005,3.309,9.061
+wa2008,Mindarie,wa2005,3.138,11.491
+wa2008,Moore,wa2005,4.189,17.462
+wa2008,Nedlands,wa2005,4.798,9.958
+wa2008,Perth,wa2005,4.198,12.207
+wa2008,Riverton,wa2005,3.237,7.888
+wa2008,Rockingham,wa2005,3.759,7.137
+wa2008,South Perth,wa2005,4.094,11.209
+wa2008,Southern River,wa2005,2.995,10.027
+wa2008,Swan Hills,wa2005,3.615,9.756
+wa2008,Vasse,wa2005,2.862,10.704
+wa2008,Victoria Park,wa2005,4.204,12.728
+wa2008,Wagin,wa2005,3.657,15.526
+wa2008,Wanneroo,wa2005,4.162,11.967
+wa2008,Willagee,wa2005,3.476,14.065
+wa2013,Albany,wa2008,5.031,8.819
+wa2013,Alfred Cove,wa2008,5.554,8.024
+wa2013,Armadale,wa2008,5.709,8.209
+wa2013,Balcatta,wa2008,4.851,10.076
+wa2013,Bassendean,wa2008,4.805,9.839
+wa2013,Bateman,wa2008,3.581,7.619
+wa2013,Belmont,wa2008,6.728,10.558
+wa2013,Bunbury,wa2008,5.353,8.773
+wa2013,Cannington,wa2008,6.38,10.25
+wa2013,Carine,wa2008,3.202,8.984
+wa2013,Central Wheatbelt,wa2008,3.446,11.945
+wa2013,Churchlands,wa2008,3.363,8.868
+wa2013,Cockburn,wa2008,4.262,9.162
+wa2013,Collie-Preston,wa2008,3.362,10.052
+wa2013,Cottesloe,wa2008,3.119,9.787
+wa2013,Darling Range,wa2008,4.968,10.906
+wa2013,Dawesville,wa2008,8.144,9.748
+wa2013,Eyre,wa2008,3.643,9.521
+wa2013,Forrestfield,wa2008,4.949,10.424
+wa2013,Fremantle,wa2008,6.159,12.286
+wa2013,Geraldton,wa2008,3.407,8.254
+wa2013,Girrawheen,wa2008,5.641,9.659
+wa2013,Gosnells,wa2008,5.707,7.816
+wa2013,Hillarys,wa2008,3.095,8.699
+wa2013,Jandakot,wa2008,5.709,11.03
+wa2013,Joondalup,wa2008,4.185,9.064
+wa2013,Kalamunda,wa2008,6.389,11.431
+wa2013,Kalgoorlie,wa2008,3.608,9.923
+wa2013,Kimberley,wa2008,2.718,6.166
+wa2013,Kingsley,wa2008,3.76,7.555
+wa2013,Kwinana,wa2008,6.423,12.498
+wa2013,Mandurah,wa2008,5.556,8.838
+wa2013,Maylands,wa2008,5.576,11.168
+wa2013,Midland,wa2008,4.773,8.9
+wa2013,Moore,wa2008,5.975,15.92
+wa2013,Morley,wa2008,5.456,8.883
+wa2013,Mount Lawley,wa2008,7.26,12.86
+wa2013,Murray-Wellington,wa2008,3.329,11.708
+wa2013,Nedlands,wa2008,4.879,9.558
+wa2013,Ocean Reef,wa2008,4.5,9.234
+wa2013,Perth,wa2008,6.259,11.509
+wa2013,Pilbara,wa2008,3.432,12.399
+wa2013,Riverton,wa2008,5.18,7.932
+wa2013,Rockingham,wa2008,6.804,8.571
+wa2013,Scarborough,wa2008,6.563,11.391
+wa2013,South Perth,wa2008,3.761,10.329
+wa2013,Southern River,wa2008,5.367,10.354
+wa2013,Swan Hills,wa2008,5.471,10.216
+wa2013,Vasse,wa2008,3.837,10.175
+wa2013,Victoria Park,wa2008,6.467,11.666
+wa2013,Wagin,wa2008,3.564,13.235
+wa2013,Wanneroo,wa2008,5.783,10.737
+wa2013,Warnbro,wa2008,4.336,9.725
+wa2013,West Swan,wa2008,4.737,12.883
+wa2013,Willagee,wa2008,6.038,11.321
+wa2017,Albany,wa2013,6.226,7.789
+wa2017,Armadale,wa2013,5.846,7.857
+wa2017,Balcatta,wa2013,7.168,8.899
+wa2017,Bassendean,wa2013,4.062,9.545
+wa2017,Bateman,wa2013,7.428,9.472
+wa2017,Belmont,wa2013,8.703,11.833
+wa2017,Bunbury,wa2013,6.345,9.825
+wa2017,Butler,wa2013,5.906,9.503
+wa2017,Cannington,wa2013,5.445,9.726
+wa2017,Carine,wa2013,6.462,10.971
+wa2017,Central Wheatbelt,wa2013,7.595,12.611
+wa2017,Churchlands,wa2013,6.452,7.41
+wa2017,Cockburn,wa2013,4.164,12.739
+wa2017,Collie-Preston,wa2013,4.502,9.485
+wa2017,Cottesloe,wa2013,4.13,9.528
+wa2017,Darling Range,wa2013,6.762,9.021
+wa2017,Dawesville,wa2013,8.694,9.235
+wa2017,Forrestfield,wa2013,6.691,8.948
+wa2017,Fremantle,wa2013,6.515,11.506
+wa2017,Geraldton,wa2013,4.892,8.076
+wa2017,Girrawheen,wa2013,5.197,8.818
+wa2017,Hillarys,wa2013,3.032,9.205
+wa2017,Jandakot,wa2013,6.151,9.214
+wa2017,Joondalup,wa2013,5.732,11.327
+wa2017,Kalamunda,wa2013,7.897,9.584
+wa2017,Kalgoorlie,wa2013,5.436,9.836
+wa2017,Kimberley,wa2013,5.062,6.813
+wa2017,Kingsley,wa2013,5.702,7.724
+wa2017,Kwinana,wa2013,4.008,14.489
+wa2017,Mandurah,wa2013,6.639,8.122
+wa2017,Maylands,wa2013,7.701,10.974
+wa2017,Midland,wa2013,6.599,7.886
+wa2017,Mirrabooka,wa2013,5.733,11.022
+wa2017,Moore,wa2013,8.622,15.253
+wa2017,Morley,wa2013,7.852,10.102
+wa2017,Mount Lawley,wa2013,9.158,12.274
+wa2017,Murray-Wellington,wa2013,2.895,12.003
+wa2017,Nedlands,wa2013,7.659,11.879
+wa2017,North West Central,wa2013,9.116,12.545
+wa2017,Perth,wa2013,7.496,10.551
+wa2017,Pilbara,wa2013,5.009,11.827
+wa2017,Riverton,wa2013,6.884,6.421
+wa2017,Rockingham,wa2013,7.375,6.961
+wa2017,Scarborough,wa2013,8.29,12.421
+wa2017,South Perth,wa2013,3.767,9.369
+wa2017,Southern River,wa2013,7.361,8.501
+wa2017,Swan Hills,wa2013,6.689,10.765
+wa2017,Vasse,wa2013,2.491,10.346
+wa2017,Victoria Park,wa2013,5.996,11.051
+wa2017,Wanneroo,wa2013,7.374,9.698
+wa2017,Warnbro,wa2013,5.249,9.689
+wa2017,Warren-Blackwood,wa2013,7.024,10.797
+wa2017,West Swan,wa2013,6.294,10.758
+wa2017,Willagee,wa2013,6.271,9.534
+wa2021,Albany,wa2017,6.665,5.681
+wa2021,Armadale,wa2017,7.308,8.805
+wa2021,Balcatta,wa2017,9.49,10.731
+wa2021,Baldivis,wa2017,7.185,14.649
+wa2021,Bassendean,wa2017,6.978,10.97
+wa2021,Bateman,wa2017,9.278,9.42
+wa2021,Belmont,wa2017,11.506,12.438
+wa2021,Bicton,wa2017,10.912,11.169
+wa2021,Bunbury,wa2017,7.703,8.837
+wa2021,Burns Beach,wa2017,9.295,12.797
+wa2021,Butler,wa2017,8.687,11.75
+wa2021,Cannington,wa2017,8.246,13.119
+wa2021,Carine,wa2017,8.88,12.281
+wa2021,Central Wheatbelt,wa2017,8.577,10.564
+wa2021,Churchlands,wa2017,9.126,9.908
+wa2021,Cockburn,wa2017,6.585,11.591
+wa2021,Collie-Preston,wa2017,5.248,9.511
+wa2021,Cottesloe,wa2017,5.003,11.498
+wa2021,Darling Range,wa2017,8.941,11.924
+wa2021,Dawesville,wa2017,11.274,8.54
+wa2021,Forrestfield,wa2017,9.654,9.601
+wa2021,Fremantle,wa2017,8.492,11.156
+wa2021,Geraldton,wa2017,5.917,5.593
+wa2021,Hillarys,wa2017,8.959,11.941
+wa2021,Jandakot,wa2017,8.628,12.646
+wa2021,Joondalup,wa2017,8.02,11.649
+wa2021,Kalamunda,wa2017,10.024,12.129
+wa2021,Kalgoorlie,wa2017,4.797,6.047
+wa2021,Kimberley,wa2017,3.456,5.367
+wa2021,Kingsley,wa2017,8.403,7.573
+wa2021,Kwinana,wa2017,7.273,13.219
+wa2021,Mandurah,wa2017,7.414,7.16
+wa2021,Maylands,wa2017,8.429,12.099
+wa2021,Midland,wa2017,7.933,11.715
+wa2021,Mirrabooka,wa2017,7.974,14.632
+wa2021,Moore,wa2017,9.323,13.97
+wa2021,Morley,wa2017,10.18,11.754
+wa2021,Mount Lawley,wa2017,10.43,14.818
+wa2021,Murray-Wellington,wa2017,6.108,11.226
+wa2021,Nedlands,wa2017,9.013,14.901
+wa2021,North West Central,wa2017,9.944,11.11
+wa2021,Perth,wa2017,9.082,12.632
+wa2021,Pilbara,wa2017,5.557,7.77
+wa2021,Riverton,wa2017,9.712,8.305
+wa2021,Rockingham,wa2017,9.64,8.398
+wa2021,Roe,wa2017,9.558,8.571
+wa2021,Scarborough,wa2017,10.051,16.777
+wa2021,South Perth,wa2017,9.685,11.291
+wa2021,Southern River,wa2017,10.911,11.772
+wa2021,Swan Hills,wa2017,9.562,10.047
+wa2021,Thornlie,wa2017,9.575,9.768
+wa2021,Vasse,wa2017,8.167,7.647
+wa2021,Victoria Park,wa2017,8.035,14.049
+wa2021,Wanneroo,wa2017,9.908,9.638
+wa2021,Warnbro,wa2017,7.553,11.549
+wa2021,Warren-Blackwood,wa2017,7.725,10.292
+wa2021,West Swan,wa2017,7.298,21.283
+wa2021,Willagee,wa2017,8.819,13.921
+wa2025,Albany,wa2021,12.72,3.141
+wa2025,Armadale,wa2021,15.595,5.563
+wa2025,Balcatta,wa2021,18.604,8.216
+wa2025,Baldivis,wa2021,15.637,10.193
+wa2025,Bassendean,wa2021,12.73,9.147
+wa2025,Bateman,wa2021,16.517,5.059
+wa2025,Belmont,wa2021,15.22,7.726
+wa2025,Bicton,wa2021,17.832,5.547
+wa2025,Bunbury,wa2021,12.239,6.671
+wa2025,Butler,wa2021,17.648,5.164
+wa2025,Cannington,wa2021,16.722,7.574
+wa2025,Carine,wa2021,14.726,6.345
+wa2025,Central Wheatbelt,wa2021,14.039,6.636
+wa2025,Churchlands,wa2021,18.392,6.169
+wa2025,Cockburn,wa2021,14.66,6.677
+wa2025,Collie-Preston,wa2021,11.701,6.026
+wa2025,Cottesloe,wa2021,15.668,6.643
+wa2025,Darling Range,wa2021,13.978,4.723
+wa2025,Dawesville,wa2021,18.494,5.081
+wa2025,Forrestfield,wa2021,17.147,6.257
+wa2025,Fremantle,wa2021,15.093,6.939
+wa2025,Geraldton,wa2021,8.908,3.592
+wa2025,Hillarys,wa2021,16.937,6.591
+wa2025,Jandakot,wa2021,17.936,9
+wa2025,Joondalup,wa2021,16.733,6.926
+wa2025,Kalamunda,wa2021,17.05,5.985
+wa2025,Kalgoorlie,wa2021,8.415,3.841
+wa2025,Kimberley,wa2021,5.56,3.122
+wa2025,Kingsley,wa2021,16.413,4.881
+wa2025,Kwinana,wa2021,13.612,8.979
+wa2025,Landsdale,wa2021,14.738,6.903
+wa2025,Mandurah,wa2021,13.108,4.934
+wa2025,Maylands,wa2021,14.077,8.574
+wa2025,Midland,wa2021,13.755,7.033
+wa2025,Morley,wa2021,16.019,9.123
+wa2025,Mount Lawley,wa2021,17.279,11.061
+wa2025,Murray-Wellington,wa2021,14.448,6.589
+wa2025,Nedlands,wa2021,15.668,9.276
+wa2025,Perth,wa2021,14.225,9.496
+wa2025,Pilbara,wa2021,9.4,5.944
+wa2025,Riverton,wa2021,17.252,4.381
+wa2025,Rockingham,wa2021,14.251,4.958
+wa2025,Roe,wa2021,12.331,6.246
+wa2025,Scarborough,wa2021,17.976,7.697
+wa2025,South Perth,wa2021,16.842,7.336
+wa2025,Southern River,wa2021,15.893,6.855
+wa2025,Swan Hills,wa2021,13.859,10.709
+wa2025,Thornlie,wa2021,14.064,5.542
+wa2025,Vasse,wa2021,12.642,5.046
+wa2025,Victoria Park,wa2021,16.364,8.481
+wa2025,Wanneroo,wa2021,14.72,6.928
+wa2025,Warren-Blackwood,wa2021,13.447,5.675
+wa2025,West Swan,wa2021,15.704,8.271

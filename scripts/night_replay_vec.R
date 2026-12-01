@@ -65,6 +65,23 @@ if (!is.null(pl) && "district" %in% names(pl)) pl$district <- .night_seat_names(
 if ("district" %in% names(turn)) turn$district <- .night_seat_names(turn$district, seats)
 replay_booths <- fread(sprintf("output/booths-vic%d.csv", st$to), showProgress = FALSE)   # the replayed election's own booths: its place list
 replay_booths$district <- .night_seat_names(replay_booths$district, seats)
+# lane E (docs/plans/prereg-night-booth-history-2026-12-01.md), off by default: --booth-hist=<dir of
+# scripts/night_booth_history_prep.R tables> --booth-rho=<rho-wide.csv> (slopes of target vic<to>, time-forward)
+booth_hist <- NULL
+if (!is.null(flag("booth-hist"))) {
+  rw <- fread(need("booth-rho"), showProgress = FALSE); rw <- rw[rw$target == pair_lbl]
+  if (!nrow(rw)) stop("NRV1! no booth-history slopes for ", pair_lbl)
+  hy <- c(st$from - 4L, st$from - 8L)
+  hf <- file.path(flag("booth-hist"), sprintf("vic%d.csv", hy)); hf <- hf[file.exists(hf)]
+  rr <- as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]); if (identical(flag("booth-h3-only", "0"), "1")) rr[, c("lag1", "l2_e1", "l2_e2")] <- 0
+  bsc <- as.numeric(flag("booth-rho-scale", "1")); if (!is.finite(bsc) || bsc < 0) stop("--booth-rho-scale must be a number >= 0")
+  rr[, c("lag1", "l2_e1", "l2_e2")] <- rr[, c("lag1", "l2_e1", "l2_e2")] * bsc   # H1s (amendment 2): the shrunk booth weight
+  rt <- NULL; if (!is.null(flag("booth-rho-type"))) { t0 <- fread(flag("booth-rho-type")); t0 <- t0[t0$target == pair_lbl]; rt <- stats::setNames(t0$rho, t0$booth_type) }
+  cat(sprintf("NRV1E H3 type slopes %s; booth slopes %s\n", if (is.null(rt)) "off" else paste(names(rt), round(rt, 3), collapse = " "), if (identical(flag("booth-h3-only", "0"), "1")) "ZEROED" else "on"))
+  booth_hist <- night_booth_history(ref, lapply(hf, fread, showProgress = FALSE), rr, rho_type = rt)
+  cat(sprintf("NRV1E lane E booth history from %s: coverage one %.3f, two %.3f\n", paste(basename(hf), collapse = ","),
+              attr(booth_hist, "coverage")[["one"]], attr(booth_hist, "coverage")[["two"]]))
+} else cat("NRV1E lane E booth history: off\n")
 cat(sprintf("NRV5 reference districts renamed to seat names: %d of %d; matching no seat: %s\n",
             sum(!nm0 %in% seats), length(nm0), paste(setdiff(unique(ref$district), seats), collapse = ", ")))
 cat(sprintf("NRV1 %s: %d seats in state, %d snapshots %s to %s, %d sims; label %s (surge-fade %s, tcp-center %s, tcp-flow-floor %s); %d winners to score\n",
@@ -92,7 +109,7 @@ for (k in seq_along(files)) {
   expected <- night_expected_votes(enr, night_turnout_table(turn, ref), "night")
   r <- night_run_update(st, conv, ref, gap_k = 5, total = "expected", expected = expected, use_tcp = TRUE,
                         surge_fade = surge_fade, tcp_center = tcp_center, tcp_flow_floor = tcp_floor, tcp_own_fp = own_fp, tcp_pair_r = pair_r, tcp_pair_cal = pair_cal, cand_ref = cand_ref, class_split = cls_split, proj_sd = proj_sd, lane_a = lane_a,
-                        same_class = same_class, flow_pool = flow_pool, tcp_by_type = tcp_by_type, tcp_cand = tcp_cand)
+                        same_class = same_class, flow_pool = flow_pool, tcp_by_type = tcp_by_type, tcp_cand = tcp_cand, booth_hist = booth_hist)
   tot <- r$sim$totals; alp <- tot[, "ALP"]; oth <- tot[, setdiff(colnames(tot), "ALP"), drop = FALSE]
   wp <- as.data.table(r$sim$win_prob)
   sc <- merge(win, wp, by = c("seat", "party"), all.x = TRUE); sc[is.na(prob), prob := 0]

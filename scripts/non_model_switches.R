@@ -13,6 +13,13 @@
 # Classification: docs/reviews/unregistered-switches-2026-10-29.tsv.
 NON_MODEL_SWITCHES <- c(
   AUSPOL_AEF_RUNDIR              = "RUN",  # build_aef_comparison.R
+  AUSPOL_FLOW_TREE_OUT           = "RUN",  # fit_xgb_flows_tf.R (2026-12-01): write folder for a screened tag, "" = output/
+  AUSPOL_FLOW_TREE_ONP_HL        = "BUILDER", # fit_xgb_flows_tf.R (2026-12-01, prereg-flow-carry amendment 6): recency weights on One Nation pair rows; the tag it trains is what the pipeline reads
+  AUSPOL_FLOW_CENSUS_DIR         = "RUN",  # flow_census_*.R (lane B, 2026-12-01): working folder outside output/
+  AUSPOL_FC_TARGETS              = "RUN",  # flow_census_score.R: which target elections
+  AUSPOL_FC_TAG                  = "RUN",  # flow_census_score.R: output-file suffix
+  AUSPOL_FC_TRAIN_FROM           = "DIAG", # flow_census_score.R: drop early training elections (sensitivity)
+  AUSPOL_FC_NO_T                 = "RUN",  # flow_census_score.R: skip building today's flows
   AUSPOL_AEF_WORST               = "DIAG",  # build_aef_comparison.R
   AUSPOL_ALLOW_INERT_ARM         = "RUN",  # pool_pf_arms.R, promote_arm.R
   AUSPOL_ALLOW_PARTIAL_PROMOTE   = "RUN",  # promote_arm.R, promote_rebuild.R

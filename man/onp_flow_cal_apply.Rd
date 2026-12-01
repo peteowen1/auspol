@@ -4,7 +4,7 @@
 \alias{onp_flow_cal_apply}
 \title{Apply the One Nation pairwise calibration to a per-seat conditional override list}
 \usage{
-onp_flow_cal_apply(ov, rates, k, target_election)
+onp_flow_cal_apply(ov, rates, k, target_election, anchor = NULL)
 }
 \arguments{
 \item{ov}{Per-seat override list from \code{\link[=xgb_flow_conditional_override_for]{xgb_flow_conditional_override_for()}}.}
@@ -14,6 +14,10 @@ onp_flow_cal_apply(ov, rates, k, target_election)
 \item{k}{Shrinkage constant: weight E / (E + k) on the history rate, E = elections measured.}
 
 \item{target_election}{For the log line.}
+
+\item{anchor}{\code{NULL} (the shipped calibration), or \code{\link[=senate_onp_rates]{senate_onp_rates()}} output: where it has a rate for (from, x),
+that pair's split starts at the Senate rate, moves toward history by E/(E+k), and is set inside the pair's own
+combined share (other survivors untouched).}
 }
 \value{
 \code{ov}, adjusted.

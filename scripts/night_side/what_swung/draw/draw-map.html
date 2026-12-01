@@ -150,6 +150,8 @@ table.bt .tk.est{border-style:dashed}
 .caveats{margin-top:16px;color:var(--muted);font-size:13px}
 .caveats ul{margin:6px 0 0;padding-left:18px}
 .caveats li{margin:3px 0}
+.caveats summary{cursor:pointer;width:fit-content;text-decoration:underline dotted;text-underline-offset:3px}
+.caveats summary:hover{color:var(--text)}
 .loading{padding:30px;text-align:center;color:var(--muted)}
 #wholesel{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;margin:0 4px}
 .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.pick select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px}.pick button{min-height:40px}.pick button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-text)}details.how{margin-top:6px}
@@ -1040,14 +1042,13 @@ function init(d){
   (function(){var acc={};B.forEach(function(b){if(b.t!=="day")return;var a=acc[b.d]||(acc[b.d]={x:0,y:0,w:0});a.x+=b.x*b.tot;a.y+=b.y*b.tot;a.w+=b.tot;});
     DCENT=Object.keys(acc).map(function(k){return {name:k,x:acc[k].x/acc[k].w,y:acc[k].y/acc[k].w,w:acc[k].w};}).sort(function(a,b){return b.w-a.w;});})();
   ring.lat=GPO[0];ring.lon=GPO[1];
-  document.getElementById("asat").textContent="Counted as at "+stamp(d.counted_as_at)+". Provisional.";
+  document.getElementById("asat").textContent="Counted as at "+stamp(d.counted_as_at)+". Provisional: the numbers change as counting continues.";
   document.getElementById("legend").innerHTML=PARTIES.map(function(n,i){return '<span><span class="sw" style="background:var(--p'+i+')"></span>'+esc(n)+"</span>";}).join("");
   setColour(colourBy==="tcp"?"tcp":"first");
   var share=d.election_day_votes/d.all_votes_counted*100;
-  document.getElementById("cav").innerHTML="<h2>Read this first</h2><ul>"+
+  document.getElementById("cav").innerHTML="<details><summary>Read this first</summary><ul>"+   // text pass, 1 Dec: the caveats one tap away
     cavTypes(d,share)+
-    "<li>People vote at a centre near where they are on the day, which is not always where they live.</li>"+
-    "<li>Provisional count as at "+stamp(d.counted_as_at)+". The numbers will change as counting continues.</li></ul>";
+    "<li>People vote at a centre near where they are on the day, which is not always where they live.</li></ul></details>";
   initTable();
   readTheme();
   resize();

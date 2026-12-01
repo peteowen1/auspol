@@ -1,0 +1,2158 @@
+state,first_group,first_name,kind,order,n
+SA,A,Mature Australia,ATL,,550
+SA,A,Mature Australia,ATL,ALP,207
+SA,A,Mature Australia,ATL,ALP>COAL,76
+SA,A,Mature Australia,ATL,ALP>COAL>GRN,21
+SA,A,Mature Australia,ATL,ALP>COAL>GRN>ONP,1
+SA,A,Mature Australia,ATL,ALP>COAL>ONP,13
+SA,A,Mature Australia,ATL,ALP>COAL>ONP>GRN,1
+SA,A,Mature Australia,ATL,ALP>GRN,1131
+SA,A,Mature Australia,ATL,ALP>GRN>COAL,237
+SA,A,Mature Australia,ATL,ALP>GRN>COAL>ONP,144
+SA,A,Mature Australia,ATL,ALP>GRN>ONP,29
+SA,A,Mature Australia,ATL,ALP>GRN>ONP>COAL,7
+SA,A,Mature Australia,ATL,ALP>ONP,56
+SA,A,Mature Australia,ATL,ALP>ONP>COAL,5
+SA,A,Mature Australia,ATL,ALP>ONP>COAL>GRN,1
+SA,A,Mature Australia,ATL,ALP>ONP>GRN,6
+SA,A,Mature Australia,ATL,ALP>ONP>GRN>COAL,1
+SA,A,Mature Australia,ATL,COAL,138
+SA,A,Mature Australia,ATL,COAL>ALP,42
+SA,A,Mature Australia,ATL,COAL>ALP>GRN,27
+SA,A,Mature Australia,ATL,COAL>ALP>GRN>ONP,3
+SA,A,Mature Australia,ATL,COAL>ALP>ONP,7
+SA,A,Mature Australia,ATL,COAL>ALP>ONP>GRN,1
+SA,A,Mature Australia,ATL,COAL>GRN,31
+SA,A,Mature Australia,ATL,COAL>GRN>ALP,14
+SA,A,Mature Australia,ATL,COAL>GRN>ALP>ONP,3
+SA,A,Mature Australia,ATL,COAL>GRN>ONP,3
+SA,A,Mature Australia,ATL,COAL>ONP,48
+SA,A,Mature Australia,ATL,COAL>ONP>ALP,4
+SA,A,Mature Australia,ATL,COAL>ONP>ALP>GRN,6
+SA,A,Mature Australia,ATL,COAL>ONP>GRN,2
+SA,A,Mature Australia,ATL,GRN,250
+SA,A,Mature Australia,ATL,GRN>ALP,326
+SA,A,Mature Australia,ATL,GRN>ALP>COAL,36
+SA,A,Mature Australia,ATL,GRN>ALP>COAL>ONP,12
+SA,A,Mature Australia,ATL,GRN>ALP>ONP,7
+SA,A,Mature Australia,ATL,GRN>ALP>ONP>COAL,1
+SA,A,Mature Australia,ATL,GRN>COAL,79
+SA,A,Mature Australia,ATL,GRN>COAL>ALP,16
+SA,A,Mature Australia,ATL,GRN>COAL>ALP>ONP,4
+SA,A,Mature Australia,ATL,GRN>COAL>ONP,6
+SA,A,Mature Australia,ATL,GRN>COAL>ONP>ALP,3
+SA,A,Mature Australia,ATL,GRN>ONP,48
+SA,A,Mature Australia,ATL,GRN>ONP>ALP,5
+SA,A,Mature Australia,ATL,GRN>ONP>COAL,1
+SA,A,Mature Australia,ATL,GRN>ONP>COAL>ALP,1
+SA,A,Mature Australia,ATL,ONP,216
+SA,A,Mature Australia,ATL,ONP>ALP,36
+SA,A,Mature Australia,ATL,ONP>ALP>COAL,1
+SA,A,Mature Australia,ATL,ONP>ALP>COAL>GRN,1
+SA,A,Mature Australia,ATL,ONP>ALP>GRN,4
+SA,A,Mature Australia,ATL,ONP>ALP>GRN>COAL,2
+SA,A,Mature Australia,ATL,ONP>COAL,31
+SA,A,Mature Australia,ATL,ONP>COAL>ALP,6
+SA,A,Mature Australia,ATL,ONP>COAL>ALP>GRN,2
+SA,A,Mature Australia,ATL,ONP>COAL>GRN>ALP,1
+SA,A,Mature Australia,ATL,ONP>GRN,15
+SA,A,Mature Australia,ATL,ONP>GRN>ALP,5
+SA,A,Mature Australia,ATL,ONP>GRN>ALP>COAL,4
+SA,A,Mature Australia,ATL,ONP>GRN>COAL>ALP,1
+SA,A,Mature Australia,BTL,,30
+SA,A,Mature Australia,BTL,ALP,48
+SA,A,Mature Australia,BTL,ALP>COAL,12
+SA,A,Mature Australia,BTL,ALP>COAL>GRN,8
+SA,A,Mature Australia,BTL,ALP>COAL>ONP,4
+SA,A,Mature Australia,BTL,ALP>COAL>ONP>GRN,1
+SA,A,Mature Australia,BTL,ALP>GRN,80
+SA,A,Mature Australia,BTL,ALP>GRN>COAL,119
+SA,A,Mature Australia,BTL,ALP>GRN>COAL>ONP,27
+SA,A,Mature Australia,BTL,ALP>GRN>ONP,5
+SA,A,Mature Australia,BTL,ALP>GRN>ONP>COAL,2
+SA,A,Mature Australia,BTL,ALP>ONP,4
+SA,A,Mature Australia,BTL,ALP>ONP>COAL>GRN,2
+SA,A,Mature Australia,BTL,ALP>ONP>GRN,1
+SA,A,Mature Australia,BTL,ALP>ONP>GRN>COAL,1
+SA,A,Mature Australia,BTL,COAL,20
+SA,A,Mature Australia,BTL,COAL>ALP,2
+SA,A,Mature Australia,BTL,COAL>ALP>GRN,1
+SA,A,Mature Australia,BTL,COAL>ALP>ONP,1
+SA,A,Mature Australia,BTL,COAL>ALP>ONP>GRN,1
+SA,A,Mature Australia,BTL,COAL>GRN,5
+SA,A,Mature Australia,BTL,COAL>GRN>ALP,4
+SA,A,Mature Australia,BTL,COAL>ONP,8
+SA,A,Mature Australia,BTL,COAL>ONP>ALP,1
+SA,A,Mature Australia,BTL,COAL>ONP>GRN,1
+SA,A,Mature Australia,BTL,GRN,15
+SA,A,Mature Australia,BTL,GRN>ALP,9
+SA,A,Mature Australia,BTL,GRN>ALP>COAL,9
+SA,A,Mature Australia,BTL,GRN>ALP>COAL>ONP,1
+SA,A,Mature Australia,BTL,GRN>ALP>ONP,1
+SA,A,Mature Australia,BTL,GRN>ALP>ONP>COAL,2
+SA,A,Mature Australia,BTL,GRN>COAL,7
+SA,A,Mature Australia,BTL,GRN>COAL>ALP,4
+SA,A,Mature Australia,BTL,GRN>COAL>ALP>ONP,1
+SA,A,Mature Australia,BTL,GRN>COAL>ONP,4
+SA,A,Mature Australia,BTL,GRN>ONP,6
+SA,A,Mature Australia,BTL,GRN>ONP>ALP>COAL,1
+SA,A,Mature Australia,BTL,GRN>ONP>COAL,2
+SA,A,Mature Australia,BTL,ONP,32
+SA,A,Mature Australia,BTL,ONP>ALP,6
+SA,A,Mature Australia,BTL,ONP>ALP>COAL>GRN,2
+SA,A,Mature Australia,BTL,ONP>ALP>GRN,1
+SA,A,Mature Australia,BTL,ONP>COAL,6
+SA,A,Mature Australia,BTL,ONP>COAL>ALP>GRN,1
+SA,A,Mature Australia,BTL,ONP>COAL>GRN>ALP,1
+SA,A,Mature Australia,BTL,ONP>GRN,1
+SA,A,Mature Australia,BTL,ONP>GRN>ALP,1
+SA,A,Mature Australia,BTL,ONP>GRN>ALP>COAL,1
+SA,A,Mature Australia,BTL,ONP>GRN>COAL>ALP,3
+SA,B,Australian Labor Party,ATL,ALP,28390
+SA,B,Australian Labor Party,ATL,ALP>COAL,12948
+SA,B,Australian Labor Party,ATL,ALP>COAL>GRN,20661
+SA,B,Australian Labor Party,ATL,ALP>COAL>GRN>ONP,2199
+SA,B,Australian Labor Party,ATL,ALP>COAL>ONP,3536
+SA,B,Australian Labor Party,ATL,ALP>COAL>ONP>GRN,1095
+SA,B,Australian Labor Party,ATL,ALP>GRN,112646
+SA,B,Australian Labor Party,ATL,ALP>GRN>COAL,38390
+SA,B,Australian Labor Party,ATL,ALP>GRN>COAL>ONP,3317
+SA,B,Australian Labor Party,ATL,ALP>GRN>ONP,13704
+SA,B,Australian Labor Party,ATL,ALP>GRN>ONP>COAL,2937
+SA,B,Australian Labor Party,ATL,ALP>ONP,16981
+SA,B,Australian Labor Party,ATL,ALP>ONP>COAL,2843
+SA,B,Australian Labor Party,ATL,ALP>ONP>COAL>GRN,998
+SA,B,Australian Labor Party,ATL,ALP>ONP>GRN,7523
+SA,B,Australian Labor Party,ATL,ALP>ONP>GRN>COAL,1656
+SA,B,Australian Labor Party,BTL,ALP,3436
+SA,B,Australian Labor Party,BTL,ALP>COAL,1124
+SA,B,Australian Labor Party,BTL,ALP>COAL>GRN,718
+SA,B,Australian Labor Party,BTL,ALP>COAL>GRN>ONP,133
+SA,B,Australian Labor Party,BTL,ALP>COAL>ONP,105
+SA,B,Australian Labor Party,BTL,ALP>COAL>ONP>GRN,46
+SA,B,Australian Labor Party,BTL,ALP>GRN,9647
+SA,B,Australian Labor Party,BTL,ALP>GRN>COAL,1991
+SA,B,Australian Labor Party,BTL,ALP>GRN>COAL>ONP,811
+SA,B,Australian Labor Party,BTL,ALP>GRN>ONP,386
+SA,B,Australian Labor Party,BTL,ALP>GRN>ONP>COAL,627
+SA,B,Australian Labor Party,BTL,ALP>ONP,680
+SA,B,Australian Labor Party,BTL,ALP>ONP>COAL,47
+SA,B,Australian Labor Party,BTL,ALP>ONP>COAL>GRN,44
+SA,B,Australian Labor Party,BTL,ALP>ONP>GRN,158
+SA,B,Australian Labor Party,BTL,ALP>ONP>GRN>COAL,125
+SA,C,The Arts Party,ATL,,361
+SA,C,The Arts Party,ATL,ALP,136
+SA,C,The Arts Party,ATL,ALP>COAL,58
+SA,C,The Arts Party,ATL,ALP>COAL>GRN,35
+SA,C,The Arts Party,ATL,ALP>COAL>GRN>ONP,2
+SA,C,The Arts Party,ATL,ALP>COAL>ONP,4
+SA,C,The Arts Party,ATL,ALP>COAL>ONP>GRN,2
+SA,C,The Arts Party,ATL,ALP>GRN,242
+SA,C,The Arts Party,ATL,ALP>GRN>COAL,69
+SA,C,The Arts Party,ATL,ALP>GRN>COAL>ONP,11
+SA,C,The Arts Party,ATL,ALP>GRN>ONP,7
+SA,C,The Arts Party,ATL,ALP>GRN>ONP>COAL,6
+SA,C,The Arts Party,ATL,ALP>ONP,15
+SA,C,The Arts Party,ATL,ALP>ONP>COAL,1
+SA,C,The Arts Party,ATL,ALP>ONP>COAL>GRN,3
+SA,C,The Arts Party,ATL,ALP>ONP>GRN,2
+SA,C,The Arts Party,ATL,COAL,140
+SA,C,The Arts Party,ATL,COAL>ALP,41
+SA,C,The Arts Party,ATL,COAL>ALP>GRN,23
+SA,C,The Arts Party,ATL,COAL>ALP>GRN>ONP,3
+SA,C,The Arts Party,ATL,COAL>ALP>ONP,2
+SA,C,The Arts Party,ATL,COAL>GRN,39
+SA,C,The Arts Party,ATL,COAL>GRN>ALP,31
+SA,C,The Arts Party,ATL,COAL>GRN>ALP>ONP,4
+SA,C,The Arts Party,ATL,COAL>GRN>ONP,2
+SA,C,The Arts Party,ATL,COAL>GRN>ONP>ALP,1
+SA,C,The Arts Party,ATL,COAL>ONP,15
+SA,C,The Arts Party,ATL,COAL>ONP>ALP,1
+SA,C,The Arts Party,ATL,COAL>ONP>ALP>GRN,1
+SA,C,The Arts Party,ATL,COAL>ONP>GRN,2
+SA,C,The Arts Party,ATL,COAL>ONP>GRN>ALP,2
+SA,C,The Arts Party,ATL,GRN,359
+SA,C,The Arts Party,ATL,GRN>ALP,529
+SA,C,The Arts Party,ATL,GRN>ALP>COAL,131
+SA,C,The Arts Party,ATL,GRN>ALP>COAL>ONP,33
+SA,C,The Arts Party,ATL,GRN>ALP>ONP,5
+SA,C,The Arts Party,ATL,GRN>ALP>ONP>COAL,12
+SA,C,The Arts Party,ATL,GRN>COAL,103
+SA,C,The Arts Party,ATL,GRN>COAL>ALP,42
+SA,C,The Arts Party,ATL,GRN>COAL>ALP>ONP,6
+SA,C,The Arts Party,ATL,GRN>COAL>ONP,3
+SA,C,The Arts Party,ATL,GRN>COAL>ONP>ALP,1
+SA,C,The Arts Party,ATL,GRN>ONP,31
+SA,C,The Arts Party,ATL,GRN>ONP>ALP,3
+SA,C,The Arts Party,ATL,GRN>ONP>ALP>COAL,1
+SA,C,The Arts Party,ATL,GRN>ONP>COAL>ALP,1
+SA,C,The Arts Party,ATL,ONP,100
+SA,C,The Arts Party,ATL,ONP>ALP,8
+SA,C,The Arts Party,ATL,ONP>ALP>COAL,3
+SA,C,The Arts Party,ATL,ONP>ALP>GRN,3
+SA,C,The Arts Party,ATL,ONP>COAL,1
+SA,C,The Arts Party,ATL,ONP>COAL>GRN,1
+SA,C,The Arts Party,ATL,ONP>COAL>GRN>ALP,2
+SA,C,The Arts Party,ATL,ONP>GRN,10
+SA,C,The Arts Party,ATL,ONP>GRN>ALP,3
+SA,C,The Arts Party,ATL,ONP>GRN>ALP>COAL,2
+SA,C,The Arts Party,ATL,ONP>GRN>COAL>ALP,1
+SA,C,The Arts Party,BTL,,33
+SA,C,The Arts Party,BTL,ALP,28
+SA,C,The Arts Party,BTL,ALP>COAL,7
+SA,C,The Arts Party,BTL,ALP>COAL>GRN,5
+SA,C,The Arts Party,BTL,ALP>COAL>GRN>ONP,1
+SA,C,The Arts Party,BTL,ALP>COAL>ONP,2
+SA,C,The Arts Party,BTL,ALP>COAL>ONP>GRN,1
+SA,C,The Arts Party,BTL,ALP>GRN,90
+SA,C,The Arts Party,BTL,ALP>GRN>COAL,19
+SA,C,The Arts Party,BTL,ALP>GRN>COAL>ONP,12
+SA,C,The Arts Party,BTL,ALP>GRN>ONP,1
+SA,C,The Arts Party,BTL,ALP>GRN>ONP>COAL,5
+SA,C,The Arts Party,BTL,COAL,14
+SA,C,The Arts Party,BTL,COAL>ALP,5
+SA,C,The Arts Party,BTL,COAL>ALP>GRN,5
+SA,C,The Arts Party,BTL,COAL>ALP>GRN>ONP,1
+SA,C,The Arts Party,BTL,COAL>ALP>ONP,1
+SA,C,The Arts Party,BTL,COAL>GRN,3
+SA,C,The Arts Party,BTL,COAL>GRN>ALP,6
+SA,C,The Arts Party,BTL,COAL>ONP,2
+SA,C,The Arts Party,BTL,COAL>ONP>ALP>GRN,1
+SA,C,The Arts Party,BTL,GRN,84
+SA,C,The Arts Party,BTL,GRN>ALP,238
+SA,C,The Arts Party,BTL,GRN>ALP>COAL,24
+SA,C,The Arts Party,BTL,GRN>ALP>COAL>ONP,53
+SA,C,The Arts Party,BTL,GRN>ALP>ONP>COAL,15
+SA,C,The Arts Party,BTL,GRN>COAL,10
+SA,C,The Arts Party,BTL,GRN>COAL>ALP,3
+SA,C,The Arts Party,BTL,GRN>COAL>ALP>ONP,2
+SA,C,The Arts Party,BTL,GRN>COAL>ONP,1
+SA,C,The Arts Party,BTL,GRN>ONP,2
+SA,C,The Arts Party,BTL,GRN>ONP>ALP,1
+SA,C,The Arts Party,BTL,GRN>ONP>ALP>COAL,3
+SA,C,The Arts Party,BTL,GRN>ONP>COAL>ALP,1
+SA,C,The Arts Party,BTL,ONP,20
+SA,C,The Arts Party,BTL,ONP>ALP,2
+SA,C,The Arts Party,BTL,ONP>ALP>COAL>GRN,1
+SA,C,The Arts Party,BTL,ONP>ALP>GRN,1
+SA,C,The Arts Party,BTL,ONP>COAL,1
+SA,C,The Arts Party,BTL,ONP>COAL>ALP,1
+SA,C,The Arts Party,BTL,ONP>COAL>ALP>GRN,1
+SA,C,The Arts Party,BTL,ONP>COAL>GRN>ALP,1
+SA,C,The Arts Party,BTL,ONP>GRN,3
+SA,C,The Arts Party,BTL,ONP>GRN>ALP,1
+SA,C,The Arts Party,BTL,ONP>GRN>ALP>COAL,2
+SA,D,The Greens,ATL,GRN,5929
+SA,D,The Greens,ATL,GRN>ALP,24792
+SA,D,The Greens,ATL,GRN>ALP>COAL,10530
+SA,D,The Greens,ATL,GRN>ALP>COAL>ONP,889
+SA,D,The Greens,ATL,GRN>ALP>ONP,908
+SA,D,The Greens,ATL,GRN>ALP>ONP>COAL,500
+SA,D,The Greens,ATL,GRN>COAL,1929
+SA,D,The Greens,ATL,GRN>COAL>ALP,3409
+SA,D,The Greens,ATL,GRN>COAL>ALP>ONP,196
+SA,D,The Greens,ATL,GRN>COAL>ONP,216
+SA,D,The Greens,ATL,GRN>COAL>ONP>ALP,50
+SA,D,The Greens,ATL,GRN>ONP,1067
+SA,D,The Greens,ATL,GRN>ONP>ALP,285
+SA,D,The Greens,ATL,GRN>ONP>ALP>COAL,124
+SA,D,The Greens,ATL,GRN>ONP>COAL,92
+SA,D,The Greens,ATL,GRN>ONP>COAL>ALP,94
+SA,D,The Greens,BTL,GRN,1030
+SA,D,The Greens,BTL,GRN>ALP,7310
+SA,D,The Greens,BTL,GRN>ALP>COAL,856
+SA,D,The Greens,BTL,GRN>ALP>COAL>ONP,1039
+SA,D,The Greens,BTL,GRN>ALP>ONP,69
+SA,D,The Greens,BTL,GRN>ALP>ONP>COAL,475
+SA,D,The Greens,BTL,GRN>COAL,161
+SA,D,The Greens,BTL,GRN>COAL>ALP,189
+SA,D,The Greens,BTL,GRN>COAL>ALP>ONP,32
+SA,D,The Greens,BTL,GRN>COAL>ONP,18
+SA,D,The Greens,BTL,GRN>COAL>ONP>ALP,7
+SA,D,The Greens,BTL,GRN>ONP,70
+SA,D,The Greens,BTL,GRN>ONP>ALP,24
+SA,D,The Greens,BTL,GRN>ONP>ALP>COAL,31
+SA,D,The Greens,BTL,GRN>ONP>COAL,1
+SA,D,The Greens,BTL,GRN>ONP>COAL>ALP,7
+SA,E,Australian Cyclists Party,ATL,,273
+SA,E,Australian Cyclists Party,ATL,ALP,75
+SA,E,Australian Cyclists Party,ATL,ALP>COAL,26
+SA,E,Australian Cyclists Party,ATL,ALP>COAL>GRN,28
+SA,E,Australian Cyclists Party,ATL,ALP>COAL>GRN>ONP,3
+SA,E,Australian Cyclists Party,ATL,ALP>COAL>ONP,1
+SA,E,Australian Cyclists Party,ATL,ALP>GRN,84
+SA,E,Australian Cyclists Party,ATL,ALP>GRN>COAL,23
+SA,E,Australian Cyclists Party,ATL,ALP>GRN>COAL>ONP,7
+SA,E,Australian Cyclists Party,ATL,ALP>GRN>ONP,3
+SA,E,Australian Cyclists Party,ATL,ALP>ONP,13
+SA,E,Australian Cyclists Party,ATL,ALP>ONP>COAL,1
+SA,E,Australian Cyclists Party,ATL,ALP>ONP>GRN,3
+SA,E,Australian Cyclists Party,ATL,ALP>ONP>GRN>COAL,1
+SA,E,Australian Cyclists Party,ATL,COAL,140
+SA,E,Australian Cyclists Party,ATL,COAL>ALP,41
+SA,E,Australian Cyclists Party,ATL,COAL>ALP>GRN,33
+SA,E,Australian Cyclists Party,ATL,COAL>GRN,39
+SA,E,Australian Cyclists Party,ATL,COAL>GRN>ALP,21
+SA,E,Australian Cyclists Party,ATL,COAL>GRN>ALP>ONP,3
+SA,E,Australian Cyclists Party,ATL,COAL>GRN>ONP,1
+SA,E,Australian Cyclists Party,ATL,COAL>GRN>ONP>ALP,2
+SA,E,Australian Cyclists Party,ATL,COAL>ONP,27
+SA,E,Australian Cyclists Party,ATL,COAL>ONP>ALP,2
+SA,E,Australian Cyclists Party,ATL,COAL>ONP>GRN,2
+SA,E,Australian Cyclists Party,ATL,COAL>ONP>GRN>ALP,1
+SA,E,Australian Cyclists Party,ATL,GRN,126
+SA,E,Australian Cyclists Party,ATL,GRN>ALP,138
+SA,E,Australian Cyclists Party,ATL,GRN>ALP>COAL,54
+SA,E,Australian Cyclists Party,ATL,GRN>ALP>COAL>ONP,12
+SA,E,Australian Cyclists Party,ATL,GRN>ALP>ONP,5
+SA,E,Australian Cyclists Party,ATL,GRN>ALP>ONP>COAL,4
+SA,E,Australian Cyclists Party,ATL,GRN>COAL,27
+SA,E,Australian Cyclists Party,ATL,GRN>COAL>ALP,26
+SA,E,Australian Cyclists Party,ATL,GRN>COAL>ONP,1
+SA,E,Australian Cyclists Party,ATL,GRN>COAL>ONP>ALP,1
+SA,E,Australian Cyclists Party,ATL,GRN>ONP,21
+SA,E,Australian Cyclists Party,ATL,GRN>ONP>ALP,3
+SA,E,Australian Cyclists Party,ATL,GRN>ONP>ALP>COAL,2
+SA,E,Australian Cyclists Party,ATL,GRN>ONP>COAL>ALP,1
+SA,E,Australian Cyclists Party,ATL,ONP,75
+SA,E,Australian Cyclists Party,ATL,ONP>ALP,10
+SA,E,Australian Cyclists Party,ATL,ONP>ALP>COAL,2
+SA,E,Australian Cyclists Party,ATL,ONP>ALP>GRN,5
+SA,E,Australian Cyclists Party,ATL,ONP>ALP>GRN>COAL,5
+SA,E,Australian Cyclists Party,ATL,ONP>COAL,10
+SA,E,Australian Cyclists Party,ATL,ONP>COAL>ALP,1
+SA,E,Australian Cyclists Party,ATL,ONP>COAL>ALP>GRN,2
+SA,E,Australian Cyclists Party,ATL,ONP>COAL>GRN,1
+SA,E,Australian Cyclists Party,ATL,ONP>COAL>GRN>ALP,1
+SA,E,Australian Cyclists Party,ATL,ONP>GRN,6
+SA,E,Australian Cyclists Party,ATL,ONP>GRN>ALP,2
+SA,E,Australian Cyclists Party,ATL,ONP>GRN>ALP>COAL,1
+SA,E,Australian Cyclists Party,ATL,ONP>GRN>COAL,3
+SA,E,Australian Cyclists Party,ATL,ONP>GRN>COAL>ALP,1
+SA,E,Australian Cyclists Party,BTL,,17
+SA,E,Australian Cyclists Party,BTL,ALP,11
+SA,E,Australian Cyclists Party,BTL,ALP>COAL,3
+SA,E,Australian Cyclists Party,BTL,ALP>COAL>GRN,2
+SA,E,Australian Cyclists Party,BTL,ALP>COAL>GRN>ONP,1
+SA,E,Australian Cyclists Party,BTL,ALP>COAL>ONP>GRN,1
+SA,E,Australian Cyclists Party,BTL,ALP>GRN,22
+SA,E,Australian Cyclists Party,BTL,ALP>GRN>COAL,5
+SA,E,Australian Cyclists Party,BTL,ALP>GRN>COAL>ONP,7
+SA,E,Australian Cyclists Party,BTL,ALP>GRN>ONP>COAL,1
+SA,E,Australian Cyclists Party,BTL,ALP>ONP,2
+SA,E,Australian Cyclists Party,BTL,ALP>ONP>GRN,1
+SA,E,Australian Cyclists Party,BTL,COAL,18
+SA,E,Australian Cyclists Party,BTL,COAL>ALP,6
+SA,E,Australian Cyclists Party,BTL,COAL>ALP>GRN,1
+SA,E,Australian Cyclists Party,BTL,COAL>ALP>GRN>ONP,1
+SA,E,Australian Cyclists Party,BTL,COAL>ALP>ONP,1
+SA,E,Australian Cyclists Party,BTL,COAL>ALP>ONP>GRN,1
+SA,E,Australian Cyclists Party,BTL,COAL>GRN,6
+SA,E,Australian Cyclists Party,BTL,COAL>GRN>ALP,6
+SA,E,Australian Cyclists Party,BTL,COAL>GRN>ALP>ONP,5
+SA,E,Australian Cyclists Party,BTL,COAL>ONP,2
+SA,E,Australian Cyclists Party,BTL,COAL>ONP>ALP,1
+SA,E,Australian Cyclists Party,BTL,COAL>ONP>GRN,1
+SA,E,Australian Cyclists Party,BTL,GRN,13
+SA,E,Australian Cyclists Party,BTL,GRN>ALP,62
+SA,E,Australian Cyclists Party,BTL,GRN>ALP>COAL,18
+SA,E,Australian Cyclists Party,BTL,GRN>ALP>COAL>ONP,17
+SA,E,Australian Cyclists Party,BTL,GRN>ALP>ONP>COAL,4
+SA,E,Australian Cyclists Party,BTL,GRN>COAL,6
+SA,E,Australian Cyclists Party,BTL,GRN>COAL>ONP>ALP,1
+SA,E,Australian Cyclists Party,BTL,GRN>ONP,1
+SA,E,Australian Cyclists Party,BTL,GRN>ONP>ALP>COAL,2
+SA,E,Australian Cyclists Party,BTL,GRN>ONP>COAL,1
+SA,E,Australian Cyclists Party,BTL,ONP,10
+SA,E,Australian Cyclists Party,BTL,ONP>ALP,2
+SA,E,Australian Cyclists Party,BTL,ONP>ALP>GRN,1
+SA,E,Australian Cyclists Party,BTL,ONP>COAL>ALP>GRN,1
+SA,E,Australian Cyclists Party,BTL,ONP>GRN,1
+SA,E,Australian Cyclists Party,BTL,ONP>GRN>ALP>COAL,1
+SA,E,Australian Cyclists Party,BTL,ONP>GRN>COAL,1
+SA,E,Australian Cyclists Party,BTL,ONP>GRN>COAL>ALP,1
+SA,F,Nick Xenophon Team,ATL,,10314
+SA,F,Nick Xenophon Team,ATL,ALP,8107
+SA,F,Nick Xenophon Team,ATL,ALP>COAL,7141
+SA,F,Nick Xenophon Team,ATL,ALP>COAL>GRN,8531
+SA,F,Nick Xenophon Team,ATL,ALP>COAL>GRN>ONP,895
+SA,F,Nick Xenophon Team,ATL,ALP>COAL>ONP,2306
+SA,F,Nick Xenophon Team,ATL,ALP>COAL>ONP>GRN,636
+SA,F,Nick Xenophon Team,ATL,ALP>GRN,14865
+SA,F,Nick Xenophon Team,ATL,ALP>GRN>COAL,11026
+SA,F,Nick Xenophon Team,ATL,ALP>GRN>COAL>ONP,1118
+SA,F,Nick Xenophon Team,ATL,ALP>GRN>ONP,2761
+SA,F,Nick Xenophon Team,ATL,ALP>GRN>ONP>COAL,768
+SA,F,Nick Xenophon Team,ATL,ALP>ONP,5711
+SA,F,Nick Xenophon Team,ATL,ALP>ONP>COAL,1472
+SA,F,Nick Xenophon Team,ATL,ALP>ONP>COAL>GRN,427
+SA,F,Nick Xenophon Team,ATL,ALP>ONP>GRN,1781
+SA,F,Nick Xenophon Team,ATL,ALP>ONP>GRN>COAL,535
+SA,F,Nick Xenophon Team,ATL,COAL,11213
+SA,F,Nick Xenophon Team,ATL,COAL>ALP,8890
+SA,F,Nick Xenophon Team,ATL,COAL>ALP>GRN,10409
+SA,F,Nick Xenophon Team,ATL,COAL>ALP>GRN>ONP,1096
+SA,F,Nick Xenophon Team,ATL,COAL>ALP>ONP,2805
+SA,F,Nick Xenophon Team,ATL,COAL>ALP>ONP>GRN,607
+SA,F,Nick Xenophon Team,ATL,COAL>GRN,5205
+SA,F,Nick Xenophon Team,ATL,COAL>GRN>ALP,6561
+SA,F,Nick Xenophon Team,ATL,COAL>GRN>ALP>ONP,531
+SA,F,Nick Xenophon Team,ATL,COAL>GRN>ONP,748
+SA,F,Nick Xenophon Team,ATL,COAL>GRN>ONP>ALP,207
+SA,F,Nick Xenophon Team,ATL,COAL>ONP,7180
+SA,F,Nick Xenophon Team,ATL,COAL>ONP>ALP,2016
+SA,F,Nick Xenophon Team,ATL,COAL>ONP>ALP>GRN,573
+SA,F,Nick Xenophon Team,ATL,COAL>ONP>GRN,837
+SA,F,Nick Xenophon Team,ATL,COAL>ONP>GRN>ALP,542
+SA,F,Nick Xenophon Team,ATL,GRN,7559
+SA,F,Nick Xenophon Team,ATL,GRN>ALP,10498
+SA,F,Nick Xenophon Team,ATL,GRN>ALP>COAL,8970
+SA,F,Nick Xenophon Team,ATL,GRN>ALP>COAL>ONP,748
+SA,F,Nick Xenophon Team,ATL,GRN>ALP>ONP,1127
+SA,F,Nick Xenophon Team,ATL,GRN>ALP>ONP>COAL,337
+SA,F,Nick Xenophon Team,ATL,GRN>COAL,2205
+SA,F,Nick Xenophon Team,ATL,GRN>COAL>ALP,3948
+SA,F,Nick Xenophon Team,ATL,GRN>COAL>ALP>ONP,306
+SA,F,Nick Xenophon Team,ATL,GRN>COAL>ONP,300
+SA,F,Nick Xenophon Team,ATL,GRN>COAL>ONP>ALP,70
+SA,F,Nick Xenophon Team,ATL,GRN>ONP,2017
+SA,F,Nick Xenophon Team,ATL,GRN>ONP>ALP,446
+SA,F,Nick Xenophon Team,ATL,GRN>ONP>ALP>COAL,345
+SA,F,Nick Xenophon Team,ATL,GRN>ONP>COAL,186
+SA,F,Nick Xenophon Team,ATL,GRN>ONP>COAL>ALP,223
+SA,F,Nick Xenophon Team,ATL,ONP,10425
+SA,F,Nick Xenophon Team,ATL,ONP>ALP,3300
+SA,F,Nick Xenophon Team,ATL,ONP>ALP>COAL,1536
+SA,F,Nick Xenophon Team,ATL,ONP>ALP>COAL>GRN,326
+SA,F,Nick Xenophon Team,ATL,ONP>ALP>GRN,997
+SA,F,Nick Xenophon Team,ATL,ONP>ALP>GRN>COAL,384
+SA,F,Nick Xenophon Team,ATL,ONP>COAL,3255
+SA,F,Nick Xenophon Team,ATL,ONP>COAL>ALP,1877
+SA,F,Nick Xenophon Team,ATL,ONP>COAL>ALP>GRN,433
+SA,F,Nick Xenophon Team,ATL,ONP>COAL>GRN,397
+SA,F,Nick Xenophon Team,ATL,ONP>COAL>GRN>ALP,354
+SA,F,Nick Xenophon Team,ATL,ONP>GRN,2310
+SA,F,Nick Xenophon Team,ATL,ONP>GRN>ALP,794
+SA,F,Nick Xenophon Team,ATL,ONP>GRN>ALP>COAL,547
+SA,F,Nick Xenophon Team,ATL,ONP>GRN>COAL,244
+SA,F,Nick Xenophon Team,ATL,ONP>GRN>COAL>ALP,227
+SA,F,Nick Xenophon Team,BTL,,1073
+SA,F,Nick Xenophon Team,BTL,ALP,2133
+SA,F,Nick Xenophon Team,BTL,ALP>COAL,1004
+SA,F,Nick Xenophon Team,BTL,ALP>COAL>GRN,554
+SA,F,Nick Xenophon Team,BTL,ALP>COAL>GRN>ONP,136
+SA,F,Nick Xenophon Team,BTL,ALP>COAL>ONP,78
+SA,F,Nick Xenophon Team,BTL,ALP>COAL>ONP>GRN,43
+SA,F,Nick Xenophon Team,BTL,ALP>GRN,2890
+SA,F,Nick Xenophon Team,BTL,ALP>GRN>COAL,772
+SA,F,Nick Xenophon Team,BTL,ALP>GRN>COAL>ONP,335
+SA,F,Nick Xenophon Team,BTL,ALP>GRN>ONP,113
+SA,F,Nick Xenophon Team,BTL,ALP>GRN>ONP>COAL,231
+SA,F,Nick Xenophon Team,BTL,ALP>ONP,413
+SA,F,Nick Xenophon Team,BTL,ALP>ONP>COAL,49
+SA,F,Nick Xenophon Team,BTL,ALP>ONP>COAL>GRN,44
+SA,F,Nick Xenophon Team,BTL,ALP>ONP>GRN,67
+SA,F,Nick Xenophon Team,BTL,ALP>ONP>GRN>COAL,88
+SA,F,Nick Xenophon Team,BTL,COAL,2680
+SA,F,Nick Xenophon Team,BTL,COAL>ALP,1265
+SA,F,Nick Xenophon Team,BTL,COAL>ALP>GRN,474
+SA,F,Nick Xenophon Team,BTL,COAL>ALP>GRN>ONP,170
+SA,F,Nick Xenophon Team,BTL,COAL>ALP>ONP,77
+SA,F,Nick Xenophon Team,BTL,COAL>ALP>ONP>GRN,55
+SA,F,Nick Xenophon Team,BTL,COAL>GRN,442
+SA,F,Nick Xenophon Team,BTL,COAL>GRN>ALP,352
+SA,F,Nick Xenophon Team,BTL,COAL>GRN>ALP>ONP,81
+SA,F,Nick Xenophon Team,BTL,COAL>GRN>ONP,23
+SA,F,Nick Xenophon Team,BTL,COAL>GRN>ONP>ALP,25
+SA,F,Nick Xenophon Team,BTL,COAL>ONP,577
+SA,F,Nick Xenophon Team,BTL,COAL>ONP>ALP,60
+SA,F,Nick Xenophon Team,BTL,COAL>ONP>ALP>GRN,135
+SA,F,Nick Xenophon Team,BTL,COAL>ONP>GRN,31
+SA,F,Nick Xenophon Team,BTL,COAL>ONP>GRN>ALP,84
+SA,F,Nick Xenophon Team,BTL,GRN,1251
+SA,F,Nick Xenophon Team,BTL,GRN>ALP,2872
+SA,F,Nick Xenophon Team,BTL,GRN>ALP>COAL,712
+SA,F,Nick Xenophon Team,BTL,GRN>ALP>COAL>ONP,413
+SA,F,Nick Xenophon Team,BTL,GRN>ALP>ONP,78
+SA,F,Nick Xenophon Team,BTL,GRN>ALP>ONP>COAL,174
+SA,F,Nick Xenophon Team,BTL,GRN>COAL,285
+SA,F,Nick Xenophon Team,BTL,GRN>COAL>ALP,250
+SA,F,Nick Xenophon Team,BTL,GRN>COAL>ALP>ONP,70
+SA,F,Nick Xenophon Team,BTL,GRN>COAL>ONP,10
+SA,F,Nick Xenophon Team,BTL,GRN>COAL>ONP>ALP,11
+SA,F,Nick Xenophon Team,BTL,GRN>ONP,147
+SA,F,Nick Xenophon Team,BTL,GRN>ONP>ALP,31
+SA,F,Nick Xenophon Team,BTL,GRN>ONP>ALP>COAL,88
+SA,F,Nick Xenophon Team,BTL,GRN>ONP>COAL,18
+SA,F,Nick Xenophon Team,BTL,GRN>ONP>COAL>ALP,38
+SA,F,Nick Xenophon Team,BTL,ONP,1452
+SA,F,Nick Xenophon Team,BTL,ONP>ALP,318
+SA,F,Nick Xenophon Team,BTL,ONP>ALP>COAL,48
+SA,F,Nick Xenophon Team,BTL,ONP>ALP>COAL>GRN,60
+SA,F,Nick Xenophon Team,BTL,ONP>ALP>GRN,62
+SA,F,Nick Xenophon Team,BTL,ONP>ALP>GRN>COAL,101
+SA,F,Nick Xenophon Team,BTL,ONP>COAL,399
+SA,F,Nick Xenophon Team,BTL,ONP>COAL>ALP,87
+SA,F,Nick Xenophon Team,BTL,ONP>COAL>ALP>GRN,136
+SA,F,Nick Xenophon Team,BTL,ONP>COAL>GRN,19
+SA,F,Nick Xenophon Team,BTL,ONP>COAL>GRN>ALP,69
+SA,F,Nick Xenophon Team,BTL,ONP>GRN,198
+SA,F,Nick Xenophon Team,BTL,ONP>GRN>ALP,59
+SA,F,Nick Xenophon Team,BTL,ONP>GRN>ALP>COAL,118
+SA,F,Nick Xenophon Team,BTL,ONP>GRN>COAL,17
+SA,F,Nick Xenophon Team,BTL,ONP>GRN>COAL>ALP,53
+SA,G,Australian Progressives,ATL,,192
+SA,G,Australian Progressives,ATL,ALP,28
+SA,G,Australian Progressives,ATL,ALP>COAL,12
+SA,G,Australian Progressives,ATL,ALP>COAL>GRN,4
+SA,G,Australian Progressives,ATL,ALP>GRN,39
+SA,G,Australian Progressives,ATL,ALP>GRN>COAL,8
+SA,G,Australian Progressives,ATL,ALP>GRN>COAL>ONP,4
+SA,G,Australian Progressives,ATL,ALP>GRN>ONP,3
+SA,G,Australian Progressives,ATL,ALP>GRN>ONP>COAL,3
+SA,G,Australian Progressives,ATL,ALP>ONP,5
+SA,G,Australian Progressives,ATL,ALP>ONP>COAL,2
+SA,G,Australian Progressives,ATL,ALP>ONP>GRN,2
+SA,G,Australian Progressives,ATL,ALP>ONP>GRN>COAL,2
+SA,G,Australian Progressives,ATL,COAL,145
+SA,G,Australian Progressives,ATL,COAL>ALP,8
+SA,G,Australian Progressives,ATL,COAL>ALP>GRN,6
+SA,G,Australian Progressives,ATL,COAL>ALP>GRN>ONP,1
+SA,G,Australian Progressives,ATL,COAL>ALP>ONP,2
+SA,G,Australian Progressives,ATL,COAL>ALP>ONP>GRN,1
+SA,G,Australian Progressives,ATL,COAL>GRN,11
+SA,G,Australian Progressives,ATL,COAL>GRN>ALP,14
+SA,G,Australian Progressives,ATL,COAL>GRN>ALP>ONP,2
+SA,G,Australian Progressives,ATL,COAL>GRN>ONP,1
+SA,G,Australian Progressives,ATL,COAL>ONP,9
+SA,G,Australian Progressives,ATL,COAL>ONP>ALP,3
+SA,G,Australian Progressives,ATL,COAL>ONP>ALP>GRN,1
+SA,G,Australian Progressives,ATL,COAL>ONP>GRN,1
+SA,G,Australian Progressives,ATL,GRN,77
+SA,G,Australian Progressives,ATL,GRN>ALP,138
+SA,G,Australian Progressives,ATL,GRN>ALP>COAL,24
+SA,G,Australian Progressives,ATL,GRN>ALP>COAL>ONP,13
+SA,G,Australian Progressives,ATL,GRN>ALP>ONP>COAL,4
+SA,G,Australian Progressives,ATL,GRN>COAL,9
+SA,G,Australian Progressives,ATL,GRN>COAL>ALP,8
+SA,G,Australian Progressives,ATL,GRN>COAL>ALP>ONP,1
+SA,G,Australian Progressives,ATL,GRN>ONP,10
+SA,G,Australian Progressives,ATL,GRN>ONP>ALP,2
+SA,G,Australian Progressives,ATL,GRN>ONP>COAL,1
+SA,G,Australian Progressives,ATL,ONP,35
+SA,G,Australian Progressives,ATL,ONP>ALP,1
+SA,G,Australian Progressives,ATL,ONP>ALP>COAL,1
+SA,G,Australian Progressives,ATL,ONP>ALP>GRN,1
+SA,G,Australian Progressives,ATL,ONP>ALP>GRN>COAL,2
+SA,G,Australian Progressives,ATL,ONP>COAL,10
+SA,G,Australian Progressives,ATL,ONP>GRN,5
+SA,G,Australian Progressives,ATL,ONP>GRN>ALP,4
+SA,G,Australian Progressives,ATL,ONP>GRN>ALP>COAL,1
+SA,G,Australian Progressives,ATL,ONP>GRN>COAL>ALP,1
+SA,G,Australian Progressives,BTL,,8
+SA,G,Australian Progressives,BTL,ALP,13
+SA,G,Australian Progressives,BTL,ALP>COAL,1
+SA,G,Australian Progressives,BTL,ALP>COAL>GRN>ONP,2
+SA,G,Australian Progressives,BTL,ALP>COAL>ONP>GRN,1
+SA,G,Australian Progressives,BTL,ALP>GRN,22
+SA,G,Australian Progressives,BTL,ALP>GRN>COAL,2
+SA,G,Australian Progressives,BTL,ALP>GRN>COAL>ONP,9
+SA,G,Australian Progressives,BTL,ALP>GRN>ONP,1
+SA,G,Australian Progressives,BTL,ALP>GRN>ONP>COAL,3
+SA,G,Australian Progressives,BTL,ALP>ONP>COAL>GRN,1
+SA,G,Australian Progressives,BTL,ALP>ONP>GRN,1
+SA,G,Australian Progressives,BTL,COAL,9
+SA,G,Australian Progressives,BTL,COAL>ALP,1
+SA,G,Australian Progressives,BTL,COAL>ALP>GRN,4
+SA,G,Australian Progressives,BTL,COAL>GRN>ALP,6
+SA,G,Australian Progressives,BTL,COAL>GRN>ALP>ONP,1
+SA,G,Australian Progressives,BTL,COAL>GRN>ONP>ALP,1
+SA,G,Australian Progressives,BTL,COAL>ONP,2
+SA,G,Australian Progressives,BTL,COAL>ONP>GRN,1
+SA,G,Australian Progressives,BTL,COAL>ONP>GRN>ALP,1
+SA,G,Australian Progressives,BTL,GRN,29
+SA,G,Australian Progressives,BTL,GRN>ALP,109
+SA,G,Australian Progressives,BTL,GRN>ALP>COAL,13
+SA,G,Australian Progressives,BTL,GRN>ALP>COAL>ONP,31
+SA,G,Australian Progressives,BTL,GRN>ALP>ONP>COAL,13
+SA,G,Australian Progressives,BTL,GRN>COAL,2
+SA,G,Australian Progressives,BTL,GRN>ONP,1
+SA,G,Australian Progressives,BTL,GRN>ONP>ALP>COAL,3
+SA,G,Australian Progressives,BTL,ONP,2
+SA,G,Australian Progressives,BTL,ONP>ALP,2
+SA,G,Australian Progressives,BTL,ONP>ALP>GRN>COAL,1
+SA,G,Australian Progressives,BTL,ONP>COAL>ALP,1
+SA,G,Australian Progressives,BTL,ONP>GRN>ALP,3
+SA,H,Liberal,ATL,COAL,160544
+SA,H,Liberal,ATL,COAL>ALP,23624
+SA,H,Liberal,ATL,COAL>ALP>GRN,31577
+SA,H,Liberal,ATL,COAL>ALP>GRN>ONP,3170
+SA,H,Liberal,ATL,COAL>ALP>ONP,6236
+SA,H,Liberal,ATL,COAL>ALP>ONP>GRN,1581
+SA,H,Liberal,ATL,COAL>GRN,24303
+SA,H,Liberal,ATL,COAL>GRN>ALP,21115
+SA,H,Liberal,ATL,COAL>GRN>ALP>ONP,1693
+SA,H,Liberal,ATL,COAL>GRN>ONP,3205
+SA,H,Liberal,ATL,COAL>GRN>ONP>ALP,785
+SA,H,Liberal,ATL,COAL>ONP,38462
+SA,H,Liberal,ATL,COAL>ONP>ALP,5742
+SA,H,Liberal,ATL,COAL>ONP>ALP>GRN,1704
+SA,H,Liberal,ATL,COAL>ONP>GRN,3809
+SA,H,Liberal,ATL,COAL>ONP>GRN>ALP,1966
+SA,H,Liberal,BTL,COAL,7140
+SA,H,Liberal,BTL,COAL>ALP,2890
+SA,H,Liberal,BTL,COAL>ALP>GRN,892
+SA,H,Liberal,BTL,COAL>ALP>GRN>ONP,222
+SA,H,Liberal,BTL,COAL>ALP>ONP,151
+SA,H,Liberal,BTL,COAL>ALP>ONP>GRN,132
+SA,H,Liberal,BTL,COAL>GRN,887
+SA,H,Liberal,BTL,COAL>GRN>ALP,597
+SA,H,Liberal,BTL,COAL>GRN>ALP>ONP,106
+SA,H,Liberal,BTL,COAL>GRN>ONP,54
+SA,H,Liberal,BTL,COAL>GRN>ONP>ALP,48
+SA,H,Liberal,BTL,COAL>ONP,2380
+SA,H,Liberal,BTL,COAL>ONP>ALP,146
+SA,H,Liberal,BTL,COAL>ONP>ALP>GRN,361
+SA,H,Liberal,BTL,COAL>ONP>GRN,53
+SA,H,Liberal,BTL,COAL>ONP>GRN>ALP,192
+SA,I,Palmer United Party,ATL,,214
+SA,I,Palmer United Party,ATL,ALP,30
+SA,I,Palmer United Party,ATL,ALP>COAL,12
+SA,I,Palmer United Party,ATL,ALP>COAL>GRN,7
+SA,I,Palmer United Party,ATL,ALP>COAL>ONP,3
+SA,I,Palmer United Party,ATL,ALP>GRN,18
+SA,I,Palmer United Party,ATL,ALP>GRN>COAL,8
+SA,I,Palmer United Party,ATL,ALP>GRN>COAL>ONP,2
+SA,I,Palmer United Party,ATL,ALP>GRN>ONP,5
+SA,I,Palmer United Party,ATL,ALP>ONP,13
+SA,I,Palmer United Party,ATL,ALP>ONP>COAL,1
+SA,I,Palmer United Party,ATL,ALP>ONP>COAL>GRN,1
+SA,I,Palmer United Party,ATL,ALP>ONP>GRN,1
+SA,I,Palmer United Party,ATL,ALP>ONP>GRN>COAL,1
+SA,I,Palmer United Party,ATL,COAL,59
+SA,I,Palmer United Party,ATL,COAL>ALP,17
+SA,I,Palmer United Party,ATL,COAL>ALP>GRN,6
+SA,I,Palmer United Party,ATL,COAL>ALP>ONP,3
+SA,I,Palmer United Party,ATL,COAL>ALP>ONP>GRN,1
+SA,I,Palmer United Party,ATL,COAL>GRN,17
+SA,I,Palmer United Party,ATL,COAL>GRN>ALP,11
+SA,I,Palmer United Party,ATL,COAL>GRN>ALP>ONP,3
+SA,I,Palmer United Party,ATL,COAL>GRN>ONP,1
+SA,I,Palmer United Party,ATL,COAL>ONP,14
+SA,I,Palmer United Party,ATL,COAL>ONP>ALP,7
+SA,I,Palmer United Party,ATL,COAL>ONP>GRN,1
+SA,I,Palmer United Party,ATL,COAL>ONP>GRN>ALP,1
+SA,I,Palmer United Party,ATL,GRN,45
+SA,I,Palmer United Party,ATL,GRN>ALP,21
+SA,I,Palmer United Party,ATL,GRN>ALP>COAL,8
+SA,I,Palmer United Party,ATL,GRN>ALP>COAL>ONP,1
+SA,I,Palmer United Party,ATL,GRN>ALP>ONP>COAL,1
+SA,I,Palmer United Party,ATL,GRN>COAL,6
+SA,I,Palmer United Party,ATL,GRN>COAL>ALP,3
+SA,I,Palmer United Party,ATL,GRN>ONP,12
+SA,I,Palmer United Party,ATL,GRN>ONP>COAL,1
+SA,I,Palmer United Party,ATL,ONP,104
+SA,I,Palmer United Party,ATL,ONP>ALP,14
+SA,I,Palmer United Party,ATL,ONP>ALP>COAL,1
+SA,I,Palmer United Party,ATL,ONP>ALP>COAL>GRN,2
+SA,I,Palmer United Party,ATL,ONP>ALP>GRN,6
+SA,I,Palmer United Party,ATL,ONP>ALP>GRN>COAL,1
+SA,I,Palmer United Party,ATL,ONP>COAL,14
+SA,I,Palmer United Party,ATL,ONP>COAL>ALP>GRN,2
+SA,I,Palmer United Party,ATL,ONP>COAL>GRN,2
+SA,I,Palmer United Party,ATL,ONP>COAL>GRN>ALP,2
+SA,I,Palmer United Party,ATL,ONP>GRN,15
+SA,I,Palmer United Party,ATL,ONP>GRN>ALP,3
+SA,I,Palmer United Party,ATL,ONP>GRN>ALP>COAL,1
+SA,I,Palmer United Party,BTL,,10
+SA,I,Palmer United Party,BTL,ALP,1
+SA,I,Palmer United Party,BTL,ALP>COAL,1
+SA,I,Palmer United Party,BTL,ALP>COAL>GRN>ONP,1
+SA,I,Palmer United Party,BTL,ALP>COAL>ONP,1
+SA,I,Palmer United Party,BTL,ALP>GRN,1
+SA,I,Palmer United Party,BTL,ALP>GRN>COAL,1
+SA,I,Palmer United Party,BTL,ALP>ONP,1
+SA,I,Palmer United Party,BTL,ALP>ONP>GRN>COAL,2
+SA,I,Palmer United Party,BTL,COAL,3
+SA,I,Palmer United Party,BTL,COAL>ALP,2
+SA,I,Palmer United Party,BTL,COAL>GRN,1
+SA,I,Palmer United Party,BTL,COAL>GRN>ALP,1
+SA,I,Palmer United Party,BTL,COAL>GRN>ONP>ALP,1
+SA,I,Palmer United Party,BTL,COAL>ONP,1
+SA,I,Palmer United Party,BTL,GRN,2
+SA,I,Palmer United Party,BTL,GRN>ALP,1
+SA,I,Palmer United Party,BTL,GRN>COAL,1
+SA,I,Palmer United Party,BTL,GRN>COAL>ALP>ONP,2
+SA,I,Palmer United Party,BTL,GRN>ONP>ALP,1
+SA,I,Palmer United Party,BTL,ONP,11
+SA,I,Palmer United Party,BTL,ONP>ALP>COAL,1
+SA,I,Palmer United Party,BTL,ONP>COAL>ALP,1
+SA,I,Palmer United Party,BTL,ONP>COAL>ALP>GRN,2
+SA,I,Palmer United Party,BTL,ONP>COAL>GRN>ALP,1
+SA,I,Palmer United Party,BTL,ONP>GRN,3
+SA,I,Palmer United Party,BTL,ONP>GRN>ALP,1
+SA,I,Palmer United Party,BTL,ONP>GRN>COAL>ALP,1
+SA,J,Australian Motoring Enthusiast Party,ATL,,812
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP,398
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>COAL,153
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>COAL>GRN,29
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>COAL>GRN>ONP,6
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>COAL>ONP,18
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>COAL>ONP>GRN,1
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>GRN,238
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>GRN>COAL,43
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>GRN>COAL>ONP,6
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>GRN>ONP,27
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>GRN>ONP>COAL,6
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>ONP,134
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>ONP>COAL,15
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>ONP>COAL>GRN,6
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>ONP>GRN,25
+SA,J,Australian Motoring Enthusiast Party,ATL,ALP>ONP>GRN>COAL,3
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL,308
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ALP,136
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ALP>GRN,52
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ALP>GRN>ONP,6
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ALP>ONP,23
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>GRN,64
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>GRN>ALP,33
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>GRN>ALP>ONP,7
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>GRN>ONP,7
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>GRN>ONP>ALP,3
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ONP,127
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ONP>ALP,14
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ONP>ALP>GRN,7
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ONP>GRN,5
+SA,J,Australian Motoring Enthusiast Party,ATL,COAL>ONP>GRN>ALP,5
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN,303
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ALP,133
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ALP>COAL,46
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ALP>COAL>ONP,8
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ALP>ONP,9
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ALP>ONP>COAL,2
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>COAL,44
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>COAL>ALP,14
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>COAL>ALP>ONP,2
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>COAL>ONP,2
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ONP,33
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ONP>ALP,1
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ONP>ALP>COAL,2
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ONP>COAL,2
+SA,J,Australian Motoring Enthusiast Party,ATL,GRN>ONP>COAL>ALP,1
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP,734
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>ALP,135
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>ALP>COAL,30
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>ALP>COAL>GRN,7
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>ALP>GRN,17
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>ALP>GRN>COAL,9
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>COAL,129
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>COAL>ALP,34
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>COAL>ALP>GRN,7
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>COAL>GRN,10
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>COAL>GRN>ALP,7
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>GRN,86
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>GRN>ALP,12
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>GRN>ALP>COAL,13
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>GRN>COAL,5
+SA,J,Australian Motoring Enthusiast Party,ATL,ONP>GRN>COAL>ALP,8
+SA,J,Australian Motoring Enthusiast Party,BTL,,85
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP,60
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>COAL,5
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>COAL>GRN,3
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>COAL>GRN>ONP,1
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>COAL>ONP>GRN,2
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>GRN,27
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>GRN>COAL,7
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>GRN>COAL>ONP,6
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>GRN>ONP,1
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>GRN>ONP>COAL,5
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>ONP,10
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>ONP>GRN,1
+SA,J,Australian Motoring Enthusiast Party,BTL,ALP>ONP>GRN>COAL,5
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL,48
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ALP,10
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ALP>GRN,3
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ALP>GRN>ONP,2
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ALP>ONP,2
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ALP>ONP>GRN,1
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>GRN,5
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>GRN>ALP,3
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>GRN>ALP>ONP,2
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>GRN>ONP,1
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ONP,8
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ONP>ALP>GRN,2
+SA,J,Australian Motoring Enthusiast Party,BTL,COAL>ONP>GRN>ALP,4
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN,34
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>ALP,25
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>ALP>COAL,5
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>ALP>COAL>ONP,4
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>ALP>ONP,3
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>ALP>ONP>COAL,2
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>COAL>ALP,2
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>COAL>ALP>ONP,2
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>COAL>ONP,1
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>ONP,5
+SA,J,Australian Motoring Enthusiast Party,BTL,GRN>ONP>ALP>COAL,2
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP,68
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>ALP,19
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>ALP>COAL>GRN,1
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>ALP>GRN,2
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>ALP>GRN>COAL,3
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>COAL,17
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>COAL>ALP,3
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>COAL>ALP>GRN,3
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>COAL>GRN,2
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>COAL>GRN>ALP,1
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>GRN,5
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>GRN>ALP,3
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>GRN>ALP>COAL,3
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>GRN>COAL,2
+SA,J,Australian Motoring Enthusiast Party,BTL,ONP>GRN>COAL>ALP,3
+SA,K,Liberal Democrats,ATL,,1298
+SA,K,Liberal Democrats,ATL,ALP,149
+SA,K,Liberal Democrats,ATL,ALP>COAL,142
+SA,K,Liberal Democrats,ATL,ALP>COAL>GRN,84
+SA,K,Liberal Democrats,ATL,ALP>COAL>GRN>ONP,9
+SA,K,Liberal Democrats,ATL,ALP>COAL>ONP,19
+SA,K,Liberal Democrats,ATL,ALP>COAL>ONP>GRN,10
+SA,K,Liberal Democrats,ATL,ALP>GRN,144
+SA,K,Liberal Democrats,ATL,ALP>GRN>COAL,89
+SA,K,Liberal Democrats,ATL,ALP>GRN>COAL>ONP,19
+SA,K,Liberal Democrats,ATL,ALP>GRN>ONP,16
+SA,K,Liberal Democrats,ATL,ALP>GRN>ONP>COAL,5
+SA,K,Liberal Democrats,ATL,ALP>ONP,66
+SA,K,Liberal Democrats,ATL,ALP>ONP>COAL,18
+SA,K,Liberal Democrats,ATL,ALP>ONP>COAL>GRN,4
+SA,K,Liberal Democrats,ATL,ALP>ONP>GRN,7
+SA,K,Liberal Democrats,ATL,ALP>ONP>GRN>COAL,2
+SA,K,Liberal Democrats,ATL,COAL,877
+SA,K,Liberal Democrats,ATL,COAL>ALP,325
+SA,K,Liberal Democrats,ATL,COAL>ALP>GRN,216
+SA,K,Liberal Democrats,ATL,COAL>ALP>GRN>ONP,28
+SA,K,Liberal Democrats,ATL,COAL>ALP>ONP,52
+SA,K,Liberal Democrats,ATL,COAL>ALP>ONP>GRN,7
+SA,K,Liberal Democrats,ATL,COAL>GRN,331
+SA,K,Liberal Democrats,ATL,COAL>GRN>ALP,230
+SA,K,Liberal Democrats,ATL,COAL>GRN>ALP>ONP,37
+SA,K,Liberal Democrats,ATL,COAL>GRN>ONP,34
+SA,K,Liberal Democrats,ATL,COAL>GRN>ONP>ALP,7
+SA,K,Liberal Democrats,ATL,COAL>ONP,359
+SA,K,Liberal Democrats,ATL,COAL>ONP>ALP,48
+SA,K,Liberal Democrats,ATL,COAL>ONP>ALP>GRN,20
+SA,K,Liberal Democrats,ATL,COAL>ONP>GRN,30
+SA,K,Liberal Democrats,ATL,COAL>ONP>GRN>ALP,16
+SA,K,Liberal Democrats,ATL,GRN,225
+SA,K,Liberal Democrats,ATL,GRN>ALP,115
+SA,K,Liberal Democrats,ATL,GRN>ALP>COAL,65
+SA,K,Liberal Democrats,ATL,GRN>ALP>COAL>ONP,7
+SA,K,Liberal Democrats,ATL,GRN>ALP>ONP,12
+SA,K,Liberal Democrats,ATL,GRN>ALP>ONP>COAL,1
+SA,K,Liberal Democrats,ATL,GRN>COAL,102
+SA,K,Liberal Democrats,ATL,GRN>COAL>ALP,52
+SA,K,Liberal Democrats,ATL,GRN>COAL>ALP>ONP,4
+SA,K,Liberal Democrats,ATL,GRN>COAL>ONP,9
+SA,K,Liberal Democrats,ATL,GRN>COAL>ONP>ALP,4
+SA,K,Liberal Democrats,ATL,GRN>ONP,37
+SA,K,Liberal Democrats,ATL,GRN>ONP>ALP,5
+SA,K,Liberal Democrats,ATL,GRN>ONP>ALP>COAL,3
+SA,K,Liberal Democrats,ATL,GRN>ONP>COAL,5
+SA,K,Liberal Democrats,ATL,GRN>ONP>COAL>ALP,3
+SA,K,Liberal Democrats,ATL,ONP,644
+SA,K,Liberal Democrats,ATL,ONP>ALP,45
+SA,K,Liberal Democrats,ATL,ONP>ALP>COAL,15
+SA,K,Liberal Democrats,ATL,ONP>ALP>COAL>GRN,5
+SA,K,Liberal Democrats,ATL,ONP>ALP>GRN,6
+SA,K,Liberal Democrats,ATL,ONP>ALP>GRN>COAL,8
+SA,K,Liberal Democrats,ATL,ONP>COAL,248
+SA,K,Liberal Democrats,ATL,ONP>COAL>ALP,50
+SA,K,Liberal Democrats,ATL,ONP>COAL>ALP>GRN,9
+SA,K,Liberal Democrats,ATL,ONP>COAL>GRN,32
+SA,K,Liberal Democrats,ATL,ONP>COAL>GRN>ALP,25
+SA,K,Liberal Democrats,ATL,ONP>GRN,25
+SA,K,Liberal Democrats,ATL,ONP>GRN>ALP,20
+SA,K,Liberal Democrats,ATL,ONP>GRN>ALP>COAL,8
+SA,K,Liberal Democrats,ATL,ONP>GRN>COAL,2
+SA,K,Liberal Democrats,ATL,ONP>GRN>COAL>ALP,2
+SA,K,Liberal Democrats,BTL,,30
+SA,K,Liberal Democrats,BTL,ALP,21
+SA,K,Liberal Democrats,BTL,ALP>COAL,7
+SA,K,Liberal Democrats,BTL,ALP>COAL>GRN>ONP,1
+SA,K,Liberal Democrats,BTL,ALP>COAL>ONP>GRN,2
+SA,K,Liberal Democrats,BTL,ALP>GRN,11
+SA,K,Liberal Democrats,BTL,ALP>GRN>COAL,5
+SA,K,Liberal Democrats,BTL,ALP>GRN>ONP,1
+SA,K,Liberal Democrats,BTL,ALP>GRN>ONP>COAL,2
+SA,K,Liberal Democrats,BTL,ALP>ONP,2
+SA,K,Liberal Democrats,BTL,ALP>ONP>GRN>COAL,1
+SA,K,Liberal Democrats,BTL,COAL,75
+SA,K,Liberal Democrats,BTL,COAL>ALP,10
+SA,K,Liberal Democrats,BTL,COAL>ALP>GRN,6
+SA,K,Liberal Democrats,BTL,COAL>ALP>GRN>ONP,5
+SA,K,Liberal Democrats,BTL,COAL>ALP>ONP>GRN,6
+SA,K,Liberal Democrats,BTL,COAL>GRN,8
+SA,K,Liberal Democrats,BTL,COAL>GRN>ALP,9
+SA,K,Liberal Democrats,BTL,COAL>GRN>ALP>ONP,5
+SA,K,Liberal Democrats,BTL,COAL>GRN>ONP,1
+SA,K,Liberal Democrats,BTL,COAL>GRN>ONP>ALP,1
+SA,K,Liberal Democrats,BTL,COAL>ONP,25
+SA,K,Liberal Democrats,BTL,COAL>ONP>ALP>GRN,10
+SA,K,Liberal Democrats,BTL,COAL>ONP>GRN,1
+SA,K,Liberal Democrats,BTL,COAL>ONP>GRN>ALP,2
+SA,K,Liberal Democrats,BTL,GRN,14
+SA,K,Liberal Democrats,BTL,GRN>ALP,13
+SA,K,Liberal Democrats,BTL,GRN>ALP>COAL,3
+SA,K,Liberal Democrats,BTL,GRN>ALP>COAL>ONP,6
+SA,K,Liberal Democrats,BTL,GRN>ALP>ONP>COAL,1
+SA,K,Liberal Democrats,BTL,GRN>COAL,8
+SA,K,Liberal Democrats,BTL,GRN>COAL>ALP,4
+SA,K,Liberal Democrats,BTL,GRN>ONP,2
+SA,K,Liberal Democrats,BTL,GRN>ONP>ALP,1
+SA,K,Liberal Democrats,BTL,ONP,51
+SA,K,Liberal Democrats,BTL,ONP>ALP,1
+SA,K,Liberal Democrats,BTL,ONP>ALP>COAL,1
+SA,K,Liberal Democrats,BTL,ONP>ALP>COAL>GRN,7
+SA,K,Liberal Democrats,BTL,ONP>ALP>GRN>COAL,1
+SA,K,Liberal Democrats,BTL,ONP>COAL,41
+SA,K,Liberal Democrats,BTL,ONP>COAL>ALP,3
+SA,K,Liberal Democrats,BTL,ONP>COAL>ALP>GRN,11
+SA,K,Liberal Democrats,BTL,ONP>COAL>GRN,3
+SA,K,Liberal Democrats,BTL,ONP>GRN,3
+SA,K,Liberal Democrats,BTL,ONP>GRN>COAL>ALP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,,107
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP,19
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>COAL,8
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>COAL>GRN,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>COAL>GRN>ONP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>GRN,45
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>GRN>COAL,13
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>GRN>COAL>ONP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>GRN>ONP>COAL,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ALP>ONP,7
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL,42
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>ALP,11
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>ALP>GRN,8
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>GRN,6
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>GRN>ALP,12
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>GRN>ALP>ONP,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>GRN>ONP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>ONP,8
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,COAL>ONP>ALP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN,53
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>ALP,88
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>ALP>COAL,20
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>ALP>COAL>ONP,12
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>ALP>ONP,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>ALP>ONP>COAL,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>COAL,10
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>COAL>ALP,10
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>COAL>ALP>ONP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>COAL>ONP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>ONP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,GRN>ONP>ALP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP,71
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>ALP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>ALP>GRN,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>ALP>GRN>COAL,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>COAL,7
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>COAL>GRN,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>COAL>GRN>ALP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>GRN,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>GRN>ALP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,ATL,ONP>GRN>ALP>COAL,5
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,,17
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP,8
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP>COAL,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP>COAL>GRN>ONP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP>GRN,10
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP>GRN>COAL,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP>GRN>COAL>ONP,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP>GRN>ONP>COAL,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ALP>ONP>GRN>COAL,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL,10
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL>ALP,6
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL>ALP>GRN>ONP,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL>GRN,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL>GRN>ALP,4
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL>GRN>ONP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL>ONP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,COAL>ONP>GRN>ALP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN,26
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>ALP,39
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>ALP>COAL,8
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>ALP>COAL>ONP,17
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>ALP>ONP>COAL,9
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>COAL,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>COAL>ALP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>ONP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,GRN>ONP>ALP>COAL,3
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP,20
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>ALP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>ALP>COAL>GRN,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>ALP>GRN>COAL,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>COAL,7
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>COAL>ALP,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>COAL>ALP>GRN,1
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>COAL>GRN>ALP,2
+SA,L,VOTEFLUX.ORG | Upgrade Democracy!,BTL,ONP>GRN>ALP>COAL,5
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,,214
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP,82
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL,105
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL>GRN,43
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL>GRN>ONP,6
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL>ONP,9
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL>ONP>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN,58
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN>COAL,26
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN>COAL>ONP,3
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN>ONP,4
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN>ONP>COAL,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>ONP,27
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>ONP>COAL,3
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ALP>ONP>GRN,3
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL,372
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP,223
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP>GRN,86
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP>GRN>ONP,6
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP>ONP,22
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP>ONP>GRN,7
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN,45
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN>ALP,45
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN>ALP>ONP,3
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN>ONP,4
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ONP,246
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ONP>ALP,39
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ONP>ALP>GRN,9
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ONP>GRN,5
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,COAL>ONP>GRN>ALP,5
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN,79
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP,37
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP>COAL,23
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP>COAL>ONP,2
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP>ONP,7
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL,18
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL>ALP,19
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL>ALP>ONP,2
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL>ONP,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ONP,13
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ONP>ALP,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ONP>ALP>COAL,3
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ONP>COAL,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,GRN>ONP>COAL>ALP,4
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP,223
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>ALP,26
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>ALP>COAL,9
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>ALP>COAL>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>ALP>GRN,2
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>ALP>GRN>COAL,2
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>COAL,136
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>COAL>ALP,25
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>COAL>ALP>GRN,5
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>COAL>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>COAL>GRN>ALP,4
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>GRN,20
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>GRN>ALP,6
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>GRN>ALP>COAL,7
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>GRN>COAL,1
+SA,M,Christian Democratic Party (Fred Nile Group),ATL,ONP>GRN>COAL>ALP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,,18
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP,18
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL,10
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL>GRN,4
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL>ONP,3
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL>ONP>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>GRN>COAL>ONP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>GRN>ONP>COAL,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>ONP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ALP>ONP>GRN>COAL,2
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL,102
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP,45
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP>GRN,5
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP>GRN>ONP,3
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP>ONP,4
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP>ONP>GRN,6
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN>ALP,2
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN>ALP>ONP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN>ONP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN>ONP>ALP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ONP,52
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ONP>ALP,5
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,COAL>ONP>ALP>GRN,12
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN,8
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP,5
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP>COAL,2
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP>ONP,2
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP>ONP>COAL,2
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN>COAL,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN>COAL>ALP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,GRN>ONP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP,32
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>ALP,3
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>ALP>COAL,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>ALP>COAL>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>COAL,37
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>COAL>ALP,9
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>COAL>ALP>GRN,9
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>COAL>GRN>ALP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>GRN,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>GRN>ALP,1
+SA,M,Christian Democratic Party (Fred Nile Group),BTL,ONP>GRN>COAL>ALP,1
+SA,N,Family First,ATL,,2116
+SA,N,Family First,ATL,ALP,695
+SA,N,Family First,ATL,ALP>COAL,734
+SA,N,Family First,ATL,ALP>COAL>GRN,392
+SA,N,Family First,ATL,ALP>COAL>GRN>ONP,49
+SA,N,Family First,ATL,ALP>COAL>ONP,105
+SA,N,Family First,ATL,ALP>COAL>ONP>GRN,16
+SA,N,Family First,ATL,ALP>GRN,636
+SA,N,Family First,ATL,ALP>GRN>COAL,379
+SA,N,Family First,ATL,ALP>GRN>COAL>ONP,42
+SA,N,Family First,ATL,ALP>GRN>ONP,112
+SA,N,Family First,ATL,ALP>GRN>ONP>COAL,25
+SA,N,Family First,ATL,ALP>ONP,224
+SA,N,Family First,ATL,ALP>ONP>COAL,49
+SA,N,Family First,ATL,ALP>ONP>COAL>GRN,12
+SA,N,Family First,ATL,ALP>ONP>GRN,47
+SA,N,Family First,ATL,ALP>ONP>GRN>COAL,14
+SA,N,Family First,ATL,COAL,2899
+SA,N,Family First,ATL,COAL>ALP,2090
+SA,N,Family First,ATL,COAL>ALP>GRN,762
+SA,N,Family First,ATL,COAL>ALP>GRN>ONP,74
+SA,N,Family First,ATL,COAL>ALP>ONP,239
+SA,N,Family First,ATL,COAL>ALP>ONP>GRN,46
+SA,N,Family First,ATL,COAL>GRN,454
+SA,N,Family First,ATL,COAL>GRN>ALP,431
+SA,N,Family First,ATL,COAL>GRN>ALP>ONP,42
+SA,N,Family First,ATL,COAL>GRN>ONP,49
+SA,N,Family First,ATL,COAL>GRN>ONP>ALP,7
+SA,N,Family First,ATL,COAL>ONP,1509
+SA,N,Family First,ATL,COAL>ONP>ALP,253
+SA,N,Family First,ATL,COAL>ONP>ALP>GRN,81
+SA,N,Family First,ATL,COAL>ONP>GRN,51
+SA,N,Family First,ATL,COAL>ONP>GRN>ALP,29
+SA,N,Family First,ATL,GRN,1048
+SA,N,Family First,ATL,GRN>ALP,639
+SA,N,Family First,ATL,GRN>ALP>COAL,427
+SA,N,Family First,ATL,GRN>ALP>COAL>ONP,59
+SA,N,Family First,ATL,GRN>ALP>ONP,87
+SA,N,Family First,ATL,GRN>ALP>ONP>COAL,19
+SA,N,Family First,ATL,GRN>COAL,252
+SA,N,Family First,ATL,GRN>COAL>ALP,269
+SA,N,Family First,ATL,GRN>COAL>ALP>ONP,23
+SA,N,Family First,ATL,GRN>COAL>ONP,27
+SA,N,Family First,ATL,GRN>COAL>ONP>ALP,5
+SA,N,Family First,ATL,GRN>ONP,227
+SA,N,Family First,ATL,GRN>ONP>ALP,28
+SA,N,Family First,ATL,GRN>ONP>ALP>COAL,12
+SA,N,Family First,ATL,GRN>ONP>COAL,14
+SA,N,Family First,ATL,GRN>ONP>COAL>ALP,17
+SA,N,Family First,ATL,ONP,4599
+SA,N,Family First,ATL,ONP>ALP,260
+SA,N,Family First,ATL,ONP>ALP>COAL,112
+SA,N,Family First,ATL,ONP>ALP>COAL>GRN,35
+SA,N,Family First,ATL,ONP>ALP>GRN,89
+SA,N,Family First,ATL,ONP>ALP>GRN>COAL,32
+SA,N,Family First,ATL,ONP>COAL,977
+SA,N,Family First,ATL,ONP>COAL>ALP,195
+SA,N,Family First,ATL,ONP>COAL>ALP>GRN,87
+SA,N,Family First,ATL,ONP>COAL>GRN,43
+SA,N,Family First,ATL,ONP>COAL>GRN>ALP,44
+SA,N,Family First,ATL,ONP>GRN,307
+SA,N,Family First,ATL,ONP>GRN>ALP,116
+SA,N,Family First,ATL,ONP>GRN>ALP>COAL,47
+SA,N,Family First,ATL,ONP>GRN>COAL,38
+SA,N,Family First,ATL,ONP>GRN>COAL>ALP,20
+SA,N,Family First,BTL,,123
+SA,N,Family First,BTL,ALP,80
+SA,N,Family First,BTL,ALP>COAL,86
+SA,N,Family First,BTL,ALP>COAL>GRN,20
+SA,N,Family First,BTL,ALP>COAL>GRN>ONP,7
+SA,N,Family First,BTL,ALP>COAL>ONP,6
+SA,N,Family First,BTL,ALP>COAL>ONP>GRN,13
+SA,N,Family First,BTL,ALP>GRN,38
+SA,N,Family First,BTL,ALP>GRN>COAL,29
+SA,N,Family First,BTL,ALP>GRN>COAL>ONP,7
+SA,N,Family First,BTL,ALP>GRN>ONP,7
+SA,N,Family First,BTL,ALP>GRN>ONP>COAL,2
+SA,N,Family First,BTL,ALP>ONP,9
+SA,N,Family First,BTL,ALP>ONP>COAL,1
+SA,N,Family First,BTL,ALP>ONP>COAL>GRN,4
+SA,N,Family First,BTL,ALP>ONP>GRN,3
+SA,N,Family First,BTL,ALP>ONP>GRN>COAL,6
+SA,N,Family First,BTL,COAL,1343
+SA,N,Family First,BTL,COAL>ALP,2170
+SA,N,Family First,BTL,COAL>ALP>GRN,39
+SA,N,Family First,BTL,COAL>ALP>GRN>ONP,33
+SA,N,Family First,BTL,COAL>ALP>ONP,92
+SA,N,Family First,BTL,COAL>ALP>ONP>GRN,55
+SA,N,Family First,BTL,COAL>GRN,35
+SA,N,Family First,BTL,COAL>GRN>ALP,28
+SA,N,Family First,BTL,COAL>GRN>ALP>ONP,10
+SA,N,Family First,BTL,COAL>GRN>ONP>ALP,5
+SA,N,Family First,BTL,COAL>ONP,482
+SA,N,Family First,BTL,COAL>ONP>ALP,63
+SA,N,Family First,BTL,COAL>ONP>ALP>GRN,138
+SA,N,Family First,BTL,COAL>ONP>GRN,1
+SA,N,Family First,BTL,COAL>ONP>GRN>ALP,16
+SA,N,Family First,BTL,GRN,57
+SA,N,Family First,BTL,GRN>ALP,44
+SA,N,Family First,BTL,GRN>ALP>COAL,20
+SA,N,Family First,BTL,GRN>ALP>COAL>ONP,5
+SA,N,Family First,BTL,GRN>ALP>ONP,3
+SA,N,Family First,BTL,GRN>ALP>ONP>COAL,4
+SA,N,Family First,BTL,GRN>COAL,21
+SA,N,Family First,BTL,GRN>COAL>ALP,7
+SA,N,Family First,BTL,GRN>COAL>ALP>ONP,4
+SA,N,Family First,BTL,GRN>COAL>ONP,1
+SA,N,Family First,BTL,GRN>COAL>ONP>ALP,1
+SA,N,Family First,BTL,GRN>ONP,8
+SA,N,Family First,BTL,GRN>ONP>ALP,1
+SA,N,Family First,BTL,GRN>ONP>ALP>COAL,1
+SA,N,Family First,BTL,GRN>ONP>COAL>ALP,1
+SA,N,Family First,BTL,ONP,165
+SA,N,Family First,BTL,ONP>ALP,15
+SA,N,Family First,BTL,ONP>ALP>COAL,9
+SA,N,Family First,BTL,ONP>ALP>COAL>GRN,4
+SA,N,Family First,BTL,ONP>ALP>GRN,3
+SA,N,Family First,BTL,ONP>ALP>GRN>COAL,3
+SA,N,Family First,BTL,ONP>COAL,199
+SA,N,Family First,BTL,ONP>COAL>ALP,22
+SA,N,Family First,BTL,ONP>COAL>ALP>GRN,50
+SA,N,Family First,BTL,ONP>COAL>GRN,2
+SA,N,Family First,BTL,ONP>COAL>GRN>ALP,6
+SA,N,Family First,BTL,ONP>GRN,19
+SA,N,Family First,BTL,ONP>GRN>ALP,4
+SA,N,Family First,BTL,ONP>GRN>ALP>COAL,12
+SA,N,Family First,BTL,ONP>GRN>COAL,1
+SA,N,Family First,BTL,ONP>GRN>COAL>ALP,4
+SA,O,Pauline Hanson's One Nation,ATL,ONP,10683
+SA,O,Pauline Hanson's One Nation,ATL,ONP>ALP,4232
+SA,O,Pauline Hanson's One Nation,ATL,ONP>ALP>COAL,1444
+SA,O,Pauline Hanson's One Nation,ATL,ONP>ALP>COAL>GRN,382
+SA,O,Pauline Hanson's One Nation,ATL,ONP>ALP>GRN,1531
+SA,O,Pauline Hanson's One Nation,ATL,ONP>ALP>GRN>COAL,479
+SA,O,Pauline Hanson's One Nation,ATL,ONP>COAL,4381
+SA,O,Pauline Hanson's One Nation,ATL,ONP>COAL>ALP,1638
+SA,O,Pauline Hanson's One Nation,ATL,ONP>COAL>ALP>GRN,492
+SA,O,Pauline Hanson's One Nation,ATL,ONP>COAL>GRN,524
+SA,O,Pauline Hanson's One Nation,ATL,ONP>COAL>GRN>ALP,326
+SA,O,Pauline Hanson's One Nation,ATL,ONP>GRN,2165
+SA,O,Pauline Hanson's One Nation,ATL,ONP>GRN>ALP,787
+SA,O,Pauline Hanson's One Nation,ATL,ONP>GRN>ALP>COAL,372
+SA,O,Pauline Hanson's One Nation,ATL,ONP>GRN>COAL,237
+SA,O,Pauline Hanson's One Nation,ATL,ONP>GRN>COAL>ALP,178
+SA,O,Pauline Hanson's One Nation,BTL,ONP,702
+SA,O,Pauline Hanson's One Nation,BTL,ONP>ALP,205
+SA,O,Pauline Hanson's One Nation,BTL,ONP>ALP>COAL,39
+SA,O,Pauline Hanson's One Nation,BTL,ONP>ALP>COAL>GRN,25
+SA,O,Pauline Hanson's One Nation,BTL,ONP>ALP>GRN,44
+SA,O,Pauline Hanson's One Nation,BTL,ONP>ALP>GRN>COAL,31
+SA,O,Pauline Hanson's One Nation,BTL,ONP>COAL,353
+SA,O,Pauline Hanson's One Nation,BTL,ONP>COAL>ALP,44
+SA,O,Pauline Hanson's One Nation,BTL,ONP>COAL>ALP>GRN,68
+SA,O,Pauline Hanson's One Nation,BTL,ONP>COAL>GRN,23
+SA,O,Pauline Hanson's One Nation,BTL,ONP>COAL>GRN>ALP,38
+SA,O,Pauline Hanson's One Nation,BTL,ONP>GRN,107
+SA,O,Pauline Hanson's One Nation,BTL,ONP>GRN>ALP,40
+SA,O,Pauline Hanson's One Nation,BTL,ONP>GRN>ALP>COAL,29
+SA,O,Pauline Hanson's One Nation,BTL,ONP>GRN>COAL,16
+SA,O,Pauline Hanson's One Nation,BTL,ONP>GRN>COAL>ALP,6
+SA,P,Marriage Equality,ATL,,578
+SA,P,Marriage Equality,ATL,ALP,287
+SA,P,Marriage Equality,ATL,ALP>COAL,74
+SA,P,Marriage Equality,ATL,ALP>COAL>GRN,33
+SA,P,Marriage Equality,ATL,ALP>COAL>GRN>ONP,2
+SA,P,Marriage Equality,ATL,ALP>COAL>ONP,3
+SA,P,Marriage Equality,ATL,ALP>COAL>ONP>GRN,4
+SA,P,Marriage Equality,ATL,ALP>GRN,399
+SA,P,Marriage Equality,ATL,ALP>GRN>COAL,65
+SA,P,Marriage Equality,ATL,ALP>GRN>COAL>ONP,12
+SA,P,Marriage Equality,ATL,ALP>GRN>ONP,32
+SA,P,Marriage Equality,ATL,ALP>GRN>ONP>COAL,5
+SA,P,Marriage Equality,ATL,ALP>ONP,33
+SA,P,Marriage Equality,ATL,ALP>ONP>COAL,3
+SA,P,Marriage Equality,ATL,ALP>ONP>COAL>GRN,2
+SA,P,Marriage Equality,ATL,ALP>ONP>GRN,21
+SA,P,Marriage Equality,ATL,ALP>ONP>GRN>COAL,2
+SA,P,Marriage Equality,ATL,COAL,152
+SA,P,Marriage Equality,ATL,COAL>ALP,73
+SA,P,Marriage Equality,ATL,COAL>ALP>GRN,45
+SA,P,Marriage Equality,ATL,COAL>ALP>GRN>ONP,7
+SA,P,Marriage Equality,ATL,COAL>ALP>ONP,5
+SA,P,Marriage Equality,ATL,COAL>ALP>ONP>GRN,1
+SA,P,Marriage Equality,ATL,COAL>GRN,98
+SA,P,Marriage Equality,ATL,COAL>GRN>ALP,53
+SA,P,Marriage Equality,ATL,COAL>GRN>ALP>ONP,5
+SA,P,Marriage Equality,ATL,COAL>GRN>ONP,8
+SA,P,Marriage Equality,ATL,COAL>ONP,13
+SA,P,Marriage Equality,ATL,COAL>ONP>ALP>GRN,1
+SA,P,Marriage Equality,ATL,COAL>ONP>GRN,4
+SA,P,Marriage Equality,ATL,COAL>ONP>GRN>ALP,4
+SA,P,Marriage Equality,ATL,GRN,535
+SA,P,Marriage Equality,ATL,GRN>ALP,383
+SA,P,Marriage Equality,ATL,GRN>ALP>COAL,106
+SA,P,Marriage Equality,ATL,GRN>ALP>COAL>ONP,18
+SA,P,Marriage Equality,ATL,GRN>ALP>ONP,13
+SA,P,Marriage Equality,ATL,GRN>ALP>ONP>COAL,4
+SA,P,Marriage Equality,ATL,GRN>COAL,75
+SA,P,Marriage Equality,ATL,GRN>COAL>ALP,38
+SA,P,Marriage Equality,ATL,GRN>COAL>ALP>ONP,3
+SA,P,Marriage Equality,ATL,GRN>COAL>ONP,5
+SA,P,Marriage Equality,ATL,GRN>COAL>ONP>ALP,1
+SA,P,Marriage Equality,ATL,GRN>ONP,36
+SA,P,Marriage Equality,ATL,GRN>ONP>ALP,4
+SA,P,Marriage Equality,ATL,GRN>ONP>ALP>COAL,3
+SA,P,Marriage Equality,ATL,GRN>ONP>COAL,2
+SA,P,Marriage Equality,ATL,GRN>ONP>COAL>ALP,3
+SA,P,Marriage Equality,ATL,ONP,199
+SA,P,Marriage Equality,ATL,ONP>ALP,42
+SA,P,Marriage Equality,ATL,ONP>ALP>COAL,13
+SA,P,Marriage Equality,ATL,ONP>ALP>COAL>GRN,2
+SA,P,Marriage Equality,ATL,ONP>ALP>GRN,19
+SA,P,Marriage Equality,ATL,ONP>ALP>GRN>COAL,2
+SA,P,Marriage Equality,ATL,ONP>COAL,22
+SA,P,Marriage Equality,ATL,ONP>COAL>ALP,10
+SA,P,Marriage Equality,ATL,ONP>COAL>ALP>GRN,3
+SA,P,Marriage Equality,ATL,ONP>COAL>GRN,8
+SA,P,Marriage Equality,ATL,ONP>COAL>GRN>ALP,3
+SA,P,Marriage Equality,ATL,ONP>GRN,58
+SA,P,Marriage Equality,ATL,ONP>GRN>ALP,20
+SA,P,Marriage Equality,ATL,ONP>GRN>ALP>COAL,4
+SA,P,Marriage Equality,ATL,ONP>GRN>COAL,3
+SA,P,Marriage Equality,ATL,ONP>GRN>COAL>ALP,5
+SA,P,Marriage Equality,BTL,,36
+SA,P,Marriage Equality,BTL,ALP,28
+SA,P,Marriage Equality,BTL,ALP>COAL,5
+SA,P,Marriage Equality,BTL,ALP>COAL>GRN,1
+SA,P,Marriage Equality,BTL,ALP>COAL>GRN>ONP,2
+SA,P,Marriage Equality,BTL,ALP>COAL>ONP,1
+SA,P,Marriage Equality,BTL,ALP>COAL>ONP>GRN,1
+SA,P,Marriage Equality,BTL,ALP>GRN,44
+SA,P,Marriage Equality,BTL,ALP>GRN>COAL,6
+SA,P,Marriage Equality,BTL,ALP>GRN>COAL>ONP,4
+SA,P,Marriage Equality,BTL,ALP>GRN>ONP,3
+SA,P,Marriage Equality,BTL,ALP>GRN>ONP>COAL,3
+SA,P,Marriage Equality,BTL,ALP>ONP,3
+SA,P,Marriage Equality,BTL,ALP>ONP>COAL>GRN,1
+SA,P,Marriage Equality,BTL,ALP>ONP>GRN,1
+SA,P,Marriage Equality,BTL,ALP>ONP>GRN>COAL,2
+SA,P,Marriage Equality,BTL,COAL,9
+SA,P,Marriage Equality,BTL,COAL>ALP,2
+SA,P,Marriage Equality,BTL,COAL>ALP>GRN,2
+SA,P,Marriage Equality,BTL,COAL>ALP>GRN>ONP,1
+SA,P,Marriage Equality,BTL,COAL>GRN,7
+SA,P,Marriage Equality,BTL,COAL>GRN>ALP,4
+SA,P,Marriage Equality,BTL,GRN,52
+SA,P,Marriage Equality,BTL,GRN>ALP,54
+SA,P,Marriage Equality,BTL,GRN>ALP>COAL,11
+SA,P,Marriage Equality,BTL,GRN>ALP>COAL>ONP,16
+SA,P,Marriage Equality,BTL,GRN>ALP>ONP,2
+SA,P,Marriage Equality,BTL,GRN>ALP>ONP>COAL,7
+SA,P,Marriage Equality,BTL,GRN>COAL,6
+SA,P,Marriage Equality,BTL,GRN>COAL>ALP,4
+SA,P,Marriage Equality,BTL,GRN>ONP,6
+SA,P,Marriage Equality,BTL,GRN>ONP>ALP,1
+SA,P,Marriage Equality,BTL,GRN>ONP>ALP>COAL,1
+SA,P,Marriage Equality,BTL,GRN>ONP>COAL>ALP,1
+SA,P,Marriage Equality,BTL,ONP,19
+SA,P,Marriage Equality,BTL,ONP>ALP,4
+SA,P,Marriage Equality,BTL,ONP>ALP>GRN,3
+SA,P,Marriage Equality,BTL,ONP>COAL,2
+SA,P,Marriage Equality,BTL,ONP>COAL>GRN>ALP,2
+SA,P,Marriage Equality,BTL,ONP>GRN,5
+SA,P,Marriage Equality,BTL,ONP>GRN>ALP,2
+SA,P,Marriage Equality,BTL,ONP>GRN>ALP>COAL,2
+SA,Q,"Shooters, Fishers and Farmers",ATL,,1167
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP,414
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>COAL,167
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>COAL>GRN,28
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>COAL>GRN>ONP,6
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>COAL>ONP,37
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>COAL>ONP>GRN,5
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>GRN,119
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>GRN>COAL,28
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>GRN>COAL>ONP,12
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>GRN>ONP,12
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>GRN>ONP>COAL,7
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>ONP,191
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>ONP>COAL,26
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>ONP>COAL>GRN,5
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>ONP>GRN,11
+SA,Q,"Shooters, Fishers and Farmers",ATL,ALP>ONP>GRN>COAL,6
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL,642
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ALP,291
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ALP>GRN,49
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ALP>GRN>ONP,5
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ALP>ONP,51
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ALP>ONP>GRN,6
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>GRN,73
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>GRN>ALP,28
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>GRN>ALP>ONP,4
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>GRN>ONP,8
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ONP,365
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ONP>ALP,41
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ONP>ALP>GRN,17
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ONP>GRN,8
+SA,Q,"Shooters, Fishers and Farmers",ATL,COAL>ONP>GRN>ALP,6
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN,222
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ALP,74
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ALP>COAL,16
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ALP>COAL>ONP,3
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ALP>ONP,8
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ALP>ONP>COAL,3
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>COAL,30
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>COAL>ALP,15
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>COAL>ALP>ONP,2
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>COAL>ONP,3
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ONP,42
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ONP>ALP,2
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ONP>ALP>COAL,8
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ONP>COAL,1
+SA,Q,"Shooters, Fishers and Farmers",ATL,GRN>ONP>COAL>ALP,2
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP,1660
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>ALP,271
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>ALP>COAL,80
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>ALP>COAL>GRN,17
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>ALP>GRN,19
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>ALP>GRN>COAL,14
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>COAL,455
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>COAL>ALP,114
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>COAL>ALP>GRN,39
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>COAL>GRN,19
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>COAL>GRN>ALP,18
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>GRN,77
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>GRN>ALP,16
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>GRN>ALP>COAL,11
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>GRN>COAL,4
+SA,Q,"Shooters, Fishers and Farmers",ATL,ONP>GRN>COAL>ALP,4
+SA,Q,"Shooters, Fishers and Farmers",BTL,,105
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP,48
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>COAL,12
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>COAL>GRN>ONP,2
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>COAL>ONP,2
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>COAL>ONP>GRN,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>GRN,10
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>GRN>COAL,5
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>GRN>COAL>ONP,2
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>GRN>ONP,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>GRN>ONP>COAL,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>ONP,13
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>ONP>COAL,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>ONP>COAL>GRN,2
+SA,Q,"Shooters, Fishers and Farmers",BTL,ALP>ONP>GRN>COAL,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL,102
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ALP,16
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ALP>GRN,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ALP>GRN>ONP,2
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ALP>ONP,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ALP>ONP>GRN,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>GRN,7
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>GRN>ALP,4
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>GRN>ALP>ONP,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ONP,28
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ONP>ALP,5
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ONP>ALP>GRN,12
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ONP>GRN,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,COAL>ONP>GRN>ALP,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN,7
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ALP,9
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ALP>COAL,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ALP>COAL>ONP,2
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ALP>ONP,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ALP>ONP>COAL,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>COAL,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>COAL>ALP,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ONP,3
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ONP>ALP>COAL,2
+SA,Q,"Shooters, Fishers and Farmers",BTL,GRN>ONP>COAL>ALP,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP,157
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>ALP,19
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>ALP>COAL,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>ALP>COAL>GRN,18
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>ALP>GRN,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>ALP>GRN>COAL,4
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>COAL,43
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>COAL>ALP,5
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>COAL>ALP>GRN,31
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>COAL>GRN>ALP,4
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>GRN,7
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>GRN>ALP,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>GRN>ALP>COAL,4
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>GRN>COAL,1
+SA,Q,"Shooters, Fishers and Farmers",BTL,ONP>GRN>COAL>ALP,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,,2138
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP,709
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>COAL,168
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>COAL>GRN,86
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>COAL>GRN>ONP,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>COAL>ONP,13
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>COAL>ONP>GRN,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>GRN,727
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>GRN>COAL,147
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>GRN>COAL>ONP,23
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>GRN>ONP,75
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>GRN>ONP>COAL,17
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>ONP,168
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>ONP>COAL,16
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>ONP>COAL>GRN,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>ONP>GRN,14
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ALP>ONP>GRN>COAL,5
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL,471
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ALP,171
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ALP>GRN,76
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ALP>GRN>ONP,12
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ALP>ONP,18
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ALP>ONP>GRN,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>GRN,195
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>GRN>ALP,94
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>GRN>ALP>ONP,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>GRN>ONP,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>GRN>ONP>ALP,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ONP,109
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ONP>ALP,6
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ONP>ALP>GRN,3
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ONP>GRN,7
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,COAL>ONP>GRN>ALP,7
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN,1350
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ALP,1001
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ALP>COAL,162
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ALP>COAL>ONP,36
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ALP>ONP,58
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ALP>ONP>COAL,25
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>COAL,154
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>COAL>ALP,61
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>COAL>ALP>ONP,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>COAL>ONP,9
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>COAL>ONP>ALP,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ONP,128
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ONP>ALP,13
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ONP>ALP>COAL,11
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ONP>COAL,7
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,GRN>ONP>COAL>ALP,6
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP,1164
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>ALP,214
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>ALP>COAL,30
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>ALP>COAL>GRN,5
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>ALP>GRN,57
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>ALP>GRN>COAL,13
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>COAL,129
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>COAL>ALP,24
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>COAL>ALP>GRN,5
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>COAL>GRN,32
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>COAL>GRN>ALP,23
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>GRN,255
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>GRN>ALP,71
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>GRN>ALP>COAL,28
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>GRN>COAL,9
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,ATL,ONP>GRN>COAL>ALP,7
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,,171
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP,111
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>COAL,14
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>COAL>GRN,6
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>COAL>GRN>ONP,6
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>COAL>ONP,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>COAL>ONP>GRN,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>GRN,126
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>GRN>COAL,16
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>GRN>COAL>ONP,21
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>GRN>ONP,7
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>GRN>ONP>COAL,12
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>ONP,9
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>ONP>COAL,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>ONP>COAL>GRN,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>ONP>GRN,3
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ALP>ONP>GRN>COAL,4
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL,47
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ALP,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ALP>GRN,5
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ALP>GRN>ONP,5
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ALP>ONP,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>GRN,16
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>GRN>ALP,11
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>GRN>ALP>ONP,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ONP,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ONP>ALP>GRN,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,COAL>ONP>GRN>ALP,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN,191
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ALP,281
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ALP>COAL,29
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ALP>COAL>ONP,55
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ALP>ONP,5
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ALP>ONP>COAL,34
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>COAL,9
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>COAL>ALP,9
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>COAL>ALP>ONP,6
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>COAL>ONP,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ONP,16
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ONP>ALP,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ONP>ALP>COAL,9
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ONP>COAL,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,GRN>ONP>COAL>ALP,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP,108
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>ALP,20
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>ALP>COAL,3
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>ALP>COAL>GRN,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>ALP>GRN,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>ALP>GRN>COAL,4
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>COAL,17
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>COAL>ALP,7
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>COAL>ALP>GRN,3
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>COAL>GRN,1
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>COAL>GRN>ALP,3
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>GRN,24
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>GRN>ALP,9
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>GRN>ALP>COAL,8
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>GRN>COAL,2
+SA,R,Marijuana (HEMP) Party/Australian Sex Party,BTL,ONP>GRN>COAL>ALP,4
+SA,S,Australian Liberty Alliance,ATL,,340
+SA,S,Australian Liberty Alliance,ATL,ALP,64
+SA,S,Australian Liberty Alliance,ATL,ALP>COAL,32
+SA,S,Australian Liberty Alliance,ATL,ALP>COAL>GRN,6
+SA,S,Australian Liberty Alliance,ATL,ALP>COAL>GRN>ONP,2
+SA,S,Australian Liberty Alliance,ATL,ALP>COAL>ONP,10
+SA,S,Australian Liberty Alliance,ATL,ALP>COAL>ONP>GRN,1
+SA,S,Australian Liberty Alliance,ATL,ALP>GRN,36
+SA,S,Australian Liberty Alliance,ATL,ALP>GRN>COAL,15
+SA,S,Australian Liberty Alliance,ATL,ALP>GRN>COAL>ONP,2
+SA,S,Australian Liberty Alliance,ATL,ALP>GRN>ONP,11
+SA,S,Australian Liberty Alliance,ATL,ALP>GRN>ONP>COAL,2
+SA,S,Australian Liberty Alliance,ATL,ALP>ONP,58
+SA,S,Australian Liberty Alliance,ATL,ALP>ONP>COAL,8
+SA,S,Australian Liberty Alliance,ATL,ALP>ONP>COAL>GRN,3
+SA,S,Australian Liberty Alliance,ATL,ALP>ONP>GRN,7
+SA,S,Australian Liberty Alliance,ATL,COAL,592
+SA,S,Australian Liberty Alliance,ATL,COAL>ALP,72
+SA,S,Australian Liberty Alliance,ATL,COAL>ALP>GRN,32
+SA,S,Australian Liberty Alliance,ATL,COAL>ALP>GRN>ONP,3
+SA,S,Australian Liberty Alliance,ATL,COAL>ALP>ONP,17
+SA,S,Australian Liberty Alliance,ATL,COAL>ALP>ONP>GRN,3
+SA,S,Australian Liberty Alliance,ATL,COAL>GRN,35
+SA,S,Australian Liberty Alliance,ATL,COAL>GRN>ALP,17
+SA,S,Australian Liberty Alliance,ATL,COAL>GRN>ALP>ONP,3
+SA,S,Australian Liberty Alliance,ATL,COAL>GRN>ONP,5
+SA,S,Australian Liberty Alliance,ATL,COAL>GRN>ONP>ALP,2
+SA,S,Australian Liberty Alliance,ATL,COAL>ONP,268
+SA,S,Australian Liberty Alliance,ATL,COAL>ONP>ALP,20
+SA,S,Australian Liberty Alliance,ATL,COAL>ONP>ALP>GRN,16
+SA,S,Australian Liberty Alliance,ATL,COAL>ONP>GRN,6
+SA,S,Australian Liberty Alliance,ATL,COAL>ONP>GRN>ALP,4
+SA,S,Australian Liberty Alliance,ATL,GRN,51
+SA,S,Australian Liberty Alliance,ATL,GRN>ALP,25
+SA,S,Australian Liberty Alliance,ATL,GRN>ALP>COAL,13
+SA,S,Australian Liberty Alliance,ATL,GRN>ALP>COAL>ONP,3
+SA,S,Australian Liberty Alliance,ATL,GRN>ALP>ONP,4
+SA,S,Australian Liberty Alliance,ATL,GRN>COAL,13
+SA,S,Australian Liberty Alliance,ATL,GRN>COAL>ALP,4
+SA,S,Australian Liberty Alliance,ATL,GRN>COAL>ALP>ONP,1
+SA,S,Australian Liberty Alliance,ATL,GRN>COAL>ONP,3
+SA,S,Australian Liberty Alliance,ATL,GRN>COAL>ONP>ALP,1
+SA,S,Australian Liberty Alliance,ATL,GRN>ONP,11
+SA,S,Australian Liberty Alliance,ATL,GRN>ONP>ALP,1
+SA,S,Australian Liberty Alliance,ATL,GRN>ONP>COAL,1
+SA,S,Australian Liberty Alliance,ATL,GRN>ONP>COAL>ALP,1
+SA,S,Australian Liberty Alliance,ATL,ONP,969
+SA,S,Australian Liberty Alliance,ATL,ONP>ALP,153
+SA,S,Australian Liberty Alliance,ATL,ONP>ALP>COAL,40
+SA,S,Australian Liberty Alliance,ATL,ONP>ALP>COAL>GRN,25
+SA,S,Australian Liberty Alliance,ATL,ONP>ALP>GRN,16
+SA,S,Australian Liberty Alliance,ATL,ONP>ALP>GRN>COAL,14
+SA,S,Australian Liberty Alliance,ATL,ONP>COAL,603
+SA,S,Australian Liberty Alliance,ATL,ONP>COAL>ALP,71
+SA,S,Australian Liberty Alliance,ATL,ONP>COAL>ALP>GRN,40
+SA,S,Australian Liberty Alliance,ATL,ONP>COAL>GRN,11
+SA,S,Australian Liberty Alliance,ATL,ONP>COAL>GRN>ALP,16
+SA,S,Australian Liberty Alliance,ATL,ONP>GRN,42
+SA,S,Australian Liberty Alliance,ATL,ONP>GRN>ALP,11
+SA,S,Australian Liberty Alliance,ATL,ONP>GRN>ALP>COAL,5
+SA,S,Australian Liberty Alliance,ATL,ONP>GRN>COAL,3
+SA,S,Australian Liberty Alliance,ATL,ONP>GRN>COAL>ALP,4
+SA,S,Australian Liberty Alliance,BTL,,17
+SA,S,Australian Liberty Alliance,BTL,ALP,10
+SA,S,Australian Liberty Alliance,BTL,ALP>COAL,3
+SA,S,Australian Liberty Alliance,BTL,ALP>COAL>ONP,2
+SA,S,Australian Liberty Alliance,BTL,ALP>COAL>ONP>GRN,1
+SA,S,Australian Liberty Alliance,BTL,ALP>GRN,2
+SA,S,Australian Liberty Alliance,BTL,ALP>GRN>COAL>ONP,1
+SA,S,Australian Liberty Alliance,BTL,ALP>GRN>ONP,1
+SA,S,Australian Liberty Alliance,BTL,ALP>GRN>ONP>COAL,1
+SA,S,Australian Liberty Alliance,BTL,ALP>ONP,4
+SA,S,Australian Liberty Alliance,BTL,ALP>ONP>GRN>COAL,2
+SA,S,Australian Liberty Alliance,BTL,COAL,66
+SA,S,Australian Liberty Alliance,BTL,COAL>ALP,4
+SA,S,Australian Liberty Alliance,BTL,COAL>ALP>GRN,4
+SA,S,Australian Liberty Alliance,BTL,COAL>ALP>GRN>ONP,1
+SA,S,Australian Liberty Alliance,BTL,COAL>ALP>ONP,4
+SA,S,Australian Liberty Alliance,BTL,COAL>GRN>ALP,3
+SA,S,Australian Liberty Alliance,BTL,COAL>ONP,91
+SA,S,Australian Liberty Alliance,BTL,COAL>ONP>ALP,7
+SA,S,Australian Liberty Alliance,BTL,COAL>ONP>ALP>GRN,14
+SA,S,Australian Liberty Alliance,BTL,COAL>ONP>GRN>ALP,2
+SA,S,Australian Liberty Alliance,BTL,GRN,1
+SA,S,Australian Liberty Alliance,BTL,GRN>ALP,3
+SA,S,Australian Liberty Alliance,BTL,GRN>ALP>ONP,1
+SA,S,Australian Liberty Alliance,BTL,GRN>COAL,1
+SA,S,Australian Liberty Alliance,BTL,GRN>ONP,1
+SA,S,Australian Liberty Alliance,BTL,ONP,130
+SA,S,Australian Liberty Alliance,BTL,ONP>ALP,12
+SA,S,Australian Liberty Alliance,BTL,ONP>ALP>COAL,4
+SA,S,Australian Liberty Alliance,BTL,ONP>ALP>COAL>GRN,5
+SA,S,Australian Liberty Alliance,BTL,ONP>ALP>GRN,2
+SA,S,Australian Liberty Alliance,BTL,ONP>ALP>GRN>COAL,4
+SA,S,Australian Liberty Alliance,BTL,ONP>COAL,128
+SA,S,Australian Liberty Alliance,BTL,ONP>COAL>ALP,6
+SA,S,Australian Liberty Alliance,BTL,ONP>COAL>ALP>GRN,30
+SA,S,Australian Liberty Alliance,BTL,ONP>COAL>GRN,1
+SA,S,Australian Liberty Alliance,BTL,ONP>COAL>GRN>ALP,7
+SA,S,Australian Liberty Alliance,BTL,ONP>GRN,5
+SA,S,Australian Liberty Alliance,BTL,ONP>GRN>ALP,2
+SA,S,Australian Liberty Alliance,BTL,ONP>GRN>ALP>COAL,5
+SA,T,Derryn Hinch's Justice Party,ATL,,272
+SA,T,Derryn Hinch's Justice Party,ATL,ALP,108
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>COAL,49
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>COAL>GRN,14
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>COAL>GRN>ONP,2
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>COAL>ONP,14
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>COAL>ONP>GRN,4
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>GRN,86
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>GRN>COAL,15
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>GRN>COAL>ONP,1
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>GRN>ONP,14
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>GRN>ONP>COAL,7
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>ONP,69
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>ONP>COAL,8
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>ONP>COAL>GRN,3
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>ONP>GRN,7
+SA,T,Derryn Hinch's Justice Party,ATL,ALP>ONP>GRN>COAL,1
+SA,T,Derryn Hinch's Justice Party,ATL,COAL,106
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ALP,62
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ALP>GRN,17
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ALP>GRN>ONP,1
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ALP>ONP,16
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>GRN,24
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>GRN>ALP,20
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>GRN>ONP,5
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>GRN>ONP>ALP,4
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ONP,55
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ONP>ALP,14
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ONP>ALP>GRN,1
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ONP>GRN,3
+SA,T,Derryn Hinch's Justice Party,ATL,COAL>ONP>GRN>ALP,6
+SA,T,Derryn Hinch's Justice Party,ATL,GRN,91
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ALP,57
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ALP>COAL,13
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ALP>COAL>ONP,2
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ALP>ONP,8
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>COAL,15
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>COAL>ALP,9
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>COAL>ALP>ONP,1
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>COAL>ONP,2
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>COAL>ONP>ALP,1
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ONP,23
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ONP>ALP,6
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ONP>ALP>COAL,2
+SA,T,Derryn Hinch's Justice Party,ATL,GRN>ONP>COAL>ALP,1
+SA,T,Derryn Hinch's Justice Party,ATL,ONP,385
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>ALP,131
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>ALP>COAL,46
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>ALP>COAL>GRN,6
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>ALP>GRN,38
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>ALP>GRN>COAL,9
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>COAL,126
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>COAL>ALP,45
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>COAL>ALP>GRN,9
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>COAL>GRN,8
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>COAL>GRN>ALP,12
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>GRN,76
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>GRN>ALP,29
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>GRN>ALP>COAL,10
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>GRN>COAL,3
+SA,T,Derryn Hinch's Justice Party,ATL,ONP>GRN>COAL>ALP,7
+SA,T,Derryn Hinch's Justice Party,BTL,,10
+SA,T,Derryn Hinch's Justice Party,BTL,ALP,12
+SA,T,Derryn Hinch's Justice Party,BTL,ALP>COAL,1
+SA,T,Derryn Hinch's Justice Party,BTL,ALP>GRN,9
+SA,T,Derryn Hinch's Justice Party,BTL,ALP>GRN>COAL>ONP,3
+SA,T,Derryn Hinch's Justice Party,BTL,ALP>GRN>ONP,2
+SA,T,Derryn Hinch's Justice Party,BTL,ALP>GRN>ONP>COAL,3
+SA,T,Derryn Hinch's Justice Party,BTL,ALP>ONP>GRN>COAL,2
+SA,T,Derryn Hinch's Justice Party,BTL,COAL,11
+SA,T,Derryn Hinch's Justice Party,BTL,COAL>ALP,4
+SA,T,Derryn Hinch's Justice Party,BTL,COAL>ALP>GRN,1
+SA,T,Derryn Hinch's Justice Party,BTL,COAL>GRN,2
+SA,T,Derryn Hinch's Justice Party,BTL,COAL>GRN>ALP,1
+SA,T,Derryn Hinch's Justice Party,BTL,COAL>GRN>ALP>ONP,1
+SA,T,Derryn Hinch's Justice Party,BTL,COAL>ONP,3
+SA,T,Derryn Hinch's Justice Party,BTL,COAL>ONP>ALP>GRN,1
+SA,T,Derryn Hinch's Justice Party,BTL,GRN,11
+SA,T,Derryn Hinch's Justice Party,BTL,GRN>ALP,8
+SA,T,Derryn Hinch's Justice Party,BTL,GRN>ALP>COAL,1
+SA,T,Derryn Hinch's Justice Party,BTL,GRN>ALP>COAL>ONP,1
+SA,T,Derryn Hinch's Justice Party,BTL,GRN>ALP>ONP>COAL,1
+SA,T,Derryn Hinch's Justice Party,BTL,GRN>COAL>ALP,1
+SA,T,Derryn Hinch's Justice Party,BTL,GRN>ONP,4
+SA,T,Derryn Hinch's Justice Party,BTL,GRN>ONP>ALP>COAL,2
+SA,T,Derryn Hinch's Justice Party,BTL,ONP,49
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>ALP,10
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>ALP>COAL,1
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>ALP>GRN,3
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>COAL,6
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>COAL>ALP,1
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>COAL>ALP>GRN,3
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>COAL>GRN,1
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>COAL>GRN>ALP,2
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>GRN,6
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>GRN>ALP,1
+SA,T,Derryn Hinch's Justice Party,BTL,ONP>GRN>ALP>COAL,2
+SA,U,Animal Justice Party,ATL,,891
+SA,U,Animal Justice Party,ATL,ALP,321
+SA,U,Animal Justice Party,ATL,ALP>COAL,107
+SA,U,Animal Justice Party,ATL,ALP>COAL>GRN,66
+SA,U,Animal Justice Party,ATL,ALP>COAL>GRN>ONP,5
+SA,U,Animal Justice Party,ATL,ALP>COAL>ONP,6
+SA,U,Animal Justice Party,ATL,ALP>COAL>ONP>GRN,2
+SA,U,Animal Justice Party,ATL,ALP>GRN,558
+SA,U,Animal Justice Party,ATL,ALP>GRN>COAL,136
+SA,U,Animal Justice Party,ATL,ALP>GRN>COAL>ONP,9
+SA,U,Animal Justice Party,ATL,ALP>GRN>ONP,44
+SA,U,Animal Justice Party,ATL,ALP>GRN>ONP>COAL,12
+SA,U,Animal Justice Party,ATL,ALP>ONP,75
+SA,U,Animal Justice Party,ATL,ALP>ONP>COAL,8
+SA,U,Animal Justice Party,ATL,ALP>ONP>COAL>GRN,5
+SA,U,Animal Justice Party,ATL,ALP>ONP>GRN,25
+SA,U,Animal Justice Party,ATL,ALP>ONP>GRN>COAL,4
+SA,U,Animal Justice Party,ATL,COAL,278
+SA,U,Animal Justice Party,ATL,COAL>ALP,118
+SA,U,Animal Justice Party,ATL,COAL>ALP>GRN,84
+SA,U,Animal Justice Party,ATL,COAL>ALP>GRN>ONP,4
+SA,U,Animal Justice Party,ATL,COAL>ALP>ONP,16
+SA,U,Animal Justice Party,ATL,COAL>ALP>ONP>GRN,5
+SA,U,Animal Justice Party,ATL,COAL>GRN,221
+SA,U,Animal Justice Party,ATL,COAL>GRN>ALP,101
+SA,U,Animal Justice Party,ATL,COAL>GRN>ALP>ONP,9
+SA,U,Animal Justice Party,ATL,COAL>GRN>ONP,12
+SA,U,Animal Justice Party,ATL,COAL>GRN>ONP>ALP,6
+SA,U,Animal Justice Party,ATL,COAL>ONP,78
+SA,U,Animal Justice Party,ATL,COAL>ONP>ALP,11
+SA,U,Animal Justice Party,ATL,COAL>ONP>ALP>GRN,4
+SA,U,Animal Justice Party,ATL,COAL>ONP>GRN,10
+SA,U,Animal Justice Party,ATL,COAL>ONP>GRN>ALP,7
+SA,U,Animal Justice Party,ATL,GRN,1272
+SA,U,Animal Justice Party,ATL,GRN>ALP,1317
+SA,U,Animal Justice Party,ATL,GRN>ALP>COAL,277
+SA,U,Animal Justice Party,ATL,GRN>ALP>COAL>ONP,44
+SA,U,Animal Justice Party,ATL,GRN>ALP>ONP,69
+SA,U,Animal Justice Party,ATL,GRN>ALP>ONP>COAL,26
+SA,U,Animal Justice Party,ATL,GRN>COAL,198
+SA,U,Animal Justice Party,ATL,GRN>COAL>ALP,130
+SA,U,Animal Justice Party,ATL,GRN>COAL>ALP>ONP,14
+SA,U,Animal Justice Party,ATL,GRN>COAL>ONP,17
+SA,U,Animal Justice Party,ATL,GRN>COAL>ONP>ALP,3
+SA,U,Animal Justice Party,ATL,GRN>ONP,137
+SA,U,Animal Justice Party,ATL,GRN>ONP>ALP,33
+SA,U,Animal Justice Party,ATL,GRN>ONP>ALP>COAL,10
+SA,U,Animal Justice Party,ATL,GRN>ONP>COAL,14
+SA,U,Animal Justice Party,ATL,GRN>ONP>COAL>ALP,10
+SA,U,Animal Justice Party,ATL,ONP,529
+SA,U,Animal Justice Party,ATL,ONP>ALP,126
+SA,U,Animal Justice Party,ATL,ONP>ALP>COAL,31
+SA,U,Animal Justice Party,ATL,ONP>ALP>COAL>GRN,8
+SA,U,Animal Justice Party,ATL,ONP>ALP>GRN,45
+SA,U,Animal Justice Party,ATL,ONP>ALP>GRN>COAL,9
+SA,U,Animal Justice Party,ATL,ONP>COAL,100
+SA,U,Animal Justice Party,ATL,ONP>COAL>ALP,19
+SA,U,Animal Justice Party,ATL,ONP>COAL>ALP>GRN,11
+SA,U,Animal Justice Party,ATL,ONP>COAL>GRN,26
+SA,U,Animal Justice Party,ATL,ONP>COAL>GRN>ALP,15
+SA,U,Animal Justice Party,ATL,ONP>GRN,231
+SA,U,Animal Justice Party,ATL,ONP>GRN>ALP,66
+SA,U,Animal Justice Party,ATL,ONP>GRN>ALP>COAL,17
+SA,U,Animal Justice Party,ATL,ONP>GRN>COAL,13
+SA,U,Animal Justice Party,ATL,ONP>GRN>COAL>ALP,8
+SA,U,Animal Justice Party,BTL,,62
+SA,U,Animal Justice Party,BTL,ALP,46
+SA,U,Animal Justice Party,BTL,ALP>COAL,7
+SA,U,Animal Justice Party,BTL,ALP>COAL>GRN,4
+SA,U,Animal Justice Party,BTL,ALP>COAL>GRN>ONP,2
+SA,U,Animal Justice Party,BTL,ALP>COAL>ONP,2
+SA,U,Animal Justice Party,BTL,ALP>GRN,65
+SA,U,Animal Justice Party,BTL,ALP>GRN>COAL,7
+SA,U,Animal Justice Party,BTL,ALP>GRN>COAL>ONP,6
+SA,U,Animal Justice Party,BTL,ALP>GRN>ONP,1
+SA,U,Animal Justice Party,BTL,ALP>GRN>ONP>COAL,3
+SA,U,Animal Justice Party,BTL,ALP>ONP,5
+SA,U,Animal Justice Party,BTL,ALP>ONP>COAL,1
+SA,U,Animal Justice Party,BTL,ALP>ONP>GRN>COAL,1
+SA,U,Animal Justice Party,BTL,COAL,33
+SA,U,Animal Justice Party,BTL,COAL>ALP,15
+SA,U,Animal Justice Party,BTL,COAL>ALP>GRN,4
+SA,U,Animal Justice Party,BTL,COAL>ALP>GRN>ONP,2
+SA,U,Animal Justice Party,BTL,COAL>GRN,12
+SA,U,Animal Justice Party,BTL,COAL>GRN>ALP,8
+SA,U,Animal Justice Party,BTL,COAL>GRN>ALP>ONP,2
+SA,U,Animal Justice Party,BTL,COAL>GRN>ONP>ALP,1
+SA,U,Animal Justice Party,BTL,COAL>ONP,9
+SA,U,Animal Justice Party,BTL,COAL>ONP>ALP,1
+SA,U,Animal Justice Party,BTL,GRN,176
+SA,U,Animal Justice Party,BTL,GRN>ALP,192
+SA,U,Animal Justice Party,BTL,GRN>ALP>COAL,14
+SA,U,Animal Justice Party,BTL,GRN>ALP>COAL>ONP,33
+SA,U,Animal Justice Party,BTL,GRN>ALP>ONP,9
+SA,U,Animal Justice Party,BTL,GRN>ALP>ONP>COAL,18
+SA,U,Animal Justice Party,BTL,GRN>COAL,7
+SA,U,Animal Justice Party,BTL,GRN>COAL>ALP,4
+SA,U,Animal Justice Party,BTL,GRN>COAL>ALP>ONP,6
+SA,U,Animal Justice Party,BTL,GRN>COAL>ONP,1
+SA,U,Animal Justice Party,BTL,GRN>COAL>ONP>ALP,2
+SA,U,Animal Justice Party,BTL,GRN>ONP,14
+SA,U,Animal Justice Party,BTL,GRN>ONP>ALP,5
+SA,U,Animal Justice Party,BTL,GRN>ONP>ALP>COAL,5
+SA,U,Animal Justice Party,BTL,GRN>ONP>COAL,2
+SA,U,Animal Justice Party,BTL,GRN>ONP>COAL>ALP,5
+SA,U,Animal Justice Party,BTL,ONP,50
+SA,U,Animal Justice Party,BTL,ONP>ALP,13
+SA,U,Animal Justice Party,BTL,ONP>ALP>COAL,1
+SA,U,Animal Justice Party,BTL,ONP>ALP>GRN,3
+SA,U,Animal Justice Party,BTL,ONP>ALP>GRN>COAL,2
+SA,U,Animal Justice Party,BTL,ONP>COAL,11
+SA,U,Animal Justice Party,BTL,ONP>COAL>ALP,2
+SA,U,Animal Justice Party,BTL,ONP>COAL>GRN,2
+SA,U,Animal Justice Party,BTL,ONP>COAL>GRN>ALP,1
+SA,U,Animal Justice Party,BTL,ONP>GRN,19
+SA,U,Animal Justice Party,BTL,ONP>GRN>ALP,10
+SA,U,Animal Justice Party,BTL,ONP>GRN>ALP>COAL,5
+SA,U,Animal Justice Party,BTL,ONP>GRN>COAL,3
+SA,U,Animal Justice Party,BTL,ONP>GRN>COAL>ALP,4
+SA,UG,Ungrouped,BTL,,102
+SA,UG,Ungrouped,BTL,ALP,46
+SA,UG,Ungrouped,BTL,ALP>COAL,13
+SA,UG,Ungrouped,BTL,ALP>COAL>GRN,3
+SA,UG,Ungrouped,BTL,ALP>COAL>GRN>ONP,2
+SA,UG,Ungrouped,BTL,ALP>GRN,76
+SA,UG,Ungrouped,BTL,ALP>GRN>COAL,22
+SA,UG,Ungrouped,BTL,ALP>GRN>COAL>ONP,5
+SA,UG,Ungrouped,BTL,ALP>GRN>ONP,3
+SA,UG,Ungrouped,BTL,ALP>GRN>ONP>COAL,6
+SA,UG,Ungrouped,BTL,ALP>ONP,2
+SA,UG,Ungrouped,BTL,COAL,48
+SA,UG,Ungrouped,BTL,COAL>ALP,20
+SA,UG,Ungrouped,BTL,COAL>ALP>GRN,8
+SA,UG,Ungrouped,BTL,COAL>ALP>GRN>ONP,3
+SA,UG,Ungrouped,BTL,COAL>ALP>ONP,2
+SA,UG,Ungrouped,BTL,COAL>ALP>ONP>GRN,1
+SA,UG,Ungrouped,BTL,COAL>GRN,12
+SA,UG,Ungrouped,BTL,COAL>GRN>ALP,9
+SA,UG,Ungrouped,BTL,COAL>GRN>ONP,1
+SA,UG,Ungrouped,BTL,COAL>GRN>ONP>ALP,1
+SA,UG,Ungrouped,BTL,COAL>ONP,14
+SA,UG,Ungrouped,BTL,COAL>ONP>ALP>GRN,2
+SA,UG,Ungrouped,BTL,GRN,79
+SA,UG,Ungrouped,BTL,GRN>ALP,160
+SA,UG,Ungrouped,BTL,GRN>ALP>COAL,31
+SA,UG,Ungrouped,BTL,GRN>ALP>COAL>ONP,22
+SA,UG,Ungrouped,BTL,GRN>ALP>ONP,5
+SA,UG,Ungrouped,BTL,GRN>ALP>ONP>COAL,14
+SA,UG,Ungrouped,BTL,GRN>COAL,10
+SA,UG,Ungrouped,BTL,GRN>COAL>ALP,4
+SA,UG,Ungrouped,BTL,GRN>COAL>ALP>ONP,1
+SA,UG,Ungrouped,BTL,GRN>ONP,6
+SA,UG,Ungrouped,BTL,GRN>ONP>ALP,1
+SA,UG,Ungrouped,BTL,GRN>ONP>ALP>COAL,6
+SA,UG,Ungrouped,BTL,GRN>ONP>COAL>ALP,4
+SA,UG,Ungrouped,BTL,ONP,57
+SA,UG,Ungrouped,BTL,ONP>ALP,8
+SA,UG,Ungrouped,BTL,ONP>ALP>COAL>GRN,4
+SA,UG,Ungrouped,BTL,ONP>ALP>GRN,3
+SA,UG,Ungrouped,BTL,ONP>ALP>GRN>COAL,1
+SA,UG,Ungrouped,BTL,ONP>COAL,10
+SA,UG,Ungrouped,BTL,ONP>COAL>ALP,2
+SA,UG,Ungrouped,BTL,ONP>COAL>ALP>GRN,3
+SA,UG,Ungrouped,BTL,ONP>COAL>GRN>ALP,2
+SA,UG,Ungrouped,BTL,ONP>GRN,5
+SA,UG,Ungrouped,BTL,ONP>GRN>ALP,3
+SA,UG,Ungrouped,BTL,ONP>GRN>ALP>COAL,7
+SA,UG,Ungrouped,BTL,ONP>GRN>COAL,2
+SA,V,Voluntary Euthanasia Party,ATL,,314
+SA,V,Voluntary Euthanasia Party,ATL,ALP,122
+SA,V,Voluntary Euthanasia Party,ATL,ALP>COAL,50
+SA,V,Voluntary Euthanasia Party,ATL,ALP>COAL>GRN,18
+SA,V,Voluntary Euthanasia Party,ATL,ALP>COAL>GRN>ONP,2
+SA,V,Voluntary Euthanasia Party,ATL,ALP>COAL>ONP,8
+SA,V,Voluntary Euthanasia Party,ATL,ALP>COAL>ONP>GRN,3
+SA,V,Voluntary Euthanasia Party,ATL,ALP>GRN,112
+SA,V,Voluntary Euthanasia Party,ATL,ALP>GRN>COAL,42
+SA,V,Voluntary Euthanasia Party,ATL,ALP>GRN>COAL>ONP,4
+SA,V,Voluntary Euthanasia Party,ATL,ALP>GRN>ONP,6
+SA,V,Voluntary Euthanasia Party,ATL,ALP>GRN>ONP>COAL,3
+SA,V,Voluntary Euthanasia Party,ATL,ALP>ONP,35
+SA,V,Voluntary Euthanasia Party,ATL,ALP>ONP>COAL,2
+SA,V,Voluntary Euthanasia Party,ATL,ALP>ONP>COAL>GRN,1
+SA,V,Voluntary Euthanasia Party,ATL,ALP>ONP>GRN,4
+SA,V,Voluntary Euthanasia Party,ATL,ALP>ONP>GRN>COAL,1
+SA,V,Voluntary Euthanasia Party,ATL,COAL,111
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ALP,56
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ALP>GRN,29
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ALP>GRN>ONP,2
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ALP>ONP,3
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ALP>ONP>GRN,1
+SA,V,Voluntary Euthanasia Party,ATL,COAL>GRN,32
+SA,V,Voluntary Euthanasia Party,ATL,COAL>GRN>ALP,25
+SA,V,Voluntary Euthanasia Party,ATL,COAL>GRN>ALP>ONP,1
+SA,V,Voluntary Euthanasia Party,ATL,COAL>GRN>ONP,2
+SA,V,Voluntary Euthanasia Party,ATL,COAL>GRN>ONP>ALP,1
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ONP,40
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ONP>ALP,4
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ONP>ALP>GRN,5
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ONP>GRN,3
+SA,V,Voluntary Euthanasia Party,ATL,COAL>ONP>GRN>ALP,1
+SA,V,Voluntary Euthanasia Party,ATL,GRN,185
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ALP,149
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ALP>COAL,55
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ALP>COAL>ONP,6
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ALP>ONP,6
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ALP>ONP>COAL,2
+SA,V,Voluntary Euthanasia Party,ATL,GRN>COAL,24
+SA,V,Voluntary Euthanasia Party,ATL,GRN>COAL>ALP,14
+SA,V,Voluntary Euthanasia Party,ATL,GRN>COAL>ALP>ONP,1
+SA,V,Voluntary Euthanasia Party,ATL,GRN>COAL>ONP,2
+SA,V,Voluntary Euthanasia Party,ATL,GRN>COAL>ONP>ALP,1
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ONP,18
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ONP>ALP,3
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ONP>ALP>COAL,1
+SA,V,Voluntary Euthanasia Party,ATL,GRN>ONP>COAL>ALP,2
+SA,V,Voluntary Euthanasia Party,ATL,ONP,227
+SA,V,Voluntary Euthanasia Party,ATL,ONP>ALP,42
+SA,V,Voluntary Euthanasia Party,ATL,ONP>ALP>COAL,9
+SA,V,Voluntary Euthanasia Party,ATL,ONP>ALP>COAL>GRN,2
+SA,V,Voluntary Euthanasia Party,ATL,ONP>ALP>GRN,11
+SA,V,Voluntary Euthanasia Party,ATL,ONP>ALP>GRN>COAL,3
+SA,V,Voluntary Euthanasia Party,ATL,ONP>COAL,50
+SA,V,Voluntary Euthanasia Party,ATL,ONP>COAL>ALP,11
+SA,V,Voluntary Euthanasia Party,ATL,ONP>COAL>ALP>GRN,1
+SA,V,Voluntary Euthanasia Party,ATL,ONP>COAL>GRN,4
+SA,V,Voluntary Euthanasia Party,ATL,ONP>COAL>GRN>ALP,5
+SA,V,Voluntary Euthanasia Party,ATL,ONP>GRN,44
+SA,V,Voluntary Euthanasia Party,ATL,ONP>GRN>ALP,9
+SA,V,Voluntary Euthanasia Party,ATL,ONP>GRN>ALP>COAL,8
+SA,V,Voluntary Euthanasia Party,ATL,ONP>GRN>COAL,1
+SA,V,Voluntary Euthanasia Party,ATL,ONP>GRN>COAL>ALP,2
+SA,V,Voluntary Euthanasia Party,BTL,,40
+SA,V,Voluntary Euthanasia Party,BTL,ALP,27
+SA,V,Voluntary Euthanasia Party,BTL,ALP>COAL,6
+SA,V,Voluntary Euthanasia Party,BTL,ALP>COAL>GRN,1
+SA,V,Voluntary Euthanasia Party,BTL,ALP>COAL>GRN>ONP,2
+SA,V,Voluntary Euthanasia Party,BTL,ALP>GRN,24
+SA,V,Voluntary Euthanasia Party,BTL,ALP>GRN>COAL,8
+SA,V,Voluntary Euthanasia Party,BTL,ALP>GRN>COAL>ONP,3
+SA,V,Voluntary Euthanasia Party,BTL,ALP>GRN>ONP,2
+SA,V,Voluntary Euthanasia Party,BTL,ALP>GRN>ONP>COAL,2
+SA,V,Voluntary Euthanasia Party,BTL,ALP>ONP,5
+SA,V,Voluntary Euthanasia Party,BTL,ALP>ONP>COAL,2
+SA,V,Voluntary Euthanasia Party,BTL,ALP>ONP>COAL>GRN,1
+SA,V,Voluntary Euthanasia Party,BTL,ALP>ONP>GRN>COAL,1
+SA,V,Voluntary Euthanasia Party,BTL,COAL,22
+SA,V,Voluntary Euthanasia Party,BTL,COAL>ALP,8
+SA,V,Voluntary Euthanasia Party,BTL,COAL>ALP>GRN,5
+SA,V,Voluntary Euthanasia Party,BTL,COAL>ALP>GRN>ONP,2
+SA,V,Voluntary Euthanasia Party,BTL,COAL>GRN,5
+SA,V,Voluntary Euthanasia Party,BTL,COAL>GRN>ALP,3
+SA,V,Voluntary Euthanasia Party,BTL,COAL>GRN>ONP>ALP,1
+SA,V,Voluntary Euthanasia Party,BTL,COAL>ONP,3
+SA,V,Voluntary Euthanasia Party,BTL,COAL>ONP>ALP>GRN,5
+SA,V,Voluntary Euthanasia Party,BTL,GRN,31
+SA,V,Voluntary Euthanasia Party,BTL,GRN>ALP,53
+SA,V,Voluntary Euthanasia Party,BTL,GRN>ALP>COAL,8
+SA,V,Voluntary Euthanasia Party,BTL,GRN>ALP>COAL>ONP,8
+SA,V,Voluntary Euthanasia Party,BTL,GRN>ALP>ONP>COAL,7
+SA,V,Voluntary Euthanasia Party,BTL,GRN>COAL,1
+SA,V,Voluntary Euthanasia Party,BTL,GRN>COAL>ALP,1
+SA,V,Voluntary Euthanasia Party,BTL,GRN>COAL>ALP>ONP,1
+SA,V,Voluntary Euthanasia Party,BTL,GRN>COAL>ONP,1
+SA,V,Voluntary Euthanasia Party,BTL,GRN>ONP,1
+SA,V,Voluntary Euthanasia Party,BTL,GRN>ONP>ALP>COAL,3
+SA,V,Voluntary Euthanasia Party,BTL,GRN>ONP>COAL>ALP,2
+SA,V,Voluntary Euthanasia Party,BTL,ONP,21
+SA,V,Voluntary Euthanasia Party,BTL,ONP>ALP,4
+SA,V,Voluntary Euthanasia Party,BTL,ONP>ALP>COAL,1
+SA,V,Voluntary Euthanasia Party,BTL,ONP>ALP>COAL>GRN,2
+SA,V,Voluntary Euthanasia Party,BTL,ONP>ALP>GRN,4
+SA,V,Voluntary Euthanasia Party,BTL,ONP>ALP>GRN>COAL,1
+SA,V,Voluntary Euthanasia Party,BTL,ONP>COAL,6
+SA,V,Voluntary Euthanasia Party,BTL,ONP>COAL>ALP,1
+SA,V,Voluntary Euthanasia Party,BTL,ONP>COAL>ALP>GRN,3
+SA,V,Voluntary Euthanasia Party,BTL,ONP>COAL>GRN,1
+SA,V,Voluntary Euthanasia Party,BTL,ONP>GRN,2
+SA,V,Voluntary Euthanasia Party,BTL,ONP>GRN>ALP,2
+SA,V,Voluntary Euthanasia Party,BTL,ONP>GRN>ALP>COAL,1
+SA,V,Voluntary Euthanasia Party,BTL,ONP>GRN>COAL>ALP,1
+SA,W,Citizens Electoral Council,ATL,,129
+SA,W,Citizens Electoral Council,ATL,ALP,26
+SA,W,Citizens Electoral Council,ATL,ALP>COAL,9
+SA,W,Citizens Electoral Council,ATL,ALP>COAL>GRN,2
+SA,W,Citizens Electoral Council,ATL,ALP>GRN,15
+SA,W,Citizens Electoral Council,ATL,ALP>GRN>COAL,2
+SA,W,Citizens Electoral Council,ATL,ALP>GRN>COAL>ONP,1
+SA,W,Citizens Electoral Council,ATL,ALP>GRN>ONP,2
+SA,W,Citizens Electoral Council,ATL,ALP>GRN>ONP>COAL,1
+SA,W,Citizens Electoral Council,ATL,ALP>ONP,3
+SA,W,Citizens Electoral Council,ATL,ALP>ONP>GRN>COAL,1
+SA,W,Citizens Electoral Council,ATL,COAL,25
+SA,W,Citizens Electoral Council,ATL,COAL>ALP,5
+SA,W,Citizens Electoral Council,ATL,COAL>ALP>GRN,3
+SA,W,Citizens Electoral Council,ATL,COAL>ALP>ONP,1
+SA,W,Citizens Electoral Council,ATL,COAL>GRN,4
+SA,W,Citizens Electoral Council,ATL,COAL>GRN>ALP,5
+SA,W,Citizens Electoral Council,ATL,COAL>GRN>ONP,1
+SA,W,Citizens Electoral Council,ATL,COAL>ONP,11
+SA,W,Citizens Electoral Council,ATL,COAL>ONP>ALP>GRN,2
+SA,W,Citizens Electoral Council,ATL,GRN,33
+SA,W,Citizens Electoral Council,ATL,GRN>ALP,11
+SA,W,Citizens Electoral Council,ATL,GRN>ALP>COAL,6
+SA,W,Citizens Electoral Council,ATL,GRN>ALP>COAL>ONP,2
+SA,W,Citizens Electoral Council,ATL,GRN>ALP>ONP,3
+SA,W,Citizens Electoral Council,ATL,GRN>COAL,7
+SA,W,Citizens Electoral Council,ATL,GRN>COAL>ALP,1
+SA,W,Citizens Electoral Council,ATL,GRN>ONP,3
+SA,W,Citizens Electoral Council,ATL,GRN>ONP>COAL,1
+SA,W,Citizens Electoral Council,ATL,GRN>ONP>COAL>ALP,1
+SA,W,Citizens Electoral Council,ATL,ONP,75
+SA,W,Citizens Electoral Council,ATL,ONP>ALP,2
+SA,W,Citizens Electoral Council,ATL,ONP>ALP>COAL,1
+SA,W,Citizens Electoral Council,ATL,ONP>ALP>GRN,3
+SA,W,Citizens Electoral Council,ATL,ONP>ALP>GRN>COAL,1
+SA,W,Citizens Electoral Council,ATL,ONP>COAL,16
+SA,W,Citizens Electoral Council,ATL,ONP>COAL>ALP,1
+SA,W,Citizens Electoral Council,ATL,ONP>COAL>ALP>GRN,1
+SA,W,Citizens Electoral Council,ATL,ONP>COAL>GRN,1
+SA,W,Citizens Electoral Council,ATL,ONP>COAL>GRN>ALP,6
+SA,W,Citizens Electoral Council,ATL,ONP>GRN,2
+SA,W,Citizens Electoral Council,ATL,ONP>GRN>ALP>COAL,3
+SA,W,Citizens Electoral Council,ATL,ONP>GRN>COAL>ALP,2
+SA,W,Citizens Electoral Council,BTL,,8
+SA,W,Citizens Electoral Council,BTL,ALP,6
+SA,W,Citizens Electoral Council,BTL,ALP>COAL,1
+SA,W,Citizens Electoral Council,BTL,ALP>GRN,2
+SA,W,Citizens Electoral Council,BTL,ALP>GRN>ONP,1
+SA,W,Citizens Electoral Council,BTL,ALP>ONP,1
+SA,W,Citizens Electoral Council,BTL,ALP>ONP>GRN,1
+SA,W,Citizens Electoral Council,BTL,ALP>ONP>GRN>COAL,1
+SA,W,Citizens Electoral Council,BTL,COAL,4
+SA,W,Citizens Electoral Council,BTL,COAL>ALP,2
+SA,W,Citizens Electoral Council,BTL,COAL>ALP>GRN,1
+SA,W,Citizens Electoral Council,BTL,COAL>ONP,1
+SA,W,Citizens Electoral Council,BTL,GRN,2
+SA,W,Citizens Electoral Council,BTL,GRN>ALP,3
+SA,W,Citizens Electoral Council,BTL,GRN>ALP>COAL>ONP,1
+SA,W,Citizens Electoral Council,BTL,GRN>ALP>ONP,1
+SA,W,Citizens Electoral Council,BTL,GRN>COAL,1
+SA,W,Citizens Electoral Council,BTL,GRN>ONP,1
+SA,W,Citizens Electoral Council,BTL,GRN>ONP>ALP>COAL,1
+SA,W,Citizens Electoral Council,BTL,GRN>ONP>COAL>ALP,1
+SA,W,Citizens Electoral Council,BTL,ONP,17
+SA,W,Citizens Electoral Council,BTL,ONP>ALP,1
+SA,W,Citizens Electoral Council,BTL,ONP>ALP>GRN,2
+SA,W,Citizens Electoral Council,BTL,ONP>ALP>GRN>COAL,1
+SA,W,Citizens Electoral Council,BTL,ONP>COAL,4
+SA,W,Citizens Electoral Council,BTL,ONP>COAL>ALP,1
+SA,W,Citizens Electoral Council,BTL,ONP>COAL>ALP>GRN,2
+SA,W,Citizens Electoral Council,BTL,ONP>COAL>GRN,1

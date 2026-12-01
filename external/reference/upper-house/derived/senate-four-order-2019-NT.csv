@@ -1,0 +1,222 @@
+state,first_group,first_name,kind,order,n
+NT,A,United Australia Party,ATL,,319
+NT,A,United Australia Party,ATL,ALP,133
+NT,A,United Australia Party,ATL,ALP>COAL,1456
+NT,A,United Australia Party,ATL,ALP>COAL>GRN,779
+NT,A,United Australia Party,ATL,ALP>GRN,99
+NT,A,United Australia Party,ATL,ALP>GRN>COAL,143
+NT,A,United Australia Party,ATL,COAL,309
+NT,A,United Australia Party,ATL,COAL>ALP,734
+NT,A,United Australia Party,ATL,COAL>ALP>GRN,661
+NT,A,United Australia Party,ATL,COAL>GRN,176
+NT,A,United Australia Party,ATL,COAL>GRN>ALP,310
+NT,A,United Australia Party,ATL,GRN,147
+NT,A,United Australia Party,ATL,GRN>ALP,45
+NT,A,United Australia Party,ATL,GRN>ALP>COAL,153
+NT,A,United Australia Party,ATL,GRN>COAL,73
+NT,A,United Australia Party,ATL,GRN>COAL>ALP,226
+NT,A,United Australia Party,BTL,,14
+NT,A,United Australia Party,BTL,ALP,7
+NT,A,United Australia Party,BTL,ALP>COAL,152
+NT,A,United Australia Party,BTL,ALP>COAL>GRN,238
+NT,A,United Australia Party,BTL,ALP>GRN,17
+NT,A,United Australia Party,BTL,ALP>GRN>COAL,23
+NT,A,United Australia Party,BTL,COAL,41
+NT,A,United Australia Party,BTL,COAL>ALP,53
+NT,A,United Australia Party,BTL,COAL>ALP>GRN,65
+NT,A,United Australia Party,BTL,COAL>GRN,19
+NT,A,United Australia Party,BTL,COAL>GRN>ALP,33
+NT,A,United Australia Party,BTL,GRN,14
+NT,A,United Australia Party,BTL,GRN>ALP,5
+NT,A,United Australia Party,BTL,GRN>ALP>COAL,6
+NT,A,United Australia Party,BTL,GRN>COAL,4
+NT,A,United Australia Party,BTL,GRN>COAL>ALP,15
+NT,B,Australian Labor Party (Northern Territory) Branch,ATL,ALP,1753
+NT,B,Australian Labor Party (Northern Territory) Branch,ATL,ALP>COAL,4256
+NT,B,Australian Labor Party (Northern Territory) Branch,ATL,ALP>COAL>GRN,8397
+NT,B,Australian Labor Party (Northern Territory) Branch,ATL,ALP>GRN,3637
+NT,B,Australian Labor Party (Northern Territory) Branch,ATL,ALP>GRN>COAL,18275
+NT,B,Australian Labor Party (Northern Territory) Branch,BTL,ALP,37
+NT,B,Australian Labor Party (Northern Territory) Branch,BTL,ALP>COAL,466
+NT,B,Australian Labor Party (Northern Territory) Branch,BTL,ALP>COAL>GRN,896
+NT,B,Australian Labor Party (Northern Territory) Branch,BTL,ALP>GRN,348
+NT,B,Australian Labor Party (Northern Territory) Branch,BTL,ALP>GRN>COAL,1288
+NT,C,Country Liberals (NT),ATL,COAL,3599
+NT,C,Country Liberals (NT),ATL,COAL>ALP,6318
+NT,C,Country Liberals (NT),ATL,COAL>ALP>GRN,14973
+NT,C,Country Liberals (NT),ATL,COAL>GRN,3047
+NT,C,Country Liberals (NT),ATL,COAL>GRN>ALP,8461
+NT,C,Country Liberals (NT),BTL,COAL,348
+NT,C,Country Liberals (NT),BTL,COAL>ALP,321
+NT,C,Country Liberals (NT),BTL,COAL>ALP>GRN,746
+NT,C,Country Liberals (NT),BTL,COAL>GRN,204
+NT,C,Country Liberals (NT),BTL,COAL>GRN>ALP,496
+NT,D,,ATL,,117
+NT,D,,ATL,ALP,19
+NT,D,,ATL,ALP>COAL,48
+NT,D,,ATL,ALP>COAL>GRN,59
+NT,D,,ATL,ALP>GRN,11
+NT,D,,ATL,ALP>GRN>COAL,31
+NT,D,,ATL,COAL,40
+NT,D,,ATL,COAL>ALP,71
+NT,D,,ATL,COAL>ALP>GRN,94
+NT,D,,ATL,COAL>GRN,25
+NT,D,,ATL,COAL>GRN>ALP,47
+NT,D,,ATL,GRN,76
+NT,D,,ATL,GRN>ALP,20
+NT,D,,ATL,GRN>ALP>COAL,98
+NT,D,,ATL,GRN>COAL,21
+NT,D,,ATL,GRN>COAL>ALP,88
+NT,D,,BTL,,29
+NT,D,,BTL,ALP,2
+NT,D,,BTL,ALP>COAL,14
+NT,D,,BTL,ALP>COAL>GRN,50
+NT,D,,BTL,ALP>GRN,12
+NT,D,,BTL,ALP>GRN>COAL,23
+NT,D,,BTL,COAL,16
+NT,D,,BTL,COAL>ALP,25
+NT,D,,BTL,COAL>ALP>GRN,55
+NT,D,,BTL,COAL>GRN,10
+NT,D,,BTL,COAL>GRN>ALP,33
+NT,D,,BTL,GRN,31
+NT,D,,BTL,GRN>ALP,12
+NT,D,,BTL,GRN>ALP>COAL,66
+NT,D,,BTL,GRN>COAL,7
+NT,D,,BTL,GRN>COAL>ALP,40
+NT,E,Rise Up Australia Party,ATL,,122
+NT,E,Rise Up Australia Party,ATL,ALP,42
+NT,E,Rise Up Australia Party,ATL,ALP>COAL,125
+NT,E,Rise Up Australia Party,ATL,ALP>COAL>GRN,131
+NT,E,Rise Up Australia Party,ATL,ALP>GRN,36
+NT,E,Rise Up Australia Party,ATL,ALP>GRN>COAL,57
+NT,E,Rise Up Australia Party,ATL,COAL,172
+NT,E,Rise Up Australia Party,ATL,COAL>ALP,216
+NT,E,Rise Up Australia Party,ATL,COAL>ALP>GRN,284
+NT,E,Rise Up Australia Party,ATL,COAL>GRN,61
+NT,E,Rise Up Australia Party,ATL,COAL>GRN>ALP,100
+NT,E,Rise Up Australia Party,ATL,GRN,88
+NT,E,Rise Up Australia Party,ATL,GRN>ALP,43
+NT,E,Rise Up Australia Party,ATL,GRN>ALP>COAL,107
+NT,E,Rise Up Australia Party,ATL,GRN>COAL,54
+NT,E,Rise Up Australia Party,ATL,GRN>COAL>ALP,123
+NT,E,Rise Up Australia Party,BTL,,8
+NT,E,Rise Up Australia Party,BTL,ALP,5
+NT,E,Rise Up Australia Party,BTL,ALP>COAL,9
+NT,E,Rise Up Australia Party,BTL,ALP>COAL>GRN,15
+NT,E,Rise Up Australia Party,BTL,ALP>GRN,3
+NT,E,Rise Up Australia Party,BTL,ALP>GRN>COAL,14
+NT,E,Rise Up Australia Party,BTL,COAL,27
+NT,E,Rise Up Australia Party,BTL,COAL>ALP,18
+NT,E,Rise Up Australia Party,BTL,COAL>ALP>GRN,42
+NT,E,Rise Up Australia Party,BTL,COAL>GRN,5
+NT,E,Rise Up Australia Party,BTL,COAL>GRN>ALP,13
+NT,E,Rise Up Australia Party,BTL,GRN,14
+NT,E,Rise Up Australia Party,BTL,GRN>ALP,2
+NT,E,Rise Up Australia Party,BTL,GRN>ALP>COAL,6
+NT,E,Rise Up Australia Party,BTL,GRN>COAL,5
+NT,E,Rise Up Australia Party,BTL,GRN>COAL>ALP,8
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,,168
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,ALP,55
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,ALP>COAL,174
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,ALP>COAL>GRN,242
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,ALP>GRN,129
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,ALP>GRN>COAL,246
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,COAL,141
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,COAL>ALP,221
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,COAL>ALP>GRN,291
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,COAL>GRN,106
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,COAL>GRN>ALP,209
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,GRN,241
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,GRN>ALP,183
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,GRN>ALP>COAL,574
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,GRN>COAL,171
+NT,F,Help End Marijuana Prohibition (HEMP) Party,ATL,GRN>COAL>ALP,426
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,,21
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,ALP,8
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,ALP>COAL,16
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,ALP>COAL>GRN,25
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,ALP>GRN,19
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,ALP>GRN>COAL,32
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,COAL,15
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,COAL>ALP,28
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,COAL>ALP>GRN,41
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,COAL>GRN,7
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,COAL>GRN>ALP,17
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,GRN,39
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,GRN>ALP,31
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,GRN>ALP>COAL,99
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,GRN>COAL,12
+NT,F,Help End Marijuana Prohibition (HEMP) Party,BTL,GRN>COAL>ALP,40
+NT,G,Citizens Electoral Council,ATL,,20
+NT,G,Citizens Electoral Council,ATL,ALP,6
+NT,G,Citizens Electoral Council,ATL,ALP>COAL,23
+NT,G,Citizens Electoral Council,ATL,ALP>COAL>GRN,20
+NT,G,Citizens Electoral Council,ATL,ALP>GRN,8
+NT,G,Citizens Electoral Council,ATL,ALP>GRN>COAL,15
+NT,G,Citizens Electoral Council,ATL,COAL,14
+NT,G,Citizens Electoral Council,ATL,COAL>ALP,36
+NT,G,Citizens Electoral Council,ATL,COAL>ALP>GRN,39
+NT,G,Citizens Electoral Council,ATL,COAL>GRN,10
+NT,G,Citizens Electoral Council,ATL,COAL>GRN>ALP,22
+NT,G,Citizens Electoral Council,ATL,GRN,41
+NT,G,Citizens Electoral Council,ATL,GRN>ALP,16
+NT,G,Citizens Electoral Council,ATL,GRN>ALP>COAL,46
+NT,G,Citizens Electoral Council,ATL,GRN>COAL,13
+NT,G,Citizens Electoral Council,ATL,GRN>COAL>ALP,36
+NT,G,Citizens Electoral Council,BTL,,2
+NT,G,Citizens Electoral Council,BTL,ALP,1
+NT,G,Citizens Electoral Council,BTL,ALP>COAL,8
+NT,G,Citizens Electoral Council,BTL,ALP>COAL>GRN,9
+NT,G,Citizens Electoral Council,BTL,ALP>GRN,2
+NT,G,Citizens Electoral Council,BTL,ALP>GRN>COAL,2
+NT,G,Citizens Electoral Council,BTL,COAL,2
+NT,G,Citizens Electoral Council,BTL,COAL>ALP,9
+NT,G,Citizens Electoral Council,BTL,COAL>ALP>GRN,16
+NT,G,Citizens Electoral Council,BTL,COAL>GRN,2
+NT,G,Citizens Electoral Council,BTL,COAL>GRN>ALP,9
+NT,G,Citizens Electoral Council,BTL,GRN,7
+NT,G,Citizens Electoral Council,BTL,GRN>ALP,3
+NT,G,Citizens Electoral Council,BTL,GRN>ALP>COAL,13
+NT,G,Citizens Electoral Council,BTL,GRN>COAL,2
+NT,G,Citizens Electoral Council,BTL,GRN>COAL>ALP,9
+NT,H,The Greens,ATL,GRN,341
+NT,H,The Greens,ATL,GRN>ALP,902
+NT,H,The Greens,ATL,GRN>ALP>COAL,6394
+NT,H,The Greens,ATL,GRN>COAL,286
+NT,H,The Greens,ATL,GRN>COAL>ALP,1468
+NT,H,The Greens,BTL,GRN,26
+NT,H,The Greens,BTL,GRN>ALP,151
+NT,H,The Greens,BTL,GRN>ALP>COAL,1040
+NT,H,The Greens,BTL,GRN>COAL,34
+NT,H,The Greens,BTL,GRN>COAL>ALP,110
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,,99
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,ALP,57
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,ALP>COAL,86
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,ALP>COAL>GRN,93
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,ALP>GRN,25
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,ALP>GRN>COAL,37
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,COAL,397
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,COAL>ALP,247
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,COAL>ALP>GRN,348
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,COAL>GRN,41
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,COAL>GRN>ALP,120
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,GRN,94
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,GRN>ALP,23
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,GRN>ALP>COAL,62
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,GRN>COAL,22
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,ATL,GRN>COAL>ALP,107
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,,25
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,ALP,19
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,ALP>COAL,10
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,ALP>COAL>GRN,17
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,ALP>GRN,4
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,ALP>GRN>COAL,5
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,COAL,101
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,COAL>ALP,30
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,COAL>ALP>GRN,68
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,COAL>GRN,5
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,COAL>GRN>ALP,19
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,GRN,16
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,GRN>ALP>COAL,9
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,GRN>COAL,4
+NT,I,FRASER ANNING'S CONSERVATIVE NATIONAL PARTY,BTL,GRN>COAL>ALP,17

@@ -343,6 +343,17 @@ if at_least 6 && [ "${AUSPOL_DEMO_RESID_EARLY:-1}" != "0" ]; then
     { Rscript scripts/early_vote_panel.R && Rscript scripts/build_prev_early_share.R; } > "$LOG/s5c_prev_early.log" 2>&1 || { echo "!! early_vote_panel.R / build_prev_early_share.R failed -- see $LOG/s5c_prev_early.log"; exit 1; }
   fi
 fi
+# PREVIOUS ELECTION'S POSTAL AND ABSENT SHARE BY SEAT (AUSPOL_VOTE_TYPE_FEAT, ARM, default "0";
+# plans/prereg-vote-type-followup-2026-12-01.md): the independents' shift in the demographic correction. The table is
+# TRACKED (external/reference/vote-type/), so rebuilding it here leaves a diff to commit if a count changed. The shell
+# default here must flip with published_flags.R and vote_type_mode()'s inline default if the switch ever ships.
+if at_least 6 && [ "${AUSPOL_VOTE_TYPE_FEAT:-0}" != "0" ]; then
+  if [ -n "${AUSPOL_REBUILD_ONLY:-}" ] && [ -f external/reference/vote-type/prev-vote-type-share.csv ]; then
+    echo "   VTB0  AUSPOL_REBUILD_ONLY set: reusing external/reference/vote-type/prev-vote-type-share.csv as it stands"
+  else
+    Rscript scripts/build_prev_vote_type_share.R > "$LOG/s5c_prev_vote_type.log" 2>&1 || { echo "!! build_prev_vote_type_share.R failed -- see $LOG/s5c_prev_vote_type.log"; exit 1; }
+  fi
+fi
 run_stage6() {
   # the seat-size spread table this pass reads, kept so stage 7's refit can be compared against it
   [ -f output/spread-by-size.csv ] && cp output/spread-by-size.csv "$LOG/spread-by-size-read-by-s6.csv"

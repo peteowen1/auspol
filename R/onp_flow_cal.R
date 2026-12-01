@@ -37,13 +37,15 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
     age <- as.numeric(target_date - dates[pe$election]) / 365.25
     if (anyNA(age)) stop("onp_pair_rates: no election date for ", paste(unique(pe$election[is.na(age)]), collapse = ", "))
     pe[, wt := if (is.finite(hl) && hl > 0) 0.5^(age / hl) else 1]
+    # n_eff: the elections counted at their recency weight (AUSPOL_ONP_FLOW_CAL_NEFF; the same weights r_hist uses)
     agg <- pe[, list(r_hist = sum(wt * r) / sum(wt), n_elec = .N, n_excl = sum(n_ev),
-                     r_min = min(r), r_max = max(r)), by = "from"]
+                     r_min = min(r), r_max = max(r), n_eff = sum(wt)), by = "from"]
     agg[, x := x_cls]
     out[[length(out) + 1L]] <- agg
   }
   if (!length(out)) return(data.table::data.table(from = character(), x = character(), r_hist = numeric(),
-                                                  n_elec = integer(), n_excl = integer(), r_min = numeric(), r_max = numeric()))
+                                                  n_elec = integer(), n_excl = integer(), r_min = numeric(), r_max = numeric(),
+                                                  n_eff = numeric()))
   data.table::rbindlist(out, use.names = TRUE)
 }
 
@@ -55,10 +57,17 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
 #' @param rates Output of [onp_pair_rates()].
 #' @param k Shrinkage constant: weight E / (E + k) on the history rate, E = elections measured.
 #' @param target_election For the log line.
+#' @param anchor `NULL` (the shipped calibration), or [senate_onp_rates()] output: where it has a rate for (from, x),
+#'   that pair's split starts at the Senate rate, moves toward history by E/(E+k), and is set inside the pair's own
+#'   combined share (other survivors untouched).
 #' @return `ov`, adjusted.
 #' @keywords internal
-onp_flow_cal_apply <- function(ov, rates, k, target_election) {
-  if (!nrow(rates)) { cat(sprintf("ONC1! %s: no history rates for One Nation pairs, flows unchanged\n", target_election)); return(ov) }
+onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL) {
+  # ANCHOR (AUSPOL_ONP_FLOW_SENATE, R/onp_flow_senate.R): where `anchor` has a rate for (from, x) the split starts there
+  # instead of at the tree, then moves toward history by the same w: r = r_anchor + w (r_hist - r_anchor); no history
+  # row for the pair = the anchor itself. NULL = the shipped calibration exactly.
+  if (!nrow(rates) && is.null(anchor)) { cat(sprintf("ONC1! %s: no history rates for One Nation pairs, flows unchanged\n", target_election)); return(ov) }
+  akey <- if (is.null(anchor)) character(0) else paste(anchor$from, anchor$x)
   rkey <- paste(rates$from, rates$x)
   n_cells <- 0L; d_log <- list()
   for (si in seq_along(ov)) {
@@ -73,18 +82,35 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election) {
       if (!length(xs) || !(v[["ONP"]] > 0)) next
       grp <- c(xs, "ONP"); tot <- sum(v[grp])
       changed <- FALSE
+      anchored <- character(0)
       for (x_cls in xs) {
         j <- match(paste(f_cls, x_cls), rkey)
-        if (is.na(j) || !(v[[x_cls]] > 0)) next
+        a <- match(paste(f_cls, x_cls), akey)
+        if ((is.na(j) && is.na(a)) || !(v[[x_cls]] > 0)) next
+        if (!is.na(a)) { anchored <- c(anchored, x_cls); next }   # anchored pairs: after the shipped step, below
         r_tree <- v[[x_cls]] / (v[[x_cls]] + v[["ONP"]])
-        w <- rates$n_elec[j] / (rates$n_elec[j] + k)
-        r_new <- r_tree + w * (rates$r_hist[j] - r_tree)
+        r_new <- r_tree + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_tree)
         v[[x_cls]] <- v[[x_cls]] * (r_new / (1 - r_new)) / (r_tree / (1 - r_tree))
         changed <- TRUE
         d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
       }
+      if (changed) v[grp] <- v[grp] * tot / sum(v[grp])
+      # ANCHORED PAIRS move only INSIDE their own combined share (X + One Nation), every other survivor untouched: a
+      # Senate ranking of the Coalition against One Nation says nothing about Labor. (Amendment 5: the first version
+      # went through the odds-and-rescale step above and took Labor's share from 0.60 to 0.23 in a three-left cell.)
+      for (x_cls in anchored) {
+        j <- match(paste(f_cls, x_cls), rkey); a <- match(paste(f_cls, x_cls), akey)
+        t2 <- v[[x_cls]] + v[["ONP"]]
+        if (!(t2 > 0)) next
+        r_tree <- v[[x_cls]] / t2
+        r_base <- anchor$r_sen[a]
+        r_new <- if (is.na(j)) r_base else r_base + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_base)
+        r_new <- min(max(r_new, 0), 1)
+        v[[x_cls]] <- r_new * t2; v[["ONP"]] <- (1 - r_new) * t2
+        changed <- TRUE
+        d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
+      }
       if (changed) {
-        v[grp] <- v[grp] * tot / sum(v[grp])
         so[[ky]] <- v; n_cells <- n_cells + 1L
       }
     }
@@ -108,7 +134,8 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election) {
 onp_flow_cal <- function(ov, hist, target_election) {
   mode <- Sys.getenv("AUSPOL_ONP_FLOW_CAL", "1")   # SHIPPED 2026-11-27 at k = 20 (prereg amendment 2)
   if (!mode %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_CAL must be \"0\" or \"1\", not '", mode, "'", call. = FALSE)
-  if (identical(mode, "0")) return(ov)
+  sen_on <- onp_flow_senate_on()   # AUSPOL_ONP_FLOW_SENATE (R/onp_flow_senate.R): acts even with the calibration off
+  if (identical(mode, "0") && !sen_on) return(ov)
   k <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_ONP_FLOW_CAL_K", "20")))
   if (!is.finite(k) || k < 0) stop("AUSPOL_ONP_FLOW_CAL_K must be a non-negative number", call. = FALSE)
   hl <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_RATE_HL", "2")))
@@ -118,5 +145,28 @@ onp_flow_cal <- function(ov, hist, target_election) {
     cat(sprintf("ONC0 %s history: %-9s between %s and ONP: %.1f%% to %s (%d elections, %d exclusions, range %.1f-%.1f)\n",
                 target_election, rates$from[i], rates$x[i], 100 * rates$r_hist[i], rates$x[i], rates$n_elec[i],
                 rates$n_excl[i], 100 * rates$r_min[i], 100 * rates$r_max[i]))
-  onp_flow_cal_apply(ov, rates, k, target_election)
+  # DECAYED EFFECTIVE COUNT (AUSPOL_ONP_FLOW_CAL_NEFF=1; prereg-flow-carry-2026-12-01.md amendment 6, Pete 1 Dec): the
+  # shrink weight w = E/(E+k) counts each election at its recency weight 0.5^(age/hl), the weight r_hist already uses,
+  # so a recent election earns trust fast and old ones fade. "0" = every election counts 1 (shipped).
+  neff <- Sys.getenv("AUSPOL_ONP_FLOW_CAL_NEFF", "0")
+  if (!neff %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_CAL_NEFF must be \"0\" or \"1\", not '", neff, "'", call. = FALSE)
+  if (identical(neff, "1") && nrow(rates)) {
+    cat(sprintf("ONC2 %s: shrink weight uses the decayed election count: %s\n", target_election,
+                paste(sprintf("%s/%s %d -> %.2f", rates$from, rates$x, rates$n_elec, rates$n_eff), collapse = ", ")))
+    rates$n_elec <- rates$n_eff
+  }
+  anchor <- NULL
+  if (sen_on) {
+    anchor <- senate_onp_rates(target_election)
+    if (!nrow(anchor)) {
+      cat(sprintf("OFS1 %s: no Senate anchor (no ballot-level Senate file before this election, they start with fed2016; or One Nation had no Senate group in this state): Coalition v One Nation splits stay on the trees + calibration\n", target_election))
+      anchor <- NULL
+    } else {
+      a1 <- anchor[anchor$x == "LNP"]
+      cat(sprintf("OFS1 %s: Senate anchor from %s (%s), Coalition above One Nation: %s\n", target_election, a1$senate[1], a1$state[1],
+                  paste(sprintf("%s %.1f%% (%s ballots)", a1$from, 100 * a1$r_sen, format(a1$ballots, big.mark = ",")), collapse = ", ")))
+    }
+    if (identical(mode, "0")) rates <- rates[0]   # calibration off: the anchor alone, no history pull
+  }
+  onp_flow_cal_apply(ov, rates, k, target_election, anchor = anchor)
 }

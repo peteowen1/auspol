@@ -1,0 +1,271 @@
+state,first_group,first_name,kind,order,n
+ACT,A,Liberal Democratic Party,ATL,,355
+ACT,A,Liberal Democratic Party,ATL,ALP,157
+ACT,A,Liberal Democratic Party,ATL,ALP>COAL,659
+ACT,A,Liberal Democratic Party,ATL,ALP>COAL>GRN,920
+ACT,A,Liberal Democratic Party,ATL,ALP>GRN,109
+ACT,A,Liberal Democratic Party,ATL,ALP>GRN>COAL,204
+ACT,A,Liberal Democratic Party,ATL,COAL,740
+ACT,A,Liberal Democratic Party,ATL,COAL>ALP,761
+ACT,A,Liberal Democratic Party,ATL,COAL>ALP>GRN,915
+ACT,A,Liberal Democratic Party,ATL,COAL>GRN,458
+ACT,A,Liberal Democratic Party,ATL,COAL>GRN>ALP,645
+ACT,A,Liberal Democratic Party,ATL,GRN,69
+ACT,A,Liberal Democratic Party,ATL,GRN>ALP,50
+ACT,A,Liberal Democratic Party,ATL,GRN>ALP>COAL,161
+ACT,A,Liberal Democratic Party,ATL,GRN>COAL,90
+ACT,A,Liberal Democratic Party,ATL,GRN>COAL>ALP,194
+ACT,A,Liberal Democratic Party,BTL,,25
+ACT,A,Liberal Democratic Party,BTL,ALP,16
+ACT,A,Liberal Democratic Party,BTL,ALP>COAL,101
+ACT,A,Liberal Democratic Party,BTL,ALP>COAL>GRN,216
+ACT,A,Liberal Democratic Party,BTL,ALP>GRN,12
+ACT,A,Liberal Democratic Party,BTL,ALP>GRN>COAL,33
+ACT,A,Liberal Democratic Party,BTL,COAL,116
+ACT,A,Liberal Democratic Party,BTL,COAL>ALP,96
+ACT,A,Liberal Democratic Party,BTL,COAL>ALP>GRN,157
+ACT,A,Liberal Democratic Party,BTL,COAL>GRN,41
+ACT,A,Liberal Democratic Party,BTL,COAL>GRN>ALP,83
+ACT,A,Liberal Democratic Party,BTL,GRN,15
+ACT,A,Liberal Democratic Party,BTL,GRN>ALP,6
+ACT,A,Liberal Democratic Party,BTL,GRN>ALP>COAL,33
+ACT,A,Liberal Democratic Party,BTL,GRN>COAL,4
+ACT,A,Liberal Democratic Party,BTL,GRN>COAL>ALP,19
+ACT,B,Secular Party of Australia,ATL,,53
+ACT,B,Secular Party of Australia,ATL,ALP,40
+ACT,B,Secular Party of Australia,ATL,ALP>COAL,58
+ACT,B,Secular Party of Australia,ATL,ALP>COAL>GRN,67
+ACT,B,Secular Party of Australia,ATL,ALP>GRN,73
+ACT,B,Secular Party of Australia,ATL,ALP>GRN>COAL,90
+ACT,B,Secular Party of Australia,ATL,COAL,26
+ACT,B,Secular Party of Australia,ATL,COAL>ALP,40
+ACT,B,Secular Party of Australia,ATL,COAL>ALP>GRN,42
+ACT,B,Secular Party of Australia,ATL,COAL>GRN,17
+ACT,B,Secular Party of Australia,ATL,COAL>GRN>ALP,33
+ACT,B,Secular Party of Australia,ATL,GRN,49
+ACT,B,Secular Party of Australia,ATL,GRN>ALP,127
+ACT,B,Secular Party of Australia,ATL,GRN>ALP>COAL,154
+ACT,B,Secular Party of Australia,ATL,GRN>COAL,12
+ACT,B,Secular Party of Australia,ATL,GRN>COAL>ALP,31
+ACT,B,Secular Party of Australia,BTL,,13
+ACT,B,Secular Party of Australia,BTL,ALP,10
+ACT,B,Secular Party of Australia,BTL,ALP>COAL,15
+ACT,B,Secular Party of Australia,BTL,ALP>COAL>GRN,39
+ACT,B,Secular Party of Australia,BTL,ALP>GRN,33
+ACT,B,Secular Party of Australia,BTL,ALP>GRN>COAL,60
+ACT,B,Secular Party of Australia,BTL,COAL,5
+ACT,B,Secular Party of Australia,BTL,COAL>ALP,16
+ACT,B,Secular Party of Australia,BTL,COAL>ALP>GRN,15
+ACT,B,Secular Party of Australia,BTL,COAL>GRN,11
+ACT,B,Secular Party of Australia,BTL,COAL>GRN>ALP,13
+ACT,B,Secular Party of Australia,BTL,GRN,16
+ACT,B,Secular Party of Australia,BTL,GRN>ALP,72
+ACT,B,Secular Party of Australia,BTL,GRN>ALP>COAL,126
+ACT,B,Secular Party of Australia,BTL,GRN>COAL,2
+ACT,B,Secular Party of Australia,BTL,GRN>COAL>ALP,20
+ACT,C,Australian Labor Party,ATL,ALP,3647
+ACT,C,Australian Labor Party,ATL,ALP>COAL,3915
+ACT,C,Australian Labor Party,ATL,ALP>COAL>GRN,13387
+ACT,C,Australian Labor Party,ATL,ALP>GRN,31599
+ACT,C,Australian Labor Party,ATL,ALP>GRN>COAL,29703
+ACT,C,Australian Labor Party,BTL,ALP,348
+ACT,C,Australian Labor Party,BTL,ALP>COAL,482
+ACT,C,Australian Labor Party,BTL,ALP>COAL>GRN,2119
+ACT,C,Australian Labor Party,BTL,ALP>GRN,4362
+ACT,C,Australian Labor Party,BTL,ALP>GRN>COAL,7105
+ACT,D,Rise Up Australia Party,ATL,,295
+ACT,D,Rise Up Australia Party,ATL,ALP,166
+ACT,D,Rise Up Australia Party,ATL,ALP>COAL,133
+ACT,D,Rise Up Australia Party,ATL,ALP>COAL>GRN,106
+ACT,D,Rise Up Australia Party,ATL,ALP>GRN,76
+ACT,D,Rise Up Australia Party,ATL,ALP>GRN>COAL,70
+ACT,D,Rise Up Australia Party,ATL,COAL,343
+ACT,D,Rise Up Australia Party,ATL,COAL>ALP,273
+ACT,D,Rise Up Australia Party,ATL,COAL>ALP>GRN,183
+ACT,D,Rise Up Australia Party,ATL,COAL>GRN,55
+ACT,D,Rise Up Australia Party,ATL,COAL>GRN>ALP,50
+ACT,D,Rise Up Australia Party,ATL,GRN,90
+ACT,D,Rise Up Australia Party,ATL,GRN>ALP,68
+ACT,D,Rise Up Australia Party,ATL,GRN>ALP>COAL,63
+ACT,D,Rise Up Australia Party,ATL,GRN>COAL,16
+ACT,D,Rise Up Australia Party,ATL,GRN>COAL>ALP,32
+ACT,D,Rise Up Australia Party,BTL,,56
+ACT,D,Rise Up Australia Party,BTL,ALP,26
+ACT,D,Rise Up Australia Party,BTL,ALP>COAL,16
+ACT,D,Rise Up Australia Party,BTL,ALP>COAL>GRN,29
+ACT,D,Rise Up Australia Party,BTL,ALP>GRN,19
+ACT,D,Rise Up Australia Party,BTL,ALP>GRN>COAL,26
+ACT,D,Rise Up Australia Party,BTL,COAL,98
+ACT,D,Rise Up Australia Party,BTL,COAL>ALP,53
+ACT,D,Rise Up Australia Party,BTL,COAL>ALP>GRN,64
+ACT,D,Rise Up Australia Party,BTL,COAL>GRN,10
+ACT,D,Rise Up Australia Party,BTL,COAL>GRN>ALP,37
+ACT,D,Rise Up Australia Party,BTL,GRN,24
+ACT,D,Rise Up Australia Party,BTL,GRN>ALP,12
+ACT,D,Rise Up Australia Party,BTL,GRN>ALP>COAL,18
+ACT,D,Rise Up Australia Party,BTL,GRN>COAL,2
+ACT,D,Rise Up Australia Party,BTL,GRN>COAL>ALP,14
+ACT,E,Sustainable Australia,ATL,,127
+ACT,E,Sustainable Australia,ATL,ALP,80
+ACT,E,Sustainable Australia,ATL,ALP>COAL,93
+ACT,E,Sustainable Australia,ATL,ALP>COAL>GRN,130
+ACT,E,Sustainable Australia,ATL,ALP>GRN,122
+ACT,E,Sustainable Australia,ATL,ALP>GRN>COAL,144
+ACT,E,Sustainable Australia,ATL,COAL,115
+ACT,E,Sustainable Australia,ATL,COAL>ALP,126
+ACT,E,Sustainable Australia,ATL,COAL>ALP>GRN,141
+ACT,E,Sustainable Australia,ATL,COAL>GRN,62
+ACT,E,Sustainable Australia,ATL,COAL>GRN>ALP,79
+ACT,E,Sustainable Australia,ATL,GRN,90
+ACT,E,Sustainable Australia,ATL,GRN>ALP,203
+ACT,E,Sustainable Australia,ATL,GRN>ALP>COAL,248
+ACT,E,Sustainable Australia,ATL,GRN>COAL,48
+ACT,E,Sustainable Australia,ATL,GRN>COAL>ALP,104
+ACT,E,Sustainable Australia,BTL,,33
+ACT,E,Sustainable Australia,BTL,ALP,28
+ACT,E,Sustainable Australia,BTL,ALP>COAL,20
+ACT,E,Sustainable Australia,BTL,ALP>COAL>GRN,49
+ACT,E,Sustainable Australia,BTL,ALP>GRN,50
+ACT,E,Sustainable Australia,BTL,ALP>GRN>COAL,93
+ACT,E,Sustainable Australia,BTL,COAL,38
+ACT,E,Sustainable Australia,BTL,COAL>ALP,38
+ACT,E,Sustainable Australia,BTL,COAL>ALP>GRN,47
+ACT,E,Sustainable Australia,BTL,COAL>GRN,13
+ACT,E,Sustainable Australia,BTL,COAL>GRN>ALP,35
+ACT,E,Sustainable Australia,BTL,GRN,26
+ACT,E,Sustainable Australia,BTL,GRN>ALP,101
+ACT,E,Sustainable Australia,BTL,GRN>ALP>COAL,154
+ACT,E,Sustainable Australia,BTL,GRN>COAL,9
+ACT,E,Sustainable Australia,BTL,GRN>COAL>ALP,32
+ACT,F,Liberal,ATL,COAL,10545
+ACT,F,Liberal,ATL,COAL>ALP,29140
+ACT,F,Liberal,ATL,COAL>ALP>GRN,20526
+ACT,F,Liberal,ATL,COAL>GRN,5127
+ACT,F,Liberal,ATL,COAL>GRN>ALP,12361
+ACT,F,Liberal,BTL,COAL,1142
+ACT,F,Liberal,BTL,COAL>ALP,1296
+ACT,F,Liberal,BTL,COAL>ALP>GRN,2761
+ACT,F,Liberal,BTL,COAL>GRN,465
+ACT,F,Liberal,BTL,COAL>GRN>ALP,1252
+ACT,G,Animal Justice Party,ATL,,172
+ACT,G,Animal Justice Party,ATL,ALP,138
+ACT,G,Animal Justice Party,ATL,ALP>COAL,125
+ACT,G,Animal Justice Party,ATL,ALP>COAL>GRN,170
+ACT,G,Animal Justice Party,ATL,ALP>GRN,289
+ACT,G,Animal Justice Party,ATL,ALP>GRN>COAL,260
+ACT,G,Animal Justice Party,ATL,COAL,122
+ACT,G,Animal Justice Party,ATL,COAL>ALP,119
+ACT,G,Animal Justice Party,ATL,COAL>ALP>GRN,203
+ACT,G,Animal Justice Party,ATL,COAL>GRN,98
+ACT,G,Animal Justice Party,ATL,COAL>GRN>ALP,122
+ACT,G,Animal Justice Party,ATL,GRN,263
+ACT,G,Animal Justice Party,ATL,GRN>ALP,568
+ACT,G,Animal Justice Party,ATL,GRN>ALP>COAL,597
+ACT,G,Animal Justice Party,ATL,GRN>COAL,111
+ACT,G,Animal Justice Party,ATL,GRN>COAL>ALP,210
+ACT,G,Animal Justice Party,BTL,,23
+ACT,G,Animal Justice Party,BTL,ALP,13
+ACT,G,Animal Justice Party,BTL,ALP>COAL,16
+ACT,G,Animal Justice Party,BTL,ALP>COAL>GRN,35
+ACT,G,Animal Justice Party,BTL,ALP>GRN,45
+ACT,G,Animal Justice Party,BTL,ALP>GRN>COAL,63
+ACT,G,Animal Justice Party,BTL,COAL,15
+ACT,G,Animal Justice Party,BTL,COAL>ALP,9
+ACT,G,Animal Justice Party,BTL,COAL>ALP>GRN,24
+ACT,G,Animal Justice Party,BTL,COAL>GRN,15
+ACT,G,Animal Justice Party,BTL,COAL>GRN>ALP,14
+ACT,G,Animal Justice Party,BTL,GRN,48
+ACT,G,Animal Justice Party,BTL,GRN>ALP,145
+ACT,G,Animal Justice Party,BTL,GRN>ALP>COAL,175
+ACT,G,Animal Justice Party,BTL,GRN>COAL,15
+ACT,G,Animal Justice Party,BTL,GRN>COAL>ALP,29
+ACT,H,The Greens,ATL,GRN,641
+ACT,H,The Greens,ATL,GRN>ALP,12153
+ACT,H,The Greens,ATL,GRN>ALP>COAL,14836
+ACT,H,The Greens,ATL,GRN>COAL,398
+ACT,H,The Greens,ATL,GRN>COAL>ALP,2620
+ACT,H,The Greens,BTL,GRN,141
+ACT,H,The Greens,BTL,GRN>ALP,3746
+ACT,H,The Greens,BTL,GRN>ALP>COAL,5947
+ACT,H,The Greens,BTL,GRN>COAL,58
+ACT,H,The Greens,BTL,GRN>COAL>ALP,466
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,,87
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,ALP,62
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL,134
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,ALP>COAL>GRN,151
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN,53
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,ALP>GRN>COAL,78
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,COAL,462
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP,674
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,COAL>ALP>GRN,429
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN,57
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,COAL>GRN>ALP,103
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,GRN,38
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP,38
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,GRN>ALP>COAL,81
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL,27
+ACT,I,Christian Democratic Party (Fred Nile Group),ATL,GRN>COAL>ALP,39
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,,14
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,ALP,9
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL,25
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,ALP>COAL>GRN,37
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,ALP>GRN,10
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,ALP>GRN>COAL,17
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,COAL,109
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP,127
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,COAL>ALP>GRN,129
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN,10
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,COAL>GRN>ALP,28
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,GRN,4
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP,11
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,GRN>ALP>COAL,25
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,GRN>COAL,4
+ACT,I,Christian Democratic Party (Fred Nile Group),BTL,GRN>COAL>ALP,15
+ACT,J,Australian Sex Party,ATL,,474
+ACT,J,Australian Sex Party,ATL,ALP,379
+ACT,J,Australian Sex Party,ATL,ALP>COAL,435
+ACT,J,Australian Sex Party,ATL,ALP>COAL>GRN,536
+ACT,J,Australian Sex Party,ATL,ALP>GRN,695
+ACT,J,Australian Sex Party,ATL,ALP>GRN>COAL,690
+ACT,J,Australian Sex Party,ATL,COAL,328
+ACT,J,Australian Sex Party,ATL,COAL>ALP,417
+ACT,J,Australian Sex Party,ATL,COAL>ALP>GRN,462
+ACT,J,Australian Sex Party,ATL,COAL>GRN,148
+ACT,J,Australian Sex Party,ATL,COAL>GRN>ALP,261
+ACT,J,Australian Sex Party,ATL,GRN,470
+ACT,J,Australian Sex Party,ATL,GRN>ALP,957
+ACT,J,Australian Sex Party,ATL,GRN>ALP>COAL,1192
+ACT,J,Australian Sex Party,ATL,GRN>COAL,183
+ACT,J,Australian Sex Party,ATL,GRN>COAL>ALP,451
+ACT,J,Australian Sex Party,BTL,,61
+ACT,J,Australian Sex Party,BTL,ALP,64
+ACT,J,Australian Sex Party,BTL,ALP>COAL,36
+ACT,J,Australian Sex Party,BTL,ALP>COAL>GRN,101
+ACT,J,Australian Sex Party,BTL,ALP>GRN,171
+ACT,J,Australian Sex Party,BTL,ALP>GRN>COAL,217
+ACT,J,Australian Sex Party,BTL,COAL,44
+ACT,J,Australian Sex Party,BTL,COAL>ALP,48
+ACT,J,Australian Sex Party,BTL,COAL>ALP>GRN,82
+ACT,J,Australian Sex Party,BTL,COAL>GRN,14
+ACT,J,Australian Sex Party,BTL,COAL>GRN>ALP,41
+ACT,J,Australian Sex Party,BTL,GRN,80
+ACT,J,Australian Sex Party,BTL,GRN>ALP,369
+ACT,J,Australian Sex Party,BTL,GRN>ALP>COAL,596
+ACT,J,Australian Sex Party,BTL,GRN>COAL,24
+ACT,J,Australian Sex Party,BTL,GRN>COAL>ALP,70
+ACT,UG,Ungrouped,BTL,,51
+ACT,UG,Ungrouped,BTL,ALP,36
+ACT,UG,Ungrouped,BTL,ALP>COAL,16
+ACT,UG,Ungrouped,BTL,ALP>COAL>GRN,57
+ACT,UG,Ungrouped,BTL,ALP>GRN,53
+ACT,UG,Ungrouped,BTL,ALP>GRN>COAL,82
+ACT,UG,Ungrouped,BTL,COAL,48
+ACT,UG,Ungrouped,BTL,COAL>ALP,40
+ACT,UG,Ungrouped,BTL,COAL>ALP>GRN,79
+ACT,UG,Ungrouped,BTL,COAL>GRN,10
+ACT,UG,Ungrouped,BTL,COAL>GRN>ALP,33
+ACT,UG,Ungrouped,BTL,GRN,50
+ACT,UG,Ungrouped,BTL,GRN>ALP,147
+ACT,UG,Ungrouped,BTL,GRN>ALP>COAL,242
+ACT,UG,Ungrouped,BTL,GRN>COAL,12
+ACT,UG,Ungrouped,BTL,GRN>COAL>ALP,50

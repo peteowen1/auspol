@@ -1,0 +1,206 @@
+state,first_group,first_name,kind,order,n
+NT,A,NT CLP,ATL,COAL,2158
+NT,A,NT CLP,ATL,COAL>ALP,8856
+NT,A,NT CLP,ATL,COAL>ALP>GRN,10878
+NT,A,NT CLP,ATL,COAL>GRN,1533
+NT,A,NT CLP,ATL,COAL>GRN>ALP,5896
+NT,A,NT CLP,BTL,COAL,338
+NT,A,NT CLP,BTL,COAL>ALP,783
+NT,A,NT CLP,BTL,COAL>ALP>GRN,1604
+NT,A,NT CLP,BTL,COAL>GRN,240
+NT,A,NT CLP,BTL,COAL>GRN>ALP,560
+NT,B,Liberal Democrats,ATL,,251
+NT,B,Liberal Democrats,ATL,ALP,149
+NT,B,Liberal Democrats,ATL,ALP>COAL,345
+NT,B,Liberal Democrats,ATL,ALP>COAL>GRN,883
+NT,B,Liberal Democrats,ATL,ALP>GRN,157
+NT,B,Liberal Democrats,ATL,ALP>GRN>COAL,449
+NT,B,Liberal Democrats,ATL,COAL,472
+NT,B,Liberal Democrats,ATL,COAL>ALP,1268
+NT,B,Liberal Democrats,ATL,COAL>ALP>GRN,1874
+NT,B,Liberal Democrats,ATL,COAL>GRN,376
+NT,B,Liberal Democrats,ATL,COAL>GRN>ALP,1071
+NT,B,Liberal Democrats,ATL,GRN,156
+NT,B,Liberal Democrats,ATL,GRN>ALP,131
+NT,B,Liberal Democrats,ATL,GRN>ALP>COAL,394
+NT,B,Liberal Democrats,ATL,GRN>COAL,192
+NT,B,Liberal Democrats,ATL,GRN>COAL>ALP,488
+NT,B,Liberal Democrats,BTL,,4
+NT,B,Liberal Democrats,BTL,ALP,21
+NT,B,Liberal Democrats,BTL,ALP>COAL,60
+NT,B,Liberal Democrats,BTL,ALP>COAL>GRN,99
+NT,B,Liberal Democrats,BTL,ALP>GRN,24
+NT,B,Liberal Democrats,BTL,ALP>GRN>COAL,61
+NT,B,Liberal Democrats,BTL,COAL,78
+NT,B,Liberal Democrats,BTL,COAL>ALP,125
+NT,B,Liberal Democrats,BTL,COAL>ALP>GRN,217
+NT,B,Liberal Democrats,BTL,COAL>GRN,35
+NT,B,Liberal Democrats,BTL,COAL>GRN>ALP,80
+NT,B,Liberal Democrats,BTL,GRN,27
+NT,B,Liberal Democrats,BTL,GRN>ALP,14
+NT,B,Liberal Democrats,BTL,GRN>ALP>COAL,52
+NT,B,Liberal Democrats,BTL,GRN>COAL,16
+NT,B,Liberal Democrats,BTL,GRN>COAL>ALP,40
+NT,C,A.L.P.,ATL,ALP,1110
+NT,C,A.L.P.,ATL,ALP>COAL,3249
+NT,C,A.L.P.,ATL,ALP>COAL>GRN,7058
+NT,C,A.L.P.,ATL,ALP>GRN,3762
+NT,C,A.L.P.,ATL,ALP>GRN>COAL,16251
+NT,C,A.L.P.,BTL,ALP,32
+NT,C,A.L.P.,BTL,ALP>COAL,286
+NT,C,A.L.P.,BTL,ALP>COAL>GRN,897
+NT,C,A.L.P.,BTL,ALP>GRN,369
+NT,C,A.L.P.,BTL,ALP>GRN>COAL,1149
+NT,D,Legalise Cannabis Australia,ATL,,252
+NT,D,Legalise Cannabis Australia,ATL,ALP,133
+NT,D,Legalise Cannabis Australia,ATL,ALP>COAL,270
+NT,D,Legalise Cannabis Australia,ATL,ALP>COAL>GRN,420
+NT,D,Legalise Cannabis Australia,ATL,ALP>GRN,241
+NT,D,Legalise Cannabis Australia,ATL,ALP>GRN>COAL,432
+NT,D,Legalise Cannabis Australia,ATL,COAL,177
+NT,D,Legalise Cannabis Australia,ATL,COAL>ALP,301
+NT,D,Legalise Cannabis Australia,ATL,COAL>ALP>GRN,557
+NT,D,Legalise Cannabis Australia,ATL,COAL>GRN,169
+NT,D,Legalise Cannabis Australia,ATL,COAL>GRN>ALP,313
+NT,D,Legalise Cannabis Australia,ATL,GRN,257
+NT,D,Legalise Cannabis Australia,ATL,GRN>ALP,448
+NT,D,Legalise Cannabis Australia,ATL,GRN>ALP>COAL,911
+NT,D,Legalise Cannabis Australia,ATL,GRN>COAL,376
+NT,D,Legalise Cannabis Australia,ATL,GRN>COAL>ALP,640
+NT,D,Legalise Cannabis Australia,BTL,,4
+NT,D,Legalise Cannabis Australia,BTL,ALP,14
+NT,D,Legalise Cannabis Australia,BTL,ALP>COAL,40
+NT,D,Legalise Cannabis Australia,BTL,ALP>COAL>GRN,56
+NT,D,Legalise Cannabis Australia,BTL,ALP>GRN,29
+NT,D,Legalise Cannabis Australia,BTL,ALP>GRN>COAL,44
+NT,D,Legalise Cannabis Australia,BTL,COAL,14
+NT,D,Legalise Cannabis Australia,BTL,COAL>ALP,26
+NT,D,Legalise Cannabis Australia,BTL,COAL>ALP>GRN,44
+NT,D,Legalise Cannabis Australia,BTL,COAL>GRN,18
+NT,D,Legalise Cannabis Australia,BTL,COAL>GRN>ALP,33
+NT,D,Legalise Cannabis Australia,BTL,GRN,27
+NT,D,Legalise Cannabis Australia,BTL,GRN>ALP,49
+NT,D,Legalise Cannabis Australia,BTL,GRN>ALP>COAL,88
+NT,D,Legalise Cannabis Australia,BTL,GRN>COAL,30
+NT,D,Legalise Cannabis Australia,BTL,GRN>COAL>ALP,42
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,,53
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP,31
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>COAL,69
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>COAL>GRN,95
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>GRN,42
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>GRN>COAL,103
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL,45
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>ALP,108
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>ALP>GRN,120
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>GRN,42
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>GRN>ALP,92
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN,55
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>ALP,112
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>ALP>COAL,304
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>COAL,91
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>COAL>ALP,187
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,,3
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP,1
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>COAL,2
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>COAL>GRN,12
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>GRN,4
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>GRN>COAL,9
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL,8
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>ALP,12
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>ALP>GRN,12
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>GRN,2
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>GRN>ALP,12
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN,13
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>ALP,12
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>ALP>COAL,39
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>COAL,8
+NT,E,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>COAL>ALP,17
+NT,F,The Great Australian Party,ATL,,121
+NT,F,The Great Australian Party,ATL,ALP,72
+NT,F,The Great Australian Party,ATL,ALP>COAL,144
+NT,F,The Great Australian Party,ATL,ALP>COAL>GRN,271
+NT,F,The Great Australian Party,ATL,ALP>GRN,75
+NT,F,The Great Australian Party,ATL,ALP>GRN>COAL,112
+NT,F,The Great Australian Party,ATL,COAL,305
+NT,F,The Great Australian Party,ATL,COAL>ALP,292
+NT,F,The Great Australian Party,ATL,COAL>ALP>GRN,816
+NT,F,The Great Australian Party,ATL,COAL>GRN,132
+NT,F,The Great Australian Party,ATL,COAL>GRN>ALP,268
+NT,F,The Great Australian Party,ATL,GRN,156
+NT,F,The Great Australian Party,ATL,GRN>ALP,141
+NT,F,The Great Australian Party,ATL,GRN>ALP>COAL,371
+NT,F,The Great Australian Party,ATL,GRN>COAL,128
+NT,F,The Great Australian Party,ATL,GRN>COAL>ALP,344
+NT,F,The Great Australian Party,BTL,,24
+NT,F,The Great Australian Party,BTL,ALP,31
+NT,F,The Great Australian Party,BTL,ALP>COAL,24
+NT,F,The Great Australian Party,BTL,ALP>COAL>GRN,40
+NT,F,The Great Australian Party,BTL,ALP>GRN,14
+NT,F,The Great Australian Party,BTL,ALP>GRN>COAL,26
+NT,F,The Great Australian Party,BTL,COAL,161
+NT,F,The Great Australian Party,BTL,COAL>ALP,48
+NT,F,The Great Australian Party,BTL,COAL>ALP>GRN,143
+NT,F,The Great Australian Party,BTL,COAL>GRN,22
+NT,F,The Great Australian Party,BTL,COAL>GRN>ALP,45
+NT,F,The Great Australian Party,BTL,GRN,65
+NT,F,The Great Australian Party,BTL,GRN>ALP,35
+NT,F,The Great Australian Party,BTL,GRN>ALP>COAL,66
+NT,F,The Great Australian Party,BTL,GRN>COAL,21
+NT,F,The Great Australian Party,BTL,GRN>COAL>ALP,60
+NT,G,Citizens Party,ATL,,24
+NT,G,Citizens Party,ATL,ALP,21
+NT,G,Citizens Party,ATL,ALP>COAL,40
+NT,G,Citizens Party,ATL,ALP>COAL>GRN,61
+NT,G,Citizens Party,ATL,ALP>GRN,20
+NT,G,Citizens Party,ATL,ALP>GRN>COAL,47
+NT,G,Citizens Party,ATL,COAL,40
+NT,G,Citizens Party,ATL,COAL>ALP,51
+NT,G,Citizens Party,ATL,COAL>ALP>GRN,112
+NT,G,Citizens Party,ATL,COAL>GRN,30
+NT,G,Citizens Party,ATL,COAL>GRN>ALP,50
+NT,G,Citizens Party,ATL,GRN,28
+NT,G,Citizens Party,ATL,GRN>ALP,47
+NT,G,Citizens Party,ATL,GRN>ALP>COAL,120
+NT,G,Citizens Party,ATL,GRN>COAL,44
+NT,G,Citizens Party,ATL,GRN>COAL>ALP,93
+NT,G,Citizens Party,BTL,ALP,3
+NT,G,Citizens Party,BTL,ALP>COAL,4
+NT,G,Citizens Party,BTL,ALP>COAL>GRN,13
+NT,G,Citizens Party,BTL,ALP>GRN,4
+NT,G,Citizens Party,BTL,ALP>GRN>COAL,6
+NT,G,Citizens Party,BTL,COAL,8
+NT,G,Citizens Party,BTL,COAL>ALP,8
+NT,G,Citizens Party,BTL,COAL>ALP>GRN,18
+NT,G,Citizens Party,BTL,COAL>GRN,1
+NT,G,Citizens Party,BTL,COAL>GRN>ALP,11
+NT,G,Citizens Party,BTL,GRN,10
+NT,G,Citizens Party,BTL,GRN>ALP,5
+NT,G,Citizens Party,BTL,GRN>ALP>COAL,19
+NT,G,Citizens Party,BTL,GRN>COAL,6
+NT,G,Citizens Party,BTL,GRN>COAL>ALP,12
+NT,H,The Greens,ATL,GRN,270
+NT,H,The Greens,ATL,GRN>ALP,1659
+NT,H,The Greens,ATL,GRN>ALP>COAL,7742
+NT,H,The Greens,ATL,GRN>COAL,403
+NT,H,The Greens,ATL,GRN>COAL>ALP,1366
+NT,H,The Greens,BTL,GRN,11
+NT,H,The Greens,BTL,GRN>ALP,197
+NT,H,The Greens,BTL,GRN>ALP>COAL,898
+NT,H,The Greens,BTL,GRN>COAL,28
+NT,H,The Greens,BTL,GRN>COAL>ALP,133
+NT,UG,Ungrouped,BTL,,3
+NT,UG,Ungrouped,BTL,ALP,8
+NT,UG,Ungrouped,BTL,ALP>COAL,19
+NT,UG,Ungrouped,BTL,ALP>COAL>GRN,22
+NT,UG,Ungrouped,BTL,ALP>GRN,12
+NT,UG,Ungrouped,BTL,ALP>GRN>COAL,14
+NT,UG,Ungrouped,BTL,COAL,167
+NT,UG,Ungrouped,BTL,COAL>ALP,46
+NT,UG,Ungrouped,BTL,COAL>ALP>GRN,94
+NT,UG,Ungrouped,BTL,COAL>GRN,27
+NT,UG,Ungrouped,BTL,COAL>GRN>ALP,27
+NT,UG,Ungrouped,BTL,GRN,35
+NT,UG,Ungrouped,BTL,GRN>ALP,15
+NT,UG,Ungrouped,BTL,GRN>ALP>COAL,50
+NT,UG,Ungrouped,BTL,GRN>COAL,30
+NT,UG,Ungrouped,BTL,GRN>COAL>ALP,24

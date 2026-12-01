@@ -1,0 +1,302 @@
+state,first_group,first_name,kind,order,n
+ACT,A,Australian Labor Party,ATL,ALP,3542
+ACT,A,Australian Labor Party,ATL,ALP>COAL,5180
+ACT,A,Australian Labor Party,ATL,ALP>COAL>GRN,11793
+ACT,A,Australian Labor Party,ATL,ALP>GRN,33622
+ACT,A,Australian Labor Party,ATL,ALP>GRN>COAL,22772
+ACT,A,Australian Labor Party,BTL,ALP,379
+ACT,A,Australian Labor Party,BTL,ALP>COAL,668
+ACT,A,Australian Labor Party,BTL,ALP>COAL>GRN,2055
+ACT,A,Australian Labor Party,BTL,ALP>GRN,7155
+ACT,A,Australian Labor Party,BTL,ALP>GRN>COAL,8018
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,,113
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP,59
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>COAL,84
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>COAL>GRN,61
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>GRN,76
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,ALP>GRN>COAL,85
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL,95
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>ALP,96
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>ALP>GRN,76
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>GRN,35
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,COAL>GRN>ALP,37
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN,132
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>ALP,114
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>ALP>COAL,128
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>COAL,24
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,ATL,GRN>COAL>ALP,46
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,,11
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP,20
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>COAL,12
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>COAL>GRN,24
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>GRN,28
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,ALP>GRN>COAL,33
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL,26
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>ALP,19
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>ALP>GRN,32
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>GRN,14
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,COAL>GRN>ALP,10
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN,23
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>ALP,39
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>ALP>COAL,61
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>COAL,7
+ACT,B,Sustainable Australia Party - Stop Overdevelopment / Corruption,BTL,GRN>COAL>ALP,18
+ACT,C,United Australia Party,ATL,,826
+ACT,C,United Australia Party,ATL,ALP,209
+ACT,C,United Australia Party,ATL,ALP>COAL,278
+ACT,C,United Australia Party,ATL,ALP>COAL>GRN,170
+ACT,C,United Australia Party,ATL,ALP>GRN,103
+ACT,C,United Australia Party,ATL,ALP>GRN>COAL,99
+ACT,C,United Australia Party,ATL,COAL,1137
+ACT,C,United Australia Party,ATL,COAL>ALP,1041
+ACT,C,United Australia Party,ATL,COAL>ALP>GRN,491
+ACT,C,United Australia Party,ATL,COAL>GRN,103
+ACT,C,United Australia Party,ATL,COAL>GRN>ALP,146
+ACT,C,United Australia Party,ATL,GRN,196
+ACT,C,United Australia Party,ATL,GRN>ALP,72
+ACT,C,United Australia Party,ATL,GRN>ALP>COAL,156
+ACT,C,United Australia Party,ATL,GRN>COAL,42
+ACT,C,United Australia Party,ATL,GRN>COAL>ALP,124
+ACT,C,United Australia Party,BTL,,122
+ACT,C,United Australia Party,BTL,ALP,31
+ACT,C,United Australia Party,BTL,ALP>COAL,26
+ACT,C,United Australia Party,BTL,ALP>COAL>GRN,32
+ACT,C,United Australia Party,BTL,ALP>GRN,12
+ACT,C,United Australia Party,BTL,ALP>GRN>COAL,17
+ACT,C,United Australia Party,BTL,COAL,202
+ACT,C,United Australia Party,BTL,COAL>ALP,131
+ACT,C,United Australia Party,BTL,COAL>ALP>GRN,199
+ACT,C,United Australia Party,BTL,COAL>GRN,19
+ACT,C,United Australia Party,BTL,COAL>GRN>ALP,42
+ACT,C,United Australia Party,BTL,GRN,27
+ACT,C,United Australia Party,BTL,GRN>ALP,11
+ACT,C,United Australia Party,BTL,GRN>ALP>COAL,17
+ACT,C,United Australia Party,BTL,GRN>COAL,4
+ACT,C,United Australia Party,BTL,GRN>COAL>ALP,27
+ACT,D,Liberal,ATL,COAL,15246
+ACT,D,Liberal,ATL,COAL>ALP,15114
+ACT,D,Liberal,ATL,COAL>ALP>GRN,18339
+ACT,D,Liberal,ATL,COAL>GRN,6043
+ACT,D,Liberal,ATL,COAL>GRN>ALP,9220
+ACT,D,Liberal,BTL,COAL,1324
+ACT,D,Liberal,BTL,COAL>ALP,1539
+ACT,D,Liberal,BTL,COAL>ALP>GRN,2478
+ACT,D,Liberal,BTL,COAL>GRN,536
+ACT,D,Liberal,BTL,COAL>GRN>ALP,900
+ACT,E,David Pocock,ATL,,1149
+ACT,E,David Pocock,ATL,ALP,1126
+ACT,E,David Pocock,ATL,ALP>COAL,1578
+ACT,E,David Pocock,ATL,ALP>COAL>GRN,3406
+ACT,E,David Pocock,ATL,ALP>GRN,7275
+ACT,E,David Pocock,ATL,ALP>GRN>COAL,6497
+ACT,E,David Pocock,ATL,COAL,1134
+ACT,E,David Pocock,ATL,COAL>ALP,2037
+ACT,E,David Pocock,ATL,COAL>ALP>GRN,3222
+ACT,E,David Pocock,ATL,COAL>GRN,803
+ACT,E,David Pocock,ATL,COAL>GRN>ALP,1454
+ACT,E,David Pocock,ATL,GRN,1662
+ACT,E,David Pocock,ATL,GRN>ALP,5991
+ACT,E,David Pocock,ATL,GRN>ALP>COAL,5793
+ACT,E,David Pocock,ATL,GRN>COAL,433
+ACT,E,David Pocock,ATL,GRN>COAL>ALP,1207
+ACT,E,David Pocock,BTL,,158
+ACT,E,David Pocock,BTL,ALP,274
+ACT,E,David Pocock,BTL,ALP>COAL,312
+ACT,E,David Pocock,BTL,ALP>COAL>GRN,893
+ACT,E,David Pocock,BTL,ALP>GRN,3176
+ACT,E,David Pocock,BTL,ALP>GRN>COAL,3925
+ACT,E,David Pocock,BTL,COAL,218
+ACT,E,David Pocock,BTL,COAL>ALP,344
+ACT,E,David Pocock,BTL,COAL>ALP>GRN,637
+ACT,E,David Pocock,BTL,COAL>GRN,108
+ACT,E,David Pocock,BTL,COAL>GRN>ALP,262
+ACT,E,David Pocock,BTL,GRN,313
+ACT,E,David Pocock,BTL,GRN>ALP,2076
+ACT,E,David Pocock,BTL,GRN>ALP>COAL,2643
+ACT,E,David Pocock,BTL,GRN>COAL,52
+ACT,E,David Pocock,BTL,GRN>COAL>ALP,248
+ACT,F,Kim for Canberra,ATL,,213
+ACT,F,Kim for Canberra,ATL,ALP,171
+ACT,F,Kim for Canberra,ATL,ALP>COAL,213
+ACT,F,Kim for Canberra,ATL,ALP>COAL>GRN,500
+ACT,F,Kim for Canberra,ATL,ALP>GRN,1110
+ACT,F,Kim for Canberra,ATL,ALP>GRN>COAL,1099
+ACT,F,Kim for Canberra,ATL,COAL,156
+ACT,F,Kim for Canberra,ATL,COAL>ALP,307
+ACT,F,Kim for Canberra,ATL,COAL>ALP>GRN,463
+ACT,F,Kim for Canberra,ATL,COAL>GRN,96
+ACT,F,Kim for Canberra,ATL,COAL>GRN>ALP,219
+ACT,F,Kim for Canberra,ATL,GRN,298
+ACT,F,Kim for Canberra,ATL,GRN>ALP,1613
+ACT,F,Kim for Canberra,ATL,GRN>ALP>COAL,1425
+ACT,F,Kim for Canberra,ATL,GRN>COAL,73
+ACT,F,Kim for Canberra,ATL,GRN>COAL>ALP,208
+ACT,F,Kim for Canberra,BTL,,23
+ACT,F,Kim for Canberra,BTL,ALP,55
+ACT,F,Kim for Canberra,BTL,ALP>COAL,64
+ACT,F,Kim for Canberra,BTL,ALP>COAL>GRN,235
+ACT,F,Kim for Canberra,BTL,ALP>GRN,754
+ACT,F,Kim for Canberra,BTL,ALP>GRN>COAL,943
+ACT,F,Kim for Canberra,BTL,COAL,47
+ACT,F,Kim for Canberra,BTL,COAL>ALP,73
+ACT,F,Kim for Canberra,BTL,COAL>ALP>GRN,164
+ACT,F,Kim for Canberra,BTL,COAL>GRN,35
+ACT,F,Kim for Canberra,BTL,COAL>GRN>ALP,65
+ACT,F,Kim for Canberra,BTL,GRN,69
+ACT,F,Kim for Canberra,BTL,GRN>ALP,804
+ACT,F,Kim for Canberra,BTL,GRN>ALP>COAL,1043
+ACT,F,Kim for Canberra,BTL,GRN>COAL,15
+ACT,F,Kim for Canberra,BTL,GRN>COAL>ALP,69
+ACT,G,Australian Progressives,ATL,,19
+ACT,G,Australian Progressives,ATL,ALP,25
+ACT,G,Australian Progressives,ATL,ALP>COAL,18
+ACT,G,Australian Progressives,ATL,ALP>COAL>GRN,20
+ACT,G,Australian Progressives,ATL,ALP>GRN,39
+ACT,G,Australian Progressives,ATL,ALP>GRN>COAL,35
+ACT,G,Australian Progressives,ATL,COAL,20
+ACT,G,Australian Progressives,ATL,COAL>ALP,23
+ACT,G,Australian Progressives,ATL,COAL>ALP>GRN,18
+ACT,G,Australian Progressives,ATL,COAL>GRN,7
+ACT,G,Australian Progressives,ATL,COAL>GRN>ALP,3
+ACT,G,Australian Progressives,ATL,GRN,41
+ACT,G,Australian Progressives,ATL,GRN>ALP,94
+ACT,G,Australian Progressives,ATL,GRN>ALP>COAL,77
+ACT,G,Australian Progressives,ATL,GRN>COAL,4
+ACT,G,Australian Progressives,ATL,GRN>COAL>ALP,12
+ACT,G,Australian Progressives,BTL,,8
+ACT,G,Australian Progressives,BTL,ALP,8
+ACT,G,Australian Progressives,BTL,ALP>COAL,5
+ACT,G,Australian Progressives,BTL,ALP>COAL>GRN,18
+ACT,G,Australian Progressives,BTL,ALP>GRN,22
+ACT,G,Australian Progressives,BTL,ALP>GRN>COAL,29
+ACT,G,Australian Progressives,BTL,COAL,5
+ACT,G,Australian Progressives,BTL,COAL>ALP,9
+ACT,G,Australian Progressives,BTL,COAL>ALP>GRN,13
+ACT,G,Australian Progressives,BTL,COAL>GRN>ALP,2
+ACT,G,Australian Progressives,BTL,GRN,10
+ACT,G,Australian Progressives,BTL,GRN>ALP,56
+ACT,G,Australian Progressives,BTL,GRN>ALP>COAL,77
+ACT,G,Australian Progressives,BTL,GRN>COAL,3
+ACT,G,Australian Progressives,BTL,GRN>COAL>ALP,6
+ACT,H,The Greens,ATL,GRN,1232
+ACT,H,The Greens,ATL,GRN>ALP,12200
+ACT,H,The Greens,ATL,GRN>ALP>COAL,8601
+ACT,H,The Greens,ATL,GRN>COAL,434
+ACT,H,The Greens,ATL,GRN>COAL>ALP,1314
+ACT,H,The Greens,BTL,GRN,149
+ACT,H,The Greens,BTL,GRN>ALP,2603
+ACT,H,The Greens,BTL,GRN>ALP>COAL,2657
+ACT,H,The Greens,BTL,GRN>COAL,36
+ACT,H,The Greens,BTL,GRN>COAL>ALP,134
+ACT,I,Legalise Cannabis Australia,ATL,,441
+ACT,I,Legalise Cannabis Australia,ATL,ALP,297
+ACT,I,Legalise Cannabis Australia,ATL,ALP>COAL,237
+ACT,I,Legalise Cannabis Australia,ATL,ALP>COAL>GRN,172
+ACT,I,Legalise Cannabis Australia,ATL,ALP>GRN,264
+ACT,I,Legalise Cannabis Australia,ATL,ALP>GRN>COAL,180
+ACT,I,Legalise Cannabis Australia,ATL,COAL,281
+ACT,I,Legalise Cannabis Australia,ATL,COAL>ALP,258
+ACT,I,Legalise Cannabis Australia,ATL,COAL>ALP>GRN,173
+ACT,I,Legalise Cannabis Australia,ATL,COAL>GRN,90
+ACT,I,Legalise Cannabis Australia,ATL,COAL>GRN>ALP,86
+ACT,I,Legalise Cannabis Australia,ATL,GRN,496
+ACT,I,Legalise Cannabis Australia,ATL,GRN>ALP,448
+ACT,I,Legalise Cannabis Australia,ATL,GRN>ALP>COAL,313
+ACT,I,Legalise Cannabis Australia,ATL,GRN>COAL,137
+ACT,I,Legalise Cannabis Australia,ATL,GRN>COAL>ALP,162
+ACT,I,Legalise Cannabis Australia,BTL,,53
+ACT,I,Legalise Cannabis Australia,BTL,ALP,32
+ACT,I,Legalise Cannabis Australia,BTL,ALP>COAL,18
+ACT,I,Legalise Cannabis Australia,BTL,ALP>COAL>GRN,24
+ACT,I,Legalise Cannabis Australia,BTL,ALP>GRN,28
+ACT,I,Legalise Cannabis Australia,BTL,ALP>GRN>COAL,36
+ACT,I,Legalise Cannabis Australia,BTL,COAL,27
+ACT,I,Legalise Cannabis Australia,BTL,COAL>ALP,20
+ACT,I,Legalise Cannabis Australia,BTL,COAL>ALP>GRN,32
+ACT,I,Legalise Cannabis Australia,BTL,COAL>GRN,5
+ACT,I,Legalise Cannabis Australia,BTL,COAL>GRN>ALP,13
+ACT,I,Legalise Cannabis Australia,BTL,GRN,39
+ACT,I,Legalise Cannabis Australia,BTL,GRN>ALP,62
+ACT,I,Legalise Cannabis Australia,BTL,GRN>ALP>COAL,62
+ACT,I,Legalise Cannabis Australia,BTL,GRN>COAL,8
+ACT,I,Legalise Cannabis Australia,BTL,GRN>COAL>ALP,22
+ACT,J,Animal Justice Party,ATL,,156
+ACT,J,Animal Justice Party,ATL,ALP,84
+ACT,J,Animal Justice Party,ATL,ALP>COAL,60
+ACT,J,Animal Justice Party,ATL,ALP>COAL>GRN,51
+ACT,J,Animal Justice Party,ATL,ALP>GRN,125
+ACT,J,Animal Justice Party,ATL,ALP>GRN>COAL,72
+ACT,J,Animal Justice Party,ATL,COAL,84
+ACT,J,Animal Justice Party,ATL,COAL>ALP,64
+ACT,J,Animal Justice Party,ATL,COAL>ALP>GRN,58
+ACT,J,Animal Justice Party,ATL,COAL>GRN,26
+ACT,J,Animal Justice Party,ATL,COAL>GRN>ALP,34
+ACT,J,Animal Justice Party,ATL,GRN,216
+ACT,J,Animal Justice Party,ATL,GRN>ALP,254
+ACT,J,Animal Justice Party,ATL,GRN>ALP>COAL,176
+ACT,J,Animal Justice Party,ATL,GRN>COAL,36
+ACT,J,Animal Justice Party,ATL,GRN>COAL>ALP,83
+ACT,J,Animal Justice Party,BTL,,15
+ACT,J,Animal Justice Party,BTL,ALP,11
+ACT,J,Animal Justice Party,BTL,ALP>COAL,4
+ACT,J,Animal Justice Party,BTL,ALP>COAL>GRN,10
+ACT,J,Animal Justice Party,BTL,ALP>GRN,24
+ACT,J,Animal Justice Party,BTL,ALP>GRN>COAL,26
+ACT,J,Animal Justice Party,BTL,COAL,7
+ACT,J,Animal Justice Party,BTL,COAL>ALP,3
+ACT,J,Animal Justice Party,BTL,COAL>ALP>GRN,13
+ACT,J,Animal Justice Party,BTL,COAL>GRN,3
+ACT,J,Animal Justice Party,BTL,COAL>GRN>ALP,8
+ACT,J,Animal Justice Party,BTL,GRN,26
+ACT,J,Animal Justice Party,BTL,GRN>ALP,57
+ACT,J,Animal Justice Party,BTL,GRN>ALP>COAL,75
+ACT,J,Animal Justice Party,BTL,GRN>COAL,9
+ACT,J,Animal Justice Party,BTL,GRN>COAL>ALP,19
+ACT,K,Informed Medical Options Party,ATL,,372
+ACT,K,Informed Medical Options Party,ATL,ALP,53
+ACT,K,Informed Medical Options Party,ATL,ALP>COAL,32
+ACT,K,Informed Medical Options Party,ATL,ALP>COAL>GRN,31
+ACT,K,Informed Medical Options Party,ATL,ALP>GRN,17
+ACT,K,Informed Medical Options Party,ATL,ALP>GRN>COAL,21
+ACT,K,Informed Medical Options Party,ATL,COAL,140
+ACT,K,Informed Medical Options Party,ATL,COAL>ALP,113
+ACT,K,Informed Medical Options Party,ATL,COAL>ALP>GRN,68
+ACT,K,Informed Medical Options Party,ATL,COAL>GRN,10
+ACT,K,Informed Medical Options Party,ATL,COAL>GRN>ALP,18
+ACT,K,Informed Medical Options Party,ATL,GRN,78
+ACT,K,Informed Medical Options Party,ATL,GRN>ALP,38
+ACT,K,Informed Medical Options Party,ATL,GRN>ALP>COAL,53
+ACT,K,Informed Medical Options Party,ATL,GRN>COAL,22
+ACT,K,Informed Medical Options Party,ATL,GRN>COAL>ALP,42
+ACT,K,Informed Medical Options Party,BTL,,74
+ACT,K,Informed Medical Options Party,BTL,ALP,13
+ACT,K,Informed Medical Options Party,BTL,ALP>COAL,5
+ACT,K,Informed Medical Options Party,BTL,ALP>COAL>GRN,11
+ACT,K,Informed Medical Options Party,BTL,ALP>GRN,10
+ACT,K,Informed Medical Options Party,BTL,ALP>GRN>COAL,16
+ACT,K,Informed Medical Options Party,BTL,COAL,54
+ACT,K,Informed Medical Options Party,BTL,COAL>ALP,20
+ACT,K,Informed Medical Options Party,BTL,COAL>ALP>GRN,55
+ACT,K,Informed Medical Options Party,BTL,COAL>GRN,5
+ACT,K,Informed Medical Options Party,BTL,COAL>GRN>ALP,11
+ACT,K,Informed Medical Options Party,BTL,GRN,15
+ACT,K,Informed Medical Options Party,BTL,GRN>ALP,8
+ACT,K,Informed Medical Options Party,BTL,GRN>ALP>COAL,35
+ACT,K,Informed Medical Options Party,BTL,GRN>COAL,1
+ACT,K,Informed Medical Options Party,BTL,GRN>COAL>ALP,17
+ACT,UG,Ungrouped,BTL,,16
+ACT,UG,Ungrouped,BTL,ALP,22
+ACT,UG,Ungrouped,BTL,ALP>COAL,21
+ACT,UG,Ungrouped,BTL,ALP>COAL>GRN,75
+ACT,UG,Ungrouped,BTL,ALP>GRN,71
+ACT,UG,Ungrouped,BTL,ALP>GRN>COAL,83
+ACT,UG,Ungrouped,BTL,COAL,16
+ACT,UG,Ungrouped,BTL,COAL>ALP,26
+ACT,UG,Ungrouped,BTL,COAL>ALP>GRN,53
+ACT,UG,Ungrouped,BTL,COAL>GRN,8
+ACT,UG,Ungrouped,BTL,COAL>GRN>ALP,22
+ACT,UG,Ungrouped,BTL,GRN,27
+ACT,UG,Ungrouped,BTL,GRN>ALP,31
+ACT,UG,Ungrouped,BTL,GRN>ALP>COAL,63
+ACT,UG,Ungrouped,BTL,GRN>COAL,6
+ACT,UG,Ungrouped,BTL,GRN>COAL>ALP,27

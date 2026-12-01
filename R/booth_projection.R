@@ -90,12 +90,17 @@ match_booth_units <- function(live, ref) {
 #'   own; uncounted: guessed) in place of the all-types counted swing, keeping its type gap. `types = "knn"`: such a unit
 #'   instead adds the deviation of the counted polling booths whose reference shares look most like its own (the same
 #'   kernel, no size term) to its all-types swing plus type gap. Not with `booth_reg`.
+#' @param booth_hist Lane E (`docs/plans/prereg-night-booth-history-2026-12-01.md`). `NULL` (default) is byte-identical. A
+#'   data.table `unit, cls, h` for ONE seat, keyed to the live unit names: each ordinary booth's expected swing deviation
+#'   from its seat from earlier elections ([night_booth_history()], fraction). The counted ordinary booths' `h` (weighted
+#'   by this year's booth totals, missing = 0) is netted out of the swing of every uncounted ordinary booth with a
+#'   reference, and that booth's own `h` added. Applied after every other swing rule (lane F's per-booth guess included).
 #' @return data.table `cls, projected, counted_share`, or `NULL` if no
 #'   counted unit has a reference (nothing to measure a swing on).
 #' @export
 project_seat_from_booths <- function(live, ref, counted_units, type_gap = NULL, total = c("table", "projected", "expected"), expected_total = NA_real_,
                                      lean = NULL, early_frac = NA_real_, booth_reg = NULL, type_pool_k = NULL, diag = FALSE, type_sd = NULL,
-                                     booth_knn = NULL) {
+                                     booth_knn = NULL, booth_hist = NULL) {
   if (!is.null(type_sd)) stopifnot(is.numeric(type_sd), length(names(type_sd)) == length(type_sd), all(is.finite(type_sd)), all(type_sd >= 0))
   if (!is.null(booth_knn)) {
     if (!is.null(booth_reg)) stop("NX32! booth_knn and booth_reg cannot both be on", call. = FALSE)
@@ -228,6 +233,7 @@ project_seat_from_booths <- function(live, ref, counted_units, type_gap = NULL, 
     grid[, c("a1_beta", "a1_xm") := NULL]
   }
   if (!is.null(booth_knn)) grid <- .booth_knn_swing(grid, live, ref, ref_tot, live_tot, units, counted_units, booth_knn)
+  if (!is.null(booth_hist) && nrow(booth_hist)) grid <- .night_booth_hist_apply(grid, mc, booth_hist, ref_tot$unit)   # lane E
   has_ref <- grid$unit %in% ref_tot$unit
   mean_unit <- mean(ref_tot$rt)
   grid[, size := data.table::fifelse(has_ref, rt * growth, mean_unit * growth)]
