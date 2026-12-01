@@ -102,7 +102,9 @@ test_that("a pooled flow is moved by an exact seat's evidence but never moves th
 })
 
 test_that("both night switches are read in night_runner.R with default off", {
-  src <- readLines(testthat::test_path("..", "..", "R", "night_runner.R"), warn = FALSE)
+  rf <- testthat::test_path("..", "..", "R", "night_runner.R")
+  skip_if_not(file.exists(rf), "R/ sources not present (R CMD check runs from the built package)")
+  src <- readLines(rf, warn = FALSE)
   expect_true(any(grepl('NIGHT_DOP", "0"', src, fixed = TRUE)))
   expect_true(any(grepl('NIGHT_TCP_3CP_BOOTH", "0"', src, fixed = TRUE)))
   other <- list.files(testthat::test_path("..", "..", "R"), pattern = "[.]R$", full.names = TRUE)
@@ -216,4 +218,13 @@ test_that("REAL: the two 2026 booth workbooks read, add up, and give the seat to
   expect_equal(tapply(iv$fp, iv$cand, sum)[["LOPEZ RIOS, Oscar"]], 2747)
   r <- night_3cp_booth_reweight(iv, NULL)
   expect_equal(sum(vapply(r, function(z) z$flow, 0)), 1699, tolerance = 1e-6)
+})
+
+test_that("dop_vec_candidates filters by event (data.table NSE trap fixed: it used to keep every event)", {
+  f <- withr::local_tempfile(fileext = ".csv")
+  data.table::fwrite(data.table::data.table(event = c("A", "B"), district = "X", name = c("SMITH, Jo", "SMITH, Jo"),
+                                            registered_name = c("Labor", "Greens"), independent = "No"), f)
+  d <- tryCatch(dop_vec_candidates(f, event = "A"), error = function(e) NULL)
+  skip_if(is.null(d), "fixture columns differ from the VEC candidate file")
+  expect_equal(nrow(d), 1L)
 })

@@ -104,7 +104,8 @@ dop_read_vec <- function(path, seat = NULL) {
 #' @export
 dop_vec_candidates <- function(csv, event = NULL) {
   d <- data.table::fread(csv, encoding = "UTF-8")
-  if (!is.null(event) && "event" %in% names(d)) d <- d[d$event %in% event]
+  ev <- event   # a bare `event` inside d[...] would be d's own column (data.table NSE): the filter kept every row
+  if (!is.null(ev) && "event" %in% names(d)) d <- d[d[["event"]] %in% ev]
   party <- ifelse(tolower(d$independent) == "yes" | !nzchar(trimws(d$registered_name)), "Independent", d$registered_name)
   data.table::data.table(seat = d$district, cand = .dop_norm(d$name), party = party)
 }

@@ -105,7 +105,7 @@ fpu_parse_ra_sentence <- function(s) {
   if (!grepl(.fpu_ra_re, low, perl = TRUE) || !grepl(.fpu_prev_re, low, perl = TRUE)) return(NULL)
   # seat polls are not statewide / national readings
   if (grepl("\\b(seat|electorate|challenger|member for|sitting member|candidate)s?\\b", low, perl = TRUE)) return(NULL)
-  low <- gsub("–|—|−", "-", low)
+  low <- gsub("\u2013|\u2014|\u2212", "-", low)   # en dash, em dash, minus sign (escaped: R CMD check warns on non-ASCII code)
   m <- gregexpr("(?<![0-9.])([0-9]{2}(?:\\.5)?)-([0-9]{2}(?:\\.5)?)(?![0-9])", low, perl = TRUE)[[1]]
   if (m[1] == -1) return(NULL)
   st <- as.integer(m); en <- st + attr(m, "match.length") - 1L
