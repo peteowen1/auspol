@@ -228,7 +228,8 @@ test_that("shared-table anchor: a seat with no per-seat cell still gets the anch
   hist <- data.table::data.table(election = character(), event_id = character(), from = character(), surv = character(),
                                  to = character(), votes = numeric())
   r_grn <- (8500 + 0.5) / 10001; r_alp <- (7000 + 0.5) / 10001
-  out <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_CAL = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0"),
+  out <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_CAL = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0",
+                              AUSPOL_ONP_FLOW_TCP_HIST = "0"),   # external/ is absent inside R CMD check (CI, PR #298)
     testthat::with_mocked_bindings(onp_anchor_matrix(fm, "vic2022", parties, hist = hist),
                                    senate_onp_rates = function(e, dir = NULL) senate_cond_rates(e, extra_sets = list(character(0)), dir = d)[, extra := NULL]))
   # 1. the shared conditional table: anchored (was 50/50)
