@@ -135,7 +135,7 @@ senate_cond_rates <- function(target_election, a = "COAL", extra_sets = .SENATE_
 #' @return TRUE when AUSPOL_ONP_FLOW_SENATE_COND is "1".
 #' @keywords internal
 onp_flow_senate_cond_on <- function() {
-  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_COND", "0")
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_COND", "1")
   if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_SENATE_COND must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
   identical(m, "1")
 }

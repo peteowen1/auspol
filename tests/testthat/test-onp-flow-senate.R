@@ -171,10 +171,11 @@ test_that("conditioned Senate rate: \"0\" is byte-identical, needs the anchor, b
   skip_if_not(nzchar(sen_dir) && file.exists(file.path(sen_dir, "senate-four-order-2025-VIC.csv")), "Senate four-order files not available")
   ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.55, ONP = 0.45), "GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2)))
   hist <- rbind(gap_hist("fed2022", "ALP", "LNP+ONP", 0.6), gap_hist("sa2026", "ALP", "LNP+ONP", 0.7))
-  utils::capture.output(o0 <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = NA), onp_flow_cal(ov, hist, "vic2026")))
-  utils::capture.output(o00 <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0"), onp_flow_cal(ov, hist, "vic2026")))
-  expect_identical(o00, o0)
+  utils::capture.output(o0 <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0"), onp_flow_cal(ov, hist, "vic2026")))
   lg <- utils::capture.output(o1 <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = "1"), onp_flow_cal(ov, hist, "vic2026")))
+  # unset = the shipped default ("1" since 1 Dec 2026, Pete's call)
+  utils::capture.output(oNA <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_COND = NA), onp_flow_cal(ov, hist, "vic2026")))
+  expect_identical(oNA, o1)
   expect_true(any(grepl("^OSC1 vic2026", lg)))
   expect_identical(o1[[1]][["ALP|LNP+ONP"]], o0[[1]][["ALP|LNP+ONP"]])          # final two: no other survivor, unchanged
   expect_false(isTRUE(all.equal(o1[[1]][["GRN|ALP+LNP+ONP"]], o0[[1]][["GRN|ALP+LNP+ONP"]])))
@@ -227,7 +228,7 @@ test_that("shared-table anchor: a seat with no per-seat cell still gets the anch
   hist <- data.table::data.table(election = character(), event_id = character(), from = character(), surv = character(),
                                  to = character(), votes = numeric())
   r_grn <- (8500 + 0.5) / 10001; r_alp <- (7000 + 0.5) / 10001
-  out <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_CAL = "1"),
+  out <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_CAL = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0"),
     testthat::with_mocked_bindings(onp_anchor_matrix(fm, "vic2022", parties, hist = hist),
                                    senate_onp_rates = function(e, dir = NULL) senate_cond_rates(e, extra_sets = list(character(0)), dir = d)[, extra := NULL]))
   # 1. the shared conditional table: anchored (was 50/50)

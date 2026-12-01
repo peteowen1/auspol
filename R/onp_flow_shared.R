@@ -17,7 +17,7 @@
 #' @return TRUE when AUSPOL_ONP_FLOW_SENATE_SHARED is "1".
 #' @keywords internal
 onp_flow_senate_shared_on <- function() {
-  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_SHARED", "0")
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_SHARED", "1")
   if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_SENATE_SHARED must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
   identical(m, "1")
 }

@@ -285,7 +285,7 @@ onp_flow_cal_setup <- function(hist, target_election) {
 #' @return TRUE when AUSPOL_ONP_FLOW_TCP_HIST is "1".
 #' @keywords internal
 onp_flow_tcp_hist_on <- function() {
-  m <- Sys.getenv("AUSPOL_ONP_FLOW_TCP_HIST", "0")
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_TCP_HIST", "1")
   if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_TCP_HIST must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
   identical(m, "1")
 }
