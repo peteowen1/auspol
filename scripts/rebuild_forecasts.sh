@@ -347,7 +347,7 @@ fi
 # plans/prereg-vote-type-followup-2026-12-01.md): the independents' shift in the demographic correction. The table is
 # TRACKED (external/reference/vote-type/), so rebuilding it here leaves a diff to commit if a count changed. The shell
 # default here must flip with published_flags.R and vote_type_mode()'s inline default if the switch ever ships.
-if at_least 6 && [ "${AUSPOL_VOTE_TYPE_FEAT:-0}" != "0" ]; then
+if at_least 6 && [ "${AUSPOL_VOTE_TYPE_FEAT:-1}" != "0" ]; then
   if [ -n "${AUSPOL_REBUILD_ONLY:-}" ] && [ -f external/reference/vote-type/prev-vote-type-share.csv ]; then
     echo "   VTB0  AUSPOL_REBUILD_ONLY set: reusing external/reference/vote-type/prev-vote-type-share.csv as it stands"
   else
