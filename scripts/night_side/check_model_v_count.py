@@ -14,7 +14,7 @@ Checks (each uses ONLY counted facts the Commission published, never our estimat
   MVC3  TWO-CANDIDATE COUNT v PAIR. A seat with a counted two-candidate total (tcp-seat-totals.json) whose pair the model gives
         under 5% of its draws (wrong_pair or p_pair tiny) and the counted share is not within 2 points of 50: flag.
 Writes <night>/model-v-count.json (the list of flags) for the site and for humans."""
-import json, os, sys, math, datetime
+import json, os, sys, math, datetime, re
 
 NIGHT = os.environ.get("BB_NIGHT", "C:/night28")
 path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(NIGHT, "forecast-night.json")
@@ -24,7 +24,7 @@ def party_class(p):
     p = (p or "").upper()
     return ("ALP" if "LABOR PARTY" in p else "LNP" if p.strip() == "LIBERAL" or "NATIONALS" in p else "GRN" if "GREENS" in p
             else "ONP" if "ONE NATION" in p else "IND" if p.strip() == "" else "OTH")
-flags = []
+flags = []; notes = []
 import time
 def rd(p, must=False):
     """None = the file does not exist (nothing published yet). A file that exists but cannot be read or parsed is a FLAG (MVC9), after one retry
@@ -82,18 +82,28 @@ if T2:
         a, b = rows[0]["party_class"], rows[1]["party_class"]
         pp = sum(ft["p_pair"] for ft in s.get("final_twos", []) if {ft["a"], ft["b"]} == {a, b})
         sh = rows[0]["pct"]
-        # a pair the commission has WITHDRAWN ("We are removing the 2-candidate-preferred totals ...") is not its pick any more: note, do not flag
+        # a pair the commission has WITHDRAWN ("We are removing the 2-candidate-preferred totals ...") is not its pick any more. Honoured only when
+        # the saved page is fresh (written within 30 minutes of the totals file it contradicts) and the notice is in the page's visible text;
+        # the suppression is always recorded in `notes` (written to model-v-count.json, counted in MVC0), never silent.
         pg = os.path.join(NIGHT, "tcpcheck", "district-pages", "".join(c for c in seat.lower() if c.isalnum()) + ".html")
-        try: withdrawn = "removing the 2-candidate" in open(pg, encoding="utf-8", errors="replace").read()
-        except OSError: withdrawn = False
+        withdrawn = False
+        try:
+            raw = open(pg, encoding="utf-8", errors="replace").read()
+            vis = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</>", " ", raw)))
+            fresh = abs(os.path.getmtime(pg) - parse_iso(T2["built_at"]).timestamp()) < 1800 if T2.get("built_at") else False
+            if re.search(r"We are removing the 2-candidate-preferred totals", vis):
+                if fresh: withdrawn = True
+                else: flags.append(dict(code="MVC9", seat=seat, msg="the saved page says the pair was withdrawn but it is older than the totals file: not honoured"))
+        except OSError: pass
         if withdrawn:
-            if pp < 0.05: print("MVC4  %s: the commission has withdrawn its two-candidate count (%s v %s); not checked" % (seat, a, b))
+            notes.append(dict(code="MVC4", seat=seat, msg="the commission has withdrawn its two-candidate count (%s v %s); model gives that pair %.1f%%; not checked" % (a, b, 100 * pp)))
             continue
         if pp < 0.05 and abs(sh - 50) > 2:
             flags.append(dict(code="MVC3", seat=seat, msg="the commission is counting %s v %s (%.1f%%/%.1f%%), its pick of the final two, but the model gives that pair %.1f%% of its draws" % (a, b, sh, 100 - sh, 100 * pp)))
 json.dump(state, open(state_f, "w", encoding="utf-8"))
-out = dict(checked_at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), model_built_at=F["built_at"], flags=flags)
+out = dict(checked_at=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), model_built_at=F["built_at"], flags=flags, notes=notes)
 json.dump(out, open(os.path.join(NIGHT, "model-v-count.json"), "w", encoding="utf-8"), indent=1)
-print("MVC0 %d seats with a counted 3CP, %d with a counted 2CP; %d flag(s)" % (len((T3 or {}).get("seats") or {}), len((T2 or {}).get("seats") or {}), len(flags)))
+print("MVC0 %d seats with a counted 3CP, %d with a counted 2CP; %d flag(s), %d note(s)" % (len((T3 or {}).get("seats") or {}), len((T2 or {}).get("seats") or {}), len(flags), len(notes)))
+for n in notes: print("%s  %s: %s" % (n["code"], n["seat"], n["msg"]))
 for f in flags: print("%s! %s: %s" % (f["code"], f["seat"], f["msg"]))
 sys.exit(1 if flags else 0)
