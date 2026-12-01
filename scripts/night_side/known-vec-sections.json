@@ -65,8 +65,8 @@
  },
  "link: Postal and early voting summary report -> /-/media/<id>.xls": {
   "first_seen": "2026-12-02T09:44:51+11:00",
-  "note": "UNREAD: the VEC's postal and early voting summary by seat. Candidate input for the vote-type model (lane E, expected postal/early/absent volumes).",
-  "read_by": null
+  "note": "Fetched raw by fetch_vec_downloads.py; parsed by vec_postal_early_read(). NOT in the live model yet (2 Dec): its early votes per seat run 25% above the counted early votes even where the count has stopped growing, so it measures ballots issued, not the counted early unit; no final count yet to score it against (plan item 2).",
+  "read_by": "scripts/night_side/fetch_vec_downloads.py (raw) -> R/vec_postal_early.R vec_postal_early_read()"
  },
  "link: Voting locations spreadsheet -> /-/media/<id>.xlsx": {
   "first_seen": "2026-12-02T09:44:51+11:00",
