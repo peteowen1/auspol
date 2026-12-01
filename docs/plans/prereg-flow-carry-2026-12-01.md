@@ -291,6 +291,24 @@ Arm P carries the WHOLE mode-"1" carry on the other five pairs, which alone is +
 effect is not separable from this run. Its sa2026 loss (+0.0079 against +0.0019 for the carry alone) is the level
 move: sa2026's flows used were 49.5% and the level arm moved them to the combined 65%/history level.
 
+### Carry "2" on every election (`quick_arm.R "AUSPOL_FLOW_CARRY=2" --pairs=all`, 1,000 sims, 35 elections, 2,931 seats)
+
+Seat-winner log loss 0.2994 -> 0.2990, **change -0.0004 (SE 0.0010, clustered on election), within 1 SE**; 33 of 35
+elections moved (2 byte-identical: no carry possible). Worse: wa2013 +0.0174, nt2020 +0.0150, wa2017 +0.0120, vic2014
++0.0071, nsw2015 +0.0056, vic2022 +0.0035 (and 10 more by under +0.0013). Better: nt2024 -0.0828 (25 seats), vic2018
+-0.0104, nt2016 -0.0065, qld2015 -0.0034, fed2022 -0.0032, sa2014 -0.0024, fed2025 -0.0023, fed2010 -0.0020 (and 9 more).
+Leave-one-election-out: without nt2024 the pooled change is about +0.0003 (sum of changes -1.17 over 2,931 seats; nt2024
+alone -2.07), i.e. the whole gain is one 25-seat Northern Territory election.
+
+**Against the decision rule:** clause 1 (better by more than 1 SE) FAILS; clause 2 (stays negative leaving out any one
+election) FAILS (nt2024); clause 3 (no election worse by more than 0.010) FAILS (wa2013, nt2020, wa2017); clause 4
+(flow-level secondary better) passes weakly (-0.00016, SE 0.00100). **Carry "2" does not ship.** Carry "1" stopped at
+AEF-7 (worse by more than 1 SE) and does not ship. Arm P is not a valid test (amendment 5). `AUSPOL_FLOW_CARRY` stays "0".
+
+Why, in one line: the shifts carry (time-forward error 0.253 v 0.288 for the pooled baseline), but the production flows
+(per-seat trees, recency-weighted rates, One Nation calibration) already absorb most of what a recent shift says
+(against the 2-year baseline the gain is 0.253 v 0.265), so adding the carry on top is mostly noise at seat level.
+
 ### Senate anchor (arm S, amendment 4)
 
 vic2026 after the fact (polling-day state, `xgb_flow_conditional_override_for()` rerun with the switch; read only):
@@ -330,9 +348,23 @@ The whole sa2026 loss is the four seats One Nation WON, chance given to the actu
 Ngadjuri 0.915 -> 0.494, Hammond 0.559 -> 0.343, MacKillop 0.356 -> 0.308, Narungga 0.310 -> 0.291. Labor seats are
 untouched now (Hartley 0.790 -> 0.789, Morphett 0.804 -> 0.802; the defective first version had 0.683 and 0.718).
 With ACTUAL primaries the same flows keep Ngadjuri and Hammond One Nation and fix MacKillop (flow-only table above),
-so the seat-model loss comes from the forecast's One Nation primaries in those seats being too low, which flows that
-under-sent preferences to the Coalition were partly offsetting: the same pattern as the refused 24 Nov One Nation-keys
-arms. The Senate flows are the better flows; the primary under-call is a separate fault.
+so the seat-model loss comes from the forecast's PRIMARIES in those seats, which flows that under-sent preferences to
+the Coalition were partly offsetting (the pattern of the refused 24 Nov One Nation-keys arms). Forecast v actual
+primaries in the baseline run (points; gap = forecast - actual):
+
+| Seat (One Nation won) | One Nation | Labor | Coalition | Independent |
+|---|---|---|---|---|
+| Ngadjuri | 35.6 v 34.9 (+0.7) | 21.7 v 29.5 (-7.8) | 25.8 v 25.3 (+0.5) | - |
+| Hammond | 25.1 v 27.4 (-2.3) | 20.3 v 27.0 (-6.7) | 24.4 v 22.3 (+2.2) | 12.0 v 10.7 (+1.3) |
+| MacKillop | 23.9 v 35.3 (-11.4) | 15.9 v 15.6 (+0.3) | 22.2 v 26.9 (-4.7) | 25.1 v 15.0 (+10.1) |
+| Narungga | 28.8 v 37.5 (-8.8) | 16.8 v 15.6 (+1.2) | 10.7 v 22.4 (-11.7) | 27.3 v 17.0 (+10.3) |
+
+Two different faults. In Ngadjuri and Hammond One Nation's primary is about right but LABOR is 7-8 points low, so the
+forecast's final two is Coalition v One Nation where the real one was Labor v One Nation; the Senate flows (rightly)
+let the Coalition beat One Nation in that wrong final two. In MacKillop and Narungga One Nation is 9-11 points low and
+the independent 10 points high. The Senate flows are the better flows (flow-only table); the primaries are the next fix.
+
+(This screen ran before the ACT/NT fix below, which changes only the federal targets' rates: fed2022 and fed2025 here.)
 
 Decision (amendment 4): Pete's call, it ships; the screen does not refuse it (7 past exact contests; the AEF-7 change is
 within 1 SE and comes from 4 seats of one election). Switch left at "0" in `published_flags.R` for the parent to flip,
