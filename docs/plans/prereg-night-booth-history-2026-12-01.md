@@ -122,6 +122,26 @@ this session, the recommendation says "screen pass only, not shippable" rather t
    three replayed nights, a per-booth flow inside `night_tcp_obs()`, and its own scoring on two-candidate shares. Reported
    as open with that reason, not as tested.
 
+## Amendment 2 (1 Dec 2026, about 12:25pm, Pete via the coordinator; written BEFORE H1s is fitted or scored)
+
+Pete: "if it helps slightly it's better than no help at all", and his standing rule that a weak signal goes in shrunk,
+not refused. **H1s, shrunk polling-booth history:** the booth slopes stay as fitted; the booths' `h` (and so their effect
+on the seat projection) is multiplied by a weight `lambda` that is earned across replayed nights:
+
+- On each night n, `lambda_hat_n` = the least-squares multiplier of the full H1 change on that night's projection error,
+  `-sum(e_base x D) / sum(D^2)` (D = H1 arm minus base projection, e_base = base error, over the Tier 1 checkpoint cells),
+  SE clustered on seat. Pooled over the nights used, precision-weighted: `lambda_hat`, `se`.
+- Shrunk toward 0 (off): `lambda = w x lambda_hat`, `w = tau^2 / (tau^2 + se^2)` with `tau^2 = lambda_hat^2` (the
+  effect's own size as its prior spread: w = z^2 / (z^2 + 1)), clipped to [0, 1] (never more than the full H1, never
+  reversed).
+- **Time-forward:** each replayed night uses only the nights before it by date: fed2022 none (lambda 0, so H1s there is
+  base exactly), vic2022 fed2022, fed2025 fed2022 + vic2022; the live value uses all three. Switch
+  `NIGHT_BOOTH_HISTORY=shrunk` (live weight `.NIGHT_BOOTH_SHRINK`), replays `--booth-rho-scale=<lambda>`.
+- **Scored** against the same base (lane F on), with H3 OFF so H1s is measured alone, on the three replays: raw
+  projection, prior-combined projection, seat log loss (Tier 2 for nights with lambda > 0), per night. **Bar:** no night
+  worse than its own noise (1 SE of its own clustered difference) on any of the three, and the prior-combined projection
+  not worse pooled. Pass -> default ON with H3 for elections after 28 Nov 2026 (same gate; vic2026 unchanged).
+
 ## RESULT (1 Dec 2026)
 
 Code: this branch (`R/night_booth_history.R`; `night_booth_update(booth_hist =)`, `project_seat_from_booths(booth_hist =)`;
