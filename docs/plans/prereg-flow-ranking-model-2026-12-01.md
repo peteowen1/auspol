@@ -641,3 +641,83 @@ newly shipped shared-table anchor re-anchored the model's own cells. Against Res
 Checks at commit time (1 Dec, 9:55pm): `scripts/check_like_ci.R` exit 0 on the tree holding commit 15175e61 and later:
 6,620 passed, 51 skipped, 0 failed with no anchor data; R CMD check 0 errors, 0 warnings, 4 notes. (The OFS9 collision
 recorded under Result 2 was fixed by the other session in 6ba40b6a.)
+
+---
+
+# AMENDMENT 2 (1 Dec 2026, about 11:05pm; written and committed BEFORE any score of these arms; nothing above is edited)
+
+Pete's call (about 11pm, "go"): build item 1 of Result 3's unbuilt list. One Nation voters' own Labor v Coalition
+level (and Greens v Coalition) from their Senate papers, entering the ranking fit like the d2 level rows. Score against
+what ships NOW, then the AEF-7 seat screen of the "all" arm, and Victoria 2026 reported only.
+
+## What I have already seen (declared)
+
+Results 1 to 3. In particular: the model loses to shipped where One Nation is the party excluded (+0.0085 bits, SE
+0.0031, 715 events), and puts Victoria's One Nation voters 32% to Labor over the Coalition against a shipped 26.5%.
+On history the d2 Senate level was slightly WORSE than plain history for the other classes, and the nested choice took
+the smallest Senate weight at every target; so the stated expectation is that these rows also do little or slight harm
+on history, and move Victoria's fourth cell toward the Senate figure. I have NOT looked at what One Nation voters'
+Senate papers say.
+
+## The arm
+
+Base: setting d2 (three groups; the Senate sets each other class's One Nation level, weight 4; 4-year half-lives).
+Added: for excluded class One Nation and P = Labor, the Greens, the latest federal Senate election dated before the
+target (target's state; every state for a federal target; a state where no paper ranks One Nation is left out) gives
+the share of One Nation first-preference papers ranking P above the Coalition among those ranking either (ranked
+beats unranked: the definition of `R/onp_flow_senate.R`). Each enters One Nation's likelihood as one more observed
+two-way split between P and the Coalition with no offset, weight L x (papers ranking either)^0.5 x 3 x recency.
+
+| Setting | Other classes' One Nation level | One Nation voters' own level weight L |
+|---|---|---|
+| e1 | weight 4 (as d2) | 4 |
+| e2 | weight 4 | 16 |
+| e3 | weight 4 | 64 |
+
+e1 is "like the d2 rows" and is the setting the seat screen runs, fixed now. e2 and e3 are scored at flow level and
+shown for Victoria so the dose is visible; **OWN** = e1 to e3 with the weight nested on earlier targets (default e1).
+
+## Metric, rule, and what ships
+
+Same framework and `score()`. Every flow row in the results shows the events, SEATS (distinct election and seat),
+votes and elections it rests on (Pete's rule).
+
+1. **Primary, against what ships now** (trees + calibration + Senate anchor, conditioned, shared, composite history;
+   the 21 elections with shipped per-seat flows; every arm smoothed 0.15 as the simulator does): on "One Nation
+   excluded" the arm is not worse than SHIPPED by more than 1 SE. That is the slice the model lost on; this arm exists
+   to close it.
+2. **Against the model it extends**: on "One Nation excluded" (all 29 targets, raw score), e1 alone better than d2
+   alone by more than 1 SE. Reported for e2, e3 and OWN too.
+3. **Guards**: against SHIPPED, "One Nation among the survivors" and all matched events not worse by more than 1 SE;
+   against d2, all events not worse by more than 1 SE. (These rows touch only One Nation's own exclusions, so the
+   other slices should not move at all; if they do, that is a bug.)
+4. Leave-one-election-out on clause 2; no election worse by more than 2 SE of its own seat differences.
+
+**Ship recommendation needs**: clauses 1 and 3 (match or beat what ships on every One Nation slice and overall) AND
+the seat screen better than shipped by more than 1 SE with no election worse by more than 2 own SE. Within 1 SE on
+seats goes to Pete as a tie; worse stops. Clause 2 failing while 1 passes is reported as "matches shipped, but the
+Senate rows are not what did it".
+
+Size: "One Nation excluded" against shipped had SE 0.0031 over 15 elections, so a change under about 0.003 bits on that
+slice cannot be seen. The rows can act only at targets after 2 July 2016.
+
+**What would make an apparent win unacceptable**: a gain on "One Nation excluded" that comes with any OTHER slice
+moving (it cannot, by construction); a gain that appears only at weight 64 and reverses at 4 (then the screened
+setting e1 is not the one that won); the Victorian cell moving while history gets worse by more than 1 SE (reported
+as the same history-against-Victoria disagreement as Result 3, not as a win). **What the rule cannot see**: inherited
+ballots in the House pile; the shipped comparison leaves out the how-to-vote step and federal seat persistence.
+
+## Seat screen
+
+"all" arm, `AUSPOL_FLOW_RANKING_SET=e1`, trees off and the shared-table anchor off (the flag set of Result 3d), its
+own `AUSPOL_QUICK_DIR`, one slot, against the configuration `scripts/published_flags.R` holds on `dev` now.
+
+## Victoria 2026 (reported only, never fitted, no design change after seeing it)
+
+Pete's correction: the booth-fit "counted" figures in Results 1 and 3 hit 0% and 100% bounds and are NOT
+measurements. The comparison from here on uses the supported ranges from the counted two-candidate totals: Labor
+out, Coalition over One Nation 83 to 95% (14 seats, about 50,000 votes); Greens out, Coalition over One Nation 85 to
+97% (14 seats, about 46,000); Coalition out, Labor over One Nation 9 to 40% (5 seats, about 36,000; weak); One Nation
+out, Labor over the Coalition about 10 to 15% (47 seats, about 285,000). Pooled counted figures: everyone else 81.6%
+to the Coalition in Coalition v One Nation seats; 44.4% to Labor in Labor v Coalition seats. The earlier tables above
+are left as written; this paragraph supersedes their "counted" column.
