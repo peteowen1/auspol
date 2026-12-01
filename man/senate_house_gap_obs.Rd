@@ -6,13 +6,17 @@
 \usage{
 senate_house_gap_obs(
   hist,
-  dir = file.path(pkg_root(), "external", "reference", "upper-house", "derived")
+  dir = file.path(pkg_root(), "external", "reference", "upper-house", "derived"),
+  cond = FALSE
 )
 }
 \arguments{
 \item{hist}{Flow-feature rows (election, event_id, from, surv, to, votes) of elections BEFORE the target only.}
 
 \item{dir}{Directory of senate-four-order files.}
+
+\item{cond}{FALSE: the House split is compared with the pairwise Senate rate. TRUE (AUSPOL_ONP_FLOW_SENATE_COND):
+with the Senate rate conditioned on the same Labor / Greens survivors, House-vote-weighted over the cells pooled.}
 }
 \value{
 data.table election, from, type ("final2"/"multi"), r_house, r_sen, votes, n_excl, gap (logit).

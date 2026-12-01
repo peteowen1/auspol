@@ -63,14 +63,19 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
 #' @param gap `NULL`, or [senate_house_gap_fit()] output (AUSPOL_ONP_FLOW_SENATE_GAP): an anchored pair's Senate rate
 #'   is first shifted by the fitted logit gap for its excluded class and cell type.
 #' @param gap_mode "1" (both cell types), "final2" or "multi": which anchored cells take the gap.
+#' @param anchor_cond `NULL`, or [senate_cond_rates()] output (AUSPOL_ONP_FLOW_SENATE_COND): an anchored pair in a cell
+#'   where Labor and/or the Greens also survive starts from the Senate rate conditioned on those survivors instead of
+#'   the pairwise `anchor` rate.
 #' @return `ov`, adjusted.
 #' @keywords internal
-onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap = NULL, gap_mode = "1") {
+onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap = NULL, gap_mode = "1", anchor_cond = NULL) {
   # ANCHOR (AUSPOL_ONP_FLOW_SENATE, R/onp_flow_senate.R): where `anchor` has a rate for (from, x) the split starts there
   # instead of at the tree, then moves toward history by the same w: r = r_anchor + w (r_hist - r_anchor); no history
   # row for the pair = the anchor itself. NULL = the shipped calibration exactly.
   if (!nrow(rates) && is.null(anchor)) { cat(sprintf("ONC1! %s: no history rates for One Nation pairs, flows unchanged\n", target_election)); return(ov) }
   akey <- if (is.null(anchor)) character(0) else paste(anchor$from, anchor$x)
+  ckey <- if (is.null(anchor_cond)) character(0) else paste(anchor_cond$from, anchor_cond$x, anchor_cond$extra)
+  cond_n <- c(pair = 0L, full = 0L, partial = 0L, none = 0L, missing = 0L)
   rkey <- paste(rates$from, rates$x)
   n_cells <- 0L; d_log <- list()
   for (si in seq_along(ov)) {
@@ -107,6 +112,14 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
         if (!(t2 > 0)) next
         r_tree <- v[[x_cls]] / t2
         r_base <- anchor$r_sen[a]
+        if (!is.null(anchor_cond)) {   # AUSPOL_ONP_FLOW_SENATE_COND: condition on the Labor / Greens survivors
+          ce <- senate_cond_extra(names(v), x_cls)
+          if (nzchar(ce$extra)) {
+            ci <- match(paste(f_cls, x_cls, ce$extra), ckey)
+            if (!is.na(ci)) r_base <- anchor_cond$r_sen[ci] else ce$level <- "missing"
+          }
+          cond_n[[ce$level]] <- cond_n[[ce$level]] + 1L
+        }
         if (!is.null(gap)) {   # AUSPOL_ONP_FLOW_SENATE_GAP: Senate-to-House shift, logit scale, by class and cell type
           ty <- if (length(v) == 2L) "final2" else "multi"
           if (gap_mode %in% c("1", ty)) r_base <- stats::plogis(stats::qlogis(r_base) + senate_house_gap_for(gap, f_cls, ty))
@@ -128,6 +141,9 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
     cat(sprintf("ONC1 %s: One Nation pairwise flow calibration (k %.2g): %d key-seat cells, %d pair splits; median split to the non-One-Nation side %.1f -> %.1f\n",
                 target_election, k, n_cells, nrow(d), 100 * stats::median(d[, "r_tree"]), 100 * stats::median(d[, "r_new"])))
   } else cat(sprintf("ONC1 %s: One Nation pairwise flow calibration: no cell matched\n", target_election))
+  if (!is.null(anchor_cond))
+    cat(sprintf("OSC1 %s: Senate rate conditioned on survivors: %d anchored splits with no other survivor (pairwise), %d fully conditioned (Labor/Greens only), %d partly (also an independent or other the Senate file cannot rank), %d not at all (only such survivors), %d with no conditioned rate (pairwise kept)\n",
+                target_election, cond_n[["pair"]], cond_n[["full"]], cond_n[["partial"]], cond_n[["none"]], cond_n[["missing"]]))
   ov
 }
 
@@ -147,6 +163,9 @@ onp_flow_cal <- function(ov, hist, target_election) {
   if (!is.finite(k) || k < 0) stop("AUSPOL_ONP_FLOW_CAL_K must be a non-negative number", call. = FALSE)
   hl <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_RATE_HL", "2")))
   d <- election_dates()
+  # TWO-CANDIDATE COMPOSITES (AUSPOL_ONP_FLOW_TCP_HIST, below): elections counted but with no distribution of
+  # preferences in the flow file yet join this history only, earlier elections only.
+  if (onp_flow_tcp_hist_on()) hist <- onp_tcp_hist_add(hist, target_election)
   rates <- onp_pair_rates(hist, d[[target_election]], hl, d)
   for (i in seq_len(nrow(rates)))
     cat(sprintf("ONC0 %s history: %-9s between %s and ONP: %.1f%% to %s (%d elections, %d exclusions, range %.1f-%.1f)\n",
@@ -175,6 +194,18 @@ onp_flow_cal <- function(ov, hist, target_election) {
     }
     if (identical(mode, "0")) rates <- rates[0]   # calibration off: the anchor alone, no history pull
   }
+  # SURVIVOR-CONDITIONED SENATE RATE (AUSPOL_ONP_FLOW_SENATE_COND, R/onp_flow_senate.R): needs the anchor.
+  cond_on <- onp_flow_senate_cond_on()
+  anchor_cond <- NULL
+  if (cond_on) {
+    if (!sen_on) stop("AUSPOL_ONP_FLOW_SENATE_COND needs AUSPOL_ONP_FLOW_SENATE=1", call. = FALSE)
+    if (!is.null(anchor)) {
+      anchor_cond <- senate_cond_rates(target_election)
+      c1 <- anchor_cond[anchor_cond$x == "LNP" & nzchar(anchor_cond$extra) & anchor_cond$from %in% c("ALP", "GRN", "IND", "OTH", "OTH_RIGHT")]
+      cat(sprintf("OSC0 %s: Senate rate conditioned on survivors (%s), Coalition above One Nation: %s\n", target_election,
+                  anchor_cond$senate[1], paste(sprintf("%s|%s %.1f%%", c1$from, c1$extra, 100 * c1$r_sen), collapse = ", ")))
+    }
+  }
   # SENATE-TO-HOUSE GAP (AUSPOL_ONP_FLOW_SENATE_GAP, R/onp_flow_senate.R): fitted from `hist` only, which the caller has
   # already cut to elections BEFORE the target (time-forward). Needs the anchor; the startup check stops a run that sets
   # the gap without it, and this stops one that gets past it.
@@ -183,7 +214,7 @@ onp_flow_cal <- function(ov, hist, target_election) {
   if (!identical(gap_mode, "0")) {
     if (!sen_on) stop("AUSPOL_ONP_FLOW_SENATE_GAP needs AUSPOL_ONP_FLOW_SENATE=1", call. = FALSE)
     if (!is.null(anchor)) {
-      obs <- senate_house_gap_obs(hist)
+      obs <- senate_house_gap_obs(hist, cond = cond_on)
       if (nrow(obs) && any(as.Date(unname(d[obs$election])) >= as.Date(d[[target_election]])))
         stop("OSG9! Senate-to-House gap: an observation from the target or a later election reached the fit", call. = FALSE)
       gap <- senate_house_gap_fit(obs)
@@ -194,5 +225,67 @@ onp_flow_cal <- function(ov, hist, target_election) {
                     if (is.na(gap$m[i])) "type mean" else sprintf("%+.2f", gap$m[i]), gap$se[i], gap$n_elec[i], gap$elections[i]))
     }
   }
-  onp_flow_cal_apply(ov, rates, k, target_election, anchor = anchor, gap = gap, gap_mode = gap_mode)
+  onp_flow_cal_apply(ov, rates, k, target_election, anchor = anchor, gap = gap, gap_mode = gap_mode, anchor_cond = anchor_cond)
+}
+
+# TWO-CANDIDATE COMPOSITES IN THE ONE NATION HISTORY (AUSPOL_ONP_FLOW_TCP_HIST; prereg-onp-flow-vic-conditioned-2026-12-01.md).
+# An election that has been counted but whose distribution of preferences is not yet in the flow feature file
+# (vic2026 on 1 Dec 2026: the VEC posts district distributions weeks after polling day) still tells the next election
+# how everyone else split between the final two. scripts/build_tcp_composite_flows.R turns each seat's two-candidate
+# count into rows shaped like flow-feature rows (one per class, surviving pair only; per-class split IMPUTED by one
+# common logit shift from the Senate rates, so only the seat composite is measured). They join `hist` here, for the One
+# Nation calibration and the Senate-to-House gap only (never the trees), and only for elections before the target.
+
+#' Switch for the two-candidate composite history rows
+#' @return TRUE when AUSPOL_ONP_FLOW_TCP_HIST is "1".
+#' @keywords internal
+onp_flow_tcp_hist_on <- function() {
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_TCP_HIST", "0")
+  if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_TCP_HIST must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
+  identical(m, "1")
+}
+
+#' Stop if any history row comes from the target election or a later one
+#' @param hist Rows with an `election` column.
+#' @param target_election Target label.
+#' @param code Log code for the error.
+#' @keywords internal
+assert_hist_before <- function(hist, target_election, code = "OTC9!") {
+  if (is.null(hist) || !nrow(hist)) return(invisible(TRUE))
+  d <- election_dates()
+  ed <- as.Date(unname(d[unique(hist$election)]))
+  if (anyNA(ed)) stop(code, " no election date for ", paste(unique(hist$election)[is.na(ed)], collapse = ", "), call. = FALSE)
+  if (any(ed >= as.Date(d[[target_election]])))
+    stop(code, " a history row from ", paste(unique(hist$election)[ed >= as.Date(d[[target_election]])], collapse = ", "),
+         " (the target ", target_election, " or later) reached the One Nation flow history", call. = FALSE)
+  invisible(TRUE)
+}
+
+#' Add two-candidate composite rows of EARLIER elections to the One Nation flow history
+#'
+#' @param hist Flow-feature rows of elections before the target.
+#' @param target_election Target label.
+#' @param file The composite file (scripts/build_tcp_composite_flows.R).
+#' @return `hist` with the composite rows of elections strictly before the target (by polling day) and not already in
+#'   `hist` appended (columns election, event_id, seat, round, from, surv, to, votes, y).
+#' @keywords internal
+onp_tcp_hist_add <- function(hist, target_election, file = election_data_path("tcp-composite-flows.csv")) {
+  if (!file.exists(file)) stop("OTC9! AUSPOL_ONP_FLOW_TCP_HIST=1 but ", file, " is missing -- run scripts/build_tcp_composite_flows.R", call. = FALSE)
+  tcp <- data.table::fread(file, showProgress = FALSE)
+  d <- election_dates()
+  td <- as.Date(d[[target_election]])
+  ed <- as.Date(unname(d[tcp$election]))
+  if (anyNA(ed)) stop("OTC9! no election date for ", paste(unique(tcp$election[is.na(ed)]), collapse = ", "), call. = FALSE)
+  add <- tcp[ed < td & !(tcp$election %in% unique(hist$election))]
+  assert_hist_before(add, target_election)
+  if (!nrow(add)) {
+    cat(sprintf("OTC1 %s: two-candidate composite history: no earlier election to add (%s in the file)\n",
+                target_election, paste(unique(tcp$election), collapse = ", ")))
+    return(hist)
+  }
+  cols <- c("election", "event_id", "seat", "round", "from", "surv", "to", "votes", "y")
+  add <- add[, cols, with = FALSE]
+  cat(sprintf("OTC1 %s: two-candidate composite history added: %s (%d seats, %d rows; per-class split imputed, seat composite measured)\n",
+              target_election, paste(unique(add$election), collapse = ", "), data.table::uniqueN(paste(add$election, add$seat)), nrow(add)))
+  data.table::rbindlist(list(hist, add), use.names = TRUE, fill = TRUE)
 }
