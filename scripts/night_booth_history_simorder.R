@@ -30,8 +30,8 @@ for (tg in pairs) {
   r0 <- rw[rw$target == tg]
   if (!nrow(r0)) { cat(sprintf("NBHO1 %s: no time-forward slopes (no booth-swing pair with a lag ended before it), skipped\n", tg)); next }
   rr <- as.data.frame(r0[, list(cls, lag1, l2_e1, l2_e2)]); if (identical(flag("h3-only", "0"), "1")) rr[, c("lag1", "l2_e1", "l2_e2")] <- 0
-  rt <- NULL; if (!is.null(flag("rho-type"))) { t0 <- fread(flag("rho-type")); t0 <- t0[t0$target == tg]
-    if (!nrow(t0)) { cat(sprintf("NBHO1 %s: no type slopes, skipped\n", tg)); next }; rt <- stats::setNames(t0$rho, t0$booth_type) }
+  rt <- NULL; if (!is.null(flag("rho-type"))) { ty0 <- fread(flag("rho-type")); ty0 <- ty0[ty0$target == tg]
+    if (!nrow(ty0)) { cat(sprintf("NBHO1 %s: no type slopes, skipped\n", tg)); next }; rt <- stats::setNames(ty0$rho, ty0$booth_type) }
   bh <- night_booth_history(ref, hs, rr, rho_type = rt)
   cv <- attr(bh, "coverage")
   L <- copy(live); L[, cls := classify_party(party)]
