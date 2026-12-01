@@ -1,3 +1,14 @@
+# auspol 0.4.212
+
+More data for both models (1 Dec 2026). One change to the published forecast; the rest is off or night-only.
+
+- **Published forecast: Coalition v One Nation preference flows start from Senate ballots** (`AUSPOL_ONP_FLOW_SENATE=1`, Pete's call). Each party's voters' Coalition-over-One-Nation order comes from the latest federal election's Senate ballots before the target, then moves toward past contests; only the Coalition + One Nation share is split, other survivors untouched. Victoria 2026 after the fact: 56.4% -> 72.0% of Labor's preferences (count ~80%); re-run seat calls 51 -> 61 of 77.
+- **Election night: our estimate of the final two and three on the votes counted so far** (`counted_est` per seat; reading only).
+- **Election night, future elections: vote-type history** (a seat's early/postal/absent gap against its booths tends to reverse) ON by default for elections after 28 Nov 2026, tables in `external/reference/night-history/`; polling-booth history stays off.
+- Election night, built and off: full distributions of preferences (`NIGHT_DOP`), three-candidate counts by booth (`NIGHT_TCP_3CP_BOOTH`), party pulls v2 (`NIGHT_FLOW_SHIFT=pulls2`).
+- Pre-election, built and off: carry-over flows (`AUSPOL_FLOW_CARRY`, refused), how-to-vote cards (`AUSPOL_FLOW_HTV`, untestable yet), independents' vote-type feature (`AUSPOL_VOTE_TYPE_FEAT`, deciding run pending).
+- Booth table: every candidate's votes and informal votes per booth and vote type.
+
 # auspol 0.4.211
 
 The Victorian election count, 28-30 Nov 2026.
