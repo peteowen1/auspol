@@ -15,8 +15,9 @@ night_counted_est(votes, ov, fm)
 }
 \value{
 A list: \code{three} (the last three with their estimated votes and shares), \code{third_out} (the class excluded
-third from last), \code{two} (the last two), \code{votes_covered}, and \code{cells_missing} (exclusions where no flow cell existed
-and the votes were split in proportion to the survivors' votes). \code{NULL} when fewer than two classes have votes.
+third from last), \code{two} (the last two), \code{votes_covered}, and \code{cells_missing} (exclusions where no flow cell existed:
+the votes then follow the excluded class's pairwise or pooled row in \code{fm}, as in the simulation, else are split in
+proportion to the survivors' votes). \code{NULL} when fewer than two classes have votes.
 }
 \description{
 Our estimate of the final two and three on the votes counted so far

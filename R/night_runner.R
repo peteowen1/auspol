@@ -645,6 +645,16 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   # Liberal card still unknown when the state was saved (fit_seats_full.R HTV2): mix the two card runs exactly as the
   # afternoon forecast did, so the night starts from the published forecast (review 31 Oct).
   hc <- st$htv_card
+  # missing multi-survivor cells built from each seat's own two-way cells (R/night_fill_cells.R; NIGHT_FILL_CELLS=0: off),
+  # before every shift below so the shifts and the three-candidate pull see them too
+  if (.night_fill_on()) {
+    st$htv_ov <- night_fill_cells(st$htv_ov, shares, st$fm)
+    nf <- attr(st$htv_ov, "filled"); attr(st$htv_ov, "filled") <- NULL
+    if (!is.null(hc)) { hc$labor_above <- night_fill_cells(hc$labor_above, shares, st$fm); hc$greens_above <- night_fill_cells(hc$greens_above, shares, st$fm)
+      attr(hc$labor_above, "filled") <- NULL; attr(hc$greens_above, "filled") <- NULL }
+    if (length(nf)) message(sprintf("NFC1 missing multi-survivor flow cells built from the seat's own two-way cells: %d cells in %d seats (e.g. %s)",
+                                    sum(nf), length(nf), paste(utils::head(sprintf("%s %d", names(nf), nf), 4), collapse = ", ")))
+  }
   # flow_shift (OFF by default; R/night_flow_shift.R): the shift per preference pair measured on the counted seats is
   # applied to EVERY exclusion where the pair both survive, before the simulation, in the per-seat flows and the shared
   # table alike. Off, nothing here runs and the cycle is the cycle before it.
