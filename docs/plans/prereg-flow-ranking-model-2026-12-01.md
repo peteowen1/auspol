@@ -224,7 +224,13 @@ Shares of the vote-weighted gain (reported): fed2013 29%, fed2016 15%, fed2025 1
 
 - **Nearly all of it is ONE group, not the mixture.** A plain one-group ranking model (every exclusion of a class at
   every stage pooled into one worth vector, weighted and shrunk) is -0.0225. The groups add -0.0008 (SE 0.0004, about
-  2 SE, tiny). The Senate ballots add nothing measurable at flow level (RANK v MIXH -0.0000, SE 0.0007).
+  2 SE, tiny). The Senate ballots, AS USED HERE, add nothing measurable at flow level (RANK v MIXH -0.0000, SE 0.0007).
+  **That is not a negative result on the Senate.** Every setting left the Senate offset free, so the Senate papers
+  could only shape the groups and could never set a level; the version where the Senate sets the level (the shipped
+  anchor's idea, inside this model) was not built or scored. Untested, not refuted.
+- **The clean comparison is RANK against W30 (-0.0171, SE 0.0094; -0.0077, SE 0.0023 without the three events), not
+  against the incumbent.** The weights (votes^0.5, 4-year half-life, same place x3) were chosen on 30 Nov with all 29
+  targets in view; RANK and W30 share them, so their difference is free of that choice and the gap to INC is not.
 - **Why one group beats W30**: both use the same weights; W30 predicts a thin cell from the cells with one more
   survivor, the model predicts it from every cell that class has ever been excluded into. That is Pete's "use 4 into 3
   to infer 3 into 2 ... way more data", and it is where the gain is: cells with under 3 earlier events improve by
@@ -261,7 +267,7 @@ better; change against INC, SE over 17 elections): INC 1.0572; W30 1.0281, -0.01
 (0.0433); RANK 0.9734, -0.0735 (0.0437), better in 14 of 17.
 
 ```
-python -I scripts/flow_ranking_score.py        # tables RS6, RS7; C:/night28/swung/flowshift/ranking/score-slices.csv
+python -I scripts/flow_ranking_score.py        # tables FRQ6, FRQ7; C:/night28/swung/flowshift/ranking/score-slices.csv
 ```
 
 ## Victoria 2026: the model does NOT reach what the count showed (reported only)
@@ -277,7 +283,7 @@ Share of the excluded class's votes to the first-named party, from the model alo
 | One Nation excluded: Labor over the Coalition | 0 to 3% | 27% | 28% | 32% |
 
 ```
-powershell.exe -Command 'Rscript "scripts/fit_flow_ranking.R" --targets=vic2026'   # then table RS10 of the scorer
+powershell.exe -Command 'Rscript "scripts/fit_flow_ranking.R" --targets=vic2026'   # then table FRQ10 of the scorer
 ```
 
 Plain reading: on the two "who do they put over One Nation" cells the model is a little closer than production was
@@ -288,3 +294,89 @@ which no model of past rankings contains. The Senate ballots did not pull these 
 the level. The shipped Senate anchor (72% on the Labor cell) is closer than this model on that cell. As pre-registered,
 nothing in the model was changed after reading this. A version with the Senate offset held near zero (so the Senate
 sets the level) is the obvious next arm; it is NOT built or scored.
+
+---
+
+# RESULT 2: the switch and the AEF-7 seat screen (1 Dec 2026, 7:45pm)
+
+Wired: `AUSPOL_FLOW_RANKING` ("0" default; `scripts/published_flags.R`, `docs/CONSTANTS.md`), applied in
+`seat_state_sim()` (all seven harnesses) and `fit_seats_full.R`, fitted on the fly from the tracked transfer and Senate
+files for each target (earlier elections only; about 3 seconds; nothing under `output/`).
+
+**One departure from the plan above, stated plainly**: the switch uses the model ALONE (the prereg's RANK-alone, setting
+c11: three groups, Senate weight 1), not RANK's blend with the direct cell. At flow level the two are the same
+(RANK-alone v RANK -0.0003, SE 0.0009), the model alone needs no per-cell-type k constants, and c11 is the setting the
+nested time-forward choice picked for every target from wa2008 on, so no hyperparameter was chosen with knowledge of an
+AEF-7 election.
+
+What each arm applied, from its own log lines:
+
+- `FRK2`, every election: 399 modelled cells over 7 parties; 347 to 372 added to the shared table (the fallback rows
+  are no longer reached), the table's own 27 to 52 kept ("fill") or replaced ("all").
+- "all": the per-seat trees were off (no `XF9 per-seat xgb flows override built` line in any arm log, one in each
+  baseline log).
+- **"all" is the model alone in five elections and a mix in the two federal ones.** The first "all" run was wrong:
+  with the trees off, the how-to-vote step copies the WHOLE old table into every seat it touches, and a seat's own
+  cells are read before the shared table, so the old table hid the model in every seat of fed2022, fed2025, sa2026
+  and vic2022. Fixed (`flow_ranking_unshadow()`, prints `FRK3`) and rerun; the table below is the rerun. After the
+  fix: sa2026 and vic2022 keep one cell per seat (the card's own), nsw2023, qld2024 and wa2025 have no per-seat cells
+  at all, but **in fed2022 and fed2025 the federal seat-flow-persistence step had changed about 55 cells per seat
+  (8,704 and 7,899 cells kept, 1,413 and 2,151 replaced; the kept counts include a few cells the model does not
+  cover), and those stay old-table values plus the persistence shift.** Putting the model UNDER that step means
+  hooking each harness where it builds its flow table, which is not done.
+
+## Seat-winner log loss, AEF-7
+
+Seat-winner log loss at 1,000 simulations, baseline and arm on the same seed; LOWER is better, change = arm minus
+shipped (negative = better). 681 seats in 7 elections. Per-election "own SE" is from that election's paired seat
+differences; the pooled SE is clustered on election.
+
+| Election | Seats | Shipped | "fill" change (own SE) | "all" change (own SE), rerun |
+|---|---|---|---|---|
+| fed2022 | 151 | 0.2332 | +0.0004 (0.0013) | -0.0025 (0.0056) |
+| fed2025 | 150 | 0.2821 | -0.0004 (0.0006) | -0.0028 (0.0050) |
+| nsw2023 | 93 | 0.1946 | -0.0018 (0.0011) | -0.0016 (0.0035) |
+| qld2024 | 93 | 0.2667 | -0.0004 (0.0005) | +0.0114 (0.0115) |
+| sa2026 | 47 | 0.2386 | +0.0130 (0.0171) | -0.0067 (0.0193) |
+| vic2022 | 88 | 0.2342 | **+0.0027 (0.0013), worse by more than 2 own SE** | +0.0004 (0.0070) |
+| wa2025 | 59 | 0.1922 | -0.0006 (0.0007) | -0.0003 (0.0044) |
+| **Pooled** | 681 | 0.2402 | **+0.0009 (SE 0.0011)** | **-0.0003 (SE 0.0020)** |
+
+```
+powershell.exe -Command 'Rscript "scripts/quick_arm.R" "AUSPOL_FLOW_RANKING=fill"'
+powershell.exe -Command 'Rscript "scripts/quick_arm.R" "AUSPOL_FLOW_RANKING=all AUSPOL_XGB_FLOWS=0 AUSPOL_FLOW_TF=0 AUSPOL_FLOW_MODEL_TAG=none"'
+```
+
+Logs in `C:/night28/swung/flowshift/ranking/screen/`: `aef7-all-v2.log` (the rerun, quick_arm's own table: 0.2402 ->
+0.2400, -0.0003, SE 0.0020, "within 1 SE"), `aef7-all.log` (the first, shadowed run: +0.0001, SE 0.0019; superseded),
+`aef7-fill.log`.
+
+**How clean the runs were.** Another session's `quick_arm.R` shared the default scratch slots during BOTH first runs.
+The "fill" call finished all 14 harness runs and then stopped with "3 nodes produced errors; cannot open the
+connection" before printing its table; its figures are scored from the two completed caches (baseline `9701fc67061c`,
+arm `d910cb902c5e`) with quick_arm's floor (0.0005) and clustered SE. The rerun of "all" used its own scratch root
+(`AUSPOL_QUICK_DIR`), one slot. Evidence the shared runs were not contaminated: the seven baseline figures are
+identical to four places across the "fill" caches, the first "all" run and the solo rerun; sa2026 "fill" reproduces a
+solo run made before any overlap exactly (0.2386 -> 0.2516); quick_arm's HD1 check passed on every run it scored.
+"fill" was not rerun solo for the other six elections.
+
+## Verdict by the rule above
+
+- **"fill": do not take further.** Pooled within 1 SE on the wrong side (+0.0009, SE 0.0011) and Victoria 2022 is
+  worse by more than 2 SE of its own seat differences. The flow-level gain on thin cells (0.27 bits) does not become
+  a seat-level gain: the trees already cover every cell with 3 or more events, and the cells left to the fallback
+  rarely decide a seat.
+- **"all": a tie (-0.0003, SE 0.0020), no election worse by more than 2 own SE.** With the flow trees, the One Nation
+  calibration and the Senate anchor all off, the ranking model (plus the Liberal card cell, plus federal seat
+  persistence in the two federal elections) scores the same as the shipped stack on seat winners. By the rule
+  ("within 1 SE: report to Pete") this is not a case for the all-22 deciding run as it stands. Queensland 2024 is the
+  one election clearly on the wrong side (+0.0114, 1 own SE).
+- **Not done**: the model under the federal persistence step; the third arm (trees retrained with the model's rate
+  as a feature); the Senate-sets-the-level variant named under Victoria 2026. None is built.
+
+`AUSPOL_FLOW_RANKING` stays "0".
+
+Checks at commit time (1 Dec, 8pm): `scripts/check_like_ci.R` exits 1 on one test, `test-check-code-collisions.R`, for the
+code OFS9 printed by both `R/onp_flow_senate.R` and `R/onp_flow_shared.R` (another session's files, not this change); every
+other test passes (6,589 passed, 51 skipped, with no anchor data). Because that stop comes first, its R CMD check half
+was run by hand on a clean copy of the package files: 0 errors, 0 warnings.

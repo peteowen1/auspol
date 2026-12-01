@@ -195,3 +195,18 @@ test_that("NAT takes the LNP worth as its own alternative; an unknown class stop
   expect_equal(p, c(ALP = 0.5, LNP = 0.25, NAT = 0.25), tolerance = 1e-9)
   expect_error(flow_ranking_predict(fit, "GRN", c("ALP", "ZZZ")), "no ranking model for class")
 })
+
+test_that("all mode: a per-seat copy of the old shared table does not hide the model; a card-changed cell is kept", {
+  old <- list("GRN|ALP+LNP" = c(ALP = 80, LNP = 20), "LNP|ALP+GRN" = c(ALP = 60, GRN = 40))
+  new <- list("GRN|ALP+LNP" = c(ALP = 65, LNP = 35), "LNP|ALP+GRN" = c(ALP = 55, GRN = 45), "GRN|ALP+ONP" = c(ALP = 90, ONP = 10))
+  # seat a: the how-to-vote step copied the whole old table and changed the Liberal row; seat b has no override
+  ov <- list(a = list("GRN|ALP+LNP" = c(ALP = 80, LNP = 20), "LNP|ALP+GRN" = c(ALP = 35, GRN = 65)), b = NULL)
+  withr::local_envvar(AUSPOL_FLOW_RANKING = "fill")
+  expect_identical(flow_ranking_unshadow(ov, old, new, "xx2016"), ov)          # only "all" acts
+  withr::local_envvar(AUSPOL_FLOW_RANKING = "all")
+  expect_output(out <- flow_ranking_unshadow(ov, old, new, "xx2016"), "FRK3 xx2016 .*1 copies of old shared-table cells replaced by the model's in 1 seat")
+  expect_equal(out$a[["GRN|ALP+LNP"]], c(ALP = 65, LNP = 35))                  # the stale copy now carries the model
+  expect_equal(out$a[["LNP|ALP+GRN"]], c(ALP = 35, GRN = 65))                  # the card's cell is untouched
+  expect_null(out$b)
+  expect_null(flow_ranking_unshadow(NULL, old, new, "xx2016"))
+})

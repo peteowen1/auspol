@@ -32,12 +32,12 @@ for f in FILES:
 yr = lambda d: int(d[:4]) + (int(d[5:7]) - 1) / 12 + (int(d[8:10]) - 1) / 365
 EV = []
 for (e, seat, rnd, X), v in agg.items():
-    if e not in DAY: raise SystemExit("RS0! no polling day for " + e)
+    if e not in DAY: raise SystemExit("FRQ0! no polling day for " + e)
     S = frozenset(v)
     if len(S) < 2: continue
     tot = sum(v.values()); EV.append(dict(e=e, seat=seat, rnd=rnd, reg="".join(c for c in e if c.isalpha()), day=DAY[e], t=yr(DAY[e]), X=X, S=S, a={k: x / tot for k, x in v.items()}, tot=tot))
 ELS = sorted({x["e"] for x in EV}, key=lambda e: DAY[e])
-print("RS1 events %d over %d elections, %s votes moved, %d files | %.0f s" % (len(EV), len(ELS), format(round(sum(x["tot"] for x in EV)), ","), len(FILES), time.time() - T0))
+print("FRQ1 events %d over %d elections, %s votes moved, %d files | %.0f s" % (len(EV), len(ELS), format(round(sum(x["tot"] for x in EV)), ","), len(FILES), time.time() - T0))
 assert len(EV) > 9000 and len(ELS) >= 30
 MAJ = {"ALP", "LNP", "GRN", "ONP"}
 bucket = lambda ev: ("late" if len(ev["S"]) == 2 else "middle" if len(ev["S"]) == 3 else "early") + ("/major" if ev["X"] in MAJ else "/minor")
@@ -91,7 +91,7 @@ DEFAULT = {"PL1": "c01", "MIXH": "c05", "RANK": "c07", "PL1+Senate (reported)": 
 MP = {c: {} for c in CONFIGS}
 for E in TARGETS:
     f = PRED + "/pred-%s.csv" % E
-    if not os.path.exists(f): raise SystemExit("RS0! %s missing: run Rscript scripts/fit_flow_ranking.R" % f)
+    if not os.path.exists(f): raise SystemExit("FRQ0! %s missing: run Rscript scripts/fit_flow_ranking.R" % f)
     for r in csv.DictReader(open(f, encoding="utf-8")):
         MP[r["config"]].setdefault((r["election"], r["seat"], r["round"], r["from"]), {})[r["to"]] = float(r["p"])
 evs_by = collections.defaultdict(list)
@@ -116,13 +116,13 @@ for E in TARGETS:
         key = (ev["e"], ev["seat"], ev["rnd"], ev["X"])
         for c in CONFIGS:
             pm = MP[c].get(key)
-            if pm is None or set(pm) != set(S): raise SystemExit("RS0! no model prediction (or wrong survivors) for %s under %s" % (key, c))
-            if abs(sum(pm.values()) - 1) > 1e-6: raise SystemExit("RS0! model split does not sum to 1 for %s" % (key,))
+            if pm is None or set(pm) != set(S): raise SystemExit("FRQ0! no model prediction (or wrong survivors) for %s under %s" % (key, c))
+            if abs(sum(pm.values()) - 1) > 1e-6: raise SystemExit("FRQ0! model split does not sum to 1 for %s" % (key,))
             for k in K:
                 p = shrink(pdW[0], pdW[1], pm, k, S); ce[(c, k)] = score(p, ev)
                 if onp2: c2[(c, k)] = pair_ce(p, ev)
         ev["ce"] = ce; ev["c2"] = c2; ev["b"] = bucket(ev)
-print("RS2 scored %d events in %d targets under %d model settings | %.0f s" % (n_ev, len(TARGETS), len(CONFIGS), time.time() - T0))
+print("FRQ2 scored %d events in %d targets under %d model settings | %.0f s" % (n_ev, len(TARGETS), len(CONFIGS), time.time() - T0))
 # PASS 2: nested choice. SUM[E][bucket][key] = summed cross-entropy
 BUCKETS = sorted({ev["b"] for E in TARGETS for ev in evs_by[E]})
 SUM = {E: collections.defaultdict(lambda: collections.defaultdict(float)) for E in TARGETS}
@@ -174,19 +174,19 @@ def paired(evs, arm, ref="INC", field="arm"):
     return dict(d=d, mu=mu, se=se, n=n, better=sum(1 for x in v if x < -1e-12), worse=sum(1 for x in v if x > 1e-12),
                 bits=sum(z[2] for z in per.values()) / V, ref_bits=sum(z[3] for z in per.values()) / V, votes=V)
 ALL = [ev for E in TARGETS for ev in evs_by[E]]
-print("\nRS3 ALL EVENTS: %d events, %s votes, %d elections. Bits per vote (lower is better); change = mean over elections of" % (len(ALL), format(round(sum(ev["tot"] for ev in ALL)), ","), len(TARGETS)))
+print("\nFRQ3 ALL EVENTS: %d events, %s votes, %d elections. Bits per vote (lower is better); change = mean over elections of" % (len(ALL), format(round(sum(ev["tot"] for ev in ALL)), ","), len(TARGETS)))
 print("    each election's vote-weighted difference against INC, SE across elections; negative = better than the incumbent.")
 print("    %-24s %-8s | %-18s | %s" % ("arm", "bits", "change v INC (SE)", "elections better / worse"))
 res = {}
 for arm in ["INC"] + ARMS:
     r = paired(ALL, arm); res[arm] = r
     print("    %-24s %.4f   | %+.4f (%.4f)   | %d / %d" % (arm, r["bits"], r["mu"], r["se"], r["better"], r["worse"]))
-print("RS4 against the 30 Nov reference and the one-group model (same statistic; negative = the first arm is better):")
+print("FRQ4 against the 30 Nov reference and the one-group model (same statistic; negative = the first arm is better):")
 for a, b in (("RANK", "W30"), ("RANK", "PL1"), ("RANK", "MIXH"), ("MIXH", "PL1"), ("PL1", "W30"), ("RANK-alone", "RANK"), ("RANK-alone", "W30")):
     r = paired(ALL, a, b); print("    %-12s v %-6s %+.4f (SE %.4f), better in %d, worse in %d" % (a, b, r["mu"], r["se"], r["better"], r["worse"]))
 # decision clauses
 r = res["RANK"]; d = r["d"]
-print("\nRS5 DECISION RULE (primary arm RANK against INC)")
+print("\nFRQ5 DECISION RULE (primary arm RANK against INC)")
 print("    1 primary: %+.4f against SE %.4f -> %s" % (r["mu"], r["se"], "PASS (better by more than 1 SE)" if r["mu"] < -r["se"] else "FAIL"))
 worst = None
 for e in d:
@@ -214,7 +214,7 @@ rp = paired(ALL, "RANK", "PL1"); pw = paired(ALL, "PL1", "W30")
 print("    attribution: RANK better than W30 by more than 1 SE: %s; than PL1: %s" % ("yes" if rw["mu"] < -rw["se"] else "NO", "yes" if rp["mu"] < -rp["se"] else "NO"))
 print("    anchor: PL1 v W30 %+.4f (SE %.4f) -> %s" % (pw["mu"], pw["se"], "ok" if pw["mu"] <= 2 * pw["se"] else "BUG CHECK NEEDED (PL1 worse than W30 by more than 2 SE)"))
 # slices
-print("\nRS6 SLICES. Bits per vote (lower is better) for INC, then each arm's mean per-election change against INC (SE);")
+print("\nFRQ6 SLICES. Bits per vote (lower is better) for INC, then each arm's mean per-election change against INC (SE);")
 print("    negative = better than the incumbent. Elections = those with such events.")
 SL = collections.defaultdict(list)
 for ev in ALL:
@@ -229,7 +229,7 @@ for t in sorted(SL, key=lambda t: (t.startswith("Cell type"), -len(SL[t]))):
         rows.append(dict(slice=t, arm=arm, events=len(evs), votes=round(rr["votes"]), elections=rr["n"], inc_bits=rr["ref_bits"], arm_bits=rr["bits"], change=rr["mu"], se=rr["se"], better=rr["better"], worse=rr["worse"]))
     print("    %-58s %6d %11s %3d %7.4f | " % (t, len(evs), format(round(rr["votes"]), ","), rr["n"], rr["ref_bits"]) + " | ".join("%-16s" % x for x in line))
 two = [ev for ev in ALL if ev["c2"]]
-print("RS7 THE TWO-WAY SPLIT between the Coalition and One Nation where both are alive and a third class is excluded")
+print("FRQ7 THE TWO-WAY SPLIT between the Coalition and One Nation where both are alive and a third class is excluded")
 print("    (%d events; bits per vote reaching either, lower is better; change against INC, SE across elections):" % len(two))
 for arm in ["INC"] + hdr:
     per = collections.defaultdict(lambda: [0.0, 0.0])
@@ -241,9 +241,9 @@ for arm in ["INC"] + hdr:
     rows.append(dict(slice="Two-way Coalition v One Nation split", arm=arm, events=len(two), votes=0, elections=len(v), inc_bits=float("nan"), arm_bits=lvl, change=mu, se=se, better=sum(1 for x in v if x < 0), worse=sum(1 for x in v if x > 0)))
 # settings
 E = TARGETS[-1]
-print("RS8 settings the nested choice lands on for the LAST target (%s): " % E + "; ".join("%s -> %s, k %s" % (arm, CHOICE[arm][E][0], ", ".join("%s %s" % (b, CHOICE[arm][E][1][b]) for b in BUCKETS)) for arm in ("W30", "PL1", "MIXH", "RANK")))
+print("FRQ8 settings the nested choice lands on for the LAST target (%s): " % E + "; ".join("%s -> %s, k %s" % (arm, CHOICE[arm][E][0], ", ".join("%s %s" % (b, CHOICE[arm][E][1][b]) for b in BUCKETS)) for arm in ("W30", "PL1", "MIXH", "RANK")))
 print("    RANK's setting by target: " + ", ".join("%s %s" % (e, CHOICE["RANK"][e][0]) for e in TARGETS))
-print("RS9 each fixed setting with its own nested k (not an arm; shows which ingredient moves the score), change v INC (SE):")
+print("FRQ9 each fixed setting with its own nested k (not an arm; shows which ingredient moves the score), change v INC (SE):")
 for c in CONFIGS:
     for i, E in enumerate(TARGETS):
         ch = choose(i, [c], c)
@@ -258,11 +258,11 @@ with open(PRED + "/score-by-election.csv", "w", newline="", encoding="utf-8") as
         V = sum(ev["tot"] for ev in evs_by[E]); w.writerow([E, round(V)] + ["%.5f" % (sum(ev["arm"][a] for ev in evs_by[E]) / V) for a in ["INC"] + ARMS] + [CHOICE["RANK"][E][0]])
 vf = PRED + "/vic2026.csv"
 if os.path.exists(vf):
-    print("\nRS10 VICTORIA 2026, REPORTED ONLY (never fitted, decides nothing): the model fitted on everything before 28 Nov 2026,")
+    print("\nFRQ10 VICTORIA 2026, REPORTED ONLY (never fitted, decides nothing): the model fitted on everything before 28 Nov 2026,")
     print("    share of the excluded class's votes to the first-named party; Pete's booth-count figures beside it.")
     meas = {("ALP", "LNP+ONP"): "about 83% (production model 55%)", ("GRN", "LNP+ONP"): "about 100% (51%)", ("LNP", "ALP+ONP"): "12% (27%)", ("ONP", "ALP+LNP"): "0 to 3% (27%)"}
     V = collections.defaultdict(dict)
     for r in csv.DictReader(open(vf, encoding="utf-8")): V[(r["from"], r["surv"])][r["config"]] = float(r["p"])
     for key, m in meas.items():
         print("    %s excluded, %s alive, to %s: measured %s | " % (key[0], key[1], key[1].split("+")[0], m) + ", ".join("%s %.0f%%" % (c, 100 * V[key][c]) for c in CONFIGS if c in V[key]))
-print("RS11 done in %.0f s; %s/score-by-election.csv, score-slices.csv" % (time.time() - T0, PRED))
+print("FRQ11 done in %.0f s; %s/score-by-election.csv, score-slices.csv" % (time.time() - T0, PRED))

@@ -2063,7 +2063,12 @@ if (onp_flow_senate_shared_on()) {
 # pair's shift carried from earlier elections (same place's last, recent elsewhere; weights fitted time-forward) moves
 # every flow cell where both of the pair survive, in the shared table and every seat's override, BEFORE the night state
 # is saved so the night starts from the same flows. The harnesses get the same in seat_state_sim(). Off: nothing runs.
+.fr_old <- fm$conditional
 fm <- flow_ranking_matrix(fm, TGT, colnames(shares))   # AUSPOL_FLOW_RANKING (R/flow_ranking.R); "0" returns fm untouched
+if (flow_ranking_mode() == "all") {   # per-seat copies of the old shared table must not hide the model's cells (FRK3)
+  .htv_ov <- flow_ranking_unshadow(.htv_ov, .fr_old, fm$conditional, TGT)
+  if (is.finite(.card_p)) { .htv_lab <- flow_ranking_unshadow(.htv_lab, .fr_old, fm$conditional, TGT); .htv_grn <- flow_ranking_unshadow(.htv_grn, .fr_old, fm$conditional, TGT) }
+}
 .fc_est <- flow_carry_for(TGT)
 if (!is.null(.fc_est)) {
   .fc_est <- flow_carry_levels(.fc_est, shares, .htv_ov, fm, TGT)   # a stated level (AUSPOL_FLOW_CARRY_PRIOR) targets the flows used

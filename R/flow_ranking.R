@@ -450,7 +450,7 @@ flow_ranking_matrix <- function(matrix, pair, parties) {
   }
   if (isTRUE(matrix$multiplicity)) stop("FRK9! AUSPOL_FLOW_RANKING cannot fill a multiplicity-keyed flow matrix", call. = FALSE)
   if (mode == "all" && !identical(Sys.getenv("AUSPOL_XGB_FLOWS", "1"), "0"))
-    stop("FRK9! AUSPOL_FLOW_RANKING=all needs AUSPOL_XGB_FLOWS=0 (with AUSPOL_FLOW_TF=0 AUSPOL_FLOW_MODEL_TAG=none): the per-seat ",
+    stop("FRK9! AUSPOL_FLOW_RANKING=all needs AUSPOL_XGB_FLOWS=0 (and the flow trees' companion switches off, see published_flags.R): the per-seat ",
          "flow trees take precedence over the shared table, so the arm would run the trees under this name", call. = FALSE)
   cells <- flow_ranking_cells(flow_ranking_for(pair), parties)
   if (!length(cells)) stop("FRK9! the ranking model produced no cell for parties ", paste(parties, collapse = ", "), call. = FALSE)
@@ -475,7 +475,42 @@ flow_ranking_args <- function(pair, args) {
   args <- seat_state_named_args(args)
   if (!is.null(args$shrink_k) && args$shrink_k > 0)
     stop("FRK9! AUSPOL_FLOW_RANKING with shrink_k > 0: the model's cells have no event count for the simulator to shrink by", call. = FALSE)
+  old <- args$matrix$conditional
   m <- flow_ranking_matrix(args$matrix, pair, colnames(as.matrix(args$shares)))
   if (!is.null(m)) args$matrix <- m       # assigning NULL would DELETE the argument
+  if (!is.null(args$conditional_override) && !is.null(m))
+    args$conditional_override <- flow_ranking_unshadow(args$conditional_override, old, m$conditional, pair)
   args
+}
+
+#' Stop a per-seat copy of the OLD shared table from hiding the model's cells ("all" mode)
+#'
+#' The simulator reads a seat's own override before the shared table, and the how-to-vote step, handed no tree
+#' override, copies the WHOLE shared table into every seat it touches. Under "all" those copies would hide every cell
+#' the model replaced (found 1 Dec 2026: the first "all" screen ran the old table's cells in every seat of the four
+#' elections with a card). Here every per-seat cell still IDENTICAL to the old table's cell takes the new one; a cell
+#' the card step changed is kept. Any other mode: `ov` returned as given.
+#' @param ov Per-seat override list, or NULL.
+#' @param old The shared conditional table BEFORE [flow_ranking_matrix()].
+#' @param new The shared conditional table after it.
+#' @param pair Election label, for the FRK3 line.
+#' @return `ov`, with unchanged copies of replaced cells updated. Prints FRK3.
+#' @keywords internal
+flow_ranking_unshadow <- function(ov, old, new, pair) {
+  if (flow_ranking_mode() != "all" || is.null(ov)) return(ov)
+  n_rep <- 0L; n_kept <- 0L; n_seats <- 0L
+  for (i in seq_along(ov)) {
+    so <- ov[[i]]
+    if (is.null(so)) next
+    hit <- FALSE
+    for (k in intersect(names(so), names(new))) {
+      if (identical(new[[k]], old[[k]])) next       # a cell the model did not replace: nothing to un-hide, not counted
+      if (!is.null(old[[k]]) && identical(so[[k]], old[[k]])) { so[[k]] <- new[[k]]; n_rep <- n_rep + 1L; hit <- TRUE }
+      else n_kept <- n_kept + 1L
+    }
+    if (hit) { ov[[i]] <- so; n_seats <- n_seats + 1L }
+  }
+  cat(sprintf("FRK3 %s AUSPOL_FLOW_RANKING=all: per-seat overrides: %d copies of old shared-table cells replaced by the model's in %d seat(s); %d modelled cells kept as the seat's own (changed by the how-to-vote step or another override) and so NOT the model's\n",
+              pair, n_rep, n_seats, n_kept))
+  ov
 }
