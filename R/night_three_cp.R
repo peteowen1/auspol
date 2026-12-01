@@ -24,7 +24,7 @@
 #' @param kappa Prior strength in votes: the cells' own split counts as this many others' votes.
 #' @return `ov` with the seats moved; attribute `detail` (one row per seat and party).
 #' @export
-night_three_cp_apply <- function(ov, shares, three, kappa = as.numeric(Sys.getenv("NIGHT_3CP_KAPPA", "50"))) {
+night_three_cp_apply <- function(ov, shares, three, kappa = {k <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_3CP_KAPPA", "50"))); if (length(k) == 1L && is.finite(k) && k >= 0) k else 50}) {
   if (is.null(ov) || is.null(three) || !length(three$seats)) return(ov)
   det <- list()
   for (s in intersect(names(three$seats), rownames(shares))) {
