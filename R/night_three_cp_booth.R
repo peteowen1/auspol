@@ -29,19 +29,26 @@ night_3cp_booth_parse <- function(x, seat = NULL) {
   cand <- gsub("\\s+", " ", trimws(x[hr, cc])); party <- gsub("\\s+", " ", trimws(x[hr + 1L, cc]))
   num <- function(i) { v <- suppressWarnings(as.numeric(gsub(",", "", x[i, cc]))); v[is.na(v)] <- 0; v }
   is_total <- function(l) grepl("^(total|percentage)", trimws(tolower(l)))
-  out <- list(); tot <- NULL; i <- hr + 2L
+  out <- list(); tot <- NULL; i <- hr + 2L; gaps <- list()
   while (i <= nrow(x)) {
     if (!is.na(lab[i]) && grepl("^percentage", tolower(trimws(lab[i])))) { i <- i + 2L; next }
     if (!is.na(lab2[i]) && lab2[i] == "First preferences" && !is.na(lab[i])) {
       if (!all(c(lab2[i + 1L], lab2[i + 2L]) == c("Preference flows", "3CP"))) stop("T3B4! ", lab[i], " in ", seat, " is not a three-row block", call. = FALSE)
       fp <- num(i); fl <- num(i + 1L); tc <- num(i + 2L)
-      if (any(abs(fp + fl - tc) > 0.5)) stop("T3B5! ", lab[i], " in ", seat, ": first preferences plus flows are not the 3CP", call. = FALSE)
+      # 2 Dec 2026: the VEC's rows need not add up (Williamstown's first preferences plus flows fall 33-87 votes short of
+      # its 3CP totals). The 3CP row is the count, so the flow is taken as 3CP minus first preferences and the gap is
+      # reported (as check_tcp.py's TCP3~); only a 3CP below its first preferences is refused.
+      if (any(tc - fp < -0.5)) stop("T3B5! ", lab[i], " in ", seat, ": a 3CP total is below its first preferences", call. = FALSE)
+      gap <- tc - fp - fl
+      if (any(abs(gap) > 0.5)) { gaps[[length(gaps) + 1L]] <- sprintf("%s (%s)", lab[i], paste(sprintf("%+d", as.integer(round(gap))), collapse = ", ")); fl <- tc - fp }
       if (is_total(lab[i])) { if (grepl("^TOTAL ALL", lab[i])) tot <- list(fp = fp, flow = fl) }
       else out[[length(out) + 1L]] <- data.table::data.table(seat = seat, unit = lab[i], cand = cand, party = party, fp = fp, flow = fl)
       i <- i + 3L
     } else i <- i + 1L
   }
   if (!length(out)) stop("T3B6! no counting units in ", seat, call. = FALSE)
+  if (length(gaps)) message(sprintf("T3B5~ %s: first preferences plus flows differ from the 3CP in %d row(s), flows taken as 3CP minus first preferences: %s",
+                                    seat, length(gaps), paste(utils::head(unlist(gaps), 6), collapse = "; ")))
   d <- data.table::rbindlist(out)
   if (!is.null(tot)) {   # the units must add up to the sheet's own total: a mis-read block would show here
     s_fp <- tapply(d$fp, match(d$cand, cand), sum); s_fl <- tapply(d$flow, match(d$cand, cand), sum)

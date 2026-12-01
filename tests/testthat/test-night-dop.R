@@ -192,9 +192,25 @@ test_that("a planted unrepresentative sample is corrected by each booth's share 
 
 test_that("the booth reader refuses sheets whose rows or totals do not add up", {
   u <- list(A = list(fp = c(10, 20, 30), flow = c(1, 2, 3)), B = list(fp = c(5, 5, 5), flow = c(1, 1, 1)))
-  expect_error(night_3cp_booth_parse(t3_sheet(u, bad_row = TRUE)), "T3B5")
+  # a unit's 3CP off its rows is now read as 3CP minus first preferences (2 Dec 2026), so a planted error there shows up
+  # as units that no longer add up to the sheet's total
+  expect_error(night_3cp_booth_parse(t3_sheet(u, bad_row = TRUE)), "T3B7")
   expect_error(night_3cp_booth_parse(t3_sheet(u, bad_total = TRUE)), "T3B5|T3B7")
   expect_s3_class(night_3cp_booth_parse(t3_sheet(u)), "data.table")
+})
+
+test_that("first preferences plus flows short of the 3CP (Williamstown, 1 Dec 2026): flow = 3CP minus first preferences", {
+  u <- list(A = list(fp = c(10, 20, 30), flow = c(1, 2, 3)), B = list(fp = c(5, 5, 5), flow = c(1, 1, 1)))
+  m <- t3_sheet(u)
+  tr <- which(m[, 1] == "TOTAL ALL VOTE TYPES")
+  # the sheet's TOTAL ALL VOTE TYPES flows row 54, 33 and 87 votes short of 3CP minus first preferences, as Williamstown's;
+  # the units above it add up to the 3CP
+  m[tr + 1L, 3:5] <- as.character(as.numeric(m[tr + 1L, 3:5]) - c(54, 33, 87))
+  expect_message(b <- night_3cp_booth_parse(m), "T3B5~ Threeville")
+  expect_equal(as.numeric(tapply(b$flow, b$cand, sum)[c("AAA, a", "BBB, b", "CCC, c")]), c(2, 3, 4))
+  # a 3CP below its first preferences is still refused
+  m2 <- t3_sheet(u); r3 <- which(m2[, 2] == "3CP")[1]; m2[r3, 3] <- "5"
+  expect_error(night_3cp_booth_parse(m2), "T3B5!")
 })
 
 test_that("others' votes by unit come from the first-preference table (candidate names, else party class)", {
