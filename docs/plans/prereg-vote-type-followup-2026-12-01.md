@@ -101,3 +101,38 @@ about 0.05 points of RMSE that seats cannot confirm on 681 seats.
 The switch stays `"0"`. Before any ship: a 22-election deciding run (`scripts/deciding_run.ps1 -Arm
 "AUSPOL_VOTE_TYPE_FEAT=1 AUSPOL_VOTE_TYPE_FILE=<table>"`), the builder in `rebuild_forecasts.sh`, `check_like_ci.R`,
 a registry regen, the review gate and a live walk; then Pete's call.
+
+## ADDENDUM, 1 December 2026 12:20pm: a third of the independents' gain is a level shift the fit never estimated
+
+The slope is fitted with the shares and the miss centred over the seats where an independent stood, but the shift is
+applied with z centred over EVERY seat with a value and then zeroed where none stands. So each election also gets a
+level shift of slope x (mean z among standing seats), which nothing estimated and a within-election shuffle cannot
+reproduce. Measured from the same caches (independent seat rows, real minus base; squared-error change split into
+the election's mean move and the rest):
+
+| election | rows | mean move (points) | total | level part | slope part |
+|---|---|---|---|---|---|
+| fed2022 | 73 | +0.082 | -1.084 | -0.562 | -0.522 |
+| fed2025 | 89 | +0.070 | -0.485 | +0.062 | -0.546 |
+| nsw2023 | 53 | -0.048 | +0.543 | +0.096 | +0.447 |
+| qld2024 | 28 | +0.114 | -0.295 | -0.363 | +0.068 |
+| vic2022 | 70 | -0.028 | -0.421 | -0.060 | -0.360 |
+| wa2025 | 21 | +0.057 | -1.510 | -0.272 | -1.238 |
+| mean | | | -0.542 | -0.183 | -0.359 |
+
+The slope part alone (-0.359 per election, better in 4 of 6) is what the prereg meant to test; about a third of the
+headline (-0.183) is an untested independents-up level shift that happens to help fed2022, qld2024 and wa2025. **The
+fix** is to centre z over the standing seats at apply time, as at fit time; that changes the arm, so it needs a
+re-screen against its own placebo before the deciding run. Not done here.
+
+Seat log loss, read with the floor in mind: fed2025's -0.0052 (real) and -0.0064 (placebo) are both mostly Melbourne,
+where the winner's probability went from 4 to 8 simulations of 1,000 in BOTH arms; fed2022's +0.0022 is mostly
+Fowler, 6 to 4 simulations, real arm only. So "placebo better on seats by 0.0016 (SE 0.0009)" is mostly floor noise
+plus Shepparton and Mildura; only the 20,000-simulation run can judge the guard.
+
+**The live path is not wired yet** (add to the before-ship list): the daily run applies only the shipped
+`demo-resid-<pair>.csv`, and `promote_rebuild.R` passes only `AUSPOL_DEMO_RESID_EARLY` into the correction, so with
+`vote_type_mode()` defaulting to "0", flipping `published_flags.R` alone would never reach the live forecast. The
+promote step needs `AUSPOL_VOTE_TYPE_FEAT` passed the same way, and `rebuild_forecasts.sh` the builder.
+
+HEAD differs from the screened arm only by removing the OTH_RIGHT term (its largest shift was 0.01 points).

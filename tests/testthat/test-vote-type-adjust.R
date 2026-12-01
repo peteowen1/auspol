@@ -1,4 +1,4 @@
-# AUSPOL_VOTE_TYPE_FEAT: independents' and OTH_RIGHT's shift from the previous election's postal and absent share
+# AUSPOL_VOTE_TYPE_FEAT: independents' shift from the previous election's postal and absent share (OTH_RIGHT refused)
 # (R/vote_type_adjust.R, plans/prereg-vote-type-followup-2026-12-01.md). Synthetic tables only: no output/ files.
 
 .vt_fixture <- function(slope = -0.8, seed = 1L) {
