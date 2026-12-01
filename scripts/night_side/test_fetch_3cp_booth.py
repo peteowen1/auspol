@@ -26,7 +26,14 @@ with tempfile.TemporaryDirectory() as d:
     assert open(os.path.join(out, "ivanhoe-3cp-by-centre.xlsx"), "rb").read()[:2] == b"PK"
     assert any(f.endswith(".bad") for f in os.listdir(os.path.join(out, "raw")))
     # the VEC drops Williamstown's three-candidate count: its file is retired, Ivanhoe's stays
-    open(os.path.join(pages, "williamstown.html"), "w").write("<p>Two candidate preferred results</p>")
+    # (a 503 body or a half-written page is NOT a withdrawal: the workbook is kept)
+    open(os.path.join(pages, "williamstown.html"), "w").write("<html>503 Service Unavailable</html>")
+    st = F.run(pages, out, fetch=good, pause=0)
+    assert st["retired"] == [] and os.path.exists(os.path.join(out, "williamstown-3cp-by-centre.xlsx"))
+    # a real results page without the link: kept the first run, retired when it is missing on the second
+    open(os.path.join(pages, "williamstown.html"), "w").write("<h1>Williamstown District results</h1><p>Two candidate preferred results</p>")
+    st = F.run(pages, out, fetch=good, pause=0)
+    assert st["retired"] == [] and st["missing"] == ["williamstown"] and os.path.exists(os.path.join(out, "williamstown-3cp-by-centre.xlsx"))
     st = F.run(pages, out, fetch=good, pause=0)
     assert st["retired"] == ["williamstown"] and not os.path.exists(os.path.join(out, "williamstown-3cp-by-centre.xlsx"))
     assert os.path.exists(os.path.join(out, "ivanhoe-3cp-by-centre.xlsx"))

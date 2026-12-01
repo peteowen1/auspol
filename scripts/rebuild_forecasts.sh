@@ -343,7 +343,7 @@ if at_least 6 && [ "${AUSPOL_DEMO_RESID_EARLY:-1}" != "0" ]; then
     { Rscript scripts/early_vote_panel.R && Rscript scripts/build_prev_early_share.R; } > "$LOG/s5c_prev_early.log" 2>&1 || { echo "!! early_vote_panel.R / build_prev_early_share.R failed -- see $LOG/s5c_prev_early.log"; exit 1; }
   fi
 fi
-# PREVIOUS ELECTION'S POSTAL AND ABSENT SHARE BY SEAT (AUSPOL_VOTE_TYPE_FEAT, ARM, default "0";
+# PREVIOUS ELECTION'S POSTAL AND ABSENT SHARE BY SEAT (AUSPOL_VOTE_TYPE_FEAT, SHIPPED 2 Dec 2026, default "1";
 # plans/prereg-vote-type-followup-2026-12-01.md): the independents' shift in the demographic correction. The table is
 # TRACKED (external/reference/vote-type/), so rebuilding it here leaves a diff to commit if a count changed. The shell
 # default here must flip with published_flags.R and vote_type_mode()'s inline default if the switch ever ships.

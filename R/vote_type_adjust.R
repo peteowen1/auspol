@@ -9,7 +9,7 @@
 # it is not read.
 VOTE_TYPE_TERMS <- list(IND = c("prev_postal", "prev_absent"))
 
-# "0" off (default and published), "1" on, "shuffle" the placebo (each column permuted between seats within each
+# "1" (shipped 2 Dec 2026) on, "0" off, "shuffle" the placebo (each column permuted between seats within each
 # election, fixed seed).
 vote_type_mode <- function() {
   v <- Sys.getenv("AUSPOL_VOTE_TYPE_FEAT", "1")

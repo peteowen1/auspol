@@ -88,12 +88,14 @@ for f in sorted(glob.glob(os.path.join(pages, "*.html"))) + [IDX_PAGE]:
             link_ids.setdefault(link_key(href, label), set()).add(html.unescape(href)[:160])
 prev_ids = {}
 try: prev_ids = json.load(open(os.path.join(NIGHT, "source-sentinel.json"), encoding="utf-8")).get("link_ids", {})
-except Exception: pass
+except FileNotFoundError: pass
+except Exception as e: print("SRC4! previous sentinel file unreadable (%s): link-change check skipped this cycle" % str(e)[:80])
 changed = [k for k, v in link_ids.items() if k in prev_ids and len(prev_ids[k]) and set(prev_ids[k]) != v and len(v) < 20]
 out = {"checked_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "pages_dir": pages, "pages": len(glob.glob(os.path.join(pages, "*.html"))), "link_ids": {k: sorted(v)[:200] for k, v in link_ids.items()},
        "new": {k: {"seats": sorted(set(v))[:12], "n_seats": len(set(v))} for k, v in new.items()},
        "known_unread": {k: {"seats": sorted(set(v))[:12], "n_seats": len(set(v)), "note": known[k].get("note")} for k, v in unread.items()}}
-json.dump(out, open(os.path.join(NIGHT, "source-sentinel.json"), "w", encoding="utf-8"), indent=1)
+_tmp = os.path.join(NIGHT, "source-sentinel.json.part")
+json.dump(out, open(_tmp, "w", encoding="utf-8"), indent=1); os.replace(_tmp, os.path.join(NIGHT, "source-sentinel.json"))
 print("SRC0 %d pages, %d distinct headings, %d new, %d known but unread" % (out["pages"], len(found), len(new), len(unread)))
 for k, v in new.items(): print("SRC1! NEW DATA the model was never built to read: '%s' on %d seat(s), e.g. %s" % (k, len(set(v)), ", ".join(sorted(set(v))[:4])))
 for k in changed: print("SRC5! the file behind a known link changed (new id or URL): %s" % k)
@@ -101,4 +103,6 @@ for k, v in unread.items(): print("SRC2! known but UNREAD by any code: '%s' on %
 if accept:
     for k in new: known[k] = {"read_by": None, "first_seen": out["checked_at"], "note": "accepted without a reader: still alerts until read_by or ignored is set"}
     json.dump(known, open(KNOWN, "w", encoding="utf-8"), indent=1, sort_keys=True); print("SRC3 known list now %d entries" % len(known))
+if out["pages"] == 0:
+    print("SRC6! no saved pages in %s: nothing was inventoried (the loop that saves them has stopped?)" % pages); sys.exit(1)
 sys.exit(1 if (new or unread) else 0)

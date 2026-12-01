@@ -58,13 +58,27 @@ def run(pages, out, fetch=fetch, pause=1.0):
             if os.path.exists(part): os.remove(part)
             print("T3F1! %s: workbook not taken (HTTP %s, %d bytes); the last good copy stays" % (seat, code, len(data)))
         status["seats"][seat] = st
-    # a seat whose page no longer links a workbook: its latest file stops feeding the model
+    # a seat whose page no longer links a workbook: its latest file stops feeding the model. Only when the saved page is a real results
+    # page (it holds the "District results" heading, so a 503 body or a half-written file is not read as a withdrawal) AND the link was
+    # missing on the previous run too (check_tcp.py curls straight into the page file; one bad read must not retire a good workbook).
+    prev = {}
+    try: prev = json.load(open(os.path.join(out, "fetch-status.json"), encoding="utf-8")).get("missing", [])
+    except Exception: pass
+    status["missing"] = []
     for f in sorted(os.listdir(out)):
         m = re.match(r"(.+)-3cp-by-centre\.xlsx$", f)
-        # only a seat whose own page was read and no longer links a workbook (a missing page is not a withdrawal)
-        if m and m.group(1) not in want and os.path.exists(os.path.join(pages, m.group(1) + ".html")):
+        if not m or m.group(1) in want: continue
+        pg = os.path.join(pages, m.group(1) + ".html")
+        if not os.path.exists(pg): continue                       # a missing page is not a withdrawal
+        try: real = re.search(r"(?i)district\s+results", open(pg, encoding="utf-8", errors="replace").read()) is not None
+        except OSError: real = False
+        if not real:
+            print("T3F3! %s: saved page is not a results page (bad read?); workbook kept" % m.group(1)); continue
+        if m.group(1) in prev:
             shutil.move(os.path.join(out, f), os.path.join(out, "retired", "%s-%s" % (stamp, f)))
-            status["retired"].append(m.group(1)); print("T3F2 %s: page no longer links a 3CP workbook; latest file retired" % m.group(1))
+            status["retired"].append(m.group(1)); print("T3F2 %s: page no longer links a 3CP workbook on two runs; latest file retired" % m.group(1))
+        else:
+            status["missing"].append(m.group(1)); print("T3F3 %s: page does not link a 3CP workbook this run; kept until it is missing again" % m.group(1))
     with open(os.path.join(out, "fetch-status.json.part"), "w", encoding="utf-8") as fh: json.dump(status, fh, indent=1)
     os.replace(os.path.join(out, "fetch-status.json.part"), os.path.join(out, "fetch-status.json"))
     print("T3F0 %s: %d seat(s) with a 3CP workbook: %s" % (stamp, len(want), ", ".join("%s %s (%s, %d bytes)" % (k, "ok" if v["used"] else "FAILED", v["http"], v["bytes"]) for k, v in status["seats"].items()) or "none"))
