@@ -90,7 +90,9 @@ dop_parse_vec_matrix <- function(x, seat = NULL) {
 }
 
 #' Read a Victorian indicative-distribution workbook (.xls or .xlsx)
-#' @param path File path. @param seat Optional seat name. @return See [dop_parse_vec_matrix()].
+#' @param path File path.
+#' @param seat Optional seat name.
+#' @return See [dop_parse_vec_matrix()].
 #' @export
 dop_read_vec <- function(path, seat = NULL) {
   if (!requireNamespace("readxl", quietly = TRUE)) stop("DOP13! the readxl package is needed to read ", path, call. = FALSE)
@@ -99,7 +101,8 @@ dop_read_vec <- function(path, seat = NULL) {
 }
 
 #' Candidate -> party table for a commission's candidate list (VEC `vec-candidates-YYYY.csv`)
-#' @param csv Path. @param event Optional `event` value to keep (e.g. "State Election 2022"; the by-elections share the file).
+#' @param csv Path.
+#' @param event Optional `event` value to keep (e.g. "State Election 2022"; the by-elections share the file).
 #' @return data.table `seat, cand, party` (independents are "Independent").
 #' @export
 dop_vec_candidates <- function(csv, event = NULL) {
@@ -111,7 +114,8 @@ dop_vec_candidates <- function(csv, event = NULL) {
 }
 
 #' Attach each candidate's party to a tidy distribution (stops when a candidate has no party)
-#' @param dop Output of [dop_parse_vec_matrix()]. @param cands Output of [dop_vec_candidates()].
+#' @param dop Output of [dop_parse_vec_matrix()].
+#' @param cands Output of [dop_vec_candidates()].
 #' @return `dop` with `party`, `class` (from [classify_party()]), and `excl_class` columns.
 #' @export
 dop_attach_party <- function(dop, cands) {
@@ -160,7 +164,8 @@ dop_cells <- function(dop) {
 #' Starts from the seat's first preferences by class and applies each exclusion's cell to the excluded candidate's votes.
 #' With `merged = FALSE` each stage uses its own exact shares (must reproduce the declared count to rounding); with
 #' `merged = TRUE` stages that share a key use their pooled cell, as the night model will.
-#' @param dop Output of [dop_attach_party()]. @param merged See above.
+#' @param dop Output of [dop_attach_party()].
+#' @param merged See above.
 #' @return data.table `seat, class, replayed, declared, diff` (votes by class at the last count; classes still in).
 #' @export
 dop_replay <- function(dop, merged = TRUE) {
@@ -236,7 +241,9 @@ night_dop_apply <- function(ov, cells) {
 }
 
 #' The distribution file the night run reads: a tidy CSV written by [dop_write()] (columns of [dop_attach_party()])
-#' @param dop Tidy table. @param path File to write. @return `path`, invisibly.
+#' @param dop Tidy table.
+#' @param path File to write.
+#' @return `path`, invisibly.
 #' @export
 dop_write <- function(dop, path) { data.table::fwrite(dop, path); invisible(path) }
 

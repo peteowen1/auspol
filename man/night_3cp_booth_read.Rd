@@ -7,7 +7,12 @@
 night_3cp_booth_read(path, seat = NULL)
 }
 \arguments{
-\item{path}{.xlsx file. @param seat Optional seat name. @return See \code{\link[=night_3cp_booth_parse]{night_3cp_booth_parse()}}.}
+\item{path}{.xlsx file.}
+
+\item{seat}{Optional seat name.}
+}
+\value{
+See \code{\link[=night_3cp_booth_parse]{night_3cp_booth_parse()}}.
 }
 \description{
 Read a VEC three-candidate-by-booth workbook

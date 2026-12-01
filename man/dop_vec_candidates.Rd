@@ -7,7 +7,9 @@
 dop_vec_candidates(csv, event = NULL)
 }
 \arguments{
-\item{csv}{Path. @param event Optional \code{event} value to keep (e.g. "State Election 2022"; the by-elections share the file).}
+\item{csv}{Path.}
+
+\item{event}{Optional \code{event} value to keep (e.g. "State Election 2022"; the by-elections share the file).}
 }
 \value{
 data.table \verb{seat, cand, party} (independents are "Independent").

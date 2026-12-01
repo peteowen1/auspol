@@ -10,7 +10,12 @@ dop_write(dop, path)
 dop_read_csv(path)
 }
 \arguments{
-\item{dop}{Tidy table. @param path File to write. @return \code{path}, invisibly.}
+\item{dop}{Tidy table.}
+
+\item{path}{File to write.}
+}
+\value{
+\code{path}, invisibly.
 }
 \description{
 The distribution file the night run reads: a tidy CSV written by \code{\link[=dop_write]{dop_write()}} (columns of \code{\link[=dop_attach_party]{dop_attach_party()}})

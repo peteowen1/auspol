@@ -9,7 +9,8 @@
 .t3b_unit <- function(x) gsub("[^a-z0-9]+", "_", tolower(trimws(x)))
 
 #' Parse one VEC "Three Candidate Preferred Summary" sheet
-#' @param x Character matrix of the sheet's cells (no header). @param seat Optional seat name (else from the title row).
+#' @param x Character matrix of the sheet's cells (no header).
+#' @param seat Optional seat name (else from the title row).
 #' @return data.table `seat, unit, cand, party, fp, flow`: one row per counting unit (booth, early-voting centre, postal ...)
 #'   and candidate. Totals and percentage rows are dropped (and checked against the units).
 #' @export
@@ -51,7 +52,9 @@ night_3cp_booth_parse <- function(x, seat = NULL) {
 }
 
 #' Read a VEC three-candidate-by-booth workbook
-#' @param path .xlsx file. @param seat Optional seat name. @return See [night_3cp_booth_parse()].
+#' @param path .xlsx file.
+#' @param seat Optional seat name.
+#' @return See [night_3cp_booth_parse()].
 #' @export
 night_3cp_booth_read <- function(path, seat = NULL) {
   if (!requireNamespace("readxl", quietly = TRUE)) stop("T3B8! the readxl package is needed to read ", path, call. = FALSE)
@@ -99,7 +102,8 @@ night_3cp_booth_reweight <- function(booths, others = NULL) {
 
 #' Others' votes by unit from the booth first-preference table the night model holds
 #' @param live Booth first preferences (`conv$live`: `district, booth, booth_type, party, votes`, optionally `candidate`).
-#' @param seat Seat name. @param three_cands The three candidates' names as the sheet prints them (matched on the `candidate`
+#' @param seat Seat name.
+#' @param three_cands The three candidates' names as the sheet prints them (matched on the `candidate`
 #'   column when present, else by party class).
 #' @return Named numeric by unit label, or `NULL` when the seat has no rows.
 #' @export
@@ -116,7 +120,8 @@ night_3cp_others <- function(live, seat, three_cands, three_parties = NULL) {
 }
 
 #' Three-candidate counts by booth, for every workbook in a directory, as a `three$seats` list
-#' @param dir Folder of VEC three-candidate workbooks. @param live Booth first preferences ([night_3cp_others()]).
+#' @param dir Folder of VEC three-candidate workbooks.
+#' @param live Booth first preferences ([night_3cp_others()]).
 #' @return list(seats = ...) in the shape of the live three-candidate file, or `NULL` when nothing is readable.
 #' @export
 night_3cp_booth_seats <- function(dir, live = NULL) {

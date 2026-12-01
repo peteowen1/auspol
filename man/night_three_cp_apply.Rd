@@ -4,12 +4,7 @@
 \alias{night_three_cp_apply}
 \title{Pull a seat's preference cells toward the VEC's three-candidate count}
 \usage{
-night_three_cp_apply(
-  ov,
-  shares,
-  three,
-  kappa = as.numeric(Sys.getenv("NIGHT_3CP_KAPPA", "50"))
-)
+night_three_cp_apply(ov, shares, three, kappa = .night_3cp_kappa())
 }
 \arguments{
 \item{ov}{Per-seat cell list (\code{st$htv_ov}, or one of the how-to-vote mixes), named by seat.}

@@ -16,6 +16,13 @@
   d
 }
 
+# NIGHT_3CP_KAPPA, the prior strength in counted votes; an empty or invalid value falls back to 50 rather than NA,
+# which would blank every pulled cell (review 1 Dec 2026)
+.night_3cp_kappa <- function() {
+  k <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_3CP_KAPPA", "50")))
+  if (length(k) == 1L && is.finite(k) && k >= 0) k else 50
+}
+
 #' Pull a seat's preference cells toward the VEC's three-candidate count
 #'
 #' @param ov Per-seat cell list (`st$htv_ov`, or one of the how-to-vote mixes), named by seat.
@@ -24,7 +31,7 @@
 #' @param kappa Prior strength in votes: the cells' own split counts as this many others' votes.
 #' @return `ov` with the seats moved; attribute `detail` (one row per seat and party).
 #' @export
-night_three_cp_apply <- function(ov, shares, three, kappa = {k <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_3CP_KAPPA", "50"))); if (length(k) == 1L && is.finite(k) && k >= 0) k else 50}) {
+night_three_cp_apply <- function(ov, shares, three, kappa = .night_3cp_kappa()) {
   if (is.null(ov) || is.null(three) || !length(three$seats)) return(ov)
   det <- list()
   for (s in intersect(names(three$seats), rownames(shares))) {

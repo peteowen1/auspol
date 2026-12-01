@@ -7,7 +7,9 @@
 dop_replay(dop, merged = TRUE)
 }
 \arguments{
-\item{dop}{Output of \code{\link[=dop_attach_party]{dop_attach_party()}}. @param merged See above.}
+\item{dop}{Output of \code{\link[=dop_attach_party]{dop_attach_party()}}.}
+
+\item{merged}{See above.}
 }
 \value{
 data.table \verb{seat, class, replayed, declared, diff} (votes by class at the last count; classes still in).

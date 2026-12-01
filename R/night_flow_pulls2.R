@@ -55,7 +55,8 @@
 #' @param three Parsed three-candidate file (`seats` -> list of `party`, `fp`, `flow`, `total`), or `NULL`.
 #' @param spread,early As in [night_flow_shift_est()].
 #' @param scale_p,scale_q Prior scales (logit) for pulls and class departures; defaults from past elections (header).
-#' @param scale_d Named pair-departure scales by key `"A|B"` (sorted); `scale_d_other` for a pair not listed.
+#' @param scale_d Named pair-departure scales by key `"A|B"` (sorted).
+#' @param scale_d_other Departure scale for a pair not listed in `scale_d`.
 #' @param hessian `TRUE`: also the Laplace covariance (`cov`); `FALSE` skips it (leave-one-out fits).
 #' @return list(`par` named mode, `p`, `p_rel` (against Labor), `q` named `"k@X"`, `d` named by pair, `cov` (or
 #'   `NULL`), `n2` two-candidate rows, `n3` three-candidate rows, `conv`, `scales`), or `NULL` with nothing to fit.

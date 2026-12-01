@@ -33,7 +33,9 @@ the survivors (named numeric, any scale), or \code{NULL}.}
 
 \item{scale_p, scale_q}{Prior scales (logit) for pulls and class departures; defaults from past elections (header).}
 
-\item{scale_d}{Named pair-departure scales by key \code{"A|B"} (sorted); \code{scale_d_other} for a pair not listed.}
+\item{scale_d}{Named pair-departure scales by key \code{"A|B"} (sorted).}
+
+\item{scale_d_other}{Departure scale for a pair not listed in \code{scale_d}.}
 
 \item{hessian}{\code{TRUE}: also the Laplace covariance (\code{cov}); \code{FALSE} skips it (leave-one-out fits).}
 }

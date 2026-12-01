@@ -7,7 +7,9 @@
 dop_attach_party(dop, cands)
 }
 \arguments{
-\item{dop}{Output of \code{\link[=dop_parse_vec_matrix]{dop_parse_vec_matrix()}}. @param cands Output of \code{\link[=dop_vec_candidates]{dop_vec_candidates()}}.}
+\item{dop}{Output of \code{\link[=dop_parse_vec_matrix]{dop_parse_vec_matrix()}}.}
+
+\item{cands}{Output of \code{\link[=dop_vec_candidates]{dop_vec_candidates()}}.}
 }
 \value{
 \code{dop} with \code{party}, \code{class} (from \code{\link[=classify_party]{classify_party()}}), and \code{excl_class} columns.

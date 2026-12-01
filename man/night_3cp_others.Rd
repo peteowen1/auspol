@@ -9,7 +9,9 @@ night_3cp_others(live, seat, three_cands, three_parties = NULL)
 \arguments{
 \item{live}{Booth first preferences (\code{conv$live}: \verb{district, booth, booth_type, party, votes}, optionally \code{candidate}).}
 
-\item{seat}{Seat name. @param three_cands The three candidates' names as the sheet prints them (matched on the \code{candidate}
+\item{seat}{Seat name.}
+
+\item{three_cands}{The three candidates' names as the sheet prints them (matched on the \code{candidate}
 column when present, else by party class).}
 }
 \value{

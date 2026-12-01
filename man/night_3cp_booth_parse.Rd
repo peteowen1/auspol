@@ -7,7 +7,9 @@
 night_3cp_booth_parse(x, seat = NULL)
 }
 \arguments{
-\item{x}{Character matrix of the sheet's cells (no header). @param seat Optional seat name (else from the title row).}
+\item{x}{Character matrix of the sheet's cells (no header).}
+
+\item{seat}{Optional seat name (else from the title row).}
 }
 \value{
 data.table \verb{seat, unit, cand, party, fp, flow}: one row per counting unit (booth, early-voting centre, postal ...)

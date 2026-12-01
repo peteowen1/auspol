@@ -7,7 +7,12 @@
 dop_read_vec(path, seat = NULL)
 }
 \arguments{
-\item{path}{File path. @param seat Optional seat name. @return See \code{\link[=dop_parse_vec_matrix]{dop_parse_vec_matrix()}}.}
+\item{path}{File path.}
+
+\item{seat}{Optional seat name.}
+}
+\value{
+See \code{\link[=dop_parse_vec_matrix]{dop_parse_vec_matrix()}}.
 }
 \description{
 Read a Victorian indicative-distribution workbook (.xls or .xlsx)

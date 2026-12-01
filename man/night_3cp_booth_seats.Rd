@@ -7,7 +7,9 @@
 night_3cp_booth_seats(dir, live = NULL)
 }
 \arguments{
-\item{dir}{Folder of VEC three-candidate workbooks. @param live Booth first preferences (\code{\link[=night_3cp_others]{night_3cp_others()}}).}
+\item{dir}{Folder of VEC three-candidate workbooks.}
+
+\item{live}{Booth first preferences (\code{\link[=night_3cp_others]{night_3cp_others()}}).}
 }
 \value{
 list(seats = ...) in the shape of the live three-candidate file, or \code{NULL} when nothing is readable.
