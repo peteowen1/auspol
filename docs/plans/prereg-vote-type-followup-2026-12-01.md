@@ -64,6 +64,40 @@ shipped configuration. Two arms, one process at a time:
 a 22-election deciding run before any ship; if the primary fails for a class, that class is refused and Pete is told
 with the split. A ship is Pete's call either way.
 
-## RESULT
+## RESULT, 1 December 2026 11:51am: independents PASS, OTH_RIGHT REFUSED, guard holds. Not shipped; next step is a 22-election deciding run, then Pete's call.
 
-(filled in after the run)
+`quick_arm.R --reuse --slots=1`, AEF-7, 1,000 sims, code at 41644ab1; real arm cache `03af510c4dbb`, placebo arm
+`88544fada1e6`, baseline `2394dc8ad148` (the placebo run's baseline `1beaff93844f` has a different key but is
+byte-identical on all seven elections' sharedetail and allprobs). Scored by `scripts/score_vote_type_followup.R`.
+
+**What it applied** (VTF1, fitted on the current model's as-at misses, census partialled): independents' slope on last
+election's postal share -0.59 to -0.68 points per SD (SE 0.22-0.29, kept 84-88%); on absent share -0.09 to -0.25 (SE
+0.36-0.53, kept 5-23%); OTH_RIGHT on absent share -0.03 to +0.02 (kept 0-6%). Independents move on average 0.4-0.5
+points, at most 1.8, in seats where one stands.
+
+1. **Identity: pass.** sa2026: 0 cells moved under both arms.
+2. **Primary.** Squared error of the primary on seat rows where the class stands, change per election averaged, SE
+   across elections (lower is better):
+
+| class | rows | RMSE base | RMSE real | RMSE placebo | real - base | placebo - base | real - placebo (SE) | real better | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| IND | 356 | 5.062 | 5.017 | 5.073 | -0.465 (SE 0.255) | +0.075 (SE 0.068) | -0.539 (0.289) | 5 of 6 | **PASS** (1.9 SE) |
+| OTH_RIGHT | 577 | 2.736 | 2.733 | 2.736 | -0.017 (SE 0.019) | +0.001 (SE 0.001) | -0.018 (0.020) | 2 of 6 | **REFUSED** (0.9 SE) |
+
+   Independents by election (RMSE base -> real): fed2022 6.52 -> 6.44, fed2025 4.05 -> 3.99, nsw2023 5.26 -> 5.31,
+   qld2024 2.46 -> 2.40, vic2022 4.35 -> 4.30, wa2025 7.08 -> 6.97. Through the row rescale the other parties' primaries
+   also improve slightly (Labor RMSE 4.381 -> 4.367, Coalition 4.347 -> 4.342; Greens and One Nation unchanged).
+3. **Guard: pass.** Seat-winner log loss over 681 seats: base 0.2392, real 0.2396 (+0.0004, SE 0.0017), placebo 0.2380
+   (-0.0012, SE 0.0014). By election, real minus base: fed2022 +0.0022, fed2025 -0.0052, nsw2023 -0.0011, qld2024
+   +0.0020, sa2026 0, vic2022 +0.0070, wa2025 +0.0002.
+
+**Read this before shipping:** the seat metric does not follow the primary gain. The real arm is WORSE than the placebo
+on seat log loss by +0.0016 (SE 0.0009), not a prereg clause but 1.8 SE. vic2022's +0.0070 is two seats: Shepparton
+and Mildura, where the independent's share rose slightly (Mildura 37.6 -> 38.3 against an actual 41.2, nearer the
+truth) and the National winner's probability fell. That is the tie rule's case: a primary-vote correctness gain of
+about 0.05 points of RMSE that seats cannot confirm on 681 seats.
+
+**Done after the screen:** OTH_RIGHT removed from `VOTE_TYPE_TERMS` (refused; its slope was shrinking to zero anyway).
+The switch stays `"0"`. Before any ship: a 22-election deciding run (`scripts/deciding_run.ps1 -Arm
+"AUSPOL_VOTE_TYPE_FEAT=1 AUSPOL_VOTE_TYPE_FILE=<table>"`), the builder in `rebuild_forecasts.sh`, `check_like_ci.R`,
+a registry regen, the review gate and a live walk; then Pete's call.

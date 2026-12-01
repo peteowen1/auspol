@@ -1,11 +1,13 @@
-# AUSPOL_VOTE_TYPE_FEAT (plans/prereg-vote-type-followup-2026-12-01.md): independents' and OTH_RIGHT's primary moved by
+# AUSPOL_VOTE_TYPE_FEAT (plans/prereg-vote-type-followup-2026-12-01.md): independents' primary moved by
 # a time-forward slope on LAST election's postal and absent vote share by seat. An extension of early_share_adjust()
 # (R/demographic_residual.R): called from demographic_residual_apply() beside Labor's early-share shift, before the same
 # row rebalance, so every harness, fit_seats_full.R and promote_rebuild.R reach it through the call they already make.
 # Internal functions only (no @export), so NAMESPACE and man/ are untouched.
 
-# Which class reads which column of the previous election's vote-type table.
-VOTE_TYPE_TERMS <- list(IND = c("prev_postal", "prev_absent"), OTH_RIGHT = "prev_absent")
+# Which class reads which column of the previous election's vote-type table. OTH_RIGHT on absent share was in the
+# prereg and REFUSED on AEF-7 (real minus placebo -0.018 points^2, SE 0.020; its fitted slope keeps 0-6% of itself), so
+# it is not read.
+VOTE_TYPE_TERMS <- list(IND = c("prev_postal", "prev_absent"))
 
 # "0" off (default and published), "1" on, "shuffle" the placebo (each column permuted between seats within each
 # election, fixed seed).
