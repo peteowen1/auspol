@@ -724,6 +724,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
   three <- .night_three_cp_file(); t3det <- NULL
+  three_file <- three   # the VEC's seat totals as published: what seats[].vec_3cp shows, whatever the model reads below
   # three-candidate counts BY BOOTH (R/night_three_cp_booth.R; NIGHT_TCP_3CP_BOOTH=1, default off): the seat's three-way split
   # from the VEC's booth spreadsheet, each booth weighted by its whole share of the seat's others' votes. A seat with a
   # workbook takes this reading in place of the seat-total one; folder NIGHT_TCP_3CP_BOOTH_DIR (default 3cp-booth beside
@@ -806,7 +807,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
-       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest, three_cp = three)
+       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest, three_cp = three_file)
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
     out$same_class <- sc_det; out$flow_pool <- fpool_det
     out$tcp_by_type <- if (isTRUE(tcp_by_type) && !is.null(obs) && nrow(obs) && "type_mix" %in% names(obs)) obs[obs$type_mix] else NULL
