@@ -74,3 +74,119 @@ onp_flow_senate_on <- function() {
   if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_SENATE must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
   identical(m, "1")
 }
+
+# SENATE-TO-HOUSE GAP (AUSPOL_ONP_FLOW_SENATE_GAP; docs/plans/prereg-onp-senate-house-gap-2026-12-01.md). House voters
+# need not split between the Coalition and One Nation the way their own Senate ballots do. For each EARLIER election e
+# (time-forward: the caller passes only elections before the target) the gap is logit(House share to the Coalition among
+# votes reaching the Coalition or One Nation) - logit(Senate pairwise rate before e), per excluded class and cell type
+# ("final2": exactly the Coalition and One Nation left; "multi": anything else with both alive), then partial-pooled
+# across classes within a type and added to the Senate rate on the logit scale before the shipped history pull.
+
+#' Mode of the Senate-to-House gap switch
+#' @return "0", "1" (both cell types), "final2" or "multi".
+#' @keywords internal
+onp_flow_senate_gap_mode <- function() {
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_GAP", "0")
+  if (!m %in% c("0", "1", "final2", "multi"))
+    stop("AUSPOL_ONP_FLOW_SENATE_GAP must be \"0\", \"1\", \"final2\" or \"multi\", not '", m, "'", call. = FALSE)
+  m
+}
+
+.senate_rate_cache <- new.env(parent = emptyenv())
+
+#' Senate rates per election, memoised for the life of the process (the files are tracked and fixed)
+#' @param e Election label.
+#' @param dir Directory of senate-four-order files.
+#' @keywords internal
+senate_onp_rates_cached <- function(e, dir = file.path(pkg_root(), "external", "reference", "upper-house", "derived")) {
+  key <- paste(e, normalizePath(dir, mustWork = FALSE))
+  if (is.null(.senate_rate_cache[[key]])) .senate_rate_cache[[key]] <- senate_onp_rates(e, dir = dir)
+  .senate_rate_cache[[key]]
+}
+
+#' Observed Senate-to-House gaps, one row per (earlier election, excluded class, cell type)
+#'
+#' @param hist Flow-feature rows (election, event_id, from, surv, to, votes) of elections BEFORE the target only.
+#' @param dir Directory of senate-four-order files.
+#' @return data.table election, from, type ("final2"/"multi"), r_house, r_sen, votes, n_excl, gap (logit).
+#' @keywords internal
+senate_house_gap_obs <- function(hist, dir = file.path(pkg_root(), "external", "reference", "upper-house", "derived")) {
+  empty <- data.table::data.table(election = character(), from = character(), type = character(), r_house = numeric(),
+                                  r_sen = numeric(), votes = numeric(), n_excl = integer(), gap = numeric())
+  if (is.null(hist) || !nrow(hist)) return(empty)
+  sv <- strsplit(hist$surv, "+", fixed = TRUE)
+  has_onp <- vapply(sv, function(s) "ONP" %in% s, logical(1))
+  has_coal <- vapply(sv, function(s) any(c("LNP", "NAT") %in% s), logical(1))
+  sel <- has_onp & has_coal & !(hist$from %in% c("LNP", "NAT", "ONP"))
+  if (!any(sel)) return(empty)
+  H <- data.table::data.table(election = hist$election[sel], from = hist$from[sel], event_id = hist$event_id[sel],
+                              type = ifelse(lengths(sv[sel]) == 2L, "final2", "multi"),
+                              vx = hist$votes[sel] * (hist$to[sel] %in% c("LNP", "NAT")),
+                              vo = hist$votes[sel] * (hist$to[sel] == "ONP"))
+  A <- H[, list(vx = sum(vx), vo = sum(vo), n_excl = data.table::uniqueN(event_id)), by = c("election", "from", "type")]
+  A <- A[A$vx + A$vo > 0]
+  out <- list()
+  for (el in unique(A$election)) {
+    sen <- senate_onp_rates_cached(el, dir = dir)
+    if (!nrow(sen)) next
+    s1 <- sen[sen$x == "LNP"]
+    a <- A[A$election == el]
+    a[, r_sen := s1$r_sen[match(a$from, s1$from)]]
+    out[[length(out) + 1L]] <- a[!is.na(a$r_sen)]
+  }
+  if (!length(out)) return(empty)
+  G <- data.table::rbindlist(out)
+  G[, r_house := (vx + 0.5) / (vx + vo + 1)]   # same pseudo-count as the Senate rate: never exactly 0 or 1
+  G[, votes := vx + vo]
+  G[, gap := stats::qlogis(r_house) - stats::qlogis(r_sen)]
+  G[, list(election, from, type, r_house, r_sen, votes, n_excl, gap)]
+}
+
+#' Partial-pooled Senate-to-House gap per (class, cell type)
+#'
+#' Within a type: class mean m_f over elections (one per election), se_f = s / sqrt(n_f) with s the pooled within-class
+#' sd across elections (`s_prior` when no class has two elections), tau^2 = max(0, var(m_f) - mean(se_f^2)), type mean mu
+#' precision-weighted, shrunk g_f = mu + tau^2 / (tau^2 + se_f^2) (m_f - mu).
+#'
+#' @param obs Output of [senate_house_gap_obs()].
+#' @param s_prior Between-election sd (logit) used when no class has two elections.
+#' @return data.table type, from, n_elec, m, se, g, mu, mu_se, elections; plus one row per type with from = "*" holding
+#'   mu (the value for a class with no observation).
+#' @keywords internal
+senate_house_gap_fit <- function(obs, s_prior = 0.5) {
+  if (!nrow(obs)) return(data.table::data.table(type = character(), from = character(), n_elec = integer(), m = numeric(),
+                                                se = numeric(), g = numeric(), mu = numeric(), mu_se = numeric(), elections = character()))
+  res <- list()
+  for (ty in unique(obs$type)) {
+    o <- obs[obs$type == ty]
+    C <- o[, list(n_elec = .N, m = mean(gap), ss = sum((gap - mean(gap))^2),
+                  elections = paste(sort(unique(election)), collapse = ",")), by = "from"]
+    df <- sum(C$n_elec - 1L)
+    s <- if (df > 0) sqrt(sum(C$ss) / df) else s_prior
+    C[, se := s / sqrt(n_elec)]
+    tau2 <- if (nrow(C) >= 2L) max(0, stats::var(C$m) - mean(C$se^2)) else 0
+    wt <- 1 / (C$se^2 + tau2)
+    mu <- sum(wt * C$m) / sum(wt); mu_se <- sqrt(1 / sum(wt))
+    C[, g := mu + tau2 / (tau2 + se^2) * (m - mu)]
+    C[, `:=`(type = ty, mu = mu, mu_se = mu_se, tau = sqrt(tau2), s = s)]
+    res[[length(res) + 1L]] <- C[, list(type, from, n_elec, m, se, g, mu, mu_se, tau, s, elections)]
+    res[[length(res) + 1L]] <- data.table::data.table(type = ty, from = "*", n_elec = length(unique(o$election)), m = NA_real_,
+                                                      se = mu_se, g = mu, mu = mu, mu_se = mu_se, tau = sqrt(tau2), s = s,
+                                                      elections = paste(sort(unique(o$election)), collapse = ","))
+  }
+  data.table::rbindlist(res)
+}
+
+#' Gap to add (logit) for one excluded class and cell type
+#' @param fit Output of [senate_house_gap_fit()].
+#' @param f_cls Excluded class.
+#' @param ty "final2" or "multi".
+#' @return The class's shrunk gap, else the type mean, else 0.
+#' @keywords internal
+senate_house_gap_for <- function(fit, f_cls, ty) {
+  if (is.null(fit) || !nrow(fit)) return(0)
+  j <- which(fit$type == ty & fit$from == f_cls)
+  if (length(j)) return(fit$g[j[1]])
+  j <- which(fit$type == ty & fit$from == "*")
+  if (length(j)) fit$g[j[1]] else 0
+}

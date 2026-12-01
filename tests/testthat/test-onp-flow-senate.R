@@ -66,3 +66,64 @@ test_that("anchor: cells start from the Senate rate, move toward history by E/(E
   # no anchor argument: the shipped calibration exactly
   expect_identical(onp_flow_cal_apply(ov, rates, 20, "test"), onp_flow_cal_apply(ov, rates, 20, "test", anchor = NULL))
 })
+
+# AUSPOL_ONP_FLOW_SENATE_GAP (R/onp_flow_senate.R senate_house_gap_*; prereg-onp-senate-house-gap-2026-12-01.md)
+gap_hist <- function(el, from, surv, r_house, n = 10000) {
+  data.table::data.table(election = el, event_id = paste(el, from, surv), from = from, surv = surv,
+                         to = c("LNP", "ONP"), votes = c(r_house, 1 - r_house) * n)
+}
+
+test_that("Senate-to-House gap: a planted logit gap is recovered, per cell type, from earlier elections only", {
+  d <- withr::local_tempdir()
+  sen_fixture(d, 2022, "VIC", list(name = "Australian Labor Party", order = c("ALP>COAL>ONP", "ALP>ONP>COAL"), n = c(7500, 2500)))
+  sen_fixture(d, 2025, "SA", list(name = "Australian Labor Party", order = c("ALP>COAL>ONP", "ALP>ONP>COAL"), n = c(6000, 4000)))
+  r_vic <- (7500 + 0.5) / 10001; r_sa <- (6000 + 0.5) / 10001
+  hist <- rbind(gap_hist("vic2022", "ALP", "LNP+ONP", plogis(qlogis(r_vic) + 0.5)),
+                gap_hist("sa2026", "ALP", "LNP+ONP", plogis(qlogis(r_sa) + 0.5)),
+                gap_hist("vic2022", "ALP", "IND+LNP+ONP", plogis(qlogis(r_vic) - 1)),
+                gap_hist("sa2026", "ALP", "IND+LNP+ONP", plogis(qlogis(r_sa) - 1)))
+  obs <- senate_house_gap_obs(hist, dir = d)
+  expect_setequal(obs$election, c("vic2022", "sa2026"))
+  expect_equal(obs$gap[obs$type == "final2"], c(0.5, 0.5), tolerance = 1e-3)
+  fit <- senate_house_gap_fit(obs)
+  expect_equal(senate_house_gap_for(fit, "ALP", "final2"), 0.5, tolerance = 1e-3)
+  expect_equal(senate_house_gap_for(fit, "ALP", "multi"), -1, tolerance = 1e-3)
+  expect_equal(senate_house_gap_for(fit, "GRN", "final2"), 0.5, tolerance = 1e-3)   # no observation: the type mean
+  expect_equal(senate_house_gap_for(fit[0], "ALP", "final2"), 0)                    # nothing measured: no shift
+  # applied: an anchored final-two cell starts at plogis(qlogis(r_sen) + gap); "final2" leaves the multi cell on r_sen
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.5, ONP = 0.5), "ALP|IND+LNP+ONP" = c(IND = 0.5, LNP = 0.25, ONP = 0.25)))
+  anchor <- data.table::data.table(from = "ALP", x = "LNP", r_sen = 0.75)
+  rates0 <- data.table::data.table(from = character(), x = character(), r_hist = numeric(), n_elec = integer())
+  out <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor = anchor, gap = fit, gap_mode = "final2")
+  v <- out[[1]][["ALP|LNP+ONP"]]; m <- out[[1]][["ALP|IND+LNP+ONP"]]
+  expect_equal(v[["LNP"]] / sum(v), plogis(qlogis(0.75) + senate_house_gap_for(fit, "ALP", "final2")))
+  expect_equal(m[["LNP"]] / (m[["LNP"]] + m[["ONP"]]), 0.75)
+  expect_equal(m[["IND"]], 0.5)
+  out1 <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor = anchor, gap = fit, gap_mode = "1")
+  m1 <- out1[[1]][["ALP|IND+LNP+ONP"]]
+  expect_equal(m1[["LNP"]] / (m1[["LNP"]] + m1[["ONP"]]), plogis(qlogis(0.75) + senate_house_gap_for(fit, "ALP", "multi")))
+})
+
+test_that("Senate-to-House gap: \"0\" is byte-identical, the target's own count can never reach the fit, bad modes stop", {
+  ov <- list(list("ALP|LNP+ONP" = c(LNP = 0.55, ONP = 0.45), "GRN|ALP+LNP+ONP" = c(ALP = 0.6, LNP = 0.2, ONP = 0.2)))
+  hist <- rbind(gap_hist("fed2022", "ALP", "LNP+ONP", 0.6), gap_hist("sa2026", "ALP", "LNP+ONP", 0.7))
+  base <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = NA),
+                             utils::capture.output(o0 <- onp_flow_cal(ov, hist, "vic2026")))
+  withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = "0"),
+                     utils::capture.output(o00 <- onp_flow_cal(ov, hist, "vic2026")))
+  expect_identical(o00, o0)
+  lg <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = "1"),
+                           utils::capture.output(o1 <- onp_flow_cal(ov, hist, "vic2026")))
+  expect_true(any(grepl("^OSG1 vic2026", lg)))
+  expect_false(isTRUE(all.equal(o1, o0)))
+  # the target's (or a later) election in hist: refused, never fitted
+  bad <- rbind(hist, gap_hist("vic2026", "ALP", "LNP+ONP", 0.8))
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_SENATE_GAP = "1"),
+                                  utils::capture.output(onp_flow_cal(ov, bad, "vic2026"))), "OSG9")
+  # fitted only from what hist holds: dropping sa2026 changes the fit (it is read), adding nothing else
+  o_fed <- senate_house_gap_obs(hist[hist$election == "fed2022"])
+  expect_identical(unique(o_fed$election), "fed2022")
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_GAP = "2"), onp_flow_senate_gap_mode()), "must be")
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "0", AUSPOL_ONP_FLOW_SENATE_GAP = "1"),
+                                  onp_flow_cal(ov, hist, "vic2026")), "needs AUSPOL_ONP_FLOW_SENATE=1")
+})

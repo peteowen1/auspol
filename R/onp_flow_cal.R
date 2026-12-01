@@ -60,9 +60,12 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
 #' @param anchor `NULL` (the shipped calibration), or [senate_onp_rates()] output: where it has a rate for (from, x),
 #'   that pair's split starts at the Senate rate, moves toward history by E/(E+k), and is set inside the pair's own
 #'   combined share (other survivors untouched).
+#' @param gap `NULL`, or [senate_house_gap_fit()] output (AUSPOL_ONP_FLOW_SENATE_GAP): an anchored pair's Senate rate
+#'   is first shifted by the fitted logit gap for its excluded class and cell type.
+#' @param gap_mode "1" (both cell types), "final2" or "multi": which anchored cells take the gap.
 #' @return `ov`, adjusted.
 #' @keywords internal
-onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL) {
+onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap = NULL, gap_mode = "1") {
   # ANCHOR (AUSPOL_ONP_FLOW_SENATE, R/onp_flow_senate.R): where `anchor` has a rate for (from, x) the split starts there
   # instead of at the tree, then moves toward history by the same w: r = r_anchor + w (r_hist - r_anchor); no history
   # row for the pair = the anchor itself. NULL = the shipped calibration exactly.
@@ -104,6 +107,10 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL) {
         if (!(t2 > 0)) next
         r_tree <- v[[x_cls]] / t2
         r_base <- anchor$r_sen[a]
+        if (!is.null(gap)) {   # AUSPOL_ONP_FLOW_SENATE_GAP: Senate-to-House shift, logit scale, by class and cell type
+          ty <- if (length(v) == 2L) "final2" else "multi"
+          if (gap_mode %in% c("1", ty)) r_base <- stats::plogis(stats::qlogis(r_base) + senate_house_gap_for(gap, f_cls, ty))
+        }
         r_new <- if (is.na(j)) r_base else r_base + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_base)
         r_new <- min(max(r_new, 0), 1)
         v[[x_cls]] <- r_new * t2; v[["ONP"]] <- (1 - r_new) * t2
@@ -168,5 +175,24 @@ onp_flow_cal <- function(ov, hist, target_election) {
     }
     if (identical(mode, "0")) rates <- rates[0]   # calibration off: the anchor alone, no history pull
   }
-  onp_flow_cal_apply(ov, rates, k, target_election, anchor = anchor)
+  # SENATE-TO-HOUSE GAP (AUSPOL_ONP_FLOW_SENATE_GAP, R/onp_flow_senate.R): fitted from `hist` only, which the caller has
+  # already cut to elections BEFORE the target (time-forward). Needs the anchor; the startup check stops a run that sets
+  # the gap without it, and this stops one that gets past it.
+  gap_mode <- onp_flow_senate_gap_mode()
+  gap <- NULL
+  if (!identical(gap_mode, "0")) {
+    if (!sen_on) stop("AUSPOL_ONP_FLOW_SENATE_GAP needs AUSPOL_ONP_FLOW_SENATE=1", call. = FALSE)
+    if (!is.null(anchor)) {
+      obs <- senate_house_gap_obs(hist)
+      if (nrow(obs) && any(as.Date(unname(d[obs$election])) >= as.Date(d[[target_election]])))
+        stop("OSG9! Senate-to-House gap: an observation from the target or a later election reached the fit", call. = FALSE)
+      gap <- senate_house_gap_fit(obs)
+      if (!nrow(gap)) cat(sprintf("OSG1 %s: Senate-to-House gap (%s): no earlier election measures it, shift 0\n", target_election, gap_mode))
+      for (i in seq_len(nrow(gap)))
+        cat(sprintf("OSG1 %s: Senate-to-House gap (%s) %-6s %-9s %+.2f logit (raw %s, SE %.2f, %d elections: %s)\n", target_election,
+                    gap_mode, gap$type[i], if (gap$from[i] == "*") "any other" else gap$from[i], gap$g[i],
+                    if (is.na(gap$m[i])) "type mean" else sprintf("%+.2f", gap$m[i]), gap$se[i], gap$n_elec[i], gap$elections[i]))
+    }
+  }
+  onp_flow_cal_apply(ov, rates, k, target_election, anchor = anchor, gap = gap, gap_mode = gap_mode)
 }
