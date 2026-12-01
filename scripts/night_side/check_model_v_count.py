@@ -89,7 +89,7 @@ if T2:
         withdrawn = False
         try:
             raw = open(pg, encoding="utf-8", errors="replace").read()
-            vis = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</>", " ", raw)))
+            vis = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</(script|style)>", " ", raw)))
             fresh = abs(os.path.getmtime(pg) - parse_iso(T2["built_at"]).timestamp()) < 1800 if T2.get("built_at") else False
             if re.search(r"We are removing the 2-candidate-preferred totals", vis):
                 if fresh: withdrawn = True
