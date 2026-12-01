@@ -126,4 +126,10 @@ Every arm prints what it applied (mean absolute change from A1 in flow points, p
    between them). Results are shown with and without those duplicates; the prereg schedule (with them) is the
    primary reading.
 
+5. **The model's own function added as a baseline (Mm)**, after review: `night_tcp_obs()` called on each published
+   snapshot with oracle first preferences over the truth units. M stays as the re-implementation (0.20 points mean
+   absolute from Mm at 30 Nov 8pm). The masked replay has no Mm (it has no real pages at each moment).
+6. **3CP seen order**: a pile is seen when its count stopped changing, not when it first appeared (the first run
+   credited a pile's final split to its first batch).
+
 Results: [reviews/booth-flow-projection-2026-12-02.md](../reviews/booth-flow-projection-2026-12-02.md).

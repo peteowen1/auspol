@@ -22,10 +22,13 @@ for (sd in names(J$seats)) {
   W[, others := rowSums(.SD), .SDcols = paste0("flow_", cands)]; W[, votes := others + rowSums(.SD), .SDcols = paste0("fp_", cands)]
   # join to first-seen times: ordinary booths by name, other types by type (all units of a non-ordinary type share the type's first time unless named)
   sS <- seen[district == sd]
-  W[, first_seen := sS$first_seen[match(paste(type, nk(unit)), paste(sS$type, nk(sS$booth)))]]
+  # an ordinary booth is seen when it first appears; a PILE (postal, early centre, absent) only when it stopped
+  # changing (last_changed), so its final split is never credited to its first batch (review 2 Dec: that leaked)
+  sS[, seen_at := ifelse(type == "ordinary", first_seen, last_changed)]
+  W[, first_seen := sS$seen_at[match(paste(type, nk(unit)), paste(sS$type, nk(sS$booth)))]]
   miss <- W[is.na(first_seen)]
   if (nrow(miss)) { # second pass: non-ordinary units by type alone (earliest unit of that type)
-    ft <- sS[, list(fs = min(first_seen)), by = type]; W[is.na(first_seen), first_seen := ft$fs[match(type, ft$type)]] }
+    ft <- sS[, list(fs = max(seen_at)), by = type]; W[is.na(first_seen), first_seen := ft$fs[match(type, ft$type)]] }
   cat(sprintf("B3C2 %s: %d workbook units, %d joined by name, %d by type only (%s), %d unjoined; others' votes %s of %s\n", sd, nrow(W), nrow(W) - nrow(miss),
               sum(!is.na(W$first_seen)) - (nrow(W) - nrow(miss)), paste(head(miss$unit, 6), collapse = "; "), sum(is.na(W$first_seen)),
               format(sum(W$others), big.mark = ","), format(sum(W$votes), big.mark = ",")))
@@ -36,6 +39,9 @@ for (sd in names(J$seats)) {
   cum <- cumsum(W$votes) / sum(W$votes)
   # 2CP truth (latest by-booth 2CP) and the last two
   T2 <- TL[district == sd & votes > 0]
+  FLs <- fread(file.path(dir, paste0("fp-", LAST, ".csv")))[district == sd]
+  cat(sprintf("B3C2 %s: workbook votes %s v latest first-preference formal votes %s (workbook printed earlier; joined units only: %s)\n", sd,
+              format(S$votes, big.mark = ","), format(sum(FLs$votes), big.mark = ","), format(sum(W$votes), big.mark = ",")))
   pr2 <- T2[, list(v = sum(votes)), by = party_raw][order(-v)]
   cat(sprintf("B3C3 %s 3CP truth: %s | latest 2CP pair: %s\n", sd, paste(sprintf("%s %.2f", cands, 100 * truth), collapse = ", "),
               paste(sprintf("%s %.2f", pr2$party_raw, 100 * pr2$v / sum(pr2$v)), collapse = " v ")))
