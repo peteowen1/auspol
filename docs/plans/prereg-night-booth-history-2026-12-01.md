@@ -271,4 +271,29 @@ fed2025 +0.0071 (0.0379).
 Guard passes (not worse by 1 SE pooled; no night worse by 2 SE of its own). Most helped: Northcote vic2022, Fowler and
 Bennelong fed2022, Wills fed2025; most hurt: Cowper fed2025 (+0.33), Sturt and Ryan fed2022.
 
-### Q3, H3 (amendment 1): vote-type gap reversion (H3_PENDING)
+### Q3, H3 (amendment 1): vote-type gap reversion
+
+Slopes (`rho-type-wide.csv`): a seat's centred type gap on its previous one, time-forward held-out over 15,043 rows (911
+seat-elections): RMSE 2.336 -> 2.269 points, dMSE -0.308 (SE 0.068) points^2. Live slopes absent -0.236, early -0.261,
+postal -0.194, provisional -0.275. fed2022 has NO type history (fed2016 on disk is ordinary votes only), so H3 is
+untested there (its cells are byte-identical to base, dMSE exactly 0).
+
+Tier 1, same cells and base as H1 (lane F on in both), points^2, SE clustered on night x seat:
+
+| scope | H3 alone dMSE (SE) | z | H1 + H3 dMSE (SE) | z |
+|---|---:|---:|---:|---:|
+| **pooled (primary)**, 6,329 cells, 388 seats | **-0.0074 (0.0026)** | -2.86 | -0.0155 (0.0077) | -2.02 |
+| vic2022 (87 seats) | -0.0283 (0.0079) | -3.56 | -0.0597 (0.0201) | -2.97 |
+| fed2022 (151) | 0 (no type history) | - | -0.0104 (0.0086) | -1.21 |
+| fed2025 (150) | -0.0028 (0.0047) | -0.60 | +0.0056 (0.0133) | +0.42 |
+| 10% / 25% / 50% counted | -0.0111 / -0.0064 / -0.0037 | -2.6 / -1.9 / -1.9 | -0.0279 / -0.0144 / +0.0007 | -2.4 / -1.5 / +0.1 |
+| majors (ALP, LNP) | -0.0197 (0.0066) | -2.98 | -0.0292 (0.0182) | -1.60 |
+| posterior (prior combined) | -0.0050 (0.0022) | -2.34 | -0.0026 (0.0057) | -0.45 |
+| leave out vic2022 | -0.0014 (0.0023) | -0.60 | -0.0027 (0.0079) | -0.34 |
+| leave out fed2025 | -0.0102 (0.0030) | -3.39 | -0.0282 (0.0092) | -3.06 |
+
+H3 alone: RMSE 1.0470 -> 1.0434; better at every checkpoint, on the posterior too, and no night worse. Unlike H1 its
+gain does not fade by 50% counted. Most helped Caulfield and Sandringham vic2022, Werriwa fed2025; most hurt Bruce fed2025
+(+4), Goldstein and Kooyong fed2025. Mildura unchanged (+0.1 to +0.2 for the Coalition).
+
+(H3_SIMORDER_AND_TIER2_PENDING)
