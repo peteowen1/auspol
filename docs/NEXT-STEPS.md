@@ -311,10 +311,9 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 - OPEN: lane E (booth history + vote-type leans + Census for unreported booths, live model); vote-type IND/OTH_RIGHT
   feature (`AUSPOL_VOTE_TYPE_FEAT`, Pete chose build); lanes G (local-government votes) and H (by-election flows) not started.
 - OPEN: pulls2 guard test (leave-one-seat-out) never finished; `NIGHT_FLOW_SHIFT=pulls2` stays off until it does.
-- OPEN, Pete 7:50am 2 Dec: show the VEC's COUNTED three-candidate sample on the seat page for every seat that has one
-  (Ivanhoe 30,599 votes: Liberal 48.0, Greens 27.3, Labor 24.6; today the page shows only projections, "Labor ahead of
-  Greens by 2.8 points"). Data: new per-seat field `vec_3cp` ({kind:"count", ...}) in night/vic2026.json, building with the
-  Ivanhoe pair-odds fix (agent in a worktree). ITG session was offline at 7:50am: send them the field spec when it ships.
+- DONE 2 Dec (live, loop restarted 9:05am): VEC three-candidate counts decide who is third (eac485d8: stale 2CP page no longer drives pair odds; pull sized on the cascade; Williamstown parse), `seats[].vec_3cp` on the feed (d0495314), missing multi-survivor cells built from the seat's own two-way cells (1d4e42b8, NFC1). Ivanhoe LNP v GRN 0.90; Williamstown GRN win 0.99. Guards run every 5 min (`launchers/live_guards.sh`, `C:/night28/guards.log`): only Ripon flags (model probably right; commission's pick looks unlikely).
+- OPEN, ITG (session was offline 7:50am): build the counted-three-candidate block and make "Race for second" quote it: spec in `docs/handoff-itg-vec-3cp-2026-12-02.md`.
+- OPEN: `live_f3.sh` (final-three capture) runs its own package copy `C:/night28/f3pkg` and has none of today's night-model fixes; refresh it or retire it. Transfers carry no random noise in the night state (`flow_sd` 0), so a seat decided by a 1-2 point preference question shows 0% or 100%: Pete's call. Not run on today's night code: `check_like_ci.R` (needed before a PR of eac485d8, d0495314, 1d4e42b8 to main), plus the vote-type PR.
 - OPEN: ITG ask: per-booth counted estimates (per-candidate booth table with informal shipped 1 Dec).
 - REFUSED 1 Dec, pre-election (each still owes a live-model verdict, see the plan): polls' preference questions, Senate
   ballots for all flows, upper-house first preferences, booth x Census flows. How-to-vote cards untestable time-forward
