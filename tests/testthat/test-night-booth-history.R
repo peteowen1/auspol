@@ -99,3 +99,13 @@ test_that("H3: a planted vote-type gap reverts by rho_type; without rho_type the
   pr3 <- night_booth_update(shares, psd, 1, lv, rf, reported = rp, keep_proj = TRUE, booth_hist = bh)$proj_detail
   expect_false(isTRUE(all.equal(pr0$proj, pr3$proj)))   # the early block moved
 })
+
+test_that("the live switch can run H3 without H1 (NIGHT_BOOTH_HISTORY_BOOTHS=0)", {
+  f <- tempfile(fileext = ".csv"); data.table::fwrite(hist2, f)
+  old <- Sys.getenv(c("NIGHT_BOOTH_HISTORY", "NIGHT_BOOTH_HISTORY_FILES", "NIGHT_BOOTH_HISTORY_BOOTHS"), unset = NA)
+  on.exit({ for (k in names(old)) if (is.na(old[[k]])) Sys.unsetenv(k) else do.call(Sys.setenv, stats::setNames(list(old[[k]]), k)) }, add = TRUE)
+  Sys.setenv(NIGHT_BOOTH_HISTORY = "1", NIGHT_BOOTH_HISTORY_FILES = f, NIGHT_BOOTH_HISTORY_BOOTHS = "0")
+  cache <- new.env(); cache$ref <- ref
+  bh <- suppressMessages(.night_booth_hist_cfg(cache))
+  expect_true(all(bh$h == 0))
+})

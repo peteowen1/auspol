@@ -1259,7 +1259,9 @@ night_cycle <- function(cfg) {
   bh <- tryCatch({
     if (!length(fl) || !all(nzchar(fl)) || !all(file.exists(fl))) stop("NIGHT_BOOTH_HISTORY_FILES must list existing booth tables (got '", Sys.getenv("NIGHT_BOOTH_HISTORY_FILES"), "')")
     # NIGHT_BOOTH_HISTORY_TYPES=1 adds H3 (the vote-type blocks' gap reversion, .NIGHT_BOOTH_RHO_TYPE); unset or 0: booths only
-    night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE),
+    # NIGHT_BOOTH_HISTORY_BOOTHS=0 zeroes the polling-booth slopes (H1), leaving only H3 (the arm that scored best alone)
+    rb <- .NIGHT_BOOTH_RHO; if (identical(Sys.getenv("NIGHT_BOOTH_HISTORY_BOOTHS", "1"), "0")) rb[, c("lag1", "l2_e1", "l2_e2")] <- 0
+    night_booth_history(cache$ref, lapply(fl, data.table::fread, showProgress = FALSE), rho = rb,
                         rho_type = if (identical(Sys.getenv("NIGHT_BOOTH_HISTORY_TYPES", "0"), "1")) .NIGHT_BOOTH_RHO_TYPE else NULL)
   }, error = function(e) { message("NBH2! booth history could not be built (", conditionMessage(e), "): running WITHOUT it"); NULL })
   if (is.null(bh)) { cache$booth_hist_failed <- TRUE; return(NULL) }
