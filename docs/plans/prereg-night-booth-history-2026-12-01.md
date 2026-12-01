@@ -341,6 +341,27 @@ run on the sim-order guard only; the Tier 1 knn-off pair was not run): pooled dM
 or without lane F, so the booth history and lane F's look-alike guess are not counting the same thing, and the fade by
 50% counted is not lane F's doing. In passing: lane F's guess itself cuts the simulated-order base RMSE 1.838 -> 1.698.
 
+### H1s (amendment 2): shrunk polling-booth history, FAILS; stays off
+
+Weights (`scripts/night_booth_history_lambda.R`): the least-squares multiplier of the full H1 per night was fed2022 0.85
+(SE 0.33, 151 seats), vic2022 1.71 (0.52, 87), fed2025 0.24 (0.36, 150). Time-forward shrunk weights: fed2022 0 (no
+earlier night), vic2022 0.736 (from fed2022), fed2025 1.00 (fed2022 + vic2022 pooled 1.09, SE 0.28, so w = 0.94 and the
+clip at 1 binds); live 0.712 (all three: 0.769, SE 0.218). So the scored H1s is base on fed2022, 0.736 of H1 on vic2022
+and full H1 on fed2025.
+
+| night | raw projection dMSE (SE) | prior-combined dMSE (SE) | seat log loss dLL (SE) |
+|---|---:|---:|---:|
+| fed2022 (151 seats, weight 0) | 0 | 0 | 0 |
+| vic2022 (87, weight 0.736) | -0.0271 (0.0142) | -0.0106 (0.0093) | -0.0016 (0.0012) |
+| fed2025 (150, weight 1.00) | +0.0091 (0.0131) | **+0.0202 (0.0103)** | +0.0007 (0.0011) |
+| pooled (388) | -0.0026 (0.0059) | **+0.0052 (0.0045)** | -0.0001 (0.0005) |
+
+Bar (amendment 2): no night worse than 1 SE of its own on any of the three, and prior-combined not worse pooled.
+**Fails both:** fed2025's prior-combined projection is worse by 1.96 SE of its own, and the pooled prior-combined is worse
+(+1.2 SE). The weight did what it was built to do (two nights earned it full weight), and the third night then
+disagreed: fed2025 is the night H1 helps least (multiplier 0.24). Seat-level log loss is flat. Not defaulted on;
+`NIGHT_BOOTH_HISTORY=shrunk` exists for a re-test as nights are added (refit `.NIGHT_BOOTH_SHRINK` with the lambda script).
+
 ## Recommendation (agent's, for Pete; nothing switched on)
 
 - **H1, booth history for polling booths: leave OFF.** It passes every pre-registered clause, but only just: projection
