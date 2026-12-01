@@ -168,3 +168,123 @@ Screen: `scripts/quick_arm.R` on AEF-7 (seat log loss, SE clustered on election)
 election worse by more than 2 SE of its own: recommend the all-22 deciding run. Within 1 SE: report to Pete with the
 flow-level table. Worse by more than 1 SE: stop. Retraining the trees on the model's rates as a feature is a third arm,
 not run in this session unless both arms above are within 1 SE and time allows.
+
+---
+
+# RESULT 1: flow level (1 Dec 2026, about 7pm; everything above this line is unedited)
+
+Built: `R/flow_ranking.R` (the model), `scripts/fit_flow_ranking.R` (time-forward fits, 5 minutes for 11 settings x 29
+targets), `scripts/flow_ranking_score.py` (the 30 Nov framework's events, targets and `score()`; its incumbent reproduces
+1.2475 exactly). Tests: `tests/testthat/test-flow-ranking.R`.
+
+## All events
+
+Vote-weighted cross-entropy of where excluded votes went, bits per vote, LOWER is better. 9,501 exclusion events,
+35,304,969 votes, 29 target elections wa2005 to sa2026, each predicted from earlier elections only. "Change" = mean over
+the 29 elections of each election's vote-weighted difference against the incumbent (negative = better), SE across
+elections.
+
+| Arm | Bits per vote | Change v incumbent (SE) | Elections better / worse |
+|---|---|---|---|
+| INC: script incumbent (direct cell if 3+ events, else rescale, else pooled) | 1.2475 | | |
+| W30: 30 Nov reference (weights votes^0.5, 4 years, same place x3; cell shrunk toward rescale) | 1.2399 | -0.0062 (0.0012) | 25 / 4 |
+| PL1: ranking model, one group, House only, cell shrunk toward it | 1.2299 | -0.0225 (0.0097) | 26 / 3 |
+| MIXH: two groups, House only | 1.2295 | -0.0233 (0.0100) | 27 / 2 |
+| **RANK (primary): groups + Senate ballots** | **1.2290** | **-0.0233 (0.0096)** | 26 / 3 |
+| RANK-alone: the same model with no direct cell at all | 1.2295 | -0.0236 (0.0104) | 28 / 1 |
+
+Arm against arm, same statistic (negative = first named is better): RANK v W30 -0.0171 (0.0094); RANK v PL1 -0.0008
+(0.0004), better in 20, worse in 9; RANK v MIXH -0.0000 (0.0007); PL1 v W30 -0.0163 (0.0094); RANK-alone v RANK -0.0003
+(0.0009).
+
+```
+powershell.exe -Command 'Rscript "scripts/fit_flow_ranking.R"'     # C:/night28/swung/flowshift/ranking/pred-*.csv, 5 min
+python -I scripts/flow_ranking_score.py                            # every table here; 7 s
+```
+
+## The decision rule
+
+Each clause as written above, with the number it was judged on.
+
+| Clause | Result | Verdict |
+|---|---|---|
+| 1 Primary: RANK better than INC by more than 1 SE | -0.0233 (SE 0.0096) | PASS |
+| 2 Leave one election out | weakest with nt2020 dropped: -0.0141 (SE 0.0029) | PASS |
+| 3 One Nation guard: One Nation excluded | -0.0060 (SE 0.0025), 17 elections | PASS |
+| 3 One Nation guard: One Nation among the survivors | -0.0567 (SE 0.0238), 17 elections | PASS |
+| 4 No election worse by more than 2 SE of its own seat differences | none | PASS |
+| 5 RANK not worse than W30 by more than 1 SE | -0.0171 (SE 0.0094) | PASS |
+| Anchor: PL1 not worse than W30 by more than 2 SE | -0.0163 (SE 0.0094), better | ok |
+
+Shares of the vote-weighted gain (reported): fed2013 29%, fed2016 15%, fed2025 15%, fed2022 11%.
+
+**All five pass, so the switch is wired and screened (Result 2).**
+
+## What the win is made of (the "unacceptable win" section, answered)
+
+- **Nearly all of it is ONE group, not the mixture.** A plain one-group ranking model (every exclusion of a class at
+  every stage pooled into one worth vector, weighted and shrunk) is -0.0225. The groups add -0.0008 (SE 0.0004, about
+  2 SE, tiny). The Senate ballots add nothing measurable at flow level (RANK v MIXH -0.0000, SE 0.0007).
+- **Why one group beats W30**: both use the same weights; W30 predicts a thin cell from the cells with one more
+  survivor, the model predicts it from every cell that class has ever been excluded into. That is Pete's "use 4 into 3
+  to infer 3 into 2 ... way more data", and it is where the gain is: cells with under 3 earlier events improve by
+  0.27 bits against 0.07 for W30.
+- **POST HOC (not in the prereg, labelled as such)**: three events (22,497 votes: two in nt2020, one in fed2016, all
+  Labor excluded) are cells where the incumbent gave under 0.1% to a class that then received votes; they cost it
+  0.0030 of its 1.2475 bits and inflate the SE. Without those three events: RANK -0.0139 (SE 0.0028) against the
+  incumbent, -0.0077 (SE 0.0023) against W30; PL1 -0.0131 (0.0027); RANK v PL1 still -0.0008 (0.0004). The result
+  does not rest on them. The simulator smooths such zeros, so production never pays that full cost. (Scratch rerun of
+  the scorer with those events flagged; not a committed script.)
+- **What this cannot see**: INC is the cell table, not the production trees + calibration + Senate anchor.
+
+## Slices
+
+Same statistic per slice: the incumbent's bits per vote, then each arm's mean per-election change against it (SE);
+negative = better, LOWER is better. Elections = those with such events.
+
+| Slice | Events | Votes | Elections | INC bits | W30 | PL1 | RANK | RANK-alone |
+|---|---|---|---|---|---|---|---|---|
+| **One Nation excluded** | 791 | 4,368,364 | 17 | 1.2787 | -0.0054 (0.0021) | -0.0058 (0.0031) | -0.0060 (0.0025) | -0.0066 (0.0023) |
+| **One Nation among the survivors** | 2,220 | 5,060,425 | 17 | 1.9050 | -0.0231 (0.0054) | -0.0549 (0.0234) | -0.0567 (0.0238) | -0.0571 (0.0243) |
+| **Coalition and One Nation both alive, third class excluded** | 2,135 | 4,799,747 | 17 | 1.9288 | -0.0190 (0.0049) | -0.0483 (0.0237) | -0.0509 (0.0240) | -0.0513 (0.0245) |
+| **Labor / Greens / Coalition excluded, One Nation alive** | 378 | 1,645,687 | 15 | 1.4337 | -0.0381 (0.0139) | -0.0934 (0.0585) | -0.0990 (0.0566) | -0.0894 (0.0605) |
+| Labor excluded, One Nation alive (cannot decide) | 12 | 106,865 | 5 | 1.9314 | -0.2223 (0.1472) | -1.0118 (0.6471) | -1.0142 (0.6465) | -1.0144 (0.6464) |
+| No earlier event of the exact cell | 124 | 434,206 | 25 | 2.0561 | -0.0362 (0.0201) | -0.4144 (0.1537) | -0.4233 (0.1529) | -0.4233 (0.1529) |
+| Under 3 earlier events (incumbent's fallback) | 282 | 806,482 | 28 | 1.8844 | -0.0742 (0.0259) | -0.2627 (0.0778) | -0.2719 (0.0773) | -0.2710 (0.0775) |
+| Under 10 earlier events | 665 | 1,752,351 | 29 | 1.6087 | -0.0398 (0.0130) | -0.1643 (0.0505) | -0.1696 (0.0509) | -0.1719 (0.0513) |
+
+Without the three floor events (post hoc): One Nation among the survivors RANK -0.0365 (0.0073), W30 -0.0233 (0.0054);
+under 3 earlier events RANK -0.1934 (0.0607); no earlier event RANK -0.2170 (0.0775).
+
+The two-way split between the Coalition and One Nation in those 2,135 events (bits per vote reaching either, lower is
+better; change against INC, SE over 17 elections): INC 1.0572; W30 1.0281, -0.0170 (0.0054); PL1 0.9811, -0.0686
+(0.0433); RANK 0.9734, -0.0735 (0.0437), better in 14 of 17.
+
+```
+python -I scripts/flow_ranking_score.py        # tables RS6, RS7; C:/night28/swung/flowshift/ranking/score-slices.csv
+```
+
+## Victoria 2026: the model does NOT reach what the count showed (reported only)
+
+Share of the excluded class's votes to the first-named party, from the model alone fitted on everything before 28 Nov
+2026. Neither direction is "better"; the measured column is the target.
+
+| Cell | Measured (Pete, booth counts) | Production model then | One group (c01) | RANK setting (c11) |
+|---|---|---|---|---|
+| Labor excluded: Coalition over One Nation | about 83% | 55% | 60% | 62% |
+| Greens excluded: Coalition over One Nation | about 100% | 51% | 55% | 62% |
+| Coalition excluded: Labor over One Nation | 12% | 27% | 31% | 37% |
+| One Nation excluded: Labor over the Coalition | 0 to 3% | 27% | 28% | 32% |
+
+```
+powershell.exe -Command 'Rscript "scripts/fit_flow_ranking.R" --targets=vic2026'   # then table RS10 of the scorer
+```
+
+Plain reading: on the two "who do they put over One Nation" cells the model is a little closer than production was
+(62 against 55 and 51) and well short of the count; on the other two it is further away. History before 28 Nov says
+about 60%, and the model reports history. Victoria 2026 was a shift about four times the usual size (30 Nov plan),
+which no model of past rankings contains. The Senate ballots did not pull these cells because the Senate offset
+(gamma) absorbs the difference between Senate and House levels: the Senate papers shape the groups, they do not set
+the level. The shipped Senate anchor (72% on the Labor cell) is closer than this model on that cell. As pre-registered,
+nothing in the model was changed after reading this. A version with the Senate offset held near zero (so the Senate
+sets the level) is the obvious next arm; it is NOT built or scored.
