@@ -73,7 +73,10 @@ if (!is.null(flag("booth-hist"))) {
   if (!nrow(rw)) stop("NRV1! no booth-history slopes for ", pair_lbl)
   hy <- c(st$from - 4L, st$from - 8L)
   hf <- file.path(flag("booth-hist"), sprintf("vic%d.csv", hy)); hf <- hf[file.exists(hf)]
-  booth_hist <- night_booth_history(ref, lapply(hf, fread, showProgress = FALSE), as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]))
+  rr <- as.data.frame(rw[, list(cls, lag1, l2_e1, l2_e2)]); if (identical(flag("booth-h3-only", "0"), "1")) rr[, c("lag1", "l2_e1", "l2_e2")] <- 0
+  rt <- NULL; if (!is.null(flag("booth-rho-type"))) { t0 <- fread(flag("booth-rho-type")); t0 <- t0[t0$target == pair_lbl]; rt <- stats::setNames(t0$rho, t0$booth_type) }
+  cat(sprintf("NRV1E H3 type slopes %s; booth slopes %s\n", if (is.null(rt)) "off" else paste(names(rt), round(rt, 3), collapse = " "), if (identical(flag("booth-h3-only", "0"), "1")) "ZEROED" else "on"))
+  booth_hist <- night_booth_history(ref, lapply(hf, fread, showProgress = FALSE), rr, rho_type = rt)
   cat(sprintf("NRV1E lane E booth history from %s: coverage one %.3f, two %.3f\n", paste(basename(hf), collapse = ","),
               attr(booth_hist, "coverage")[["one"]], attr(booth_hist, "coverage")[["two"]]))
 } else cat("NRV1E lane E booth history: off\n")
