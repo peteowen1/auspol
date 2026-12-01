@@ -296,4 +296,44 @@ H3 alone: RMSE 1.0470 -> 1.0434; better at every checkpoint, on the posterior to
 gain does not fade by 50% counted. Most helped Caulfield and Sandringham vic2022, Werriwa fed2025; most hurt Bruce fed2025
 (+4), Goldstein and Kooyong fed2025. Mildura unchanged (+0.1 to +0.2 for the Coalition).
 
-(H3_SIMORDER_AND_TIER2_PENDING)
+Tier 2 for H3 alone (same replays and flags as H1's, arm `--booth-h3-only=1 --booth-rho-type`; vic2022 and fed2025 only,
+since fed2022 has no type history and is byte-identical to base):
+
+| scope | cells | seats | log loss base | arm | dLL (SE) | right base / arm |
+|---|---:|---:|---:|---:|---:|---|
+| **pooled (guard)** | 642 | 237 | 0.0884 | 0.0887 | +0.0003 (0.0007) | 626 / 625 |
+| vic2022 | 244 | 87 | 0.0575 | 0.0568 | -0.0007 (0.0010) | 239 / 239 |
+| fed2025 | 398 | 150 | 0.1073 | 0.1082 | +0.0009 (0.0009) | 387 / 386 |
+| every seat, every snapshot (reported) | 1,640 | 238 | 0.1144 | 0.1152 | +0.0008 (0.0005) | 1,569 / 1,568 |
+
+Two-candidate share of the declared pair: RMSE 1.4287 -> 1.4241, dMSE -0.0131 (SE 0.0106), 580 cells, 215 seats (vic2022
+-0.0240, fed2025 -0.0062). Guard: not worse by 1 SE pooled (0.4 SE); fed2025 +1.05 SE of its own, under the 2 SE bar.
+Most hurt Goldstein fed2025 (+0.27), Croydon vic2022; most helped Northcote vic2022, Melbourne fed2025.
+
+Generalisation guard for H3 alone (simulated order, same 11 elections and cells as H1's): pooled RMSE 1.6980 -> 1.6945,
+dMSE -0.0117 (SE 0.0088), 13,864 cells, 856 seats. vic -0.031 (2.1 SE better), nsw +0.006 (0.5 SE worse), qld -0.003,
+sa -0.039, wa -0.004; worst single election nsw2019 +0.030 (1.8 SE of its own). Passes (not worse by 1 SE pooled; no
+jurisdiction worse by 2 SE).
+
+(KNN_OFF_PENDING)
+
+## Recommendation (agent's, for Pete; nothing switched on)
+
+- **H1, booth history for polling booths: leave OFF.** It passes every pre-registered clause, but only just: projection
+  1.08 SE better, with all of it from vic2022 (leave vic2022 out: -0.0009, 0.1 SE); the posterior the simulation reads is
+  0.5 SE worse; seat-level log loss -0.0002 (0.3 SE); the gain fades to nothing by 50% counted. A real pattern (Q1 is
+  unambiguous: booth swings revert) that barely moves the night's numbers, because the many uncounted booths' deviations
+  mostly average out within a seat.
+- **H3, vote-type gap reversion: the candidate.** Projection 2.9 SE better with the posterior 2.3 SE better and no night
+  worse; better at every checkpoint; two-candidate share 1.2 SE better; simulated-order guard 1.3 SE better. Seat-level
+  log loss is flat (+0.0003, 0.4 SE), so it would not change calls, and it rests on two nights (fed2022 has no type
+  history), with vic2022 carrying most of it (leave it out: -0.0014, 0.6 SE). Live: `NIGHT_BOOTH_HISTORY=1
+  NIGHT_BOOTH_HISTORY_BOOTHS=0 NIGHT_BOOTH_HISTORY_TYPES=1 NIGHT_BOOTH_HISTORY_FILES=<vic2018 night table>,<vic2014 night
+  table>`. The vic2014 night-schema table exists only in the session scratchpad (`scripts/night_booth_history_prep.R`
+  writes it); it would need building somewhere durable first. Whether a 2.9 SE projection gain with a flat seat-level
+  guard is worth switching on is Pete's call.
+- **Vote-type history as a level (H2): refused** on its own time-forward check (worse than zero by 13 SE).
+- **Lane B's night Census flows: not built** (amendment 1, item 2).
+- **Open, not tested:** a level-reversion version of H3 (lane F's 0.6-0.7 lean correlation implies the lean itself
+  reverts by 30-40% per election, a stronger signal than gap-on-gap); fed2022 type history needs fed2016 declaration
+  votes, which are not on disk.
