@@ -10,5 +10,9 @@ mkdir -p /c/night28/3cp-booth
 echo "=== 3cp booth start $(date '+%Y-%m-%d %H:%M:%S')"
 while true; do
   python -I scripts/night_side/fetch_3cp_booth.py C:/night28/tcpcheck/district-pages C:/night28/3cp-booth 2>&1 | sed "s/^/$(date '+%H:%M:%S') /"
+  # the site's booth-level JSON, built locally (never uploaded here); skipped under 1,300 MB free so the live run keeps room
+  free=$(powershell.exe -Command "[int](Get-Counter '\Memory\Available MBytes').CounterSamples.CookedValue" | tr -d '\r')
+  if [ "${free:-0}" -lt 1300 ]; then echo "$(date '+%H:%M:%S') T3J skipped: $free MB free"
+  else Rscript scripts/night_side/build_3cp_booths_json.R C:/night28/3cp-booth C:/night28/3cp-booths-vic2026.json 2>&1 | grep -E "T3J|T3B5|rror" | sed "s/^/$(date '+%H:%M:%S') /"; fi
   sleep 360
 done
