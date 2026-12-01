@@ -256,11 +256,17 @@ flow_ranking_senate <- function(dir = file.path(pkg_root(), "external", "referen
 #' @param hl Recency half-life, years. `place`: multiplier for the same jurisdiction. `alpha`: votes exponent.
 #' @param target_day Polling day; default from the label.
 #' @param pri Prior sds.
+#' @param sen_level Weight L of the Senate LEVEL rows (prereg amendment 1; 0 = none): for each excluded class other
+#'   than One Nation, the latest earlier Senate election's share ranking the Coalition / Labor / the Greens above One
+#'   Nation enters as an observed two-way split with no offset, weight L * papers^alpha * place * recency.
+#' @param hl_onp Recency half-life for evidence involving One Nation (excluded or among the survivors, and the Senate
+#'   level rows); default `hl`.
 #' @return list: `by_from` (per excluded class: `mu`, `delta`, `pi`, `gamma`, `n_events`, `w_house`, `sen_ballots`,
 #'   `value`, `convergence`), `mu0`, `beta`, `classes`, `config`, `target`, `n_events`, `n_elections`, `senate_used`.
 #' @keywords internal
 flow_ranking_fit <- function(ev, senate = NULL, target_election, G = 2L, lambda = 1, stage_w = 1, hl = 4, place = 3,
-                             alpha = 0.5, target_day = .fc_dates(target_election), pri = .FR_PRIOR) {
+                             alpha = 0.5, target_day = .fc_dates(target_election), pri = .FR_PRIOR, sen_level = 0,
+                             hl_onp = hl) {
   G <- as.integer(G)
   if (!G %in% 1:3) stop("FRK9! G must be 1, 2 or 3", call. = FALSE)
   target_day <- as.Date(target_day)
@@ -270,14 +276,18 @@ flow_ranking_fit <- function(ev, senate = NULL, target_election, G = 2L, lambda 
   if (!is.null(senate) && nrow(senate) && any(senate$day >= target_day))
     stop("FRK9! Senate ballots dated on or after the target ", target_election, " (",
          paste(unique(senate$election[senate$day >= target_day]), collapse = ", "), ") reached the ranking fit", call. = FALSE)
+  senate_all <- senate
   if (is.null(senate) || lambda <= 0) senate <- data.frame(election = character(), state = character(), from = character(),
                                                            ord = character(), n = numeric(), day = as.Date(character()))
   region <- sub("[0-9]+$", "", target_election)
   K <- length(.FR_CLASSES)
-  rec <- function(day) if (is.finite(hl) && hl > 0) 0.5^(as.numeric(target_day - day) / 365.25 / hl) else rep(1, length(day))
+  rec <- function(day, h = hl) if (is.finite(h) && h > 0) 0.5^(as.numeric(target_day - day) / 365.25 / h) else rep(1, length(day))
   tot <- rowSums(ev$V)
   A <- ev$V / tot; M <- (ev$V > 0) * 1
-  w <- tot^alpha * rec(ev$day) * ifelse(ev$region == region, place, 1) * ifelse(rowSums(M) >= 4, stage_w, 1)
+  onp_ev <- M[, "ONP"] > 0 | ev$key$from == "ONP"
+  w <- tot^alpha * ifelse(onp_ev, rec(ev$day, hl_onp), rec(ev$day)) * ifelse(ev$region == region, place, 1) *
+    ifelse(rowSums(M) >= 4, stage_w, 1)
+  lev_all <- if (sen_level > 0) flow_ranking_senate_level(senate_all, region) else NULL
   own <- matrix(0, nrow(M), K); if (nrow(M)) own[cbind(seq_len(nrow(M)), match(ev$key$from, .FR_CLASSES))] <- 1
   pooled <- .fr_fit_pooled(A, M, w, own * M, pri)
   by_from <- list()
@@ -300,8 +310,19 @@ flow_ranking_fit <- function(ev, senate = NULL, target_election, G = 2L, lambda 
     sen_idx <- if (length(v)) match(setdiff(unname(.FR_SEN_TOKENS), X), .FR_CLASSES) else integer(0)
     d <- list(A = A[i, , drop = FALSE], M = M[i, , drop = FALSE], w = w[i], steps = steps, v = v, sen_idx = sen_idx,
               m0 = m0, G = G, pri = pri)
+    # SENATE LEVEL ROWS: each is one more observed two-way split between P and One Nation, with no offset.
+    lev <- if (is.null(lev_all)) NULL else lev_all[lev_all$from == X, , drop = FALSE]
+    n_lev <- if (is.null(lev)) 0L else nrow(lev)
+    if (n_lev) {
+      Al <- matrix(0, n_lev, K, dimnames = list(NULL, .FR_CLASSES)); Ml <- Al
+      Al[cbind(seq_len(n_lev), match(lev$p, .FR_CLASSES))] <- lev$a
+      Al[, "ONP"] <- 1 - lev$a
+      Ml[cbind(seq_len(n_lev), match(lev$p, .FR_CLASSES))] <- 1; Ml[, "ONP"] <- 1
+      d$A <- rbind(d$A, Al); d$M <- rbind(d$M, Ml)
+      d$w <- c(d$w, sen_level * lev$n^alpha * place * rec(lev$day, hl_onp))
+    }
     par0 <- c(m0, if (G > 1L) c(as.numeric(.FR_INIT[seq_len(G), .FR_CLASSES, drop = FALSE]), numeric(G - 1L)), numeric(length(sen_idx)))
-    if (!length(i) && !length(v)) {
+    if (!length(i) && !length(v) && !n_lev) {
       p <- .fr_unpack(par0, K, G, length(sen_idx)); p$delta[] <- 0
       o <- list(value = 0, convergence = NA_integer_)
     } else {
@@ -310,13 +331,56 @@ flow_ranking_fit <- function(ev, senate = NULL, target_election, G = 2L, lambda 
     }
     gam <- stats::setNames(numeric(K), .FR_CLASSES); gam[sen_idx] <- p$gam
     by_from[[X]] <- list(mu = stats::setNames(p$mu, .FR_CLASSES), delta = `colnames<-`(p$delta, .FR_CLASSES), pi = p$pi,
-                         gamma = gam, n_events = length(i), w_house = sum(d$w), sen_ballots = sen_ballots,
+                         gamma = gam, n_events = length(i), w_house = sum(w[i]), sen_ballots = sen_ballots,
+                         sen_level = if (n_lev) stats::setNames(lev$a, lev$p) else NULL,
+                         w_level = if (n_lev) sum(d$w) - sum(w[i]) else 0,
                          value = o$value, convergence = o$convergence)
   }
   list(by_from = by_from, mu0 = stats::setNames(pooled$mu0, .FR_CLASSES), beta = pooled$beta, classes = .FR_CLASSES,
-       config = list(G = G, lambda = lambda, stage_w = stage_w, hl = hl, place = place, alpha = alpha),
+       config = list(G = G, lambda = lambda, stage_w = stage_w, hl = hl, place = place, alpha = alpha, sen_level = sen_level,
+                     hl_onp = hl_onp),
+       level_from = if (is.null(lev_all) || !nrow(lev_all)) NULL else paste(lev_all$election[1], lev_all$states[1]),
        target = target_election, target_day = target_day, n_events = nrow(M), n_elections = length(unique(ev$key$election)),
        senate_used = sort(unique(senate$election)))
+}
+
+#' Senate LEVEL rows: share of each class's papers ranking P above One Nation, latest Senate election given
+#'
+#' The definition of `R/onp_flow_senate.R` (the shipped anchor): among papers ranking P or One Nation, P is "above"
+#' when it is ranked and One Nation is unranked or lower. Target's state only (every state for a federal target); a
+#' state where no paper ranks One Nation is left out. The caller passes only Senate elections dated before the target.
+#' @param senate [flow_ranking_senate()] rows (already cut to before the target), or NULL.
+#' @param region Target jurisdiction ("vic", "fed", ...).
+#' @return data.frame `from`, `p` (LNP / ALP / GRN), `a` (share ranking p above One Nation, +0.5 / +1 smoothed), `n`
+#'   (papers ranking either), `election`, `states`, `day`; zero rows when there is nothing to use.
+#' @keywords internal
+flow_ranking_senate_level <- function(senate, region) {
+  empty <- data.frame(from = character(), p = character(), a = numeric(), n = numeric(), election = character(),
+                      states = character(), day = as.Date(character()), stringsAsFactors = FALSE)
+  if (is.null(senate) || !nrow(senate)) return(empty)
+  s <- senate[senate$day == max(senate$day), , drop = FALSE]
+  if (region != "fed") s <- s[s$state == toupper(region), , drop = FALSE]
+  if (!nrow(s)) return(empty)
+  tk <- strsplit(s$ord, ">", fixed = TRUE)
+  pos <- function(cl) vapply(tk, function(v) { j <- match(cl, v); if (is.na(j)) NA_integer_ else j }, 0L)
+  po <- pos("ONP")
+  has_onp <- tapply(!is.na(po), s$state, any)
+  keep <- s$state %in% names(has_onp)[has_onp]
+  if (!any(keep)) return(empty)
+  out <- list()
+  for (p in c("LNP", "ALP", "GRN")) {
+    pp <- pos(p)
+    either <- keep & (!is.na(pp) | !is.na(po)) & s$from != p & s$from != "ONP"
+    if (!any(either)) next
+    above <- !is.na(pp) & (is.na(po) | pp < po)
+    n <- tapply(s$n[either], s$from[either], sum)
+    k <- tapply((s$n * above)[either], s$from[either], sum)
+    out[[p]] <- data.frame(from = names(n), p = p, a = as.numeric((k + 0.5) / (n + 1)), n = as.numeric(n), stringsAsFactors = FALSE)
+  }
+  if (!length(out)) return(empty)
+  o <- do.call(rbind, out); rownames(o) <- NULL
+  o$election <- s$election[1]; o$states <- paste(sort(unique(s$state[keep])), collapse = "+"); o$day <- s$day[1]
+  o
 }
 
 #' Rows of events / Senate orders dated strictly before a day
@@ -379,6 +443,18 @@ flow_ranking_predict <- function(fit, from, surv) {
 # choice picked for every target from wa2008 on; the model ALONE (no direct-cell blend: RANK-alone scored the same as
 # RANK, -0.0003 SE 0.0009, and needs no k constants).
 .FR_SHIPPED <- list(G = 3L, lambda = 1, stage_w = 1, hl = 4, place = 3, alpha = 0.5)
+# AUSPOL_FLOW_RANKING_SET (prereg amendment 1): "c11" the base; "d2" the Senate sets each class's One Nation level
+# (weight 4); "d5" the same with a 2-year half-life on One Nation evidence.
+.FR_SETS <- list(c11 = list(sen_level = 0, hl_onp = 4), d2 = list(sen_level = 4, hl_onp = 4), d5 = list(sen_level = 4, hl_onp = 2))
+
+#' The ranking setting the switch runs
+#' @return `.FR_SHIPPED` plus the `sen_level` / `hl_onp` of AUSPOL_FLOW_RANKING_SET ("c11", "d2" or "d5") and its `name`.
+#' @keywords internal
+flow_ranking_setting <- function() {
+  m <- Sys.getenv("AUSPOL_FLOW_RANKING_SET", "c11")
+  if (!m %in% names(.FR_SETS)) stop("AUSPOL_FLOW_RANKING_SET must be one of ", paste(names(.FR_SETS), collapse = ", "), ", not '", m, "'", call. = FALSE)
+  c(.FR_SHIPPED, .FR_SETS[[m]], list(name = m))
+}
 
 #' Mode of the ranking-model switch
 #' @return "0" (off), "fill" (the model replaces the lookup table's fallback: superset, pairwise and pooled rows) or
@@ -395,17 +471,23 @@ flow_ranking_mode <- function() {
 #' @param cfg Setting (G, lambda, stage_w, hl, place, alpha).
 #' @return [flow_ranking_fit()] output. Prints FRK1 on the first fit of a target.
 #' @keywords internal
-flow_ranking_for <- function(target_election, cfg = .FR_SHIPPED) {
+flow_ranking_for <- function(target_election, cfg = flow_ranking_setting()) {
   ev <- flow_ranking_events_all(); sen <- flow_ranking_senate()
   key <- paste(target_election, paste(unlist(cfg), collapse = "/"), .fr_cache$ev_stamp, .fr_cache$sen_stamp)
   if (!is.null(.fr_cache$fits[[key]])) return(.fr_cache$fits[[key]])
   cut <- flow_ranking_before(ev, sen, .fc_dates(target_election))
   fit <- flow_ranking_fit(cut$ev, cut$senate, target_election, G = cfg$G, lambda = cfg$lambda, stage_w = cfg$stage_w,
-                          hl = cfg$hl, place = cfg$place, alpha = cfg$alpha)
-  cat(sprintf("FRK1 ranking model for %s: %d groups, %d exclusions in %d earlier elections (latest %s), Senate ballots of %s\n",
-              target_election, cfg$G, fit$n_events, fit$n_elections,
+                          hl = cfg$hl, place = cfg$place, alpha = cfg$alpha,
+                          sen_level = if (is.null(cfg$sen_level)) 0 else cfg$sen_level,
+                          hl_onp = if (is.null(cfg$hl_onp)) cfg$hl else cfg$hl_onp)
+  cat(sprintf("FRK1 ranking model for %s (setting %s): %d groups, %d exclusions in %d earlier elections (latest %s), Senate ballots of %s; One Nation level %s; One Nation half-life %s years\n",
+              target_election, if (is.null(cfg$name)) "custom" else cfg$name, cfg$G, fit$n_events, fit$n_elections,
               if (nrow(cut$ev$key)) cut$ev$key$election[which.max(cut$ev$day)] else "none",
-              if (length(fit$senate_used)) paste(fit$senate_used, collapse = ", ") else "no election"))
+              if (length(fit$senate_used)) paste(fit$senate_used, collapse = ", ") else "no election",
+              if (fit$config$sen_level > 0) sprintf("set by the Senate (weight %g, %s)", fit$config$sen_level,
+                                                    if (is.null(fit$level_from)) "NO usable Senate file before this election: none applied" else fit$level_from)
+              else "from history only",
+              format(fit$config$hl_onp)))
   if (is.null(.fr_cache$fits)) .fr_cache$fits <- list()
   .fr_cache$fits[[key]] <- fit
   fit

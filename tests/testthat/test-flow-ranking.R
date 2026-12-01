@@ -210,3 +210,69 @@ test_that("all mode: a per-seat copy of the old shared table does not hide the m
   expect_null(out$b)
   expect_null(flow_ranking_unshadow(NULL, old, new, "xx2016"))
 })
+
+# ---- amendment 1: the Senate sets the One Nation level; One Nation recency ------------------------------------------
+
+fr_level_senate <- function(election = "fed2013", state = "XX") {
+  data.frame(election = election, state = state, from = "GRN", ord = c("ALP>LNP>ONP", "ONP>LNP", "ALP"), n = c(60, 30, 10),
+             day = .fc_dates(election), stringsAsFactors = FALSE)
+}
+
+test_that("Senate level rows: a hand count, the latest election only, the target's state only, no One Nation group no row", {
+  lv <- flow_ranking_senate_level(fr_level_senate(), "xx")
+  # Coalition v One Nation: 90 papers rank either (60 + 30), 60 put the Coalition above -> (60 + 0.5) / (90 + 1)
+  expect_equal(lv$a[lv$p == "LNP"], 60.5 / 91); expect_equal(lv$n[lv$p == "LNP"], 90)
+  # Labor v One Nation: all 100 rank either; Labor above on 60 + 10 (One Nation unranked counts as below)
+  expect_equal(lv$a[lv$p == "ALP"], 70.5 / 101); expect_equal(lv$n[lv$p == "ALP"], 100)
+  expect_false("GRN" %in% lv$p)                                   # never the class's own party
+  two <- rbind(fr_level_senate("fed2010"), transform(fr_level_senate("fed2013"), n = c(10, 80, 10)))
+  expect_equal(flow_ranking_senate_level(two, "xx")$a[1], 10.5 / 91)          # fed2013, the later one
+  expect_equal(nrow(flow_ranking_senate_level(fr_level_senate(state = "YY"), "xx")), 0L)   # another state's papers
+  expect_equal(nrow(flow_ranking_senate_level(fr_level_senate(), "fed")), 3L - 1L)         # federal target: every state
+  no_onp <- transform(fr_level_senate(), ord = c("ALP>LNP", "LNP", "ALP"))
+  expect_equal(nrow(flow_ranking_senate_level(no_onp, "xx")), 0L)             # no paper ranks One Nation: left out
+  expect_equal(nrow(flow_ranking_senate_level(NULL, "xx")), 0L)
+})
+
+test_that("with no House evidence on the pair the Senate sets the level; House exclusions then pull it away", {
+  # House: Greens excluded with only Labor and the Coalition alive, never One Nation
+  ev0 <- flow_ranking_events(fr_true_tx(list(c("ALP", "LNP"))))
+  sen <- transform(fr_level_senate(), n = n * 1000)   # 90,000 papers: the prior no longer shows
+  f0 <- flow_ranking_fit(ev0, sen, "xx2016", G = 2, lambda = 0, sen_level = 0)
+  f4 <- flow_ranking_fit(ev0, sen, "xx2016", G = 2, lambda = 0, sen_level = 4)
+  p4 <- flow_ranking_predict(f4, "GRN", c("LNP", "ONP"))[["LNP"]]
+  expect_equal(p4, 2 / 3, tolerance = 0.02)                                # the Senate share
+  expect_gt(abs(flow_ranking_predict(f0, "GRN", c("LNP", "ONP"))[["LNP"]] - 2 / 3), 0.05)   # without it, not
+  expect_equal(unname(f4$by_from$GRN$sen_level[["LNP"]]), 60000.5 / 90001)
+  expect_null(f4$by_from$ONP$sen_level)                                        # One Nation's own voters: no level row
+  # many House exclusions saying 20% move the cell most of the way to 20%
+  house <- do.call(rbind, lapply(1:60, function(s) fr_tx("xx2014", paste0("h", s), "GRN", c(LNP = 0.2, ONP = 0.8), votes = 20000)))
+  f_h <- flow_ranking_fit(flow_ranking_events(rbind(fr_true_tx(list(c("ALP", "LNP"))), house)), sen, "xx2016", G = 2, lambda = 0, sen_level = 4)
+  ph <- flow_ranking_predict(f_h, "GRN", c("LNP", "ONP"))[["LNP"]]
+  expect_lt(ph, 0.30); expect_gt(ph, 0.20)
+  # time-forward: a Senate file dated after the target cannot set the level
+  expect_error(flow_ranking_fit(ev0, fr_level_senate("fed2019"), "xx2016", lambda = 0, sen_level = 4), "FRK9!.*Senate ballots dated on or after")
+})
+
+test_that("One Nation recency: a 2-year half-life leans on the recent One Nation exclusions, and leaves other cells alone", {
+  old <- do.call(rbind, lapply(1:20, function(s) fr_tx("xx2006", paste0("o", s), "GRN", c(LNP = 0.3, ONP = 0.7))))
+  new <- do.call(rbind, lapply(1:20, function(s) fr_tx("xx2015", paste0("n", s), "GRN", c(LNP = 0.7, ONP = 0.3))))
+  other <- fr_true_tx(list(c("ALP", "LNP")))
+  ev <- flow_ranking_events(rbind(old, new, other))
+  f4 <- flow_ranking_fit(ev, NULL, "xx2016", G = 1, lambda = 0)
+  f2 <- flow_ranking_fit(ev, NULL, "xx2016", G = 1, lambda = 0, hl_onp = 2)
+  p4 <- flow_ranking_predict(f4, "GRN", c("LNP", "ONP"))[["LNP"]]; p2 <- flow_ranking_predict(f2, "GRN", c("LNP", "ONP"))[["LNP"]]
+  expect_gt(p2, p4 + 0.02)                                                     # closer to the recent 70%
+  expect_lt(p2, 0.70)
+  expect_equal(flow_ranking_predict(f2, "GRN", c("ALP", "LNP")), flow_ranking_predict(f4, "GRN", c("ALP", "LNP")), tolerance = 0.01)
+})
+
+test_that("the setting switch names a registered setting or stops", {
+  withr::local_envvar(AUSPOL_FLOW_RANKING_SET = "d5")
+  s <- flow_ranking_setting()
+  expect_equal(s$sen_level, 4); expect_equal(s$hl_onp, 2); expect_equal(s$G, 3L); expect_equal(s$name, "d5")
+  withr::local_envvar(AUSPOL_FLOW_RANKING_SET = "c11")
+  expect_equal(flow_ranking_setting()$sen_level, 0)
+  withr::local_envvar(AUSPOL_FLOW_RANKING_SET = "best")
+  expect_error(flow_ranking_setting(), "must be one of")
+})

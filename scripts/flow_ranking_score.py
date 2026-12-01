@@ -84,7 +84,7 @@ def pair_ce(p, ev, A="LNP", B="ONP"):
     return -(a * math.log2(q) + b * math.log2(1 - q)) * ev["tot"]
 
 TARGETS = [e for e in ELS if sum(1 for x in ELS if DAY[x] < DAY[e]) >= 3]
-CONFIGS = ["c%02d" % i for i in range(1, 12)]
+CONFIGS = ["c%02d" % i for i in range(1, 12)] + ["d%d" % i for i in range(1, 6)]   # d1 to d5: prereg amendment 1, scored by scripts/flow_ranking_score2.py
 SETS = {"PL1": ["c01", "c02"], "MIXH": ["c05", "c06"], "RANK": ["c07", "c08", "c09", "c10", "c11"], "PL1+Senate (reported)": ["c03", "c04"]}
 DEFAULT = {"PL1": "c01", "MIXH": "c05", "RANK": "c07", "PL1+Senate (reported)": "c03"}
 # the model's predictions: MP[config][(election, seat, round, from)] = {to: p}

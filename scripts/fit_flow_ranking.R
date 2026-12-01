@@ -21,7 +21,12 @@ if (grepl("(^|/)output(/|$)", gsub("\\\\", "/", OUT))) stop("FRS9! refusing to w
 CONFIGS <- data.table(config = sprintf("c%02d", 1:11),
                       G = c(1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3),
                       lambda = c(0, 0, 1, 1, 0, 0, 1, 1, 4, 4, 1),
-                      stage_w = c(1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1))
+                      stage_w = c(1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1, 0.5, 1),
+                      sen_level = 0, hl_onp = 4)
+# AMENDMENT 1 (1 Dec 2026): c11 plus the Senate setting each class's One Nation level (weight sen_level) and / or a
+# 2-year half-life on One Nation evidence.
+CONFIGS <- rbind(CONFIGS, data.table(config = sprintf("d%d", 1:5), G = 3, lambda = 1, stage_w = 1,
+                                     sen_level = c(1, 4, 16, 0, 4), hl_onp = c(4, 4, 4, 2, 2)))
 cf <- arg("configs", "all")
 if (cf != "all") CONFIGS <- CONFIGS[CONFIGS$config %in% strsplit(cf, ",")[[1]]]
 stopifnot(nrow(CONFIGS) > 0)
@@ -57,7 +62,8 @@ for (E in want) {
   preds <- list(); fits <- list(); vic <- list()
   for (r in seq_len(nrow(CONFIGS))) {
     cfg <- CONFIGS[r]
-    fit <- auspol:::flow_ranking_fit(cut$ev, cut$senate, E, G = cfg$G, lambda = cfg$lambda, stage_w = cfg$stage_w)
+    fit <- auspol:::flow_ranking_fit(cut$ev, cut$senate, E, G = cfg$G, lambda = cfg$lambda, stage_w = cfg$stage_w,
+                                     sen_level = cfg$sen_level, hl_onp = cfg$hl_onp)
     conv <- vapply(fit$by_from, function(b) b$convergence, 0L)
     if (any(conv != 0L, na.rm = TRUE)) cat(sprintf("FRS2! %s %s: optimiser code %s for %s\n", E, cfg$config,
                                                    paste(conv[which(conv != 0L)], collapse = ","), paste(names(conv)[which(conv != 0L)], collapse = ",")))
@@ -73,7 +79,8 @@ for (E in want) {
       cells <- list(c("ALP", "LNP", "ONP", "LNP"), c("GRN", "LNP", "ONP", "LNP"), c("LNP", "ALP", "ONP", "ALP"), c("ONP", "ALP", "LNP", "ALP"))
       vic[[r]] <- rbindlist(lapply(cells, function(z) data.table(
         config = cfg$config, from = z[1], surv = paste(z[2:3], collapse = "+"), to = z[4],
-        p = auspol:::flow_ranking_predict(fit, z[1], z[2:3])[[z[4]]], senate_used = paste(fit$senate_used, collapse = "+"))))
+        p = auspol:::flow_ranking_predict(fit, z[1], z[2:3])[[z[4]]], senate_used = paste(fit$senate_used, collapse = "+"),
+        senate_level = { sl <- fit$by_from[[z[1]]]$sen_level; if (is.null(sl) || !z[4] %in% names(sl)) NA_real_ else sl[[z[4]]] })))
     }
   }
   if (length(preds)) fwrite(rbindlist(preds), file.path(OUT, sprintf("pred-%s.csv", E)))

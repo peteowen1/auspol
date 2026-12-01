@@ -15,7 +15,9 @@ flow_ranking_fit(
   place = 3,
   alpha = 0.5,
   target_day = .fc_dates(target_election),
-  pri = .FR_PRIOR
+  pri = .FR_PRIOR,
+  sen_level = 0,
+  hl_onp = hl
 )
 }
 \arguments{
@@ -36,6 +38,13 @@ flow_ranking_fit(
 \item{target_day}{Polling day; default from the label.}
 
 \item{pri}{Prior sds.}
+
+\item{sen_level}{Weight L of the Senate LEVEL rows (prereg amendment 1; 0 = none): for each excluded class other
+than One Nation, the latest earlier Senate election's share ranking the Coalition / Labor / the Greens above One
+Nation enters as an observed two-way split with no offset, weight L * papers^alpha * place * recency.}
+
+\item{hl_onp}{Recency half-life for evidence involving One Nation (excluded or among the survivors, and the Senate
+level rows); default \code{hl}.}
 }
 \value{
 list: \code{by_from} (per excluded class: \code{mu}, \code{delta}, \code{pi}, \code{gamma}, \code{n_events}, \code{w_house}, \code{sen_ballots},

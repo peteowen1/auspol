@@ -4,7 +4,7 @@
 \alias{flow_ranking_for}
 \title{The ranking model fitted for a target election from the tracked inputs, earlier elections only (memoised)}
 \usage{
-flow_ranking_for(target_election, cfg = .FR_SHIPPED)
+flow_ranking_for(target_election, cfg = flow_ranking_setting())
 }
 \arguments{
 \item{target_election}{Label.}
