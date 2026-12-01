@@ -13,6 +13,9 @@ night_3cp_others(live, seat, three_cands, three_parties = NULL)
 
 \item{three_cands}{The three candidates' names as the sheet prints them (matched on the \code{candidate}
 column when present, else by party class).}
+
+\item{three_parties}{The three candidates' parties, used to match by party class when \code{live} has no \code{candidate}
+column; \code{NULL} matches none.}
 }
 \value{
 Named numeric by unit label, or \code{NULL} when the seat has no rows.

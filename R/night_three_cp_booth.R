@@ -105,6 +105,8 @@ night_3cp_booth_reweight <- function(booths, others = NULL) {
 #' @param seat Seat name.
 #' @param three_cands The three candidates' names as the sheet prints them (matched on the `candidate`
 #'   column when present, else by party class).
+#' @param three_parties The three candidates' parties, used to match by party class when `live` has no `candidate`
+#'   column; `NULL` matches none.
 #' @return Named numeric by unit label, or `NULL` when the seat has no rows.
 #' @export
 night_3cp_others <- function(live, seat, three_cands, three_parties = NULL) {
