@@ -60,7 +60,7 @@ senate_onp_rates <- function(target_election, dir = file.path(pkg_root(), "exter
   B <- B[B$state %in% keep_st]
   B <- B[!(is.na(B$pc) & is.na(B$po))]
   B[, coal_first := !is.na(pc) & (is.na(po) | pc < po)]
-  R <- B[!B$from %in% c("LNP", "NAT", "ONP"), list(r_sen = sum(n * coal_first) / sum(n), ballots = sum(n)), by = "from"]
+  R <- B[!B$from %in% c("LNP", "NAT", "ONP"), list(r_sen = (sum(n * coal_first) + 0.5) / (sum(n) + 1), ballots = sum(n)), by = "from"]   # +0.5/+1: a thin class can never pin the split at exactly 0 or 1 (review nit)
   out <- data.table::rbindlist(list(data.table::copy(R)[, x := "LNP"], data.table::copy(R)[, x := "NAT"]))
   out[, `:=`(senate = sen, state = paste(states, collapse = "+"))]
   out[, list(from, x, r_sen, ballots, senate, state)]
@@ -70,7 +70,7 @@ senate_onp_rates <- function(target_election, dir = file.path(pkg_root(), "exter
 #' @return TRUE when AUSPOL_ONP_FLOW_SENATE is "1".
 #' @keywords internal
 onp_flow_senate_on <- function() {
-  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE", "0")
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE", "1")   # SHIPPED 1 Dec 2026 (Pete); the inline default follows published_flags.R
   if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_SENATE must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
   identical(m, "1")
 }

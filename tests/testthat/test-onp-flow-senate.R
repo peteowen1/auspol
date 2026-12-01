@@ -12,7 +12,7 @@ test_that("Senate rate: Coalition above One Nation among ballots ranking either,
   sen_fixture(d, 2022, "VIC", list(name = c("Australian Labor Party", "Australian Labor Party", "Australian Labor Party", "Liberal"),
                                    order = c("ALP>COAL>ONP", "ALP>ONP>COAL", "ALP", "COAL>ONP"), n = c(75, 25, 100, 50)))
   r <- senate_onp_rates("vic2022", dir = d)          # fed2022 (May) precedes vic2022 (Nov)
-  expect_equal(r$r_sen[r$from == "ALP" & r$x == "LNP"], 0.75)
+  expect_equal(r$r_sen[r$from == "ALP" & r$x == "LNP"], (75 + 0.5) / (100 + 1))   # +0.5/+1 pseudo-count
   expect_equal(r$ballots[r$from == "ALP" & r$x == "LNP"], 100)   # the 100 ranking neither are not counted
   expect_false("LNP" %in% r$from)                                  # Coalition's own voters are not a class to split
   expect_equal(unique(r$senate), "fed2022")
@@ -39,7 +39,7 @@ test_that("a state with no One Nation group on its Senate ballot is left out (no
   # "Coalition above One Nation" if the state were kept
   sen_fixture(d, 2022, "ACT", list(name = "Australian Labor Party", order = "ALP>COAL", n = 1000))
   r <- senate_onp_rates("fed2025", dir = d)
-  expect_equal(r$r_sen[r$from == "ALP" & r$x == "LNP"], 0.6)
+  expect_equal(r$r_sen[r$from == "ALP" & r$x == "LNP"], 0.6, tolerance = 1e-3)
   expect_false(grepl("ACT", r$state[1]))
   # a state target with no One Nation group at all: no anchor (falls back), never 100%
   d2 <- withr::local_tempdir()

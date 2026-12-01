@@ -1,6 +1,6 @@
 test_that("AUSPOL_ONP_FLOW_CAL=0 returns the override unchanged", {
   ov <- list(list(`ALP|LNP+ONP` = c(LNP = 53, ONP = 47)))
-  withr::with_envvar(c(AUSPOL_ONP_FLOW_CAL = "0"), expect_identical(onp_flow_cal(ov, NULL, "vic2026"), ov))
+  withr::with_envvar(c(AUSPOL_ONP_FLOW_CAL = "0", AUSPOL_ONP_FLOW_SENATE = "0"), expect_identical(onp_flow_cal(ov, NULL, "vic2026"), ov))
   withr::with_envvar(c(AUSPOL_ONP_FLOW_CAL = "2"), expect_error(onp_flow_cal(ov, NULL, "vic2026"), "must be"))
 })
 
