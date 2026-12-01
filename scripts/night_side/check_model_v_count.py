@@ -95,7 +95,7 @@ if T2:
                 if T2.get("built_at"): fresh = abs(os.path.getmtime(pg) - parse_iso(T2["built_at"]).timestamp()) < 1800
             except Exception as e:                       # fail closed: an unparseable stamp never suppresses a flag
                 flags.append(dict(code="MVC9", seat=seat, msg="cannot compare page and totals times: %s" % str(e)[:80]))
-            if re.search(r"We are removing the 2-candidate-preferred totals", vis):
+            if re.search(r"We (are removing|have removed) the 2-candidate-preferred totals", vis):
                 if fresh: withdrawn = True
                 else: flags.append(dict(code="MVC9", seat=seat, msg="the saved page says the pair was withdrawn but it is older than the totals file: not honoured"))
         except (OSError, ValueError) as e:
