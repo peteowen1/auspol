@@ -2049,6 +2049,10 @@ if (is.finite(.card_p)) {
   cat(sprintf("HTV2 %s: Liberal card not yet known; P(Labor above Greens) = %.2f, so %d of %d draws use the Labor-above card\n",
               TGT, .card_p, as.integer(round(.card_p * N_SIMS)), N_SIMS))
 }
+# SENATE ANCHOR IN THE SHARED FLOW TABLES (AUSPOL_ONP_FLOW_SENATE_SHARED, R/onp_flow_shared.R): seats with no
+# per-seat cell for a Coalition-and-One-Nation key read the shared conditional / superset tables or the pooled row,
+# which the per-seat anchor never touched. Before the night state is saved, like the carry below. Off: nothing runs.
+if (onp_flow_senate_shared_on()) fm <- onp_anchor_matrix(fm, TGT, colnames(shares))
 # PAIR-SHIFT CARRY (AUSPOL_FLOW_CARRY, R/flow_carry.R; docs/plans/prereg-flow-carry-2026-12-01.md): each preference
 # pair's shift carried from earlier elections (same place's last, recent elsewhere; weights fitted time-forward) moves
 # every flow cell where both of the pair survive, in the shared table and every seat's override, BEFORE the night state

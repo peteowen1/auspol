@@ -213,3 +213,42 @@ test_that("two-candidate composite history: only elections strictly before the t
   expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_TCP_HIST = "yes"), onp_flow_tcp_hist_on()), "must be")
   expect_error(onp_tcp_hist_add(hist, "nsw2027", file = file.path(tempdir(), "no-such-file.csv")), "OTC9")
 })
+
+# AUSPOL_ONP_FLOW_SENATE_SHARED (R/onp_flow_shared.R; prereg amendment 1): seats with no cell of their own
+test_that("shared-table anchor: a seat with no per-seat cell still gets the anchored split (table, superset, pooled)", {
+  d <- withr::local_tempdir()
+  sen_fixture(d, 2022, "VIC", list(name = c("The Greens", "The Greens", "Australian Labor Party", "Australian Labor Party"),
+                                   order = c("GRN>COAL>ONP", "GRN>ONP>COAL", "ALP>COAL>ONP", "ALP>ONP>COAL"), n = c(8500, 1500, 7000, 3000)))
+  parties <- c("ALP", "GRN", "IND", "LNP", "ONP")
+  fm <- list(conditional = list("GRN|LNP+ONP" = c(LNP = 0.5, ONP = 0.5)),
+             superset = list("IND|LNP+ONP" = c(LNP = 0.4, ONP = 0.6)),
+             pooled = list(ALP = c(GRN = 0.3, IND = 0.1, LNP = 0.4, ONP = 0.2), GRN = c(ALP = 0.7, LNP = 0.2, ONP = 0.1),
+                           IND = c(ALP = 0.3, GRN = 0.2, LNP = 0.3, ONP = 0.2)))
+  hist <- data.table::data.table(election = character(), event_id = character(), from = character(), surv = character(),
+                                 to = character(), votes = numeric())
+  r_grn <- (8500 + 0.5) / 10001; r_alp <- (7000 + 0.5) / 10001
+  out <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_CAL = "1"),
+    testthat::with_mocked_bindings(onp_anchor_matrix(fm, "vic2022", parties, hist = hist),
+                                   senate_onp_rates = function(e, dir = NULL) senate_cond_rates(e, extra_sets = list(character(0)), dir = d)[, extra := NULL]))
+  # 1. the shared conditional table: anchored (was 50/50)
+  expect_equal(out$conditional[["GRN|LNP+ONP"]][["LNP"]], r_grn)
+  # 2. the pooled fallback: ALP|GRN+LNP+ONP is in neither table; written into the superset, Greens share kept, the
+  #    Coalition:One Nation split anchored
+  v <- out$superset[["ALP|GRN+LNP+ONP"]]
+  expect_false(is.null(v))
+  expect_equal(v[["GRN"]] / sum(v), 0.3 / 0.9)
+  expect_equal(v[["LNP"]] / (v[["LNP"]] + v[["ONP"]]), r_alp)
+  expect_equal(out$superset[["ALP|LNP+ONP"]][["LNP"]] / sum(out$superset[["ALP|LNP+ONP"]]), r_alp)
+  # 3. no Senate rate for independents' first preferences in this fixture: their superset cell is untouched
+  expect_equal(out$superset[["IND|LNP+ONP"]], fm$superset[["IND|LNP+ONP"]])
+  # keys without both the Coalition and One Nation are never written
+  expect_null(out$superset[["ALP|GRN+LNP"]])
+  # BROKEN INPUT: the unanchored matrix fails the same check (so the check can fail)
+  expect_false(isTRUE(all.equal(fm$conditional[["GRN|LNP+ONP"]][["LNP"]], r_grn)))
+  # off: onp_anchor_args returns the arguments exactly
+  a <- list(shares = matrix(1, 1, 5, dimnames = list("s", parties)), matrix = fm)
+  expect_identical(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_SHARED = "0"), onp_anchor_args("vic2022", a)), a)
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_SHARED = "1", AUSPOL_ONP_FLOW_SENATE = "0"), onp_anchor_args("vic2022", a)),
+               "needs AUSPOL_ONP_FLOW_SENATE=1")
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_SHARED = "x"), onp_flow_senate_shared_on()), "must be")
+})

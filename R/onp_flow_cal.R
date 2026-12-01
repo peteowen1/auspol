@@ -155,10 +155,24 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
 #' @return `ov`, adjusted when `AUSPOL_ONP_FLOW_CAL=1`, otherwise unchanged.
 #' @keywords internal
 onp_flow_cal <- function(ov, hist, target_election) {
+  s <- onp_flow_cal_setup(hist, target_election)
+  if (is.null(s)) return(ov)
+  onp_flow_cal_apply(ov, s$rates, s$k, target_election, anchor = s$anchor, gap = s$gap, gap_mode = s$gap_mode,
+                     anchor_cond = s$anchor_cond)
+}
+
+#' Everything the One Nation calibration and Senate anchor apply, for one target (logs ONC0, OFS1, OSC0, OSG1, OTC1)
+#'
+#' @param hist Flow-feature rows of elections before the target.
+#' @param target_election Target election label.
+#' @return NULL when both the calibration and the anchor are off; else a list `rates`, `k`, `anchor`, `gap`,
+#'   `gap_mode`, `anchor_cond` for [onp_flow_cal_apply()]. Also used for the shared tables (R/onp_flow_shared.R).
+#' @keywords internal
+onp_flow_cal_setup <- function(hist, target_election) {
   mode <- Sys.getenv("AUSPOL_ONP_FLOW_CAL", "1")   # SHIPPED 2026-11-27 at k = 20 (prereg amendment 2)
   if (!mode %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_CAL must be \"0\" or \"1\", not '", mode, "'", call. = FALSE)
   sen_on <- onp_flow_senate_on()   # AUSPOL_ONP_FLOW_SENATE (R/onp_flow_senate.R): acts even with the calibration off
-  if (identical(mode, "0") && !sen_on) return(ov)
+  if (identical(mode, "0") && !sen_on) return(NULL)
   k <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_ONP_FLOW_CAL_K", "20")))
   if (!is.finite(k) || k < 0) stop("AUSPOL_ONP_FLOW_CAL_K must be a non-negative number", call. = FALSE)
   hl <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_RATE_HL", "2")))
@@ -225,7 +239,7 @@ onp_flow_cal <- function(ov, hist, target_election) {
                     if (is.na(gap$m[i])) "type mean" else sprintf("%+.2f", gap$m[i]), gap$se[i], gap$n_elec[i], gap$elections[i]))
     }
   }
-  onp_flow_cal_apply(ov, rates, k, target_election, anchor = anchor, gap = gap, gap_mode = gap_mode, anchor_cond = anchor_cond)
+  list(rates = rates, k = k, anchor = anchor, gap = gap, gap_mode = gap_mode, anchor_cond = anchor_cond)
 }
 
 # TWO-CANDIDATE COMPOSITES IN THE ONE NATION HISTORY (AUSPOL_ONP_FLOW_TCP_HIST; prereg-onp-flow-vic-conditioned-2026-12-01.md).
