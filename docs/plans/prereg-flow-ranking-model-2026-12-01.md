@@ -638,6 +638,6 @@ newly shipped shared-table anchor re-anchored the model's own cells. Against Res
   (2) the model as the base the trees sit on, instead of a replacement for them, which is where seat-level
   information would come back in.
 
-Checks at commit time (1 Dec, 10:05pm): `scripts/check_like_ci.R` exit 0 on the tree holding commit 15175e61 and later:
+Checks at commit time (1 Dec, 9:55pm): `scripts/check_like_ci.R` exit 0 on the tree holding commit 15175e61 and later:
 6,620 passed, 51 skipped, 0 failed with no anchor data; R CMD check 0 errors, 0 warnings, 4 notes. (The OFS9 collision
 recorded under Result 2 was fixed by the other session in 6ba40b6a.)
