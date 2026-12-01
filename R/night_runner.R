@@ -731,9 +731,15 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   if (!is.null(three)) {
     keep_attr <- function(new, old) { attributes(new) <- c(attributes(old)[setdiff(names(attributes(old)), "three_cp")], list(three_cp = attr(new, "three_cp"))); new }
-    st$htv_ov <- keep_attr(night_three_cp_apply(st$htv_ov, shares, three), st$htv_ov); t3det <- attr(st$htv_ov, "three_cp")
-    if (!is.null(hc)) { hc$labor_above <- night_three_cp_apply(hc$labor_above, shares, three); hc$greens_above <- night_three_cp_apply(hc$greens_above, shares, three) }
-    if (!is.null(t3det) && nrow(t3det)) message("NT3C three-candidate counts used: ", paste(t3det[, sprintf("%s %s model %.2f count %.2f used %.2f", seat, party, model_split, count_split, used_split)], collapse = "; "))
+    # the pull is sized on the seat's own exclusion cascade, read and smoothed as the simulation below reads it (2 Dec 2026)
+    t3 <- function(ov) night_three_cp_apply(ov, shares, three, fm = st$fm, smooth = st$smooth, fallback_smooth = st$fb_smooth)
+    st$htv_ov <- keep_attr(t3(st$htv_ov), st$htv_ov); t3det <- attr(st$htv_ov, "three_cp")
+    if (!is.null(hc)) { hc$labor_above <- t3(hc$labor_above); hc$greens_above <- t3(hc$greens_above) }
+    if (!is.null(t3det) && nrow(t3det)) message("NT3C three-candidate counts used: ", paste(t3det[, sprintf("%s %s model %.2f count %.2f used %.2f realised %.2f", seat, party, model_split, count_split, used_split, realised_split)], collapse = "; "),
+                                                # (not `sh`: that name holds the surge hazard the simulation below reads)
+                                                { t3un <- unique(t3det[t3det$cells_shared > 0 | t3det$cells_missing > 0, c("seat", "cells_shared", "cells_missing")])
+                                                  if (nrow(t3un)) paste0(" | NOT reachable by the pull (shared-table or missing cells on the way to the last three): ",
+                                                                         paste(sprintf("%s %d shared, %d missing", t3un$seat, t3un$cells_shared, t3un$cells_missing), collapse = "; ")) else "" })
   }
   # full distributions of preferences (R/night_dop.R; NIGHT_DOP=1, default off): a seat with a published distribution has
   # its cells replaced by the exact ones, and counts as exact evidence for the other seats' flow pooling. File NIGHT_DOP_FILE
@@ -775,6 +781,12 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares) else
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
+    # A seat whose two-candidate count the VEC has replaced with a three-candidate one: the two-candidate pair is no longer
+    # the commission's pick of the final two (it dropped that count because the pair was in doubt), so it moves no draws
+    # onto its pair. Its counted flow still updates the draws that already hold the pair. Ivanhoe, 2 Dec 2026: a 34-vote
+    # Labor v Liberal page from 7:50pm on the night, carried 495 rounds after the VEC withdrew it, moved 4,773 of 20,000
+    # draws onto Labor v Liberal (0.46 -> 0.70) while the three-candidate count had Labor third.
+    if (nrow(obs) && !is.null(t3det) && nrow(t3det)) obs[, pair_evidence := !seat %in% t3det$seat]
     if (isTRUE(flow_pool)) {
       obs_pool <- obs
       if (!is.null(dop_obs) && nrow(dop_obs)) obs_pool <- data.table::rbindlist(list(obs[!obs$seat %in% dop_obs$seat], dop_obs), use.names = TRUE, fill = TRUE)

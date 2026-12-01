@@ -4,7 +4,15 @@
 \alias{night_three_cp_apply}
 \title{Pull a seat's preference cells toward the VEC's three-candidate count}
 \usage{
-night_three_cp_apply(ov, shares, three, kappa = .night_3cp_kappa())
+night_three_cp_apply(
+  ov,
+  shares,
+  three,
+  kappa = .night_3cp_kappa(),
+  fm = NULL,
+  smooth = 0,
+  fallback_smooth = 0
+)
 }
 \arguments{
 \item{ov}{Per-seat cell list (\code{st$htv_ov}, or one of the how-to-vote mixes), named by seat.}
@@ -13,11 +21,22 @@ night_three_cp_apply(ov, shares, three, kappa = .night_3cp_kappa())
 
 \item{three}{The parsed three-candidate file (\code{seats} -> list of \code{party}, \code{fp}, \code{flow}, \code{total}).}
 
-\item{kappa}{Prior strength in votes: the cells' own split counts as this many others' votes.}
+\item{kappa}{Prior strength in votes: the cascade's own split counts as this many others' votes.}
+
+\item{fm}{Shared flow tables (\code{st$fm}: \code{conditional}, \code{superset}) for transfers with no seat cell, or \code{NULL}.}
+
+\item{smooth, fallback_smooth}{The simulation's smoothing toward an even split (\code{st$smooth}, \code{st$fb_smooth}); 0 (the
+default) reads the cells unsmoothed.}
 }
 \value{
-\code{ov} with the seats moved; attribute \code{detail} (one row per seat and party).
+\code{ov} with the seats moved; attribute \code{three_cp}, one row per seat and party: \code{model_split} (the cascade's
+split before the pull), \code{count_split}, \code{used_split} (the target), \code{realised_split} (the cascade's split after the
+pull), \code{pull}, \code{cells_moved}, and \code{cells_shared} / \code{cells_missing} (cascade steps read from the shared tables, which
+the pull cannot reach, or from no table at all).
 }
 \description{
-Pull a seat's preference cells toward the VEC's three-candidate count
+The pull is solved so that the seat's exclusion cascade (every class but the three excluded lowest first from the
+seat's first preferences, each transfer read from the seat's cells, else \code{fm}'s shared tables, and smoothed by
+\code{smooth} as \code{\link[=simulate_seat_contests]{simulate_seat_contests()}} does) splits the others' votes among the three as the count does, shrunk
+toward the cascade's own split by \code{kappa} pseudo-votes.
 }

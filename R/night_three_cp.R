@@ -5,6 +5,15 @@
 # share of every cell in the seat where it survives with another of the three), sized so the cells' implied split of the
 # others' votes matches the count, shrunk toward the cells' own split by the sample's size (kappa pseudo-votes).
 # Off with NIGHT_TCP_3CP=0. File: NIGHT_TCP_3CP (default tcp-3cp.json beside NIGHT_TCP_SEAT_TOTALS), from check_tcp.py.
+#
+# SIZED ON THE CASCADE THE SIMULATION RUNS (2 Dec 2026, Ivanhoe; Pete: "Fix the live model for Ivanhoe"). The first
+# version sized the pull on the "x|A+B+C" cells alone, weighted by first preferences, in one step. The simulation does
+# not read the cells that way: it excludes the others one at a time (in Ivanhoe the independents and minor parties went
+# through four- and five-way cells and passed votes to One Nation, whose pile then went 64% Liberal), and it smooths
+# every transfer 0.15 toward an even split. So with the count at Labor 0.13 / Greens 0.42 / Liberal 0.45 of the others,
+# the simulated last three split them 0.16 / 0.33 / 0.51, and Labor and the Greens sat level (26.2 v 26.4) where the
+# count had the Greens 2.7 points ahead. The pull is now solved (fixed-point iteration) so that the seat's own exclusion
+# cascade, at its first preferences and with the simulation's smoothing, gives the others' split the count implies.
 
 .night_three_cp_file <- function() {
   f <- Sys.getenv("NIGHT_TCP_3CP")
@@ -23,16 +32,80 @@
   if (length(k) == 1L && is.finite(k) && k >= 0) k else 50
 }
 
+# The others' split among the three S when every other class is excluded, lowest first, from first preferences fp
+# (named, percent), each transfer read as the simulation reads it: the seat's cell, else the shared tables, the
+# survivors' shares smoothed toward an even split by `smooth` (max(smooth, fallback_smooth) for a shared-table cell).
+# A transfer with no cell anywhere splits in proportion to the survivors' votes and is counted in `missing`.
+.night_3cp_cascade <- function(fp, cells, S, fm = NULL, smooth = 0, fallback_smooth = 0) {
+  v <- fp[is.finite(fp) & fp > 0]
+  if (!all(S %in% names(v))) return(NULL)
+  start <- v[S]; miss <- 0L; shared <- 0L
+  while (length(v) > 3L) {
+    oth <- setdiff(names(v), S); lo <- oth[which.min(v[oth])]; surv <- setdiff(names(v), lo)
+    key <- paste0(lo, "|", paste(sort(surv), collapse = "+"))
+    f <- NULL; sm <- smooth
+    for (k in 1:3) {
+      src <- if (k == 1L) cells else if (k == 2L) fm$conditional else fm$superset
+      w <- if (is.list(src)) src[[key]] else NULL
+      if (is.numeric(w) && all(surv %in% names(w)) && sum(w[surv]) > 0) {
+        f <- w[surv] / sum(w[surv])
+        if (k > 1L) { sm <- max(smooth, fallback_smooth); shared <- shared + 1L }
+        break
+      }
+    }
+    if (is.null(f)) { f <- v[surv] / sum(v[surv]); sm <- 0; miss <- miss + 1L }
+    f <- (1 - sm) * f + sm / length(surv)
+    v <- v[surv] + v[[lo]] * f[surv]
+  }
+  gain <- pmax(v[S] - start, 0)
+  if (!all(is.finite(gain)) || sum(gain) <= 0) return(NULL)
+  structure(gain / sum(gain), missing = miss, shared = shared)
+}
+
+# Every cell of `cells` in which two or more of S survive and the candidate going out is not one of S, with S's shares
+# multiplied by exp(u) and rescaled to the total S held there (the other survivors keep their shares); attribute
+# `moved`, the cells changed. A cell excluding one of the three ("ALP|GRN+LNP") is how that candidate's own votes split
+# at the end, which the count does not measure: pulling it too (as before 2 Dec 2026) bent Labor's preferences between
+# the Greens and the Liberal by the same multipliers.
+.night_3cp_pull <- function(cells, S, u) {
+  moved <- 0L
+  for (nm in names(cells)) {
+    # (a same-class key, "LNP|ALP+GRN+LNP", is a second Coalition candidate going out with the first still in: one of
+    # the others, so it is pulled)
+    ex <- sub("\\|.*$", "", nm); sv <- strsplit(sub("^[^|]*\\|", "", nm), "+", fixed = TRUE)[[1]]
+    if (ex %in% S && !ex %in% sv) next
+    v <- cells[[nm]]; if (!is.numeric(v) || is.null(names(v))) next
+    inS <- intersect(names(v), S); if (length(inS) < 2L) next
+    tot <- sum(v[inS]); if (!is.finite(tot) || tot <= 0) next
+    v2 <- v[inS] * exp(u[inS]); v[inS] <- v2 / sum(v2) * tot
+    cells[[nm]] <- v; moved <- moved + 1L
+  }
+  attr(cells, "moved") <- moved
+  cells
+}
+
 #' Pull a seat's preference cells toward the VEC's three-candidate count
 #'
+#' The pull is solved so that the seat's exclusion cascade (every class but the three excluded lowest first from the
+#' seat's first preferences, each transfer read from the seat's cells, else `fm`'s shared tables, and smoothed by
+#' `smooth` as [simulate_seat_contests()] does) splits the others' votes among the three as the count does, shrunk
+#' toward the cascade's own split by `kappa` pseudo-votes.
 #' @param ov Per-seat cell list (`st$htv_ov`, or one of the how-to-vote mixes), named by seat.
 #' @param shares Seat x class matrix of first preferences (percent).
 #' @param three The parsed three-candidate file (`seats` -> list of `party`, `fp`, `flow`, `total`).
-#' @param kappa Prior strength in votes: the cells' own split counts as this many others' votes.
-#' @return `ov` with the seats moved; attribute `detail` (one row per seat and party).
+#' @param kappa Prior strength in votes: the cascade's own split counts as this many others' votes.
+#' @param fm Shared flow tables (`st$fm`: `conditional`, `superset`) for transfers with no seat cell, or `NULL`.
+#' @param smooth,fallback_smooth The simulation's smoothing toward an even split (`st$smooth`, `st$fb_smooth`); 0 (the
+#'   default) reads the cells unsmoothed.
+#' @return `ov` with the seats moved; attribute `three_cp`, one row per seat and party: `model_split` (the cascade's
+#'   split before the pull), `count_split`, `used_split` (the target), `realised_split` (the cascade's split after the
+#'   pull), `pull`, `cells_moved`, and `cells_shared` / `cells_missing` (cascade steps read from the shared tables, which
+#'   the pull cannot reach, or from no table at all).
 #' @export
-night_three_cp_apply <- function(ov, shares, three, kappa = .night_3cp_kappa()) {
+night_three_cp_apply <- function(ov, shares, three, kappa = .night_3cp_kappa(), fm = NULL, smooth = 0, fallback_smooth = 0) {
   if (is.null(ov) || is.null(three) || !length(three$seats)) return(ov)
+  if (length(smooth) != 1L || !is.finite(smooth)) smooth <- 0
+  if (length(fallback_smooth) != 1L || !is.finite(fallback_smooth)) fallback_smooth <- 0
   det <- list()
   for (s in intersect(names(three$seats), rownames(shares))) {
     rows <- three$seats[[s]]
@@ -40,29 +113,31 @@ night_three_cp_apply <- function(ov, shares, three, kappa = .night_3cp_kappa()) 
     if (length(unique(cl)) != 3L || is.null(ov[[s]])) next
     fl <- vapply(rows, function(r) as.numeric(r$flow), 0); n <- sum(fl)
     if (!is.finite(n) || n <= 0) next
-    S <- sort(cl); key3 <- paste(S, collapse = "+")
-    cells <- ov[[s]]
-    # the cells' own split of the others' votes at the three-candidate stage, weighted by each other class's first preferences
-    oth <- setdiff(colnames(shares)[shares[s, ] > 0], S)
-    g <- stats::setNames(rep(0, 3), S); wsum <- 0
-    for (x in oth) { v <- cells[[paste0(x, "|", key3)]]
-      if (is.numeric(v) && all(S %in% names(v)) && sum(v[S]) > 0) { g <- g + shares[s, x] * v[S] / sum(v[S]); wsum <- wsum + shares[s, x] } }
-    if (wsum <= 0) next
-    g <- g / wsum
+    S <- sort(cl)
+    cells0 <- ov[[s]]; fp <- shares[s, ]
+    cas <- function(u) .night_3cp_cascade(fp, .night_3cp_pull(cells0, S, u), S, fm, smooth, fallback_smooth)
+    u <- stats::setNames(rep(0, 3), S)
+    g <- cas(u)
+    if (is.null(g)) { message("NT3C! ", s, ": the three are not all in the seat's first preferences; count not used"); next }
     q <- stats::setNames(fl[match(S, cl)] / n, S)
-    qh <- (n * q + kappa * g) / (n + kappa)
-    u <- log(pmax(qh, 1e-6) / pmax(g, 1e-6)); u <- u - mean(u)
-    moved <- 0L
-    for (nm in names(cells)) {
-      v <- cells[[nm]]; if (!is.numeric(v) || is.null(names(v))) next
-      inS <- intersect(names(v), S); if (length(inS) < 2L) next
-      tot <- sum(v[inS]); if (!is.finite(tot) || tot <= 0) next
-      v2 <- v[inS] * exp(u[inS]); v[inS] <- v2 / sum(v2) * tot
-      cells[[nm]] <- v; moved <- moved + 1L
+    qh <- (n * q + kappa * g[S]) / (n + kappa)
+    # fixed point: each step moves u by the log gap between the target and what the cascade now gives. Smoothing and the
+    # other survivors damp the response, so the gap shrinks every step. A share below what smoothing alone hands a class
+    # cannot be reached: the loop then stops at its cap with the gap shown in realised_split.
+    gu <- g
+    for (it in seq_len(200L)) {
+      d <- log(pmax(qh, 1e-6) / pmax(gu[S], 1e-6))
+      if (max(abs(d)) < 1e-5) break
+      u1 <- pmin(pmax(u + d, -20), 20); u1 <- u1 - mean(u1)
+      g1 <- cas(u1); if (is.null(g1)) break
+      u <- u1; gu <- g1
     }
+    cells <- .night_3cp_pull(cells0, S, u); moved <- attr(cells, "moved"); attr(cells, "moved") <- NULL
     ov[[s]] <- cells
-    det[[length(det) + 1]] <- data.table::data.table(seat = s, party = S, sample_others = n, model_split = round(g, 3), count_split = round(q, 3),
-                                                     used_split = round(qh, 3), pull = round(u, 3), cells_moved = moved)
+    det[[length(det) + 1]] <- data.table::data.table(seat = s, party = S, sample_others = n, model_split = round(unname(g[S]), 3),
+                                                     count_split = round(unname(q), 3), used_split = round(unname(qh), 3),
+                                                     realised_split = round(unname(gu[S]), 3), pull = round(unname(u), 3),
+                                                     cells_moved = moved, cells_shared = attr(gu, "shared"), cells_missing = attr(gu, "missing"))
   }
   attr(ov, "three_cp") <- if (length(det)) data.table::rbindlist(det) else NULL
   ov
