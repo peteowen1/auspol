@@ -26,7 +26,8 @@ a <- commandArgs(trailingOnly = TRUE)
 a <- c(a[!grepl("^--tcp-pair-cal=", a)], "--tcp-pair-cal=fitted")
 Sys.setenv(NIGHT_FLOW_GROUP_FILE = "C:/dev/auspol/scripts/night_side/district-region-vic2026.csv",
            NIGHT_COUNTED_EXPECTED = "1", NIGHT_TCP_SEAT_TOTALS = "C:/night28/tcpcheck/tcp-seat-totals.json",
-           NIGHT_TCP_3CP_BOOTH = "1", NIGHT_TCP_3CP_BOOTH_DIR = "C:/night28/3cp-booth")
+           NIGHT_TCP_3CP_BOOTH = "1", NIGHT_TCP_3CP_BOOTH_DIR = "C:/night28/3cp-booth",
+           NIGHT_TCP_UNSEEN = "1")   # take 13 (2 Dec, 6:20pm): counted votes kept, only the unseen votes projected; the package copy must be rebuilt for it to act
 message("F3S settings forced to live take 12's: --tcp-pair-cal=fitted, NIGHT_FLOW_GROUP_FILE, NIGHT_COUNTED_EXPECTED=1, ",
         "NIGHT_TCP_SEAT_TOTALS, NIGHT_TCP_3CP_BOOTH=1 (", Sys.getenv("NIGHT_TCP_3CP_BOOTH_DIR"), "); package ", Sys.getenv("F3PKG_DIR", "C:/night28/f3pkg"))
 flag <- function(name, default = NULL) { h <- grep(paste0("^--", name, "="), a, value = TRUE); if (length(h)) sub("^[^=]*=", "", h[1]) else default }

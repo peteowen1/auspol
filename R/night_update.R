@@ -570,7 +570,13 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     pa <- post[s, a] * ra; pb <- post[s, b] * rb
     out[[s]] <- data.table::data.table(seat = s, a = a, b = b, flow = flow, flow_se = max(se, if (used_seat) 0.01 else 0.02),
                                        fp_a = pa, fp_b = pb,
-                                       share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x_raw$v[1] / sum(x_raw$v), votes = sum(x_raw$v))
+                                       share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x_raw$v[1] / sum(x_raw$v), votes = sum(x_raw$v),
+                                       # first preferences in the counted units (all, and the pair's), for the unseen-votes projection
+                                       fp_votes = sum(FF$votes[FF$district == s & FF$unit %in% tu]),
+                                       fp_all = sum(FF$votes[FF$district == s & FF$unit %in% u]),   # every counted unit, 2CP or not
+                                       # the pair's votes in the 2CP units, on the same footing as fp_a / fp_b (ra, rb: the senior candidate's share of the class under cand_level, else 1)
+                                       cfa = ra * sum(FF$votes[FF$district == s & FF$unit %in% tu & FF$cls == a]),
+                                       cfb = rb * sum(FF$votes[FF$district == s & FF$unit %in% tu & FF$cls == b]))
   }
   if (length(not_used)) message(sprintf("NTS2! seat-level two-candidate totals present but NOT used in %d seat(s): %s", length(not_used),
                                         paste(utils::head(not_used, 12), collapse = "; ")), if (length(not_used) > 12) " ..." else "")
@@ -667,13 +673,30 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
 #'   not copied: a's share `fp_a + f * rest`, `f` at evenly spaced normal quantiles around the corrected flow (or the
 #'   count's own flow when fewer than 2 draws hold the pair) with sd `obs$flow_se` (floored at `flow_sd_floor`).
 #'   `pair_min` and the fewer-than-2-draws skip do not apply. Cannot be combined with `pair_r`.
+#' @param unseen `NULL` (default: `NIGHT_TCP_UNSEEN=1` turns it on, else off) or `TRUE`/`FALSE`. When on, the votes already
+#'   in the two-candidate count keep their own result and only the unseen votes are projected: their first preferences from the
+#'   seat's projected final votes less the counted ones (the lean shrunk toward the counted mix, `NIGHT_TCP_UNSEEN_E_SD`, default 0.02,
+#'   the relative error in the expected votes), their flow a vote-weighted mix of the counted flow and each draw's pre-election flow.
+#'   Needs `obs` columns `counted_frac`, `fp_votes`, `fp_all`, `cfa`, `cfb` (see [night_tcp_obs()]); a seat without them is unchanged.
+#'   The draws keep their spread, times `NIGHT_TCP_UNSEEN_SPREAD` (default 1).
+#' @param unseen_kappa Pseudo-votes of weight on each draw's pre-election flow in the unseen votes' flow (default
+#'   `NIGHT_TCP_UNSEEN_KAPPA`, else 1000: a starting value, not fitted).
 #' @return `sim`, updated, with attribute `night_tcp`: one row per observed seat (pair share
 #'   of draws, prior and posterior mean of a's share, draws changed, `flag`; with `pair_r` or `pair_cal`, also
 #'   `pair_post` (q) and `moved`, the other draws given the counted pair).
 #' @export
 night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median"), flow_sd_floor = 0.01, own_fp = FALSE,
-                            pair_r = NULL, pair_cal = NULL) {
+                            pair_r = NULL, pair_cal = NULL, unseen = NULL, unseen_kappa = NULL) {
   center <- match.arg(center)
+  # UNSEEN-VOTES PROJECTION (2 Dec 2026, Pete: "we only have to predict the flow for the remaining 17%"). Off unless
+  # unseen = TRUE or NIGHT_TCP_UNSEEN=1. The counted votes keep their own two-candidate result; only the votes still to
+  # come are projected: their first preferences from each draw (so the unseen booths' lean away from each party), their
+  # flow a vote-weighted mix of the flow counted so far (weight: the other-party votes counted) and the draw's
+  # pre-election flow (weight: unseen_kappa pseudo-votes, NIGHT_TCP_UNSEEN_KAPPA, default 1000: a starting value, not fitted).
+  if (is.null(unseen)) unseen <- identical(Sys.getenv("NIGHT_TCP_UNSEEN"), "1")
+  e_sd <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_E_SD", "0.02"))); if (!is.finite(e_sd) || e_sd < 0) e_sd <- 0.02
+  sp_k <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_SPREAD", "1"))); if (!is.finite(sp_k) || sp_k < 0) sp_k <- 1
+  if (is.null(unseen_kappa)) { unseen_kappa <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_KAPPA", "1000"))); if (!is.finite(unseen_kappa) || unseen_kappa < 0) unseen_kappa <- 1000 }
   if (!is.null(pair_r) && (!is.numeric(pair_r) || length(pair_r) != 1L || !is.finite(pair_r) || pair_r <= 0 || pair_r >= 1))
     stop("NX12! pair_r must be NULL or one number strictly between 0 and 1 (got ", paste(format(pair_r), collapse = ", "), ")", call. = FALSE)
   if (!is.null(pair_cal) && (!is.numeric(pair_cal) || length(pair_cal) != 2L || !all(is.finite(pair_cal))))
@@ -693,7 +716,7 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
     ch <- which(newW != oldW)
     for (d in ch) {
       i_old <- match(oldW[d], parties); i_new <- match(newW[d], parties); r <- rows[d]
-      if (is.na(i_old) || is.na(i_new)) stop("NX13! party ", oldW[d], " or ", newW[d], " not in sim$totals", call. = FALSE)
+      if (is.na(i_old) || is.na(i_new)) stop("NX13! party ", oldW[d], " or ", newW[d], " not in sim$totals (seat ", s, ", draw ", rows[d], ")", call. = FALSE)
       if (sim$totals[r, i_old] > 0) {
         sim$totals[r, i_old] <<- sim$totals[r, i_old] - 1L
         sim$totals[r, i_new] <<- sim$totals[r, i_new] + 1L
@@ -790,6 +813,44 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
     cm <- combine_prior_projection(fm, obs$flow[k], fsd, obs$flow_se[k])
     flow_post <- cm$mean                                        # kept for pair_cal: cm is overwritten below
     na <- pmin(1, pmax(0, pa + (cm$mean - fm) * rest))
+    if (isTRUE(unseen) && all(c("counted_frac", "fp_votes", "fp_all", "cfa", "cfb") %in% names(obs))) {
+      # E = the seat's expected votes (all counted first preferences / the counted share); the votes already in the 2CP count
+      # are tall_k (units whose 2CP has votes), so units counted on first preferences but not yet in the 2CP count are
+      # UNSEEN here too (a 2CP page that lags the first-preference feed must not read as a smaller seat).
+      tall_k <- obs$fp_votes[k]; cfa_k <- obs$cfa[k]; cfb_k <- obs$cfb[k]
+      E_k <- obs$fp_all[k] / obs$counted_frac[k]; cfr <- tall_k / E_k
+      if (all(is.finite(c(cfr, E_k, tall_k, cfa_k, cfb_k, raw_k, obs$flow[k]))) && cfr > 0.05 && cfr < 0.999 && tall_k > 0) {
+        U_k <- E_k - tall_k
+        # the draws' own first preferences when kept (own_fp), else the seat's projected final first preferences
+        fa_u <- if (isTRUE(own_fp)) fa else obs$fp_a[k] / 100; fb_u <- if (isTRUE(own_fp)) fb else obs$fp_b[k] / 100
+        # The unseen votes' first preferences are the seat's projected final votes minus the votes already counted: a
+        # difference of two big numbers whose error is the error in E (Benambra, 2 Dec: projected final Independent votes
+        # 12,479 against 12,725 already counted gave the 2,142 unseen votes ZERO Independent first preferences and the
+        # Liberals the seat). So the lean away from the counted mix is SHRUNK toward no lean: weight
+        # (prior sd of the lean)^2 / (that + (error in E)^2), prior sd 25% of the unseen votes, error in E
+        # NIGHT_TCP_UNSEEN_E_SD (default 2%) of E.
+        w_l <- (0.25 * U_k)^2 / ((0.25 * U_k)^2 + (e_sd * E_k)^2)
+        ca_s <- cfa_k / tall_k; cb_s <- cfb_k / tall_k
+        ua <- pmax(0, U_k * ca_s + w_l * (fa_u * E_k - cfa_k - U_k * ca_s))
+        ub <- pmax(0, U_k * cb_s + w_l * (fb_u * E_k - cfb_k - U_k * cb_s))   # first preferences of the unseen votes
+        ru <- pmax(0, U_k - ua - ub)
+        ua <- rep_len(ua, length(fi)); ub <- rep_len(ub, length(fi)); ru <- rep_len(ru, length(fi)); den <- ua + ub + ru   # one value per draw
+        # (without the rep_len a seat on the seat-level first preferences got ONE value for all its draws: NX13!, 2 Dec)
+        nc <- max(0, tall_k - cfa_k - cfb_k)                                  # other-party votes whose preferences are counted
+        f_u <- (nc * obs$flow[k] + unseen_kappa * fi) / (nc + unseen_kappa)   # counted flow and the draw's own prior flow
+        su <- ifelse(den > 0, (ua + f_u * ru) / den, raw_k)
+        na_u <- pmin(1, pmax(0, cfr * raw_k + (1 - cfr) * su))                # counted votes keep their own result
+        if (any(!is.finite(na_u))) message(sprintf("NTU1! %s: %d of %d draws had no unseen-votes share (kept the blended-flow share for them)", s, sum(!is.finite(na_u)), length(na_u)))
+        na_u <- ifelse(is.finite(na_u), na_u, na)
+        if (s %in% strsplit(Sys.getenv("NIGHT_TRACE_SEAT"), ";", fixed = TRUE)[[1]]) message(sprintf(
+          "NTT2 %s unseen: counted fp votes %.0f of expected %.0f (%.1f%%); counted %s %.0f / %s %.0f; unseen %.0f votes, first preferences %s %.0f / %s %.0f, other %.0f; counted others %.0f; unseen flow %.4f; unseen share of %s %.4f; raw counted %.4f",
+          s, tall_k, E_k, 100 * cfr, a, cfa_k, b, cfb_k, U_k, a, mean(ua), b, mean(ub), mean(ru), nc, mean(f_u), a, mean(su), raw_k))
+        # The MEAN moves to the unseen-votes projection; the draws keep the spread they had (the old rule's calibrated
+        # spread, times unseen_spread, NIGHT_TCP_UNSEEN_SPREAD, default 1). First run with the spread dropped (all draws of a
+        # seat on one blended flow) put St Albans at 0.999 and Prahran at 0.997 from 0.52 and 0.68: far too sure.
+        na <- pmin(1, pmax(0, mean(na_u) + sp_k * (na - mean(na))))
+      }
+    }
     cm <- list(mean = mean(na))
     newW <- ifelse(na > 0.5, a, b); oldW <- W[hit]
     n_ch <- move_draws(hit, oldW, newW, s)
@@ -822,6 +883,11 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
     rep[[k]] <- data.table::data.table(seat = s, a = a, b = b, pair_share = frac_pair, prior_a = pm,
                                        post_a = cm$mean, obs_a = obs$share_a[k], raw_a = raw_k, changed = n_ch, flag = FALSE)
     if (!is.null(pair_r) || !is.null(pair_cal)) rep[[k]][, `:=`(pair_post = q, moved = n_mv)]
+    # NIGHT_TRACE_SEAT=<seat>: print this seat's numbers (2 Dec 2026, the St Albans 52.9% count v 50.0% model question).
+    # Read-only; unset by default.
+    if (s %in% strsplit(Sys.getenv("NIGHT_TRACE_SEAT"), ";", fixed = TRUE)[[1]]) message(sprintf(
+      "NTT1 %s %s v %s: pair draws %d of %d; draws' prior share of %s %.4f, implied prior flow %.4f (sd %.4f); counted flow %.4f (se %.4f); combined flow %.4f; first preferences %.2f / %.2f; count-based share %.4f; raw counted share %.4f; final mean share of the pair draws %.4f",
+      s, a, b, length(hit), n, a, pm, fm, fsd, obs$flow[k], obs$flow_se[k], flow_post, obs$fp_a[k], obs$fp_b[k], obs$share_a[k], raw_k, cm$mean))
   }
   sim$win_prob <- wp[wp$prob > 0, ]
   attr(sim, "night_tcp") <- data.table::rbindlist(rep, fill = TRUE)

@@ -376,6 +376,13 @@ test_that("the night JSON carries seat-count histograms, the afternoon primary a
   doc_sw <- night_build_json(list(shares = sh0, pair = "t"), res, list(file = "f", stamp = "s", archived = TRUE), swing = c(S2 = -3.5))
   expect_null(doc_sw$seats[[1]]$swing); expect_equal(doc_sw$seats[[2]]$swing, -3.5)
   expect_true(all(c("chamber", "night", "majority", "seats", "n_sims", "built_at") %in% names(doc)))
+  # count_cover: how much of the seat each count covers, as a share of expected votes (Pete, 2 Dec 2026)
+  expect_equal(s1$count_cover$primary_pct, 40); expect_null(s1$count_cover$cp_kind); expect_null(s1$count_cover$cp_pct)   # no 2CP votes, no expected figure given
+  res_cv <- res; res_cv$tcp_votes <- c(S1 = 3000); res_cv$expected_votes <- c(S1 = 5000, S2 = 8000)
+  cv <- night_build_json(list(shares = sh0, pair = "t"), res_cv, list(file = "f", stamp = "s", archived = TRUE))$seats
+  expect_equal(cv[[1]]$count_cover$cp_kind, "2cp"); expect_equal(cv[[1]]$count_cover$cp_votes, 3000)
+  expect_equal(cv[[1]]$count_cover$cp_pct, 60); expect_equal(cv[[1]]$count_cover$expected_votes, 5000)
+  expect_null(cv[[2]]$count_cover$cp_kind); expect_equal(cv[[2]]$count_cover$expected_votes, 8000)   # S2 has no count
   js <- jsonlite::fromJSON(jsonlite::toJSON(doc, auto_unbox = TRUE, null = "null"), simplifyVector = FALSE)
   expect_equal(unlist(js$chamber$parties$ALP$hist), c(1, 2, 1))
   expect_length(s1$final_twos, 0L)                                  # no draws of the final two: [] in the JSON
@@ -689,6 +696,33 @@ test_that("night_apply_tcp(own_fp = TRUE) reads each draw's flow from its own pr
   expect_equal(sum(p_own$prob[p_own$party == "IND"]), 1)        # own primaries: every draw moves toward IND, as the count says
   sim$fp_draws <- NULL
   expect_error(night_apply_tcp(sim, obs, own_fp = TRUE), "NX11")
+})
+
+test_that("night_apply_tcp(unseen = TRUE) keeps the counted result for the counted votes and projects only the unseen ones", {
+  # St Albans shape: 80% counted at a = 52.9%, the draws' own pre-election flow far below the counted flow. The old rule
+  # applies one blended flow to every vote; the unseen rule keeps 0.8 * 0.529 and projects the other 20% only.
+  n <- 10L
+  fp <- array(0, c(n, 1, 2), dimnames = list(NULL, "S", c("ALP", "LNP")))
+  fp[, 1, "ALP"] <- 31; fp[, 1, "LNP"] <- 26
+  sim <- list(totals = cbind(ALP = rep(1L, n), LNP = rep(0L, n)), win_prob = data.frame(seat = "S", party = "ALP", prob = 1),
+              tcp_winner = matrix("ALP", n, 1, dimnames = list(NULL, "S")), tcp_runnerup = matrix("LNP", n, 1, dimnames = list(NULL, "S")),
+              tcp_share = matrix(seq(0.44, 0.53, length.out = n), n, 1, dimnames = list(NULL, "S")), fp_draws = fp)
+  obs <- data.frame(seat = "S", a = "ALP", b = "LNP", fp_a = 31, fp_b = 26, flow = 0.5033, flow_se = 0.0376, share_a = 0.5284,
+                    raw_share_a = 0.5288, votes = 29000, fp_votes = 29000, fp_all = 29000, cfa = 8300, cfb = 6800, counted_frac = 0.8)
+  r_old <- attr(night_apply_tcp(sim, obs, own_fp = FALSE), "night_tcp")
+  r_new <- attr(night_apply_tcp(sim, obs, own_fp = FALSE, unseen = TRUE), "night_tcp")
+  sim_new <- night_apply_tcp(sim, obs, own_fp = FALSE, unseen = TRUE)
+  expect_gt(length(unique(round(sim_new$tcp_share[, 1], 6))), 1)     # one value PER DRAW (a scalar broadcast to every draw was the NX13! fault)
+  expect_gt(r_new$post_a, r_old$post_a)                              # the counted 52.9% is no longer pulled down by the prior flow
+  expect_gt(r_new$post_a, 0.8 * 0.5288 + 0.2 * 0.40)               # at least the counted part plus a low unseen share
+  expect_lt(r_new$post_a, 0.5288 + 0.01)
+  obs100 <- obs; obs100$counted_frac <- 1                            # nothing unseen: the old rule applies unchanged
+  expect_equal(attr(night_apply_tcp(sim, obs100, own_fp = FALSE, unseen = TRUE), "night_tcp")$post_a, attr(night_apply_tcp(sim, obs100, own_fp = FALSE), "night_tcp")$post_a)
+  obs_lag <- obs; obs_lag$fp_all <- 29000 / 0.9                        # 2CP pages cover only 90% of the counted votes: the rest is unseen too
+  r_lag <- attr(night_apply_tcp(sim, obs_lag, own_fp = FALSE, unseen = TRUE), "night_tcp")
+  expect_true(is.finite(r_lag$post_a)); expect_lt(r_lag$post_a, r_new$post_a + 0.02)
+  r_k <- attr(night_apply_tcp(sim, obs, own_fp = FALSE, unseen = TRUE, unseen_kappa = 1e7), "night_tcp")   # prior flow only for the unseen votes
+  expect_lt(r_k$post_a, r_new$post_a)
 })
 
 test_that("night_apply_tcp(flow_sd_floor) gives the counted flow its weight when the draws' flows are near-identical", {

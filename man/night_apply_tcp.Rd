@@ -12,7 +12,9 @@ night_apply_tcp(
   flow_sd_floor = 0.01,
   own_fp = FALSE,
   pair_r = NULL,
-  pair_cal = NULL
+  pair_cal = NULL,
+  unseen = NULL,
+  unseen_kappa = NULL
 )
 }
 \arguments{
@@ -54,6 +56,16 @@ the model gives almost no draws can still be believed (\code{beta < 1}: the mode
 not copied: a's share \code{fp_a + f * rest}, \code{f} at evenly spaced normal quantiles around the corrected flow (or the
 count's own flow when fewer than 2 draws hold the pair) with sd \code{obs$flow_se} (floored at \code{flow_sd_floor}).
 \code{pair_min} and the fewer-than-2-draws skip do not apply. Cannot be combined with \code{pair_r}.}
+
+\item{unseen}{\code{NULL} (default: \code{NIGHT_TCP_UNSEEN=1} turns it on, else off) or \code{TRUE}/\code{FALSE}. When on, the votes already
+in the two-candidate count keep their own result and only the unseen votes are projected: their first preferences from the
+seat's projected final votes less the counted ones (the lean shrunk toward the counted mix, \code{NIGHT_TCP_UNSEEN_E_SD}, default 0.02,
+the relative error in the expected votes), their flow a vote-weighted mix of the counted flow and each draw's pre-election flow.
+Needs \code{obs} columns \code{counted_frac}, \code{fp_votes}, \code{fp_all}, \code{cfa}, \code{cfb} (see \code{\link[=night_tcp_obs]{night_tcp_obs()}}); a seat without them is unchanged.
+The draws keep their spread, times \code{NIGHT_TCP_UNSEEN_SPREAD} (default 1).}
+
+\item{unseen_kappa}{Pseudo-votes of weight on each draw's pre-election flow in the unseen votes' flow (default
+\code{NIGHT_TCP_UNSEEN_KAPPA}, else 1000: a starting value, not fitted).}
 }
 \value{
 \code{sim}, updated, with attribute \code{night_tcp}: one row per observed seat (pair share
