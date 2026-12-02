@@ -1,3 +1,15 @@
+# auspol 0.4.214
+
+Live election-night model: the Commission's counted three-candidate samples, and guards that stop us ignoring the Commission's data (2 Dec 2026). One change to the published forecast.
+
+- **Published forecast: the independents' postal and absent-vote feature** (`AUSPOL_VOTE_TYPE_FEAT=1`, Pete's call over a not-clear screen: 35 elections, seat log loss 0.3068 -> 0.3068 SE 0.0002, AEF-7 +0.0004 SE 0.0005, share error on changed cells -1% SE 225).
+- **Election night: a seat on the VEC's three-candidate count now follows it.** A withdrawn two-candidate page no longer moves a seat's final-two odds (Ivanhoe showed Liberal v Labor 70% for hours with the Greens ahead on 30,599 counted votes; now Liberal v Greens 90%); the three-candidate pull is solved on the seat's own exclusion cascade; Williamstown's count, dropped for a 33-87 vote gap in the VEC's columns, is read (Greens now 99% to win, were Labor 71%).
+- **Election night: flows missing for Labor going out with Greens, Coalition and One Nation all alive** are built from each seat's own two-way cells (2,532 cells in 88 seats).
+- **Election night: the VEC's three-candidate counts by voting centre** are fetched every 6 minutes (raw, timestamped), read by the model (take 12, `NIGHT_TCP_3CP_BOOTH=1`) and published: `seats[].vec_3cp` and `3cp-booths-vic2026.json`.
+- **Guards** (every 5 minutes): a sentinel that inventories every heading and data-file link on the VEC pages and alerts on anything no code reads; a check that flags any seat where the Commission's counted result contradicts our final-two odds. The final-three capture loop is rebuilt from current code and checked by the same guard.
+- Built, not in the model: the VEC postal and early voting summary reader; Senate-to-House gap (`AUSPOL_ONP_FLOW_SENATE_GAP`, refused); preference ranking model (`AUSPOL_FLOW_RANKING`, off). Booth-by-booth flow projection tested and refused.
+
+
 # auspol 0.4.213
 
 One Nation preference flows, second pass (1 Dec 2026 evening). Three changes to the published forecast; the rest is off.
