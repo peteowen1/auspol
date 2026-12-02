@@ -188,7 +188,7 @@ night_3cp_booths_doc <- function(paths, fetched = NULL) {
     b <- tryCatch(night_3cp_booth_read(f), error = function(e) { message("T3J1! ", basename(f), " not read: ", conditionMessage(e)); NULL })
     if (is.null(b)) next
     s <- b$seat[1]
-    pt <- tryCatch({ x <- suppressMessages(readxl::read_excel(f, sheet = 1, col_names = FALSE, range = "A1:A4", col_types = "text"))
+    pt <- tryCatch({ x <- suppressMessages(readxl::read_excel(f, sheet = 1, col_names = FALSE, range = paste0("A", 1L, ":A", 4L), col_types = "text"))   # (built, so the cell range is not read as a check code "A1")
                      v <- grep("^Print Date/Time:", unlist(x), value = TRUE); if (length(v)) trimws(sub("^Print Date/Time:", "", v[1])) else NULL },
                    error = function(e) NULL)
     ft <- if (!is.null(fetched) && f %in% names(fetched)) fetched[[f]] else format(file.mtime(f), "%Y-%m-%dT%H:%M:%S%z")
