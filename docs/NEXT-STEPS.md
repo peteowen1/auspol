@@ -290,8 +290,9 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## Open from 1 Dec: more data for both models (plan: `plans/more-flow-data-2026-12-01.md`; register row in PETE-ASKED-FOR)
 
-- DATED 2 Dec: (a) the 4:30am NSW 2027 daily run on main picked up `AUSPOL_ONP_FLOW_SENATE=1` (read the run's
-  headBranch and conclusion); (b) the 1am vote-type deciding run's marker in
+- (a) WRONG, corrected 1 Dec 10pm: there is no daily run; `forecast.yaml` is disabled since polling day (Pete's call
+  to re-enable). The merged flow switches (PR #297, #298) reach a published forecast only on the next run.
+- DATED 2 Dec: (b) the 1am vote-type deciding run's marker in
   `deciding-runs/20261201-1350-vote-type-ind/`, then Pete's ship call (three defaults to flip if yes).
 - NEEDS PETE (1 Dec evening): three switches built, all default "0", results in
   `plans/prereg-onp-flow-vic-conditioned-2026-12-01.md`: `AUSPOL_ONP_FLOW_SENATE_SHARED` (bug fix: the shipped anchor
@@ -310,6 +311,10 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 - OPEN: lane E (booth history + vote-type leans + Census for unreported booths, live model); vote-type IND/OTH_RIGHT
   feature (`AUSPOL_VOTE_TYPE_FEAT`, Pete chose build); lanes G (local-government votes) and H (by-election flows) not started.
 - OPEN: pulls2 guard test (leave-one-seat-out) never finished; `NIGHT_FLOW_SHIFT=pulls2` stays off until it does.
+- DONE 2 Dec (live, loop restarted 9:05am): VEC three-candidate counts decide who is third (eac485d8: stale 2CP page no longer drives pair odds; pull sized on the cascade; Williamstown parse), `seats[].vec_3cp` on the feed (d0495314), missing multi-survivor cells built from the seat's own two-way cells (1d4e42b8, NFC1). Ivanhoe LNP v GRN 0.90; Williamstown GRN win 0.99. Guards run every 5 min (`launchers/live_guards.sh`, `C:/night28/guards.log`): only Ripon flags (model probably right; commission's pick looks unlikely).
+- OPEN, ITG (session was offline 7:50am): build the counted-three-candidate block and make "Race for second" quote it: spec in `docs/handoff-itg-vec-3cp-2026-12-02.md`.
+- OPEN: `live_f3.sh` (final-three capture) runs its own package copy `C:/night28/f3pkg` and has none of today's night-model fixes; refresh it or retire it. Transfers carry no random noise in the night state (`flow_sd` 0), so a seat decided by a 1-2 point preference question shows 0% or 100%: Pete's call. Not run on today's night code: `check_like_ci.R` (needed before a PR of eac485d8, d0495314, 1d4e42b8 to main), plus the vote-type PR.
+- OPEN, for NSW 2027 live-model prep (hide-and-predict, 2 Dec, `docs/reviews/booth-flow-projection-2026-12-02.md`): projecting each unseen booth's flow from seen booths did NOT beat one seat-wide flow (84-86 seats, 461-644 seat-snapshots; no arm ships). Still to do: (1) B2 = the booth-type arm with between-unit variance (B's standard error was sampling-only: Benambra 163 mobile votes carried onto 8,000 early votes); (2) "add everything up": keep each counted booth's own 2CP and project only the unseen votes, about 0.12 points better at 85%+ counted (SE 0.04), not pre-registered; (3) the cross-seat vote-type offsets are noise early in the night (Labor v Liberal early offset +0.095 at 8:29pm, -0.052 by Sunday; the model's version was 0.185 points WORSE than no offsets under 30% counted, SE 0.095): shrink them harder or hold them until enough seats count. Models own first-preference projection per booth was not tested (oracle used).
 - OPEN: ITG ask: per-booth counted estimates (per-candidate booth table with informal shipped 1 Dec).
 - REFUSED 1 Dec, pre-election (each still owes a live-model verdict, see the plan): polls' preference questions, Senate
   ballots for all flows, upper-house first preferences, booth x Census flows. How-to-vote cards untestable time-forward

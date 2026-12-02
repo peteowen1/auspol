@@ -16,7 +16,7 @@ onp_anchor_matrix(fm, target_election, parties, hist = NULL, s = NULL)
 \item{hist}{Flow-feature rows before the target (default: read them, \code{\link[=onp_flow_hist]{onp_flow_hist()}}).}
 }
 \value{
-\code{fm}, anchored; prints OFS2.
+\code{fm}, anchored; prints OSH2.
 }
 \description{
 Anchor the shared conditional and superset tables (AUSPOL_ONP_FLOW_SENATE_SHARED)

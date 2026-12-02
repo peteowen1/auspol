@@ -47,10 +47,19 @@ for s in night["seats"]:
             if m3:
                 seg = m3.group(1); n = [int(x.replace(",", "")) for x in m3.groups()[1:]]
                 cands = sorted(((seg.find(c["name"]), c) for c in CANDS.get(lk(seat), []) if seg.find(c["name"]) >= 0), key=lambda z: z[0])
-                ok3 = len(cands) == 3 and len({z[0] for z in cands}) == 3 and all(n[i] + n[3 + i] == n[6 + i] for i in range(3))   # three distinct columns; each fp + flow = total
+                # 2 Dec 2026: the VEC's columns need not add up. Williamstown's page from 1 Dec about 10pm had first
+                # preferences plus flows short of the 3CP totals by 54, 33 and 87 votes (0.4-0.8%), and requiring an exact sum
+                # dropped the seat's whole count from the model while it had Labor third by 6.4 points. The 3CP totals are the
+                # count the VEC publishes, so the flow is taken as total minus first preferences (the page's own flow figure
+                # is kept as flow_page) and the gap is reported; only a total below its first preferences is refused.
+                fl3 = [n[6 + i] - n[i] for i in range(3)]
+                ok3 = len(cands) == 3 and len({z[0] for z in cands}) == 3 and all(f >= 0 for f in fl3)   # three distinct columns
                 if ok3:
-                    THREE[seat] = [{"candidate": c["name"], "party": c["party"], "fp": n[i], "flow": n[3 + i], "total": n[6 + i]} for i, (_, c) in enumerate(cands)]
-                else: print("TCP3! %s: three-candidate table NOT used (%d candidates matched, or a column's first preferences plus flows do not equal its total)" % (seat, len(cands)))
+                    THREE[seat] = [{"candidate": c["name"], "party": c["party"], "fp": n[i], "flow": fl3[i], "flow_page": n[3 + i], "total": n[6 + i]}
+                                   for i, (_, c) in enumerate(cands)]
+                    gap = [n[6 + i] - n[i] - n[3 + i] for i in range(3)]
+                    if any(gap): print("TCP3~ %s: first preferences plus flows differ from the 3CP totals by %s votes; flows taken as total minus first preferences" % (seat, ", ".join("%+d" % g for g in gap)))
+                else: print("TCP3! %s: three-candidate table NOT used (%d candidates matched, or a 3CP total is below its first preferences)" % (seat, len(cands)))
         continue
     status[seat] = "table_unread"
     # an independent has no party text, so the first row can start with the name: the party part is optional (29 Nov:

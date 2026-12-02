@@ -276,3 +276,49 @@ test_that("the setting switch names a registered setting or stops", {
   withr::local_envvar(AUSPOL_FLOW_RANKING_SET = "best")
   expect_error(flow_ranking_setting(), "must be one of")
 })
+
+# ---- amendment 2: One Nation voters' own Labor / Greens v Coalition level from their Senate papers -------------------
+
+fr_own_senate <- function(election = "fed2013", state = "XX") {
+  # One Nation first-preference papers (own party already removed from the order), plus one Greens row so the state
+  # has a paper ranking One Nation
+  data.frame(election = election, state = state, from = c("ONP", "ONP", "ONP", "ONP", "GRN"),
+             ord = c("LNP>ALP>GRN", "ALP>LNP", "LNP", "GRN", "ALP>ONP"), n = c(50000, 20000, 20000, 10000, 1000),
+             day = .fc_dates(election), stringsAsFactors = FALSE)
+}
+
+test_that("One Nation voters' own level rows: a hand count, against the Coalition, ranked beats unranked", {
+  lv <- flow_ranking_senate_level(fr_own_senate(), "xx")
+  own <- lv[lv$from == "ONP", ]
+  expect_setequal(own$p, c("ALP", "GRN")); expect_true(all(own$q == "LNP"))
+  # Labor v Coalition: 90,000 papers rank either (the 10,000 Greens-only papers do not); Labor above on 20,000
+  expect_equal(own$a[own$p == "ALP"], 20000.5 / 90001); expect_equal(own$n[own$p == "ALP"], 90000)
+  # Greens v Coalition: all 100,000 rank either (Greens on rows 1 and 4, the Coalition on rows 1 to 3); Greens above
+  # only on the 10,000 Greens-only papers
+  expect_equal(own$a[own$p == "GRN"], 10000.5 / 100001); expect_equal(own$n[own$p == "GRN"], 100000)
+  expect_true(all(lv$q[lv$from == "GRN"] == "ONP"))               # the other classes' rows are still against One Nation
+})
+
+test_that("the own rows set One Nation's Labor v Coalition split only when asked, and move no other class", {
+  # House: One Nation never excluded; Greens excluded with Labor and the Coalition alive
+  ev0 <- flow_ranking_events(fr_true_tx(list(c("ALP", "LNP"))))
+  sen <- fr_own_senate()
+  f0 <- flow_ranking_fit(ev0, sen, "xx2016", G = 2, lambda = 0, sen_level = 4, sen_own = 0)
+  f1 <- flow_ranking_fit(ev0, sen, "xx2016", G = 2, lambda = 0, sen_level = 4, sen_own = 4)
+  expect_null(f0$by_from$ONP$sen_level)
+  expect_equal(unname(f1$by_from$ONP$sen_level[["ALP"]]), 20000.5 / 90001)
+  expect_equal(flow_ranking_predict(f1, "ONP", c("ALP", "LNP"))[["ALP"]], 2 / 9, tolerance = 0.02)
+  expect_gt(abs(flow_ranking_predict(f0, "ONP", c("ALP", "LNP"))[["ALP"]] - 2 / 9), 0.05)
+  expect_identical(f1$by_from$GRN, f0$by_from$GRN)                # nothing else moves
+  expect_identical(f1$by_from$ALP, f0$by_from$ALP)
+  # House exclusions of One Nation saying 60% pull the cell away from the Senate's 22%
+  house <- do.call(rbind, lapply(1:60, function(s) fr_tx("xx2014", paste0("h", s), "ONP", c(ALP = 0.6, LNP = 0.4), votes = 20000)))
+  f_h <- flow_ranking_fit(flow_ranking_events(rbind(fr_true_tx(list(c("ALP", "LNP"))), house)), sen, "xx2016", G = 2, lambda = 0,
+                          sen_level = 4, sen_own = 4)
+  ph <- flow_ranking_predict(f_h, "ONP", c("ALP", "LNP"))[["ALP"]]
+  expect_gt(ph, 0.40); expect_lt(ph, 0.60)
+  # time-forward: a later Senate file cannot set it
+  expect_error(flow_ranking_fit(ev0, fr_own_senate("fed2019"), "xx2016", lambda = 0, sen_own = 4), "FRK9!.*Senate ballots dated on or after")
+  withr::local_envvar(AUSPOL_FLOW_RANKING_SET = "e1")
+  expect_equal(flow_ranking_setting()$sen_own, 4); expect_equal(flow_ranking_setting()$sen_level, 4)
+})

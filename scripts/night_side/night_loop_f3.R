@@ -11,10 +11,24 @@
 # file and renames, only after the document reads back). The prior state and reference table are read once.
 # Stop the loop with Ctrl+C (or --max-cycles=N for tests). One R process; with --upload-key it also runs scripts/night_publish_r2.sh (bash + wrangler) after each good cycle.
 options(auspol.root = normalizePath("."))
-suppressMessages({ library(data.table); devtools::load_all("C:/night28/f3pkg", quiet = TRUE) })
+# F3PKG_DIR: the capture copy of the package (default C:/night28/f3pkg; rebuilt from dev, scripts/night_side/f3pkg-patch/README.md)
+suppressMessages({ library(data.table); devtools::load_all(Sys.getenv("F3PKG_DIR", "C:/night28/f3pkg"), quiet = TRUE) })
 source("external/reference/benchmarks/vic2026-night/model_capture.R")
 source("scripts/harness_defaults.R")   # the published configuration, as night_replay.R and the harnesses apply it
 a <- commandArgs(trailingOnly = TRUE)
+# SAME MODEL AS THE LIVE LOOP (2 Dec 2026): this side run must be the live run plus the capture hook, so its final three
+# agree with the published seat odds. live_f3.sh (29 Nov) copied the live flags of that morning (take 8: --tcp-pair-cal=off,
+# no NIGHT_FLOW_GROUP_FILE); the live loop has since moved to take 12 (scripts/night_side/launchers/live_take12.sh, 9:56am
+# 2 Dec: --tcp-pair-cal=fitted, cross-seat flow pooling by upper-house region via NIGHT_FLOW_GROUP_FILE, and the VEC's
+# three-candidate counts by voting centre via NIGHT_TCP_3CP_BOOTH). The launcher keeps running with the old flags, and each
+# cycle is a fresh Rscript, so the live values are forced here. WHEN A NEW LIVE TAKE CHANGES A FLAG OR AN ENV VAR, CHANGE IT
+# HERE TOO. The state file is the live loop's own copy (C:/night28/night-state-vic-2026.rds).
+a <- c(a[!grepl("^--tcp-pair-cal=", a)], "--tcp-pair-cal=fitted")
+Sys.setenv(NIGHT_FLOW_GROUP_FILE = "C:/dev/auspol/scripts/night_side/district-region-vic2026.csv",
+           NIGHT_COUNTED_EXPECTED = "1", NIGHT_TCP_SEAT_TOTALS = "C:/night28/tcpcheck/tcp-seat-totals.json",
+           NIGHT_TCP_3CP_BOOTH = "1", NIGHT_TCP_3CP_BOOTH_DIR = "C:/night28/3cp-booth")
+message("F3S settings forced to live take 12's: --tcp-pair-cal=fitted, NIGHT_FLOW_GROUP_FILE, NIGHT_COUNTED_EXPECTED=1, ",
+        "NIGHT_TCP_SEAT_TOTALS, NIGHT_TCP_3CP_BOOTH=1 (", Sys.getenv("NIGHT_TCP_3CP_BOOTH_DIR"), "); package ", Sys.getenv("F3PKG_DIR", "C:/night28/f3pkg"))
 flag <- function(name, default = NULL) { h <- grep(paste0("^--", name, "="), a, value = TRUE); if (length(h)) sub("^[^=]*=", "", h[1]) else default }
 need <- function(n) { v <- flag(n); if (is.null(v)) stop("NWL1! --", n, "= is required"); v }
 cfg <- list(source = need("source"), archive = need("archive"), setup = flag("setup", need("source")), state = need("state"), ref = need("ref"),

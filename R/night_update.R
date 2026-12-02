@@ -637,7 +637,9 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
 #' Approximation: the draw's credited winner is taken to be its count winner (`tcp_winner`); the
 #' per-draw calibration shrink toss (1% at the published setting) is not redone for a changed draw.
 #' @param sim Output of [simulate_seat_contests()].
-#' @param obs [night_tcp_obs()] output.
+#' @param obs [night_tcp_obs()] output. An optional logical column `pair_evidence`: `FALSE` on a row means its pair is
+#'   not the commission's pick of the final two (the seat's two-candidate count was replaced by a three-candidate one),
+#'   so `pair_r` and `pair_cal` move no draws onto it for that row; absent or `TRUE` is unchanged.
 #' @param pair_min Smallest share of draws with the VEC's pair for its count to be used.
 #' @param center `"mean"` (default, unchanged) or `"median"`: which draw the counted flow is lined up
 #'   against. `"median"` stops a minority of outlying draws (an unfaded surge) moving every other draw.
@@ -743,7 +745,12 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
     W <- sim$tcp_winner[, j]; R <- sim$tcp_runnerup[, j]
     hit <- which((W == a & R == b) | (W == b & R == a))
     frac_pair <- length(hit) / n
-    cal_on <- !is.null(pair_cal)
+    # obs$pair_evidence FALSE (a seat whose two-candidate count the commission replaced with a three-candidate one,
+    # night_run_update): the pair is not the commission's pick of the final two, so pair_r / pair_cal move no draws onto
+    # it and the pair_min rule applies; the counted flow still updates the draws that hold the pair
+    pe_k <- !("pair_evidence" %in% names(obs)) || !isFALSE(obs$pair_evidence[k])
+    pair_r_k <- if (pe_k) pair_r else NULL
+    cal_on <- !is.null(pair_cal) && pe_k
     if (cal_on && length(hit) < 2L) {
       # pair_cal: too few pair draws to correct, so build the pair's draws from the count alone
       q <- stats::plogis(pair_cal[1] + pair_cal[2] * stats::qlogis((length(hit) + 0.5) / (n + 1)))
@@ -754,7 +761,7 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
                                          flag = FALSE, pair_post = q, moved = mv_out$moved)
       next
     }
-    if ((!cal_on && is.null(pair_r) && frac_pair < pair_min) || length(hit) < 2L) {
+    if ((!cal_on && is.null(pair_r_k) && frac_pair < pair_min) || length(hit) < 2L) {
       rep[[k]] <- data.table::data.table(seat = s, a = a, b = b, pair_share = frac_pair, prior_a = NA_real_,
                                          post_a = NA_real_, obs_a = obs$share_a[k], raw_a = raw_k, changed = 0L, flag = TRUE)
       next
@@ -796,7 +803,7 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
       mv_out <- build_pair_draws(hit, q, frac_pair, flow_post, s, j, a, b, k, rest_c)
       n_ch <- n_ch + mv_out$changed; n_mv <- mv_out$moved
     }
-    if (!is.null(pair_r) && length(hit) < n) {
+    if (!is.null(pair_r_k) && length(hit) < n) {
       # The counted pair is evidence about which two are in the final count (pair right in ~95% of seats).
       q <- frac_pair * pair_r / (frac_pair * pair_r + (1 - frac_pair) * (1 - pair_r))
       oth <- setdiff(seq_len(n), hit)
@@ -814,7 +821,7 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
     }
     rep[[k]] <- data.table::data.table(seat = s, a = a, b = b, pair_share = frac_pair, prior_a = pm,
                                        post_a = cm$mean, obs_a = obs$share_a[k], raw_a = raw_k, changed = n_ch, flag = FALSE)
-    if (!is.null(pair_r) || cal_on) rep[[k]][, `:=`(pair_post = q, moved = n_mv)]
+    if (!is.null(pair_r) || !is.null(pair_cal)) rep[[k]][, `:=`(pair_post = q, moved = n_mv)]
   }
   sim$win_prob <- wp[wp$prob > 0, ]
   attr(sim, "night_tcp") <- data.table::rbindlist(rep, fill = TRUE)

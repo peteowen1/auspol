@@ -29,19 +29,26 @@ night_3cp_booth_parse <- function(x, seat = NULL) {
   cand <- gsub("\\s+", " ", trimws(x[hr, cc])); party <- gsub("\\s+", " ", trimws(x[hr + 1L, cc]))
   num <- function(i) { v <- suppressWarnings(as.numeric(gsub(",", "", x[i, cc]))); v[is.na(v)] <- 0; v }
   is_total <- function(l) grepl("^(total|percentage)", trimws(tolower(l)))
-  out <- list(); tot <- NULL; i <- hr + 2L
+  out <- list(); tot <- NULL; i <- hr + 2L; gaps <- list()
   while (i <= nrow(x)) {
     if (!is.na(lab[i]) && grepl("^percentage", tolower(trimws(lab[i])))) { i <- i + 2L; next }
     if (!is.na(lab2[i]) && lab2[i] == "First preferences" && !is.na(lab[i])) {
       if (!all(c(lab2[i + 1L], lab2[i + 2L]) == c("Preference flows", "3CP"))) stop("T3B4! ", lab[i], " in ", seat, " is not a three-row block", call. = FALSE)
       fp <- num(i); fl <- num(i + 1L); tc <- num(i + 2L)
-      if (any(abs(fp + fl - tc) > 0.5)) stop("T3B5! ", lab[i], " in ", seat, ": first preferences plus flows are not the 3CP", call. = FALSE)
+      # 2 Dec 2026: the VEC's rows need not add up (Williamstown's first preferences plus flows fall 33-87 votes short of
+      # its 3CP totals). The 3CP row is the count, so the flow is taken as 3CP minus first preferences and the gap is
+      # reported (as check_tcp.py's TCP3~); only a 3CP below its first preferences is refused.
+      if (any(tc - fp < -0.5)) stop("T3B5! ", lab[i], " in ", seat, ": a 3CP total is below its first preferences", call. = FALSE)
+      gap <- tc - fp - fl
+      if (any(abs(gap) > 0.5)) { gaps[[length(gaps) + 1L]] <- sprintf("%s (%s)", lab[i], paste(sprintf("%+d", as.integer(round(gap))), collapse = ", ")); fl <- tc - fp }
       if (is_total(lab[i])) { if (grepl("^TOTAL ALL", lab[i])) tot <- list(fp = fp, flow = fl) }
       else out[[length(out) + 1L]] <- data.table::data.table(seat = seat, unit = lab[i], cand = cand, party = party, fp = fp, flow = fl)
       i <- i + 3L
     } else i <- i + 1L
   }
   if (!length(out)) stop("T3B6! no counting units in ", seat, call. = FALSE)
+  if (length(gaps)) message(sprintf("T3B5~ %s: first preferences plus flows differ from the 3CP in %d row(s), flows taken as 3CP minus first preferences: %s",
+                                    seat, length(gaps), paste(utils::head(unlist(gaps), 6), collapse = "; ")))
   d <- data.table::rbindlist(out)
   if (!is.null(tot)) {   # the units must add up to the sheet's own total: a mis-read block would show here
     s_fp <- tapply(d$fp, match(d$cand, cand), sum); s_fl <- tapply(d$flow, match(d$cand, cand), sum)
@@ -140,4 +147,54 @@ night_3cp_booth_seats <- function(dir, live = NULL) {
   }
   if (!length(seats)) return(NULL)
   structure(list(seats = lapply(seats, function(r) { attr(r, "detail") <- NULL; r })), detail = data.table::rbindlist(det))
+}
+
+# counting unit -> vote type, from the VEC's labels ("Ivanhoe - EVC 1", "Ivanhoe - MEVC", "Other Early Votes", "Postal",
+# "Absent", "Provisional", "MAV" = marked as voted); anything else is a voting centre on the day
+.t3b_type <- function(u) {
+  l <- tolower(trimws(u))
+  ifelse(grepl(" - (evc|mevc)", l) | grepl("early", l), "early",
+  ifelse(l == "postal", "postal", ifelse(l == "absent", "absent", ifelse(l == "provisional", "provisional",
+  ifelse(l == "mav", "marked_as_voted", "ordinary")))))
+}
+
+# one seat's entry in the site document, from night_3cp_booth_parse() rows
+.t3b_seat_doc <- function(b, workbook = NULL, fetched_at = NULL, print_time = NULL) {
+  b <- data.table::copy(data.table::as.data.table(b))
+  b[, cls := classify_party(party)]
+  if (anyDuplicated(unique(b[, c("cand", "cls")])$cls)) b[, cls := cand]   # two of one class: key by candidate instead
+  tot <- b[, list(fp = sum(fp), flow = sum(flow)), by = c("cand", "party", "cls")]
+  tot[, total := fp + flow]; n <- sum(tot$total); tot <- tot[order(-tot$total)]
+  cand <- lapply(seq_len(nrow(tot)), function(i) list(party = tot$cls[i], party_name = tot$party[i], candidate = tot$cand[i],
+                                                     fp = tot$fp[i], flow = tot$flow[i], total = tot$total[i], share = round(100 * tot$total[i] / n, 2)))
+  units <- lapply(unique(b$unit), function(u) { x <- b[b$unit == u]
+    list(unit = u, type = .t3b_type(u), fp = as.list(stats::setNames(x$fp, x$cls)), flow = as.list(stats::setNames(x$flow, x$cls)),
+         total = as.list(stats::setNames(x$fp + x$flow, x$cls)), votes = sum(x$fp + x$flow)) })
+  list(workbook = workbook, fetched_at = fetched_at, print_time = print_time, votes = n, candidates = cand,
+       third_out = tot$cls[nrow(tot)], units = units)
+}
+
+#' The VEC's three-candidate counts by voting centre, for the site (`3cp-booths-vic2026.json`)
+#'
+#' A count as published, not a model output: each unit's first preferences, flows and 3CP totals for the three, by party
+#' class (flows read as 3CP minus first preferences, [night_3cp_booth_parse()]).
+#' @param paths Workbook paths (one per seat).
+#' @param fetched Optional named character, file path -> fetch time; default the files' modification times.
+#' @return list(built_at, source, seats = list(<seat> = list(workbook, fetched_at, print_time, votes, candidates, units))).
+#' @export
+night_3cp_booths_doc <- function(paths, fetched = NULL) {
+  seats <- list()
+  for (f in paths) {
+    b <- tryCatch(night_3cp_booth_read(f), error = function(e) { message("T3J1! ", basename(f), " not read: ", conditionMessage(e)); NULL })
+    if (is.null(b)) next
+    s <- b$seat[1]
+    pt <- tryCatch({ x <- suppressMessages(readxl::read_excel(f, sheet = 1, col_names = FALSE, range = paste0("A", 1L, ":A", 4L), col_types = "text"))   # (built, so the cell range is not read as a check code "A1")
+                     v <- grep("^Print Date/Time:", unlist(x), value = TRUE); if (length(v)) trimws(sub("^Print Date/Time:", "", v[1])) else NULL },
+                   error = function(e) NULL)
+    ft <- if (!is.null(fetched) && f %in% names(fetched)) fetched[[f]] else format(file.mtime(f), "%Y-%m-%dT%H:%M:%S%z")
+    seats[[s]] <- .t3b_seat_doc(b, basename(f), ft, pt)
+  }
+  list(built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
+       source = "VEC '3CP results by voting centre' workbooks (indicative three-candidate-preferred count, by counting unit)",
+       seats = seats)
 }

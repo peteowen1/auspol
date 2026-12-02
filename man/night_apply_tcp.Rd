@@ -18,7 +18,9 @@ night_apply_tcp(
 \arguments{
 \item{sim}{Output of \code{\link[=simulate_seat_contests]{simulate_seat_contests()}}.}
 
-\item{obs}{\code{\link[=night_tcp_obs]{night_tcp_obs()}} output.}
+\item{obs}{\code{\link[=night_tcp_obs]{night_tcp_obs()}} output. An optional logical column \code{pair_evidence}: \code{FALSE} on a row means its pair is
+not the commission's pick of the final two (the seat's two-candidate count was replaced by a three-candidate one),
+so \code{pair_r} and \code{pair_cal} move no draws onto it for that row; absent or \code{TRUE} is unchanged.}
 
 \item{pair_min}{Smallest share of draws with the VEC's pair for its count to be used.}
 

@@ -1,0 +1,107 @@
+{
+ "h1: <seat> District results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "check_tcp.py (seat name)"
+ },
+ "h2: #-candidate-preferred totals": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP3, tcp-3cp.json) -> R/night_three_cp.R pulls; counted order NOT yet used for the final-two odds (2 Dec)"
+ },
+ "h2: Connect with us": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "ignored: page chrome, no data"
+ },
+ "h2: First preference results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "R/vec_web.R, scripts/night_side/upper_parse.py"
+ },
+ "h2: Navigation": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "ignored: page chrome, no data"
+ },
+ "h2: Provisional results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "check_tcp.py / R/vec_web.R (seat page frame)"
+ },
+ "h2: Two candidate preferred results": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP2, tcp-seat-totals.json)"
+ },
+ "h2: Two-candidate-preferred results": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "read_by": "scripts/night_side/check_model_v_count.py (MVC4: the commission's withdrawal notice on a seat page)"
+ },
+ "h2: Votes counted": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "R/vec_web.R (counted share)"
+ },
+ "h3: #CP candidate totals": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP3)"
+ },
+ "h3: Successful candidate": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "ignored: declaration banner; the model does not use the call (ITG shows the VEC call separately)"
+ },
+ "link: 3CP results by voting centre -> /-/media/<id>.xlsx": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "note": "UNREAD until fetch_3cp_booth.py + NIGHT_TCP_3CP_BOOTH are live (wiring 2 Dec, Pete: urgent). Booth-level three-candidate counts: reader R/night_three_cp_booth.R exists.",
+  "read_by": null
+ },
+ "link: <seat> District -> /api/sitecore/Downloads/DownloadXls?fileName=<seat> District-Results by Voting Centre.xls": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "note": "UNREAD: the VEC's full by-voting-centre results spreadsheet for every seat (88) and the region files; we read the HTML pages instead. May carry vote-type and informal detail the pages do not. Decide: fetch and compare, or ignore with a reason.",
+  "read_by": null
+ },
+ "link: Candidate information spreadsheet -> /-/media/<id>.xls": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "note": "UNCONFIRMED reader: candidate names/parties come from the results pages (output/candidacies.csv build); nobody reads this spreadsheet.",
+  "read_by": null
+ },
+ "link: Download XLS -> /api/sitecore/Downloads/DownloadXls?fileName=<seat> District-Results by Voting Centre.xls": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "note": "UNREAD: the VEC's full by-voting-centre results spreadsheet for every seat (88) and the region files; we read the HTML pages instead. May carry vote-type and informal detail the pages do not. Decide: fetch and compare, or ignore with a reason.",
+  "read_by": null
+ },
+ "link: Postal and early voting summary report -> /-/media/<id>.xls": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "note": "Fetched raw by fetch_vec_downloads.py; parsed by vec_postal_early_read(). NOT in the live model yet (2 Dec): its early votes per seat run 25% above the counted early votes even where the count has stopped growing, so it measures ballots issued, not the counted early unit; no final count yet to score it against (plan item 2).",
+  "read_by": "scripts/night_side/fetch_vec_downloads.py (raw) -> R/vec_postal_early.R vec_postal_early_read()"
+ },
+ "link: Voting locations spreadsheet -> /-/media/<id>.xlsx": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "read_by": "external/reference/vec/2026/voting-locations/places-2026.csv (R/vec_web.R booth table)"
+ },
+ "link: candidate information PDF -> /-/media/<id>.pdf": {
+  "first_seen": "2026-12-02T09:44:51+11:00",
+  "read_by": "ignored: duplicate of the candidate information spreadsheet"
+ },
+ "th: #st pref. votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: % preferred votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: % votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: <candidate column>": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "scripts/night_side/check_tcp.py (TCP3)"
+ },
+ "th: Candidate": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: Party": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ },
+ "th: Preferred votes": {
+  "first_seen": "2026-12-02T08:24:46+11:00",
+  "read_by": "table columns of the section above"
+ }
+}

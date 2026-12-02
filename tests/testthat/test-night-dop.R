@@ -192,9 +192,48 @@ test_that("a planted unrepresentative sample is corrected by each booth's share 
 
 test_that("the booth reader refuses sheets whose rows or totals do not add up", {
   u <- list(A = list(fp = c(10, 20, 30), flow = c(1, 2, 3)), B = list(fp = c(5, 5, 5), flow = c(1, 1, 1)))
-  expect_error(night_3cp_booth_parse(t3_sheet(u, bad_row = TRUE)), "T3B5")
+  # a unit's 3CP off its rows is now read as 3CP minus first preferences (2 Dec 2026), so a planted error there shows up
+  # as units that no longer add up to the sheet's total
+  expect_error(night_3cp_booth_parse(t3_sheet(u, bad_row = TRUE)), "T3B7")
   expect_error(night_3cp_booth_parse(t3_sheet(u, bad_total = TRUE)), "T3B5|T3B7")
   expect_s3_class(night_3cp_booth_parse(t3_sheet(u)), "data.table")
+})
+
+test_that("first preferences plus flows short of the 3CP (Williamstown, 1 Dec 2026): flow = 3CP minus first preferences", {
+  u <- list(A = list(fp = c(10, 20, 30), flow = c(1, 2, 3)), B = list(fp = c(5, 5, 5), flow = c(1, 1, 1)))
+  m <- t3_sheet(u)
+  tr <- which(m[, 1] == "TOTAL ALL VOTE TYPES")
+  # the sheet's TOTAL ALL VOTE TYPES flows row 54, 33 and 87 votes short of 3CP minus first preferences, as Williamstown's;
+  # the units above it add up to the 3CP
+  m[tr + 1L, 3:5] <- as.character(as.numeric(m[tr + 1L, 3:5]) - c(54, 33, 87))
+  expect_message(b <- night_3cp_booth_parse(m), "T3B5~ Threeville")
+  expect_equal(as.numeric(tapply(b$flow, b$cand, sum)[c("AAA, a", "BBB, b", "CCC, c")]), c(2, 3, 4))
+  # a 3CP below its first preferences is still refused
+  m2 <- t3_sheet(u); r3 <- which(m2[, 2] == "3CP")[1]; m2[r3, 3] <- "5"
+  expect_error(night_3cp_booth_parse(m2), "T3B5!")
+})
+
+test_that("the site's booth-level 3CP document: units by vote type, counts by party class, totals that add up", {
+  u <- list("Big Booth" = list(fp = c(100, 200, 50), flow = c(10, 30, 40)), "Threeville - EVC 1" = list(fp = c(20, 20, 40), flow = c(5, 5, 10)),
+            Postal = list(fp = c(5, 15, 5), flow = c(1, 2, 3)), MAV = list(fp = c(1, 1, 1), flow = c(0, 0, 1)))
+  s <- .t3b_seat_doc(night_3cp_booth_parse(t3_sheet(u)), "threeville-3cp-by-centre.xlsx", "2026-12-02T09:46:51+1100")
+  expect_equal(s$votes, sum(unlist(lapply(u, function(z) z$fp + z$flow))))
+  expect_identical(vapply(s$candidates, `[[`, "", "party"), c("LNP", "GRN", "ALP"))      # by total: 273, 150, 142
+  expect_equal(vapply(s$candidates, `[[`, 0, "total"), c(273, 150, 142))
+  expect_identical(s$third_out, "ALP"); expect_identical(s$fetched_at, "2026-12-02T09:46:51+1100")
+  expect_identical(vapply(s$units, `[[`, "", "type"), c("ordinary", "early", "postal", "marked_as_voted"))
+  big <- s$units[[1]]
+  expect_equal(big$total$ALP, 110); expect_equal(big$fp$GRN, 50); expect_equal(big$flow$LNP, 30); expect_equal(big$votes, 430)
+  # an unreadable workbook is left out with a message, not an error
+  bad <- withr::local_tempfile(fileext = ".xlsx"); writeLines("not a workbook", bad)
+  expect_message(d2 <- night_3cp_booths_doc(bad), "T3J1!")
+  expect_length(d2$seats, 0L)
+  # the two real workbooks, when on disk: the totals are the district pages' (Ivanhoe 7531 / 14702 / 8366)
+  rf <- "C:/night28/3cp-booth/ivanhoe-3cp-by-centre.xlsx"
+  testthat::skip_if_not(file.exists(rf), "live workbook not on disk")
+  iv <- night_3cp_booths_doc(rf)$seats$Ivanhoe
+  expect_equal(vapply(iv$candidates, `[[`, 0, "total"), c(14702, 8366, 7531)); expect_identical(iv$third_out, "ALP")
+  expect_equal(sum(vapply(iv$units, `[[`, 0, "votes")), iv$votes)
 })
 
 test_that("others' votes by unit come from the first-preference table (candidate names, else party class)", {

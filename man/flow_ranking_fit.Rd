@@ -17,7 +17,8 @@ flow_ranking_fit(
   target_day = .fc_dates(target_election),
   pri = .FR_PRIOR,
   sen_level = 0,
-  hl_onp = hl
+  hl_onp = hl,
+  sen_own = 0
 )
 }
 \arguments{
@@ -45,6 +46,9 @@ Nation enters as an observed two-way split with no offset, weight L * papers^alp
 
 \item{hl_onp}{Recency half-life for evidence involving One Nation (excluded or among the survivors, and the Senate
 level rows); default \code{hl}.}
+
+\item{sen_own}{Weight of One Nation voters' OWN Senate level rows (prereg amendment 2; 0 = none): the share of One
+Nation papers ranking Labor / the Greens above the Coalition, as observed two-way splits in One Nation's fit.}
 }
 \value{
 list: \code{by_from} (per excluded class: \code{mu}, \code{delta}, \code{pi}, \code{gamma}, \code{n_events}, \code{w_house}, \code{sen_ballots},

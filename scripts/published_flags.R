@@ -634,7 +634,7 @@ PUBLISHED_FLAGS <- c(
                                              # are untouched. UNDER TEST -- do not turn on without the plan's
                                              # criterion being met.
   AUSPOL_DEMO_RESID_SHUFFLE  = "0",          # control for the above; same permutation as AUSPOL_EDU_RESID_SHUFFLE.
-  AUSPOL_VOTE_TYPE_FEAT      = "0",          # ARM (plans/prereg-vote-type-followup-2026-12-01.md, lane F): independents' primary shifted by a time-forward shrunk slope on LAST election's postal and absent share by seat; AEF-7 screen passed for independents, OTH_RIGHT refused and not read (R/vote_type_adjust.R, beside the Labor early-share shift). "1" on; "shuffle" = the placebo (columns permuted within election).
+  AUSPOL_VOTE_TYPE_FEAT      = "1",          # SHIPPED 2 Dec 2026, PETE'S CALL over a not-clear screen (35-election run: share error on changed cells -1% SE 225, seat log loss 0.3068 -> 0.3068 SE 0.0002, AEF-7 +0.0004 SE 0.0005; deciding-runs/20261201-1350-vote-type-ind). Was ARM (plans/prereg-vote-type-followup-2026-12-01.md, lane F): independents' primary shifted by a time-forward shrunk slope on LAST election's postal and absent share by seat; AEF-7 screen passed for independents, OTH_RIGHT refused and not read (R/vote_type_adjust.R, beside the Labor early-share shift). "1" on; "shuffle" = the placebo (columns permuted within election).
   AUSPOL_VOTE_TYPE_FILE      = "",           # path of the table the above reads; "" = external/reference/vote-type/prev-vote-type-share.csv (scripts/build_prev_vote_type_share.R). Set only to screen a table written elsewhere.
   AUSPOL_DEMO_RESID_EARLY    = "1",          # SHIPPED 2026-11-24 (Pete chose "Ship for Saturday"; plans/prereg-early-share-labor-2026-11-24.md passed on 16 elections against the placebo: Labor squared error -0.258, SE 0.096; seat log loss -0.0009, SE 0.0006): Labor shifted by a time-forward slope on the PREVIOUS election's early in-person vote share by seat (output/prev-early-share.csv), beside the census correction. "1" on; "shuffle" = the placebo (that column permuted between seats within each election).
   AUSPOL_EDU_RESID_SHUFFLE   = "0",          # the real control. 0 = off; any other integer is an RNG seed that
@@ -945,7 +945,7 @@ validate_flow_arm <- function() {
   if (identical(rk_m, "all") && !identical(Sys.getenv("AUSPOL_XGB_FLOWS", PUBLISHED_FLAGS[["AUSPOL_XGB_FLOWS"]]), "0"))
     stop("AUSPOL_FLOW_RANKING=all needs AUSPOL_XGB_FLOWS=0 AUSPOL_FLOW_TF=0 AUSPOL_FLOW_MODEL_TAG=none", call. = FALSE)
   rs_m <- Sys.getenv("AUSPOL_FLOW_RANKING_SET", PUBLISHED_FLAGS[["AUSPOL_FLOW_RANKING_SET"]])
-  if (!rs_m %in% c("c11", "d2", "d5")) stop("AUSPOL_FLOW_RANKING_SET must be \"c11\", \"d2\" or \"d5\", not '", rs_m, "'", call. = FALSE)
+  if (!rs_m %in% c("c11", "d2", "d5", "e1")) stop("AUSPOL_FLOW_RANKING_SET must be \"c11\", \"d2\", \"d5\" or \"e1\", not '", rs_m, "'", call. = FALSE)   # e1 (amendment 2): d2 plus One Nation voters' own Labor / Greens v Coalition level from their Senate papers
   # AUSPOL_ONP_FLOW_SENATE=1 reads the tracked Senate files (external/reference/upper-house/derived/); a missing one
   # would surface inside the flow override's tryCatch and fall back silently to the lookup table (XF4!!), so stop HERE.
   sen_m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE", PUBLISHED_FLAGS[["AUSPOL_ONP_FLOW_SENATE"]])

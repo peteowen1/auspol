@@ -462,3 +462,411 @@ this amendment makes.
 The same four cells, each setting, beside the counts: Labor excluded, Coalition over One Nation about 83%; Greens
 about 100%; Coalition excluded, Labor over One Nation 12%; One Nation excluded, Labor over the Coalition 0 to 3% (this
 last cell has no Senate level row in these arms, so only the recency arm can move it).
+
+---
+
+# RESULT 3: amendment 1, the Senate sets the One Nation level; One Nation recency (1 Dec 2026, 9:45pm)
+
+Built: `flow_ranking_senate_level()` and the `sen_level` / `hl_onp` arguments of `flow_ranking_fit()`
+(`R/flow_ranking.R`), switch `AUSPOL_FLOW_RANKING_SET` ("c11" default, "d2", "d5"), `scripts/flow_ranking_shipped.R`
+(the shipped flows at the same exclusion events), `scripts/flow_ranking_score2.py` (every table below).
+
+**Added after the amendment was committed, at Pete's direction (relayed while the fits were being built, before any score was read)**: every arm
+is also compared with the SHIPPED configuration (flow trees + One Nation calibration + Senate anchor, what
+`scripts/published_flags.R` runs), not only the cell-table incumbent, and a ship recommendation needs the arm to
+match or beat the shipped Senate-anchored cells. The original clauses above are unedited.
+
+## 3a. On the amendment's own rule: every arm FAILS
+
+Bits per vote of where excluded votes went, LOWER is better; each arm is the model alone; change = mean over elections
+of each election's vote-weighted difference against RANK-alone (setting c11, the model Result 2 screened); negative =
+better; SE across elections. 9,501 events, 29 elections; the Senate level can act at the 16 targets after 2 July 2016.
+
+| Slice | Events | Elections | RANK-alone bits | SEN (nested; picks weight 1 every time) | d2 (weight 4) | REC (d4, 2-year One Nation half-life) | SEN+REC (d5) |
+|---|---|---|---|---|---|---|---|
+| All events | 9,501 | 29 | 1.2295 | +0.0003 (0.0002) | +0.0011 (0.0005) | -0.0001 (0.0003) | +0.0011 (0.0006) |
+| **One Nation among the survivors (primary)** | 2,220 | 17 | 1.8507 | -0.0002 (0.0019) | +0.0040 (0.0026) | +0.0017 (0.0012) | +0.0073 (0.0032) |
+| ... exactly two left | 39 | 7 | 0.8896 | +0.0194 (0.0165) | +0.0069 (0.0103) | +0.0040 (0.0054) | +0.0114 (0.0107) |
+| ... three or more left | 2,181 | 17 | 1.8987 | -0.0005 (0.0018) | +0.0038 (0.0027) | +0.0015 (0.0012) | +0.0069 (0.0034) |
+| Coalition and One Nation both alive, third excluded | 2,135 | 17 | 1.8811 | -0.0006 (0.0019) | +0.0034 (0.0026) | +0.0016 (0.0011) | +0.0065 (0.0033) |
+| One Nation excluded | 791 | 17 | 1.2658 | 0.0000 | 0.0000 | -0.0003 (0.0018) | -0.0003 (0.0018) |
+| Labor / Greens / Coalition excluded, One Nation alive | 378 | 15 | 1.3318 | +0.0007 (0.0031) | +0.0113 (0.0052) | +0.0029 (0.0013) | +0.0166 (0.0059) |
+| Labor excluded, One Nation alive (cannot decide) | 12 | 5 | 1.0549 | +0.0242 (0.0223) | +0.0063 (0.0136) | +0.0059 (0.0069) | +0.0135 (0.0147) |
+
+```
+powershell.exe -Command 'Rscript "scripts/fit_flow_ranking.R"'     # 16 settings x 29 targets + vic2026, 15 min
+python -I scripts/flow_ranking_score2.py                           # tables FRT1, FRT2
+```
+
+- **Primary clause (better than RANK-alone on One Nation cells by more than 1 SE): no arm passes.** The nested Senate
+  arm is a wash (-0.0002, SE 0.0019) and chooses the SMALLEST Senate weight at every one of the 16 targets; the fixed
+  weight 4 (d2) is worse by 1.5 SE; a 2-year One Nation half-life is worse by 1.4 SE; both together worse by 2.3 SE.
+- The reversal named in advance did not happen in that form: the Senate level does not help the two-left cells on
+  history either (39 events in 7 elections; nothing there is measurable).
+- **So, measured on the exclusions of 2016 to 2026 before Victoria, the Senate papers' One Nation level is a slightly
+  WORSE guide than the House history, and more recency is slightly worse too.** This is the strongest version built:
+  the level enters with no offset, the latest file, the target's own state, weights 1, 4 and 16.
+- d5 is worse than d2 on the primary by +0.0032 (SE 0.0011), so by the amendment its seat screen is skipped.
+
+## 3b. Against what ships
+
+**What "ships" moved during this work.** At about 8:45pm Pete shipped three more One Nation flow switches
+(`AUSPOL_ONP_FLOW_SENATE_COND`, `_SENATE_SHARED`, `_TCP_HIST`, all "1"). Everything in this section is against THAT
+configuration: flow trees + One Nation calibration + Senate anchor, conditioned on survivors, with the anchor also in
+the shared tables (`FRH1` prints the switches each run saw). Against the earlier shipped configuration (anchor +
+calibration only) the model's margins were about 0.004 larger on the One Nation slices; those files are kept in
+`C:/night28/swung/flowshift/ranking/shipped-before-845pm/`.
+
+The shipped flows were computed at the same events for the 21 elections that have a shipped per-seat flow model
+(wa2008 to sa2026): the seat's own cell from `xgb_flow_conditional_override_for()` fed the seat's ACTUAL first
+preferences, else the time-forward lookup table (shared-table anchor applied) in the simulator's order. 8,142 events,
+all matched (7,849 from the seat's own cell). NOT in this comparison: the how-to-vote step, federal seat persistence,
+and the re-anchoring of per-seat cells after the how-to-vote step. Every arm and the shipped flows are smoothed 0.15
+toward uniform, as the simulator does. Bits per vote, LOWER is better; change = mean per-election difference against
+SHIPPED (SE), negative = better than what ships.
+
+| Slice | Events | Elections | SHIPPED bits | RANK-alone (c11) | d2 | REC (d4) | SEN+REC (d5) |
+|---|---|---|---|---|---|---|---|
+| All matched events | 8,142 | 21 | 1.2422 | -0.0012 (0.0016) | -0.0011 (0.0016) | -0.0015 (0.0016) | -0.0014 (0.0016) |
+| **One Nation among the survivors** | 2,136 | 15 | 1.8647 | -0.0128 (0.0073) | -0.0153 (0.0070) | -0.0116 (0.0077) | -0.0137 (0.0073) |
+| ... exactly two left | 39 | 7 | 0.9523 | -0.0938 (0.1075) | -0.0899 (0.1085) | -0.0910 (0.1038) | -0.0869 (0.1049) |
+| ... three or more left | 2,097 | 15 | 1.9106 | -0.0082 (0.0052) | -0.0108 (0.0049) | -0.0072 (0.0056) | -0.0094 (0.0051) |
+| ... elections after the first Senate file only | 2,060 | | | -0.0040 (0.0053) | -0.0071 (0.0051) | -0.0028 (0.0060) | -0.0054 (0.0055) |
+| Coalition and One Nation both alive, third excluded | 2,051 | 15 | 1.8955 | -0.0116 (0.0074) | -0.0147 (0.0071) | -0.0104 (0.0079) | -0.0132 (0.0074) |
+| **One Nation excluded** | 715 | 15 | 1.2555 | **+0.0085 (0.0031)** | **+0.0085 (0.0031)** | +0.0069 (0.0031) | +0.0069 (0.0031) |
+| Labor / Greens / Coalition excluded, One Nation alive | 375 | 13 | 1.3591 | -0.0095 (0.0190) | -0.0135 (0.0200) | -0.0084 (0.0192) | -0.0125 (0.0199) |
+| Under 3 earlier events | 206 | 20 | 1.4675 | -0.0518 (0.0256) | -0.0507 (0.0258) | -0.0511 (0.0255) | -0.0506 (0.0257) |
+
+The two-way split between the Coalition and One Nation (2,051 events; bits per vote reaching either, lower is better):
+SHIPPED 1.0070; RANK-alone 0.9752, -0.0198 (SE 0.0103), better in 11 of 15 elections; d2 0.9805, -0.0186 (0.0095),
+12 of 15; REC 0.9714, -0.0183 (0.0115); d5 0.9787, -0.0170 (0.0101).
+
+```
+powershell.exe -Command 'Rscript "scripts/flow_ranking_shipped.R" --vic-state=C:/night28/night-state-vic-2026.rds'   # 8 min
+python -I scripts/flow_ranking_score2.py                                                                              # table FRT3
+```
+
+- **Where One Nation is among the survivors, the ranking model is ahead of the shipped flows at flow level**: d2 by
+  -0.0153 (2.2 SE), the base by -0.0128 (1.8 SE); the Coalition v One Nation split by about -0.019 (1.9 to 2.0 SE).
+  Restricted to the elections where the shipped Senate anchor acts, d2 is ahead by 1.4 SE and the base is within
+  1 SE. On all matched events every setting is within 1 SE of what ships.
+- **Where One Nation is the party excluded, the ranking model is WORSE than what ships** (+0.0085, SE 0.0031, 2.7 SE),
+  in every setting. The trees have each seat's primaries and the returning-candidate flags; this model has neither.
+  That slice fails "match or beat shipped".
+- Under the simulator's smoothing d2 and c11 are within about 0.004 of each other on every slice (the raw-score
+  penalty of 3a mostly disappears), so flow-level history does not settle the choice between them.
+
+## 3c. Victoria 2026 (reported only; never fitted; nothing was changed after reading it)
+
+Share of the excluded class's votes to the first-named survivor. Counted = Pete's booth counts (the target); shipped =
+the configuration that ships now, from the pre-election first preferences (`C:/night28/night-state-vic-2026.rds`),
+mean over 88 seats; Senate = the fed2025 Victorian level row; then the model alone at each setting.
+
+| Cell | Counted | Shipped now | Senate row | c11 (base) | d2 (Senate level) | d4 (recency) | d5 (both) |
+|---|---|---|---|---|---|---|---|
+| Labor excluded: Coalition over One Nation | about 83% | 72.0% | 74.5% | 62% | **74%** | 63% | 74% |
+| Greens excluded: Coalition over One Nation | about 100% | 72.3% (shared table; 54.7% before 8:45pm) | 84.6% | 62% | **84%** | 62% | 83% |
+| Coalition excluded: Labor over One Nation | 12% | 27.4% | 26.5% | 37% | **26%** | 37% | 26% |
+| One Nation excluded: Labor over the Coalition | 0 to 3% | 26.5% | none | 32% | 32% | 30% | 30% |
+
+```
+python -I scripts/flow_ranking_score2.py        # table FRT4 (reads vic2026.csv and shipped-vic2026.csv written by the two R scripts)
+```
+
+- The shipped 72.0% on the Labor cell reproduces the other session's figure exactly, which checks this script's
+  reading of the shipped configuration.
+- **With the Senate level (d2) the model matches or beats shipped on three of the four cells**: Labor 74 against 72
+  (count 83), Greens 84 against 72 (count about 100), Coalition 26 against 27 (count 12). Every one is still short of
+  the count, as the Senate papers themselves are. The base model (c11) is worse than shipped on all four.
+- **On the fourth, One Nation's own voters between Labor and the Coalition, every setting is worse than shipped** (32
+  against 26.5; count 0 to 3). The amendment gave that cell no Senate row. One Nation voters' own Senate papers rank
+  Labor against the Coalition, so the same construction would cover it; NOT built.
+- Stronger recency alone (d4) barely moves any cell (62 to 63, 32 to 30).
+- Victoria and history disagree about the Senate level: on 2016 to 2026 exclusions it is no better than history (3a);
+  on Victoria 2026 it is 11 to 22 points closer on three cells. One election cannot settle that.
+
+## 3d. Seat screen, AEF-7: the "all" arm at setting d2 against what ships now
+
+Seat-winner log loss at 1,000 simulations, same seed in baseline and arm; LOWER is better, change = arm minus shipped
+(negative = better). 681 seats, 7 elections; own SE from each election's paired seat differences, pooled SE clustered
+on election. Baseline = the configuration shipped at 8:45pm (trees, calibration, Senate anchor, conditioned,
+shared-table anchor, composite history). Arm = the ranking model at d2 with the trees off and the shared-table anchor
+off, so none of the shipped One Nation machinery acts on it; the Liberal card cell and, in the two federal
+elections, seat-flow persistence still sit on top (as in Result 2).
+
+| Election | Seats | Shipped now | d2 "all" | Change (own SE) |
+|---|---|---|---|---|
+| fed2022 | 151 | 0.2335 | 0.2309 | -0.0027 (0.0049) |
+| fed2025 | 150 | 0.2814 | 0.2790 | -0.0023 (0.0049) |
+| nsw2023 | 93 | 0.1945 | 0.1934 | -0.0011 (0.0035) |
+| qld2024 | 93 | 0.2671 | 0.2752 | +0.0080 (0.0083) |
+| sa2026 | 47 | 0.2435 | 0.2513 | +0.0078 (0.0189) |
+| vic2022 | 88 | 0.2342 | 0.2341 | -0.0001 (0.0070) |
+| wa2025 | 59 | 0.1923 | 0.1924 | +0.0000 (0.0047) |
+| **Pooled** | 681 | 0.2405 | 0.2409 | **+0.0004 (SE 0.0016)** |
+
+```
+$env:AUSPOL_QUICK_DIR = "$env:TEMP\auspol-quickarm-ranking"     # its own scratch root, so another session's screen cannot collide
+Rscript scripts/quick_arm.R "AUSPOL_FLOW_RANKING=all AUSPOL_FLOW_RANKING_SET=d2 AUSPOL_XGB_FLOWS=0 AUSPOL_FLOW_TF=0 AUSPOL_FLOW_MODEL_TAG=none AUSPOL_ONP_FLOW_SENATE_SHARED=0" --slots=1
+```
+
+Log `C:/night28/swung/flowshift/ranking/screen/aef7-all-d2-v2.log` (quick_arm: 0.2405 -> 0.2409, +0.0004, SE 0.0016,
+"within 1 SE"; HD1 verified on all 14 runs; every arm log has `FRK1 ... setting d2 ... One Nation level set by the
+Senate`, no tree line and no `OSH2`; every baseline log has `OSH2` and `OSC1`).
+
+A first d2 screen (`aef7-all-d2.log`, also +0.0004, SE 0.0017) is SUPERSEDED: the three switches were flipped on disk
+while it ran, so five elections ran under the old shipped configuration and two under the new, and in those two the
+newly shipped shared-table anchor re-anchored the model's own cells. Against Result 2's c11 "all" arm the d2 arm is
++0.0011 (SE 0.0017) pooled, but that pair spans the two code versions and is indicative only.
+
+## 3e. Verdict
+
+- **By the amendment's own rule the Senate level and stronger recency both fail at flow level** (3a): neither improves
+  One Nation cells on 2016 to 2026 history against the base model.
+- **Against what ships, at flow level** (3b): ahead where One Nation is among the survivors (d2 by 2.2 SE), level on
+  all events, and behind by 2.7 SE where One Nation itself is excluded. "Match or beat shipped" therefore holds on
+  one One Nation slice and FAILS on the other.
+- **Victoria** (3c): d2 matches or beats shipped on three cells and is worse on the fourth (One Nation's own voters).
+- **Seats** (3d): a tie with what ships (+0.0004, SE 0.0016), no election worse by more than 2 of its own SE;
+  Queensland 2024 and South Australia 2026 lean the wrong way, both inside their own noise.
+- **So: not a ship, and not a case for the all-22 deciding run.** It does not beat what ships on seats, and it fails
+  the shipped comparison where One Nation is excluded. `AUSPOL_FLOW_RANKING` stays "0", `AUSPOL_FLOW_RANKING_SET`
+  "c11".
+- **What it is good for**: one fitted model with nothing bolted on scores level with the whole shipped stack, and is
+  ahead of it on the cells with One Nation alive. The two gaps that are named and unbuilt: (1) One Nation's own
+  voters' Labor v Coalition level from their Senate papers (the fourth Victorian cell, and the slice it loses on);
+  (2) the model as the base the trees sit on, instead of a replacement for them, which is where seat-level
+  information would come back in.
+
+Checks at commit time (1 Dec, 9:55pm): `scripts/check_like_ci.R` exit 0 on the tree holding commit 15175e61 and later:
+6,620 passed, 51 skipped, 0 failed with no anchor data; R CMD check 0 errors, 0 warnings, 4 notes. (The OFS9 collision
+recorded under Result 2 was fixed by the other session in 6ba40b6a.)
+
+---
+
+# AMENDMENT 2 (1 Dec 2026, about 11:05pm; written and committed BEFORE any score of these arms; nothing above is edited)
+
+Pete's call (about 11pm, "go"): build item 1 of Result 3's unbuilt list. One Nation voters' own Labor v Coalition
+level (and Greens v Coalition) from their Senate papers, entering the ranking fit like the d2 level rows. Score against
+what ships NOW, then the AEF-7 seat screen of the "all" arm, and Victoria 2026 reported only.
+
+## What I have already seen (declared)
+
+Results 1 to 3. In particular: the model loses to shipped where One Nation is the party excluded (+0.0085 bits, SE
+0.0031, 715 events), and puts Victoria's One Nation voters 32% to Labor over the Coalition against a shipped 26.5%.
+On history the d2 Senate level was slightly WORSE than plain history for the other classes, and the nested choice took
+the smallest Senate weight at every target; so the stated expectation is that these rows also do little or slight harm
+on history, and move Victoria's fourth cell toward the Senate figure. I have NOT looked at what One Nation voters'
+Senate papers say.
+
+## The arm
+
+Base: setting d2 (three groups; the Senate sets each other class's One Nation level, weight 4; 4-year half-lives).
+Added: for excluded class One Nation and P = Labor, the Greens, the latest federal Senate election dated before the
+target (target's state; every state for a federal target; a state where no paper ranks One Nation is left out) gives
+the share of One Nation first-preference papers ranking P above the Coalition among those ranking either (ranked
+beats unranked: the definition of `R/onp_flow_senate.R`). Each enters One Nation's likelihood as one more observed
+two-way split between P and the Coalition with no offset, weight L x (papers ranking either)^0.5 x 3 x recency.
+
+| Setting | Other classes' One Nation level | One Nation voters' own level weight L |
+|---|---|---|
+| e1 | weight 4 (as d2) | 4 |
+| e2 | weight 4 | 16 |
+| e3 | weight 4 | 64 |
+
+e1 is "like the d2 rows" and is the setting the seat screen runs, fixed now. e2 and e3 are scored at flow level and
+shown for Victoria so the dose is visible; **OWN** = e1 to e3 with the weight nested on earlier targets (default e1).
+
+## Metric, rule, and what ships
+
+Same framework and `score()`. Every flow row in the results shows the events, SEATS (distinct election and seat),
+votes and elections it rests on (Pete's rule).
+
+1. **Primary, against what ships now** (trees + calibration + Senate anchor, conditioned, shared, composite history;
+   the 21 elections with shipped per-seat flows; every arm smoothed 0.15 as the simulator does): on "One Nation
+   excluded" the arm is not worse than SHIPPED by more than 1 SE. That is the slice the model lost on; this arm exists
+   to close it.
+2. **Against the model it extends**: on "One Nation excluded" (all 29 targets, raw score), e1 alone better than d2
+   alone by more than 1 SE. Reported for e2, e3 and OWN too.
+3. **Guards**: against SHIPPED, "One Nation among the survivors" and all matched events not worse by more than 1 SE;
+   against d2, all events not worse by more than 1 SE. (These rows touch only One Nation's own exclusions, so the
+   other slices should not move at all; if they do, that is a bug.)
+4. Leave-one-election-out on clause 2; no election worse by more than 2 SE of its own seat differences.
+
+**Ship recommendation needs**: clauses 1 and 3 (match or beat what ships on every One Nation slice and overall) AND
+the seat screen better than shipped by more than 1 SE with no election worse by more than 2 own SE. Within 1 SE on
+seats goes to Pete as a tie; worse stops. Clause 2 failing while 1 passes is reported as "matches shipped, but the
+Senate rows are not what did it".
+
+Size: "One Nation excluded" against shipped had SE 0.0031 over 15 elections, so a change under about 0.003 bits on that
+slice cannot be seen. The rows can act only at targets after 2 July 2016.
+
+**What would make an apparent win unacceptable**: a gain on "One Nation excluded" that comes with any OTHER slice
+moving (it cannot, by construction); a gain that appears only at weight 64 and reverses at 4 (then the screened
+setting e1 is not the one that won); the Victorian cell moving while history gets worse by more than 1 SE (reported
+as the same history-against-Victoria disagreement as Result 3, not as a win). **What the rule cannot see**: inherited
+ballots in the House pile; the shipped comparison leaves out the how-to-vote step and federal seat persistence.
+
+## Seat screen
+
+"all" arm, `AUSPOL_FLOW_RANKING_SET=e1`, trees off and the shared-table anchor off (the flag set of Result 3d), its
+own `AUSPOL_QUICK_DIR`, one slot, against the configuration `scripts/published_flags.R` holds on `dev` now.
+
+## Victoria 2026 (reported only, never fitted, no design change after seeing it)
+
+Pete's correction: the booth-fit "counted" figures in Results 1 and 3 hit 0% and 100% bounds and are NOT
+measurements. The comparison from here on uses the supported ranges from the counted two-candidate totals: Labor
+out, Coalition over One Nation 83 to 95% (14 seats, about 50,000 votes); Greens out, Coalition over One Nation 85 to
+97% (14 seats, about 46,000); Coalition out, Labor over One Nation 9 to 40% (5 seats, about 36,000; weak); One Nation
+out, Labor over the Coalition about 10 to 15% (47 seats, about 285,000). Pooled counted figures: everyone else 81.6%
+to the Coalition in Coalition v One Nation seats; 44.4% to Labor in Labor v Coalition seats. The earlier tables above
+are left as written; this paragraph supersedes their "counted" column.
+
+---
+
+# RESULT 4: amendment 2, One Nation voters' own Senate level (1 Dec 2026, about 11pm)
+
+(The amendment's heading says "about 11:05pm"; the clock at its commit read 10:47pm. The order is what matters: it was
+committed, 3cd574ed, before any of these arms was fitted or scored.)
+
+Built: One Nation rows in `flow_ranking_senate_level()` and `flow_ranking_fit(sen_own =)` (`R/flow_ranking.R`), setting
+"e1" of `AUSPOL_FLOW_RANKING_SET`, `scripts/flow_ranking_score3.py`. Every row below shows the events, the seats
+(distinct election and seat), the votes and the elections it rests on.
+
+## 4a. Against what ships now
+
+What ships: flow trees + One Nation calibration + Senate anchor, conditioned on survivors, anchor also in the shared
+tables, composite history (`scripts/published_flags.R` on `dev`; the shipped flows of Result 3b, computed 9:15pm with
+all four switches at "1"). The 21 elections with a shipped per-seat flow model; each seat fed its ACTUAL first
+preferences; every arm and the shipped flows smoothed 0.15 as the simulator does. Bits per vote, LOWER is better;
+change = mean per-election difference against SHIPPED (SE); negative = better than what ships. c11 = base model, d2 =
+Senate sets the other classes' One Nation level, e1 / e2 / e3 = d2 plus One Nation voters' own rows at weight 4 / 16 /
+64.
+
+| Slice | Events | Seats | Votes | Elections | SHIPPED bits | c11 | d2 | **e1** | e2 | e3 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| All matched events | 8,142 | 1,915 | 32,394,153 | 21 | 1.2422 | -0.0012 (0.0016) | -0.0011 (0.0016) | **-0.0017 (0.0017)** | -0.0017 (0.0017) | -0.0011 (0.0019) |
+| **One Nation excluded** | 715 | 715 | 4,314,913 | 15 | 1.2555 | +0.0085 (0.0031) | +0.0085 (0.0031) | **+0.0039 (0.0052)** | +0.0039 (0.0059) | +0.0071 (0.0067) |
+| ... exactly two left | 207 | 207 | 1,964,162 | 13 | 0.9298 | +0.0059 (0.0033) | +0.0059 (0.0033) | +0.0026 (0.0055) | +0.0031 (0.0065) | +0.0060 (0.0075) |
+| ... Labor and the Coalition left | 204 | 204 | 1,940,395 | 13 | 0.9287 | +0.0064 (0.0033) | +0.0064 (0.0033) | +0.0030 (0.0055) | +0.0034 (0.0065) | +0.0058 (0.0075) |
+| ... three or more left | 508 | 508 | 2,350,751 | 15 | 1.5277 | +0.0102 (0.0047) | +0.0102 (0.0047) | +0.0024 (0.0068) | +0.0018 (0.0075) | +0.0056 (0.0095) |
+| One Nation among the survivors | 2,136 | 701 | 5,023,540 | 15 | 1.8647 | -0.0128 (0.0073) | -0.0153 (0.0070) | -0.0153 (0.0070) | -0.0153 (0.0070) | -0.0153 (0.0070) |
+| Coalition and One Nation both alive, third excluded | 2,051 | 700 | 4,762,862 | 15 | 1.8955 | -0.0116 (0.0074) | -0.0147 (0.0071) | -0.0147 (0.0071) | -0.0147 (0.0071) | -0.0147 (0.0071) |
+| Labor / Greens / Coalition excluded, One Nation alive | 375 | 309 | 1,641,871 | 13 | 1.3591 | -0.0095 (0.0190) | -0.0135 (0.0200) | -0.0135 (0.0200) | -0.0135 (0.0200) | -0.0135 (0.0200) |
+
+```
+powershell.exe -Command 'Rscript "scripts/fit_flow_ranking.R" --configs=e1,e2,e3 --tag=e'    # 4 min
+python -I scripts/flow_ranking_score3.py                                                     # tables FRU1 to FRU4
+```
+
+- **The slice the model lost on is now inside 1 SE of what ships**: One Nation excluded, e1 +0.0039 (SE 0.0052)
+  against +0.0085 (SE 0.0031) before. It is still on the wrong side of zero; the gap halved and the noise grew.
+- One Nation among the survivors is unchanged, ahead of shipped by 2.2 SE; all matched events -0.0017 (SE 0.0017),
+  level with shipped at exactly 1 SE.
+- More weight does not help: 16 is the same as 4, and 64 is worse again (+0.0071).
+
+## 4b. Against d2, the model it extends
+
+Each setting as the model alone, raw score, all 29 targets. Change = mean per-election difference against d2 (SE);
+negative = better than d2, LOWER is better. OWN = the weight nested on earlier targets (it takes weight 4 at 13 of the
+16 targets after the first Senate file).
+
+| Slice | Events | Seats | Votes | Elections | d2 bits | **e1** | e2 | e3 | OWN |
+|---|---|---|---|---|---|---|---|---|---|
+| All events | 9,501 | 2,298 | 35,304,969 | 29 | 1.2307 | -0.0004 (0.0003) | -0.0000 (0.0005) | +0.0011 (0.0012) | -0.0003 (0.0003) |
+| **One Nation excluded** | 791 | 791 | 4,368,364 | 17 | 1.2658 | **-0.0031 (0.0024)** | -0.0011 (0.0035) | +0.0058 (0.0072) | -0.0024 (0.0026) |
+| ... exactly two left | 209 | 209 | 1,965,134 | 14 | 0.9357 | -0.0025 (0.0025) | -0.0006 (0.0037) | +0.0042 (0.0055) | -0.0017 (0.0026) |
+| ... Labor and the Coalition left | 206 | 206 | 1,941,367 | 14 | 0.9347 | -0.0025 (0.0025) | -0.0005 (0.0037) | +0.0041 (0.0054) | -0.0017 (0.0026) |
+| ... three or more left | 582 | 582 | 2,403,230 | 17 | 1.5357 | -0.0053 (0.0035) | -0.0029 (0.0058) | +0.0072 (0.0145) | -0.0046 (0.0036) |
+| One Nation among the survivors | 2,220 | 751 | 5,060,425 | 17 | 1.8592 | 0 | 0 | 0 | 0 |
+
+The slices these rows cannot touch moved by exactly 0, as they must.
+
+## 4c. The rule
+
+| Clause | e1 | Verdict |
+|---|---|---|
+| 1 One Nation excluded, not worse than SHIPPED by more than 1 SE | +0.0039 (SE 0.0052) | PASS |
+| 2 One Nation excluded, better than d2 by more than 1 SE | -0.0031 (SE 0.0024) | PASS (1.3 SE) |
+| 3 Guards against SHIPPED: One Nation among the survivors; all matched events | -0.0153 (0.0070); -0.0017 (0.0017) | PASS |
+| 3 Guard against d2: all events | -0.0004 (SE 0.0003) | PASS |
+| 4 Leave one election out on clause 2 | weakest without wa2017: -0.0008 (SE 0.0009) | **FAIL** |
+| 4 No election worse than d2 by more than 2 own SE | fed2022 +0.0008 (own SE 0.0002), wa2025 +0.0004 (own SE 0.0001) | **FAIL** (both moves are under 0.001 bits) |
+
+- Clause 2's gain rests on one election: without wa2017 it is inside 1 SE. So the reading the amendment set out for
+  this case applies in part: **e1 matches what ships on One Nation's own exclusions, but the evidence that the Senate
+  rows are what did it is one election deep.**
+- The unacceptable-win checks: the gain does not appear only at weight 64 (it is largest at 4 and gone by 64); no
+  other slice moved.
+
+## 4d. Victoria 2026 (reported only; never fitted; nothing changed after reading it)
+
+Share of the excluded class's votes to the first-named survivor. Supported range = from the counted two-candidate
+totals, with the seats and votes it rests on (Pete's correction; the booth-fit figures in Results 1 and 3 are not
+measurements). Shipped = what ships now, mean over 88 seats, from the pre-election first preferences. Senate = the
+fed2025 Victorian row. Then the model alone at each setting.
+
+| Cell | Supported range | Rests on | Shipped now | Senate row | c11 | d2 | **e1** | e2 | e3 |
+|---|---|---|---|---|---|---|---|---|---|
+| Labor out: Coalition over One Nation | 83 to 95% | 14 seats, about 50,000 votes | 72.0% | 74.5% | 62.4% | 73.6% | **73.6%** | 73.6% | 73.6% |
+| Greens out: Coalition over One Nation | 85 to 97% | 14 seats, about 46,000 votes | 72.3% | 84.6% | 62.3% | 83.8% | **83.8%** | 83.8% | 83.8% |
+| Coalition out: Labor over One Nation | 9 to 40% (weak) | 5 seats, about 36,000 votes | 27.4% | 26.5% | 36.6% | 26.2% | **26.2%** | 26.2% | 26.2% |
+| One Nation out: Labor over the Coalition | about 10 to 15% | 47 seats, about 285,000 votes | 26.5% | 21.2% | 31.9% | 31.9% | **29.4%** | 25.7% | 22.8% |
+
+Pooled counted figures (Pete): everyone else 81.6% to the Coalition in Coalition v One Nation seats; 44.4% to Labor
+in Labor v Coalition seats.
+
+- Against the ranges: no setting and not the shipped flows reach the Labor-out range (83 to 95); e1 at 83.8 is just
+  under the Greens-out range where shipped is 72.3; every figure is inside the weak Coalition-out range; **on the
+  cell with by far the most votes behind it (One Nation out, 47 seats, 285,000 votes, 10 to 15%) everything is too
+  high for Labor: shipped 26.5, e1 29.4, and the Senate papers themselves say 21.2.**
+- So on that cell e1 is still WORSE than shipped (29.4 against 26.5). The rows moved it 2.5 points; it takes weight
+  16 to pass shipped (25.7) and weight 64 to approach the Senate figure (22.8), and on history those weights are no
+  better (16) or worse (64). The Senate papers cannot reach 10 to 15% at any weight.
+
+## 4e. Seat screen, AEF-7: NOT RUN (memory)
+
+The e1 screen was started at 10:54pm (own `AUSPOL_QUICK_DIR`, one slot) and I stopped it myself two minutes later,
+during its first federal harness run: available memory fell to 1,222 MB, under the 1,500 MB floor set for tonight
+(kernel pool leak; with nothing of mine running the machine had 2.3 to 2.7 GB free, and one harness run takes about
+1.2 GB of that). Only the process tree I started was stopped; the live night loop logged its 10:48pm cycle and was
+not touched. No seat result exists for e1.
+
+To run it when memory allows (about 30 minutes at one slot):
+
+```
+$env:AUSPOL_QUICK_DIR = "$env:TEMP\auspol-quickarm-ranking"
+Rscript scripts/quick_arm.R "AUSPOL_FLOW_RANKING=all AUSPOL_FLOW_RANKING_SET=e1 AUSPOL_XGB_FLOWS=0 AUSPOL_FLOW_TF=0 AUSPOL_FLOW_MODEL_TAG=none AUSPOL_ONP_FLOW_SENATE_SHARED=0" --slots=1
+```
+
+What can be said without it: e1 differs from d2 only in One Nation's own exclusions, and d2's screen against the same
+shipped configuration was a tie (+0.0004, SE 0.0016; Result 3d). One Nation is excluded before the final two mostly
+in seats it does not win, so a large seat-level move from these rows would be a surprise; that is an expectation, not
+a measurement.
+
+## 4f. Verdict
+
+- **Flow level, against what ships now: e1 matches or beats it on every slice** (clauses 1 and 3 pass). The One
+  Nation-excluded gap that failed in Result 3 is now inside 1 SE (+0.0039, SE 0.0052; 715 seats, 4.3 million votes),
+  though still on the wrong side of zero. One Nation among the survivors stays ahead by 2.2 SE (701 seats, 5.0 million
+  votes).
+- **Against d2**: better on One Nation's own exclusions by 1.3 SE, but that rests on one election (leave-one-out
+  fails without wa2017).
+- **Victoria**: three cells as d2 (at or above shipped, short of the supported ranges on Labor-out); on the cell with
+  the most votes behind it, One Nation out, e1 is 29.4% against shipped 26.5% and a supported range of 10 to 15%:
+  still worse than what ships.
+- **Seats: not measured.** The amendment's ship test needs the seat screen better than shipped by more than 1 SE, so
+  **there is no ship recommendation, and none can be made tonight.** `AUSPOL_FLOW_RANKING` stays "0",
+  `AUSPOL_FLOW_RANKING_SET` "c11".
+- **What I would expect and cannot confirm**: a seat-level tie, like c11 and d2 before it. Three settings of this
+  model have now tied the shipped stack on seats while beating it on One Nation-alive flows; the route to a seat-level
+  gain is more likely the model as the base under the trees (seat information comes back in) than another Senate row.
+- **The Victorian One Nation-out cell is not a Senate problem**: the Senate papers say 21%, the count says 10 to 15%,
+  history says about 32%. Only an election-level shift (the 30 Nov shift-updater line) or Victoria's own count entering
+  the history for later elections moves that; neither is this model's job.
+
+Checks for amendment 2 (commit 3132e4db), 1 Dec 11pm: NOT fully run. `scripts/check_like_ci.R` was started under a memory guard
+and stopped itself at 1,399 MB available (floor 1,500). What did run: `tests/testthat/test-flow-ranking.R`, 96 passed, 0
+failed (twice: before the commit, and again under the guard); `devtools::document()` before the commit. The new log codes
+(FRK4, FRU0 to FRU5) were checked by grep to be unused elsewhere; the collision test itself was not rerun. The last full
+pass (exit 0) was on the tree of 15175e61.

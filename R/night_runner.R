@@ -645,6 +645,16 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   # Liberal card still unknown when the state was saved (fit_seats_full.R HTV2): mix the two card runs exactly as the
   # afternoon forecast did, so the night starts from the published forecast (review 31 Oct).
   hc <- st$htv_card
+  # missing multi-survivor cells built from each seat's own two-way cells (R/night_fill_cells.R; NIGHT_FILL_CELLS=0: off),
+  # before every shift below so the shifts and the three-candidate pull see them too
+  if (.night_fill_on()) {
+    st$htv_ov <- night_fill_cells(st$htv_ov, shares, st$fm)
+    nf <- attr(st$htv_ov, "filled"); attr(st$htv_ov, "filled") <- NULL
+    if (!is.null(hc)) { hc$labor_above <- night_fill_cells(hc$labor_above, shares, st$fm); hc$greens_above <- night_fill_cells(hc$greens_above, shares, st$fm)
+      attr(hc$labor_above, "filled") <- NULL; attr(hc$greens_above, "filled") <- NULL }
+    if (length(nf)) message(sprintf("NFC1 missing multi-survivor flow cells built from the seat's own two-way cells: %d cells in %d seats (e.g. %s)",
+                                    sum(nf), length(nf), paste(utils::head(sprintf("%s %d", names(nf), nf), 4), collapse = ", ")))
+  }
   # flow_shift (OFF by default; R/night_flow_shift.R): the shift per preference pair measured on the counted seats is
   # applied to EVERY exclusion where the pair both survive, before the simulation, in the per-seat flows and the shared
   # table alike. Off, nothing here runs and the cycle is the cycle before it.
@@ -714,6 +724,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
   three <- .night_three_cp_file(); t3det <- NULL
+  three_file <- three   # the VEC's seat totals as published: what seats[].vec_3cp shows, whatever the model reads below
   # three-candidate counts BY BOOTH (R/night_three_cp_booth.R; NIGHT_TCP_3CP_BOOTH=1, default off): the seat's three-way split
   # from the VEC's booth spreadsheet, each booth weighted by its whole share of the seat's others' votes. A seat with a
   # workbook takes this reading in place of the seat-total one; folder NIGHT_TCP_3CP_BOOTH_DIR (default 3cp-booth beside
@@ -731,9 +742,15 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   if (!is.null(three)) {
     keep_attr <- function(new, old) { attributes(new) <- c(attributes(old)[setdiff(names(attributes(old)), "three_cp")], list(three_cp = attr(new, "three_cp"))); new }
-    st$htv_ov <- keep_attr(night_three_cp_apply(st$htv_ov, shares, three), st$htv_ov); t3det <- attr(st$htv_ov, "three_cp")
-    if (!is.null(hc)) { hc$labor_above <- night_three_cp_apply(hc$labor_above, shares, three); hc$greens_above <- night_three_cp_apply(hc$greens_above, shares, three) }
-    if (!is.null(t3det) && nrow(t3det)) message("NT3C three-candidate counts used: ", paste(t3det[, sprintf("%s %s model %.2f count %.2f used %.2f", seat, party, model_split, count_split, used_split)], collapse = "; "))
+    # the pull is sized on the seat's own exclusion cascade, read and smoothed as the simulation below reads it (2 Dec 2026)
+    t3 <- function(ov) night_three_cp_apply(ov, shares, three, fm = st$fm, smooth = st$smooth, fallback_smooth = st$fb_smooth)
+    st$htv_ov <- keep_attr(t3(st$htv_ov), st$htv_ov); t3det <- attr(st$htv_ov, "three_cp")
+    if (!is.null(hc)) { hc$labor_above <- t3(hc$labor_above); hc$greens_above <- t3(hc$greens_above) }
+    if (!is.null(t3det) && nrow(t3det)) message("NT3C three-candidate counts used: ", paste(t3det[, sprintf("%s %s model %.2f count %.2f used %.2f realised %.2f", seat, party, model_split, count_split, used_split, realised_split)], collapse = "; "),
+                                                # (not `sh`: that name holds the surge hazard the simulation below reads)
+                                                { t3un <- unique(t3det[t3det$cells_shared > 0 | t3det$cells_missing > 0, c("seat", "cells_shared", "cells_missing")])
+                                                  if (nrow(t3un)) paste0(" | NOT reachable by the pull (shared-table or missing cells on the way to the last three): ",
+                                                                         paste(sprintf("%s %d shared, %d missing", t3un$seat, t3un$cells_shared, t3un$cells_missing), collapse = "; ")) else "" })
   }
   # full distributions of preferences (R/night_dop.R; NIGHT_DOP=1, default off): a seat with a published distribution has
   # its cells replaced by the exact ones, and counts as exact evidence for the other seats' flow pooling. File NIGHT_DOP_FILE
@@ -775,6 +792,12 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares) else
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
+    # A seat whose two-candidate count the VEC has replaced with a three-candidate one: the two-candidate pair is no longer
+    # the commission's pick of the final two (it dropped that count because the pair was in doubt), so it moves no draws
+    # onto its pair. Its counted flow still updates the draws that already hold the pair. Ivanhoe, 2 Dec 2026: a 34-vote
+    # Labor v Liberal page from 7:50pm on the night, carried 495 rounds after the VEC withdrew it, moved 4,773 of 20,000
+    # draws onto Labor v Liberal (0.46 -> 0.70) while the three-candidate count had Labor third.
+    if (nrow(obs) && !is.null(t3det) && nrow(t3det)) obs[, pair_evidence := !seat %in% t3det$seat]
     if (isTRUE(flow_pool)) {
       obs_pool <- obs
       if (!is.null(dop_obs) && nrow(dop_obs)) obs_pool <- data.table::rbindlist(list(obs[!obs$seat %in% dop_obs$seat], dop_obs), use.names = TRUE, fill = TRUE)
@@ -784,7 +807,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
-       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest)
+       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest, three_cp = three_file)
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
     out$same_class <- sc_det; out$flow_pool <- fpool_det
     out$tcp_by_type <- if (isTRUE(tcp_by_type) && !is.null(obs) && nrow(obs) && "type_mix" %in% names(obs)) obs[obs$type_mix] else NULL
@@ -879,13 +902,18 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
     if (!is.null(nt) && s %in% nt$seat) { r <- nt[nt$seat == s, ][1L, ]
       v2 <- list(a = r$a, b = r$b, vec_share_a = if (is.finite(r$raw_a)) round(r$raw_a, 4) else NULL, flow_share_a = round(r$obs_a, 4), model_share_a = if (is.finite(r$post_a)) round(r$post_a, 4) else NULL,
                  pair_share = round(r$pair_share, 4), wrong_pair = isTRUE(r$flag)) }
-    list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
+    row <- list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
          favourite = ps[[1]]$party, favourite_prob = ps[[1]]$win_prob, final_two = ft, final_twos = fts,
          counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps, stages = stg,
          swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL,
          # OUR ESTIMATE on the votes counted so far (not a count): the counted first preferences run through the
          # model's flows (R/night_counted_est.R); null when the seat has no counted votes
          counted_est = if (!is.null(res$counted_est[[s]])) c(res$counted_est[[s]], list(kind = "estimate")) else NULL)
+    # THE VEC'S OWN three-candidate count (a count, not our estimate), only on seats that have one: the key is absent
+    # elsewhere, so every other seat's JSON is unchanged (Pete, 2 Dec 2026: the page showed only our projections)
+    v3 <- night_vec_3cp_json(res$three_cp, s, labof, cov = if (!is.null(res$counted_est[[s]])) res$counted_est[[s]]$votes_covered else NULL)
+    if (!is.null(v3)) row$vec_3cp <- v3
+    row
   })
   list(election = election, election_date = election_date, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
        git_sha = tryCatch(trimws(system2("git", c("rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE)), error = function(e) NA_character_),

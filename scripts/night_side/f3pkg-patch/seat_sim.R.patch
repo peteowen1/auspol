@@ -1,14 +1,16 @@
---- R/seat_sim.R	2026-11-26 10:46:29.104817700 +1100
-+++ /c/night28/f3pkg/R/seat_sim.R	2026-11-29 07:37:47.713067900 +1100
-@@ -1522,6 +1522,7 @@
+--- R/seat_sim.R
++++ R/seat_sim.R
+@@ -1537,6 +1537,9 @@
      wins[] <- core$wins; totals[] <- core$totals
      tcp_winner[] <- parties[core$tcp_w]; tcp_runnerup[] <- parties[core$tcp_r]
      tcp_share[] <- core$tcp_share
-+    final3 <- list(a = core$t3a, b = core$t3b, c = core$t3c, sa = core$s3a, sb = core$s3b, sc = core$s3c, t4 = core$t4, s4 = core$s4, parties = parties, seats = seat_names)
++    # FINAL THREE (f3pkg capture patch, side build only): the engine's last-four / last-three classes and votes, read only
++    fc <- core$f3cap
++    final3 <- list(a = fc$t3a, b = fc$t3b, c = fc$t3c, sa = fc$s3a, sb = fc$s3b, sc = fc$s3c, t4 = fc$t4, s4 = fc$s4, parties = parties, seats = seat_names)
      if (isTRUE(keep_fp)) fp_draws[] <- core$fp
      n_fb <- as.integer(core$n_fb); n_tx <- as.integer(core$n_tx)
      n_recipient_fb_draw <- as.integer(core$n_recipient_fb_draw)
-@@ -1911,7 +1912,7 @@
+@@ -1926,7 +1929,7 @@
                  sum(lvl_raise), sum(lvl_raise > 0L), sum(surge_h > 0), sum(lvl_noop)))
      lvl <- list(surge_level_raised = lvl_raise, surge_level_unchanged = lvl_noop)
    }

@@ -1,10 +1,11 @@
---- src/seat_sim_core.cpp	2026-11-26 10:46:29.166628500 +1100
-+++ /c/night28/f3pkg/src/seat_sim_core.cpp	2026-11-29 07:37:47.710908300 +1100
-@@ -91,6 +91,14 @@
+--- src/seat_sim_core.cpp
++++ src/seat_sim_core.cpp
+@@ -98,6 +98,15 @@
    std::fill(tcp_w.begin(), tcp_w.end(), NA_INTEGER);
    std::fill(tcp_r.begin(), tcp_r.end(), NA_INTEGER);
    std::fill(tcp_share.begin(), tcp_share.end(), NA_REAL);
-+  // FINAL THREE (29 Nov 2026, side build only): the three classes alive when the count reaches three, and their votes
++  // FINAL THREE (f3pkg capture patch, side build only; re-applied 2 Dec 2026): the three classes alive when the count
++  // reaches three, and their votes. Reading only: no random numbers, nothing the count uses is touched.
 +  IntegerMatrix t3a(n_sims, nseat), t3b(n_sims, nseat), t3c(n_sims, nseat);
 +  NumericMatrix s3a(n_sims, nseat), s3b(n_sims, nseat), s3c(n_sims, nseat);
 +  std::fill(t3a.begin(), t3a.end(), NA_INTEGER); std::fill(t3b.begin(), t3b.end(), NA_INTEGER); std::fill(t3c.begin(), t3c.end(), NA_INTEGER);
@@ -15,16 +16,16 @@
    long long n_fb = 0, n_tx = 0, n_recipient_fb_draw = 0, n_bo = 0;
    // AUSPOL_SURGE_LEVEL (R/seat_sim.R surge_level): per seat, draws where the
    // fired surge RAISED the recipient to its drawn level, and draws where it
-@@ -309,6 +317,17 @@
-         const size_t n0 = alive.size();
-         std::vector<int> others;
-         while (alive.size() + (jal ? 1 : 0) > 2) {
-+          if (alive.size() + (jal ? 1 : 0) == 4) {   // FINAL FOUR, same order: alive classes, then the junior
+@@ -333,6 +342,17 @@
+               }
+             }
+           }
++          if (alive.size() + (jal ? 1 : 0) == 4) {   // FINAL FOUR (f3pkg capture), same order: alive classes, then the junior
 +            const int r4 = s + n_sims * i; int q4 = 0;
 +            for (size_t t = 0; t < alive.size() && q4 < 4; ++t) { t4(r4, q4) = alive[t] + 1; s4(r4, q4) = v[alive[t]]; ++q4; }
 +            if (jal && q4 < 4) { t4(r4, q4) = L + 1; s4(r4, q4) = jv; ++q4; }
 +          }
-+          if (alive.size() + (jal ? 1 : 0) == 3) {   // FINAL THREE: the alive classes, then the junior of class L if still in
++          if (alive.size() + (jal ? 1 : 0) == 3) {   // FINAL THREE (f3pkg capture): the alive classes, then the junior of class L if still in
 +            int q = 0; int ti[3]; double tv[3];
 +            for (size_t t = 0; t < alive.size() && q < 3; ++t) { ti[q] = alive[t] + 1; tv[q] = v[alive[t]]; ++q; }
 +            if (jal && q < 3) { ti[q] = L + 1; tv[q] = jv; ++q; }
@@ -33,26 +34,28 @@
            int from_pos = 0;
            for (size_t t = 1; t < alive.size(); ++t) if (v[alive[t]] < v[alive[from_pos]]) from_pos = t;
            const int from = alive[from_pos];
-@@ -376,6 +395,14 @@
-       alive.clear();
-       for (int k = 0; k < K; ++k) if (v[k] > 0) alive.push_back(k);
-       while (alive.size() > 2) {
-+        if (alive.size() == 4) {
+@@ -408,6 +428,14 @@
+           acc[0] += 1.0;
+           if (tot_s > 0) for (size_t t = 0; t < alive.size(); ++t) acc[1 + alive[t]] += v[alive[t]] / (double) tot_s;
+         }
++        if (alive.size() == 4) {   // FINAL FOUR (f3pkg capture)
 +          const int r4 = s + n_sims * i;
 +          for (int t = 0; t < 4; ++t) { t4(r4, t) = alive[t] + 1; s4(r4, t) = v[alive[t]]; }
 +        }
-+        if (alive.size() == 3) {
++        if (alive.size() == 3) {   // FINAL THREE (f3pkg capture)
 +          t3a(s, i) = alive[0] + 1; t3b(s, i) = alive[1] + 1; t3c(s, i) = alive[2] + 1;
 +          s3a(s, i) = v[alive[0]]; s3b(s, i) = v[alive[1]]; s3c(s, i) = v[alive[2]];
 +        }
          int from_pos = 0;
          for (size_t t = 1; t < alive.size(); ++t) if (v[alive[t]] < v[alive[from_pos]]) from_pos = t;
          const int from = alive[from_pos];
-@@ -480,6 +507,7 @@
+@@ -529,6 +557,9 @@
    }
-   return List::create(_["wins"] = wins, _["totals"] = totals, _["tcp_w"] = tcp_w,
+   return List::create(_["stages"] = stages, _["wins"] = wins, _["totals"] = totals, _["tcp_w"] = tcp_w,
                        _["tcp_r"] = tcp_r, _["tcp_share"] = tcp_share,
-+                      _["t4"] = t4, _["s4"] = s4, _["t3a"] = t3a, _["t3b"] = t3b, _["t3c"] = t3c, _["s3a"] = s3a, _["s3b"] = s3b, _["s3c"] = s3c,
++                      // one nested list: Rcpp's List::create takes at most 20 arguments, and dev's `stages` made it 21
++                      _["f3cap"] = List::create(_["t4"] = t4, _["s4"] = s4, _["t3a"] = t3a, _["t3b"] = t3b, _["t3c"] = t3c,
++                                                _["s3a"] = s3a, _["s3b"] = s3b, _["s3c"] = s3c),
                        _["n_fb"] = (double) n_fb, _["n_tx"] = (double) n_tx,
                        _["n_recipient_fb_draw"] = (double) n_recipient_fb_draw,
                        _["n_bo"] = (double) n_bo,

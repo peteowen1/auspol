@@ -1,17 +1,17 @@
---- R/night_runner.R	2026-11-29 02:27:43.771522700 +1100
-+++ /c/night28/f3pkg/R/night_runner.R	2026-11-29 07:44:55.611273000 +1100
-@@ -721,6 +721,8 @@
+--- R/night_runner.R
++++ R/night_runner.R
+@@ -903,6 +903,8 @@
        v2 <- list(a = r$a, b = r$b, vec_share_a = if (is.finite(r$raw_a)) round(r$raw_a, 4) else NULL, flow_share_a = round(r$obs_a, 4), model_share_a = if (is.finite(r$post_a)) round(r$post_a, 4) else NULL,
                   pair_share = round(r$pair_share, 4), wrong_pair = isTRUE(r$flag)) }
-     list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
-+         final_three = .night_final_three(sim$final3, s),
-+         count_stages = .night_count_stages(sim, s),
+     row <- list(seat = s, vec_2cp = v2, region = if (!is.null(region) && s %in% names(region) && !is.na(region[[s]])) region[[s]] else NULL,
++         final_three = .night_final_three(sim$final3, s),   # f3pkg capture patch (side build only)
++         count_stages = .night_count_stages(sim, s),        # f3pkg capture patch (side build only)
           favourite = ps[[1]]$party, favourite_prob = ps[[1]]$win_prob, final_two = ft, final_twos = fts,
-          counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps,
-          swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL)
-@@ -1070,3 +1072,71 @@
-     list(status = "ok", stamp = stamp, timings = tm, message = "", summary = sm, doc = doc, res = res)
-   }, error = function(e) fail(e, stamp))
+          counted_pct = round(100 * unname(res$nu$counted[s]), 1), parties = ps, stages = stg,
+          swing = if (!is.null(swing) && s %in% names(swing)) unname(swing[s]) else NULL,
+@@ -1376,3 +1378,71 @@
+   cache$flow_group <- g
+   g
  }
 +
 +# FINAL THREE (side build, 29 Nov 2026; Pete via ITG): from the runs' three-candidate stage kept by the engine copy.

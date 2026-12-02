@@ -505,6 +505,31 @@ test_that("pair_cal: a counted pair NO draw holds still moves draws, built from 
   expect_identical(night_apply_tcp(mk(), obs), night_apply_tcp(mk(), obs, pair_cal = NULL))
 })
 
+test_that("a two-candidate pair the commission replaced with a three-candidate count moves no draws onto it (Ivanhoe, 2 Dec 2026)", {
+  # 20 draws: 9 Labor v Liberal (the stale counted pair), 11 Greens v Liberal (the three-candidate count has Labor third)
+  n <- 20L; pr <- c(rep("ALP", 9), rep("GRN", 11))
+  mk <- function() list(totals = cbind(ALP = rep(0L, n), GRN = rep(0L, n), LNP = rep(1L, n)),
+                        win_prob = data.frame(seat = "Ivanhoe", party = "LNP", prob = 1),
+                        tcp_winner = matrix("LNP", n, 1, dimnames = list(NULL, "Ivanhoe")),
+                        tcp_runnerup = matrix(pr, n, 1, dimnames = list(NULL, "Ivanhoe")),
+                        tcp_share = matrix(.55, n, 1, dimnames = list(NULL, "Ivanhoe")))
+  obs <- data.table::data.table(seat = "Ivanhoe", a = "ALP", b = "LNP", share_a = 0.44, raw_share_a = 0.65,
+                                fp_a = 22.7, fp_b = 36, flow = 0.5, flow_se = 0.05)
+  cal <- c(0.945244, 0.681490)
+  # as a live pair it is evidence: the calibrated rule takes Labor v Liberal from 9 of 20 draws to about 0.70
+  on <- night_apply_tcp(mk(), obs, pair_cal = cal)
+  expect_gt(sum(on$tcp_runnerup[, 1] == "ALP"), 12)
+  # replaced: no draw moves onto the pair, the Greens v Liberal draws stay, and only the flow update acts
+  obs_r <- data.table::copy(obs)[, pair_evidence := FALSE]
+  off <- night_apply_tcp(mk(), obs_r, pair_cal = cal)
+  expect_identical(off$tcp_runnerup[pr == "GRN", 1], rep("GRN", 11L))
+  expect_equal(attr(off, "night_tcp")$moved, 0L)
+  expect_true(is.na(attr(off, "night_tcp")$pair_post))
+  expect_equal(sum(night_apply_tcp(mk(), obs_r, pair_r = 0.95)$tcp_runnerup[, 1] == "GRN"), 11L)
+  # TRUE, or no column at all, is the rule as before
+  expect_identical(night_apply_tcp(mk(), data.table::copy(obs)[, pair_evidence := TRUE], pair_cal = cal), on)
+})
+
 test_that("per-booth results for the map: reported ordinary booths only, four first-preference classes, final two when posted", {
   dt <- data.table::data.table
   conv <- list(
