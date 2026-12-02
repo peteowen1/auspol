@@ -33,6 +33,19 @@ moved verbatim 2026-10-24. Every row below still has something open.
 
 ---
 
+## 2026-12-02 (Wednesday)
+
+| Asked | Status |
+|---|---|
+| "Fix the live model for Ivanhoe" (7:40am): the site showed Liberal v Labor 70% while the VEC's counted 3CP (30,599 votes) had the Greens ahead of Labor | **SHIPPED live 8:40am** (`eac485d8`, `1d4e42b8`): a stale withdrawn 2CP page no longer drives pair odds; the 3CP pull is solved on the exclusion cascade; Williamstown's count read (Greens win 99%, was Labor 71%); missing Labor-out flow cells built from the seat's own cells. Ripon still flagged, judged a false alarm (the VEC's pick looks unlikely). On `dev`; reaches main with PR #299. |
+| "We need to add 3cp data to the site as well for all seats that have it" (7:50am) | **SHIPPED**: `seats[].vec_3cp` (live 8:40am), `3cp-booths-vic2026.json` (live 9:57am); ITG built the blocks on the dev site (10:06am); public site needs Pete's OK on ITG's dev-to-main PR. |
+| "Make sure this mistake doesn't happen again ... when the electoral commission releases new data like this we don't ignore it" | **SHIPPED**: `source_sentinel.py` (headings and data-file links on VEC pages; unread alert) and `check_model_v_count.py` (counted 3CP/2CP v our final-two odds), every 5 min via `launchers/live_guards.sh`; log `C:/night28/guards.log`. Memory note `never-ignore-commission-data`. |
+| "We looked for info we're missing including booth level 3cp and you haven't done that" and "should really be using everything in the live model as well (with shrinkage)" (9:40am, 10:10am) | **PARTLY SHIPPED**: booth 3CP fetched every 6 min, read by the model (take 12), published. Postal and early voting summary and the candidate sheet fetched every 30 min (`live_vec_downloads.sh`), NOT in the model (postal summary scored worse than the current denominator on a count that is not final). Per-seat Results by Voting Centre xls: the VEC returns 404 to curl for all 88; needs a browser check (Pete's OK for a download). Plan `plans/vec-everything-live-2026-12-02.md`. |
+| "Project live seats using booths ... use 3cp for booths to project unseen booths, add up, then project 3cp to 2cp" (10:30am) | **TESTED, REFUSED**: booth-by-booth flow projection does not beat one seat-wide flow (84-86 seats; `reviews/booth-flow-projection-2026-12-02.md`). Follow-ups for NSW 2027 in NEXT-STEPS: type-offset variance, "add everything up", shrink early-night offsets. |
+| Independents' postal/absent feature (Pete chose "Ship it" over a not-clear screen, 7:30am) | **SHIPPED on dev** (`47ea3f9d`, `AUSPOL_VOTE_TYPE_FEAT=1`); reaches main with PR #299. |
+
+---
+
 ## 2026-12-01 (Tuesday)
 
 | Asked | Status |
