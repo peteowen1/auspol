@@ -837,7 +837,12 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
        class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest, three_cp = three_file,
        # votes in the commission's two-candidate count, by seat, and the seat's expected votes (the count-cover block of the JSON)
-       tcp_votes = if (!is.null(obs) && nrow(obs)) stats::setNames(obs$votes, obs$seat) else NULL, expected_votes = expected)
+       tcp_votes = if (!is.null(obs) && nrow(obs)) stats::setNames(obs$votes, obs$seat) else NULL, expected_votes = expected,
+       # each seat's early and postal votes: counted, last time's, and the VEC summary's (NIGHT_POSTAL_EARLY_FILE; the VEC figures are left out when it is unset or unreadable)
+       votes_by_type = tryCatch({
+         pef <- Sys.getenv("NIGHT_POSTAL_EARLY_FILE"); sh <- NULL
+         if (nzchar(pef)) sh <- tryCatch(vec_postal_early_read(pef), error = function(e) { message("NPE1! the postal and early summary could not be read (", conditionMessage(e), "): publishing without the VEC totals"); NULL })
+         night_votes_by_type(conv$live, ref, sh) }, error = function(e) { message("NPE2! early and postal votes by seat not built (", conditionMessage(e), ")"); NULL }))
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
     out$same_class <- sc_det; out$flow_pool <- fpool_det
     out$tcp_by_type <- if (isTRUE(tcp_by_type) && !is.null(obs) && nrow(obs) && "type_mix" %in% names(obs)) obs[obs$type_mix] else NULL
@@ -952,7 +957,8 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
     cpk <- if (!is.null(v3)) "3cp" else if (is.finite(cpv)) "2cp" else NULL
     row$count_cover <- list(primary_pct = row$counted_pct, cp_kind = cpk, cp_votes = if (is.finite(cpv)) round(cpv) else NULL,
                             cp_pct = if (is.finite(cpv) && is.finite(ev) && ev > 0) round(100 * cpv / ev, 1) else NULL,
-                            expected_votes = if (is.finite(ev)) round(ev) else NULL)
+                            expected_votes = if (is.finite(ev)) round(ev) else NULL,
+                            by_type = if (!is.null(res$votes_by_type)) res$votes_by_type[[s]] else NULL)
     row
   })
   list(election = election, election_date = election_date, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
