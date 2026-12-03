@@ -722,6 +722,21 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
         fshift$pair, fshift$shift, fshift$lo90, fshift$hi90, fshift$seats), collapse = "; ")))
     }
   }
+  # the Greens' flow learned from this election's counted booths (R/night_grn_flow.R; NIGHT_GRN_FLOW=1, default off): the
+  # Greens' cells (Labor / Coalition / One Nation survivors) move toward the share each pair's booths counted, shrunk by votes.
+  grn_est <- NULL
+  if (identical(Sys.getenv("NIGHT_GRN_FLOW"), "1") && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    grn_est <- tryCatch(night_grn_flow_est(conv$tcp, conv$live, nu$units), error = function(e) { message("NGF9! Greens flow skipped this cycle: ", conditionMessage(e)); NULL })
+    if (!is.null(grn_est) && nrow(grn_est)) {
+      kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_GRN_FLOW_KAPPA", as.character(.NGF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NGF_KAPPA
+      grn_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_grn_flow_apply, est = grn_est, kappa = kp); attributes(o2) <- attributes(ov); o2 }
+      st$htv_ov <- grn_ov(st$htv_ov)
+      if (!is.null(hc)) { hc$labor_above <- grn_ov(hc$labor_above); hc$greens_above <- grn_ov(hc$greens_above) }
+      st$fm$conditional <- night_grn_flow_apply(st$fm$conditional, grn_est, kp); st$fm$superset <- night_grn_flow_apply(st$fm$superset, grn_est, kp)
+      message(sprintf("NGF1  Greens flow counted this election (share of Greens votes to the first named, kappa %.0f): %s", kp,
+                      paste(sprintf("%s %.3f (se %.3f; %d booths, %s Greens votes)", grn_est$pair, grn_est$share_a, grn_est$se, grn_est$units, format(round(grn_est$greens), big.mark = ",")), collapse = "; ")))
+    }
+  }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
   three <- .night_three_cp_file(); t3det <- NULL
   three_file <- three   # the VEC's seat totals as published: what seats[].vec_3cp shows, whatever the model reads below
