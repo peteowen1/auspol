@@ -92,7 +92,8 @@ night_grn_flow_apply <- function(cells, est, kappa = .NGF_KAPPA) {
     if (length(sv) == 2L) { lw <- c(lo[[1]], 0); names(lw) <- sv }
     else {   # Bradley-Terry weights from the three pair logits (sv sorted: a < b < c): log w_c = 0
       l_ab <- lo[[paste(sv[1:2], collapse = "|")]]; l_ac <- lo[[paste(sv[c(1, 3)], collapse = "|")]]; l_bc <- lo[[paste(sv[2:3], collapse = "|")]]
-      lw <- c((l_ac + l_ab + l_bc) / 2, (l_bc + l_ac - l_ab) / 2, 0); names(lw) <- sv
+      # least squares over the three pair logits (log w_c = 0): symmetric in the three pairs, not exact on any one
+      lw <- c((2 * l_ac + l_ab + l_bc) / 3, (2 * l_bc + l_ac - l_ab) / 3, 0); names(lw) <- sv
     }
     wt <- exp(lw - max(lw)); nn <- old; nn[sv] <- wt / sum(wt) * sum(old[sv]); cells[[k]] <- nn
   }

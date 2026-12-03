@@ -32,6 +32,15 @@ test_that("night_grn_flow_apply moves only the Greens' cells over Labor, Coaliti
   expect_equal(sum(out[["GRN|ALP+LNP"]]), 100)
   expect_gt(out[["GRN|ALP+LNP+ONP"]][["ALP"]], 68); expect_equal(sum(out[["GRN|ALP+LNP+ONP"]]), 100)
   expect_true(all(out[["GRN|ALP+LNP+ONP"]] > 0))
+  # three-survivor cell: the least-squares weights over the three pair logits, for an INCONSISTENT triple (ALP v LNP .86, ALP v ONP .99, LNP v ONP .85),
+  # at prior weight ~0 (huge Greens votes) so the pair shares are the estimates themselves
+  e3 <- data.table::data.table(pair = c("ALP|LNP", "ALP|ONP", "LNP|ONP"), a = c("ALP", "ALP", "LNP"), b = c("LNP", "ONP", "ONP"),
+                               share_a = c(0.86, 0.99, 0.85), se = 0.01, units = 100L, greens = 1e12)
+  r3 <- night_grn_flow_apply(list("GRN|ALP+LNP+ONP" = c(ALP = 68, LNP = 24.6, ONP = 7.4)), e3)[[1]]
+  l <- stats::qlogis(c(0.86, 0.99, 0.85)); x <- (2 * l[2] + l[1] + l[3]) / 3; y <- (2 * l[3] + l[2] - l[1]) / 3
+  w <- exp(c(x, y, 0)); expect_equal(unname(r3), unname(100 * w / sum(w)), tolerance = 1e-6)
+  # a failure in the pair shares of one cell must not leave a cell half-moved: a cell missing a survivor is left alone
+  expect_identical(night_grn_flow_apply(list("GRN|ALP+LNP+ONP" = c(ALP = 68, LNP = 32)), e3)[[1]], c(ALP = 68, LNP = 32))
   expect_identical(out[["GRN|ALP+LNP+ONP+OTH"]], cells[["GRN|ALP+LNP+ONP+OTH"]])   # a survivor outside the three: left alone
   expect_identical(out[["LNP|ALP+ONP"]], cells[["LNP|ALP+ONP"]])                   # not the Greens'
   expect_identical(night_grn_flow_apply(cells, est[0, ]), cells)
