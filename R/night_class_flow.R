@@ -93,8 +93,11 @@ night_class_flow_apply <- function(cells, est, kappa = .NCF_KAPPA, classes = c("
   maj <- c("ALP", "LNP", "ONP")
   for (k in names(cells)[grepl("|", names(cells), fixed = TRUE)]) {
     ex <- substr(k, 1L, regexpr("|", k, fixed = TRUE) - 1L); sv <- sort(strsplit(substring(k, nchar(ex) + 2L), "+", fixed = TRUE)[[1]]); old <- cells[[k]]
-    if (!ex %in% intersect(classes, c("GRN", maj)) || length(sv) < 2L || !all(sv %in% maj) || ex %in% sv || !is.numeric(old) || !all(sv %in% names(old)) || sum(old[sv]) <= 0) next
-    # each pair's share to the first-named, observed shrunk toward the cell's own split
+    if (!ex %in% intersect(classes, c("GRN", maj)) || length(sv) < 2L || !all(sv %in% maj) || ex %in% sv || !is.numeric(old) || !all(sv %in% names(old)) || !all(is.finite(old[sv])) || sum(old[sv]) <= 0) next
+    if (any(utils::combn(old[sv], 2L, sum) <= 0)) next   # a pair with no weight at all (a sparse table's 0, 0): its split is 0/0, so the cell is left as it was
+    # each pair's share to the first-named, observed shrunk toward the cell's own split. A three-survivor cell with only some
+    # pairs observed keeps the others at their prior logits inside the least-squares fit, so an unobserved survivor can still move a little
+    # (Melton: ONP 7.4% to about 6.5% from the ALP|LNP evidence alone): smoothing, by design.
     pairs <- utils::combn(sv, 2L, simplify = FALSE); lo <- list(); moved <- FALSE
     for (p in pairs) {
       p0 <- old[[p[1]]] / (old[[p[1]]] + old[[p[2]]]); e <- est[est$a == p[1] & est$b == p[2] & est$from == ex, ]
@@ -107,7 +110,8 @@ night_class_flow_apply <- function(cells, est, kappa = .NCF_KAPPA, classes = c("
       l_ab <- lo[[paste(sv[1:2], collapse = "|")]]; l_ac <- lo[[paste(sv[c(1, 3)], collapse = "|")]]; l_bc <- lo[[paste(sv[2:3], collapse = "|")]]
       lw <- c((2 * l_ac + l_ab + l_bc) / 3, (2 * l_bc + l_ac - l_ab) / 3, 0); names(lw) <- sv
     }
-    wt <- exp(lw - max(lw)); nn <- old; nn[sv] <- wt / sum(wt) * sum(old[sv]); cells[[k]] <- nn
+    wt <- exp(lw - max(lw)); nn <- old; nn[sv] <- wt / sum(wt) * sum(old[sv])
+    if (all(is.finite(nn))) cells[[k]] <- nn   # never store a NaN cell
   }
   cells
 }

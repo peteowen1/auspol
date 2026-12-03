@@ -734,6 +734,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     if (!is.null(cf_est) && nrow(cf_est)) {
       kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_CLASS_FLOW_KAPPA", as.character(.NCF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NCF_KAPPA
       cf_cl <- trimws(strsplit(Sys.getenv("NIGHT_CLASS_FLOW_CLASSES", "GRN"), ",", fixed = TRUE)[[1]])
+      if (!length(cf_cl) || !all(cf_cl %in% c("GRN", "ALP", "LNP", "ONP"))) { message("NCF3! NIGHT_CLASS_FLOW_CLASSES must be a comma list of GRN, ALP, LNP, ONP (got '", Sys.getenv("NIGHT_CLASS_FLOW_CLASSES"), "'): Greens only"); cf_cl <- "GRN" }
       cf_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_class_flow_apply, est = cf_est, kappa = kp, classes = cf_cl); attributes(o2) <- attributes(ov); o2 }
       # every new object is built before any is stored, so a failure leaves the cycle as without the class flows
       cf_new <- tryCatch(list(ov = cf_ov(st$htv_ov), la = if (is.null(hc)) NULL else cf_ov(hc$labor_above), ga = if (is.null(hc)) NULL else cf_ov(hc$greens_above),

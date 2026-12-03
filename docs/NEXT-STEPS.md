@@ -8,6 +8,17 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## NEEDS PETE
 
+- **DECIDE: run the Greens flow live (`NIGHT_CLASS_FLOW=1`, 3 Dec 2026).** Built on `dev`, off by default. Melton One Nation 20% to
+  62% (Greens only) on the 3pm snapshot; six seats move over 3 points (Eureka, Ripon, Sunbury, Thomastown LNP 99 to about 95;
+  Murray Plains 87 to 98). Needs a new launcher (take 14) and a restart by explicit PID. OPEN
+- **CHECK: the major parties' flows (`NIGHT_CLASS_FLOW_CLASSES=GRN,ALP,LNP,ONP`) before they go on.** The booth regression says One
+  Nation voters send 3.8% to Labor over the Coalition (prior 32%). Settle it against the VEC's full distribution of preferences
+  when published, or with a booth-type split. Independents and others are not covered (one pooled coefficient). OPEN
+- **Not fixed: Broadmeadows** (AussiesElect Greens 72%, ours Labor 99%): a four-way cascade with independents alive, which the
+  three-survivor cells do not reach. **Greenvale** 97% on a three-way tie within 1.6 points: too sure. OPEN
+- **Build: per-seat expected early and postal votes** as a field next to `expected_votes` (ITG asked 3 Dec, says "Pete's answer is
+  yes"; not confirmed with Pete). OPEN
+
 - **WALK WITH PETE: iterated preference flows (his idea, 29 Nov 11:05pm; register entry same date).** When a pair's own
   flow cell is thin or missing, build it from the three-way cell by passing the third party's share on the way that party's
   own votes split, instead of the fallback table. Start from `C:/night28/swung/flow-iterate-vic2026.csv`

@@ -55,3 +55,12 @@ test_that("a three-survivor cell takes the least-squares weights over the three 
   # a cell missing a survivor is left alone, not half-moved
   expect_identical(night_class_flow_apply(list("GRN|ALP+LNP+ONP" = c(ALP = 68, LNP = 32)), e3)[[1]], c(ALP = 68, LNP = 32))
 })
+
+test_that("a cell with a zero-weight pair or an NA is left as it was, never turned into NaN", {
+  e3 <- data.table::data.table(pair = c("ALP|LNP", "ALP|ONP", "LNP|ONP"), a = c("ALP", "ALP", "LNP"), b = c("LNP", "ONP", "ONP"), from = "GRN",
+                               share_a = c(0.86, 0.99, 0.85), se = 0.01, units = 100L, votes = 250000)
+  cells <- list("GRN|ALP+LNP+ONP" = c(ALP = 100, LNP = 0, ONP = 0), "GRN|ALP+LNP" = c(ALP = NA_real_, LNP = 50), "GRN|ALP+ONP" = c(ALP = 70, ONP = 30))
+  out <- night_class_flow_apply(cells, e3)
+  expect_identical(out[["GRN|ALP+LNP+ONP"]], cells[["GRN|ALP+LNP+ONP"]]); expect_identical(out[["GRN|ALP+LNP"]], cells[["GRN|ALP+LNP"]])
+  expect_true(all(is.finite(unlist(out[["GRN|ALP+ONP"]])))); expect_gt(out[["GRN|ALP+ONP"]][["ALP"]], 70)   # the good cell beside them still moves
+})
