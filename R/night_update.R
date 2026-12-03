@@ -696,6 +696,7 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
   if (is.null(unseen)) unseen <- identical(Sys.getenv("NIGHT_TCP_UNSEEN"), "1")
   e_sd <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_E_SD", "0.02"))); if (!is.finite(e_sd) || e_sd < 0) e_sd <- 0.02
   sp_k <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_SPREAD", "1"))); if (!is.finite(sp_k) || sp_k < 0) sp_k <- 1
+  flow_tau2 <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_FLOW_TAU2", "0.028"))); if (!is.finite(flow_tau2) || flow_tau2 < 0) flow_tau2 <- 0.028
   if (is.null(unseen_kappa)) { unseen_kappa <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_KAPPA", "1000"))); if (!is.finite(unseen_kappa) || unseen_kappa < 0) unseen_kappa <- 1000 }
   if (!is.null(pair_r) && (!is.numeric(pair_r) || length(pair_r) != 1L || !is.finite(pair_r) || pair_r <= 0 || pair_r >= 1))
     stop("NX12! pair_r must be NULL or one number strictly between 0 and 1 (got ", paste(format(pair_r), collapse = ", "), ")", call. = FALSE)
@@ -810,6 +811,12 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
     # of outlying draws (Wentworth fed2022: 305 surge draws, implied flow 1.05 against 0.70) moves the mean flow
     # and the shift then drags every other draw across 50% (Spender 0.996 -> 0.302 at 97% counted).
     fm <- if (center == "median") stats::median(fi) else mean(fi); fsd <- max(stats::sd(fi), flow_sd_floor)
+    # The draws' own spread says nothing about how wrong the prior flow is for THIS seat when few draws hold the
+    # pair (Melton 724 draws, sd 0.015 against a counted flow 0.52 vs prior 0.41). Extra variance tau2 * 100 / (100 + n):
+    # measured 3 Dec 2026 over 86 seats (prior vs counted flow, minus both variances): tau2 0.028 under 100 draws
+    # (n=5), 0.004 for 100-1000 (n=6), none above 1000 (n=75); a half-weight at 100 draws is the smooth form.
+    # NIGHT_TCP_FLOW_TAU2 = 0 switches it off (byte-identical).
+    if (flow_tau2 > 0) fsd <- sqrt(fsd^2 + flow_tau2 * 100 / (100 + length(hit)))
     cm <- combine_prior_projection(fm, obs$flow[k], fsd, obs$flow_se[k])
     flow_post <- cm$mean                                        # kept for pair_cal: cm is overwritten below
     na <- pmin(1, pmax(0, pa + (cm$mean - fm) * rest))

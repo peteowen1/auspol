@@ -698,6 +698,15 @@ test_that("night_apply_tcp(own_fp = TRUE) reads each draw's flow from its own pr
   expect_error(night_apply_tcp(sim, obs, own_fp = TRUE), "NX11")
 })
 
+test_that("the prior flow's spread widens when few draws hold the pair (NIGHT_TCP_FLOW_TAU2), and 0 switches it off", {
+  # the combined flow must sit closer to the counted flow with a wide prior than a tight one
+  cm_tight <- combine_prior_projection(0.40, 0.52, 0.015, 0.05)$mean
+  cm_wide  <- combine_prior_projection(0.40, 0.52, sqrt(0.015^2 + 0.028 * 100 / (100 + 20)), 0.05)$mean
+  expect_gt(cm_wide, cm_tight)
+  expect_gt(cm_wide, 0.48); expect_lt(cm_tight, 0.42)
+  expect_gt(0.028 * 100 / (100 + 20000), 0); expect_lt(sqrt(0.028 * 100 / (100 + 20000)), 0.02)   # almost nothing added with 20,000 draws
+})
+
 test_that("night_apply_tcp(unseen = TRUE) keeps the counted result for the counted votes and projects only the unseen ones", {
   # St Albans shape: 80% counted at a = 52.9%, the draws' own pre-election flow far below the counted flow. The old rule
   # applies one blended flow to every vote; the unseen rule keeps 0.8 * 0.529 and projects the other 20% only.
@@ -726,7 +735,9 @@ test_that("night_apply_tcp(unseen = TRUE) keeps the counted result for the count
 })
 
 test_that("night_apply_tcp(flow_sd_floor) gives the counted flow its weight when the draws' flows are near-identical", {
-  # 10 draws, implied flow to a all ~0.60 (sd ~0); counted flow 0.80 with se 0.023.
+  # 10 draws, implied flow to a all ~0.60 (sd ~0); counted flow 0.80 with se 0.023. The floor alone is under test:
+  # the few-draws variance term (NIGHT_TCP_FLOW_TAU2) would widen the prior here, so it is off.
+  withr::local_envvar(NIGHT_TCP_FLOW_TAU2 = "0")
   n <- 10L; pa <- 0.36 + 0.24 * (0.60 + seq(-1, 1, length.out = n) * 1e-4)
   sim <- list(totals = cbind(IND = rep(0L, n), LNP = rep(1L, n)), win_prob = data.frame(seat = "W", party = "LNP", prob = 1),
               tcp_winner = matrix("LNP", n, 1, dimnames = list(NULL, "W")), tcp_runnerup = matrix("IND", n, 1, dimnames = list(NULL, "W")),

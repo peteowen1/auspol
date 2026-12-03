@@ -228,12 +228,7 @@ test_that("the site's booth-level 3CP document: units by vote type, counts by pa
   bad <- withr::local_tempfile(fileext = ".xlsx"); writeLines("not a workbook", bad)
   expect_message(d2 <- night_3cp_booths_doc(bad), "T3J1!")
   expect_length(d2$seats, 0L)
-  # the two real workbooks, when on disk: the totals are the district pages' (Ivanhoe 7531 / 14702 / 8366)
-  rf <- "C:/night28/3cp-booth/ivanhoe-3cp-by-centre.xlsx"
-  testthat::skip_if_not(file.exists(rf), "live workbook not on disk")
-  iv <- night_3cp_booths_doc(rf)$seats$Ivanhoe
-  expect_equal(vapply(iv$candidates, `[[`, 0, "total"), c(14702, 8366, 7531)); expect_identical(iv$third_out, "ALP")
-  expect_equal(sum(vapply(iv$units, `[[`, 0, "votes")), iv$votes)
+  # (the live workbook's totals grow all night, so they are not asserted here: the REAL test below uses the fixed raw copies)
 })
 
 test_that("others' votes by unit come from the first-preference table (candidate names, else party class)", {
