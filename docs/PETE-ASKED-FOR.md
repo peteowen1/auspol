@@ -33,6 +33,18 @@ moved verbatim 2026-10-24. Every row below still has something open.
 
 ---
 
+## 2026-12-03 (Thursday, count paused overnight, resumed)
+
+| Asked | Status |
+|---|---|
+| "Why is our Melton different ... flow learnt from EVERY booth in this election should hold a lot of weight now!" (morning) | **BUILT, OFF, not yet live**: `NIGHT_CLASS_FLOW=1` learns each excluded class's flow from the counted booths and moves the model's cells (`R/night_class_flow.R`). Greens only by default: Melton One Nation 20% to 62% (2:27pm snapshot). The major parties' flows (`NIGHT_CLASS_FLOW_CLASSES=GRN,ALP,LNP,ONP`) are built but NOT on: their booth estimates look extreme (One Nation to Labor 3.8% against a prior of 32%). Needs Pete's go to run live (new launcher). |
+| "What are our flow assumptions at each most likely knock out? And how have they flowed so far?" (afternoon) | **ANSWERED**: prior cells against booth-observed flows (Greens to Labor 68% in the three-way cell, 86% observed). The Liberal-out and Labor-out cells (n=13, n=3) and the four-way cells with independents (Broadmeadows) are NOT changed. |
+| "How do we agree with [AussiesElect's board]?" | **ANSWERED**: five seats differ (Melton, Broadmeadows, Eureka, Essendon, Prahran). Broadmeadows (Greens 72% there, Labor 99% here) is not fixed. |
+| Prior flow spread when few draws hold the pair (Melton sd 0.015) | **SHIPPED on main** (PR #302, `NIGHT_TCP_FLOW_TAU2`), live since the 12:35pm restart. |
+| ITG: per-seat expected early and postal votes as a new field | **NOT BUILT**: ITG relayed "Pete's answer is yes"; not confirmed with Pete. |
+
+---
+
 ## 2026-12-02 (Wednesday)
 
 | Asked | Status |
