@@ -1,3 +1,12 @@
+# auspol 0.4.215
+
+Live election-night model: project only the unseen votes, show how much of each seat is counted, and trust the counted flow when the pre-election draws are thin (3 Dec 2026).
+
+- **Election night: only the votes still to come are projected** (`NIGHT_TCP_UNSEEN=1`). Counted votes keep their own two-candidate result; the unseen votes take the draw's first preferences and a vote-weighted mix of the flow counted so far and the draw's pre-election flow.
+- **Election night: `count_cover` per seat in the night JSON**: share of first preferences counted, kind of count (two, three or four candidates), its votes and share, and expected votes. The site's booth tables read it.
+- **Election night: a count-jump guard** (every 5 minutes) flags a voting-centre row whose votes moved between columns between snapshots (Benambra, 2 Dec).
+- **Election night: the pre-election flow's spread widens when few draws hold the pair** (`NIGHT_TCP_FLOW_TAU2` = 0.028, 0 turns it off). Melton's prior sd went from 0.015 to 0.060, so its blended flow moved from 0.414 to 0.469 against a counted 0.520. Set from 86 seats on 3 Dec (5 and 6 seats in the thin bins), tuned on the same data.
+
 # auspol 0.4.214
 
 Live election-night model: the Commission's counted three-candidate samples, and guards that stop us ignoring the Commission's data (2 Dec 2026). One change to the published forecast.
