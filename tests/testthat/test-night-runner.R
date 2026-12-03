@@ -698,13 +698,21 @@ test_that("night_apply_tcp(own_fp = TRUE) reads each draw's flow from its own pr
   expect_error(night_apply_tcp(sim, obs, own_fp = TRUE), "NX11")
 })
 
-test_that("the prior flow's spread widens when few draws hold the pair (NIGHT_TCP_FLOW_TAU2), and 0 switches it off", {
-  # the combined flow must sit closer to the counted flow with a wide prior than a tight one
-  cm_tight <- combine_prior_projection(0.40, 0.52, 0.015, 0.05)$mean
-  cm_wide  <- combine_prior_projection(0.40, 0.52, sqrt(0.015^2 + 0.028 * 100 / (100 + 20)), 0.05)$mean
-  expect_gt(cm_wide, cm_tight)
-  expect_gt(cm_wide, 0.48); expect_lt(cm_tight, 0.42)
-  expect_gt(0.028 * 100 / (100 + 20000), 0); expect_lt(sqrt(0.028 * 100 / (100 + 20000)), 0.02)   # almost nothing added with 20,000 draws
+test_that("night_apply_tcp: the prior flow's spread widens when few draws hold the pair (NIGHT_TCP_FLOW_TAU2); 0 switches it off", {
+  mk <- function(n) {   # n draws, implied flow to a all ~0.60 (sd ~0); counted flow 0.80, se 0.023 (as the floor test below)
+    pa <- 0.36 + 0.24 * (0.60 + seq(-1, 1, length.out = n) * 1e-4)
+    sim <- list(totals = cbind(IND = rep(0L, n), LNP = rep(1L, n)), win_prob = data.frame(seat = "W", party = "LNP", prob = 1),
+                tcp_winner = matrix("LNP", n, 1, dimnames = list(NULL, "W")), tcp_runnerup = matrix("IND", n, 1, dimnames = list(NULL, "W")),
+                tcp_share = matrix(1 - pa, n, 1, dimnames = list(NULL, "W")))
+    attr(night_apply_tcp(sim, data.frame(seat = "W", a = "IND", b = "LNP", fp_a = 36, fp_b = 40, flow = 0.80, flow_se = 0.023, share_a = 0.552)), "night_tcp")$post_a
+  }
+  off10 <- withr::with_envvar(c(NIGHT_TCP_FLOW_TAU2 = "0"), mk(10L))
+  on10 <- withr::with_envvar(c(NIGHT_TCP_FLOW_TAU2 = "0.028"), mk(10L))
+  on10000 <- withr::with_envvar(c(NIGHT_TCP_FLOW_TAU2 = "0.028"), mk(10000L))
+  off10000 <- withr::with_envvar(c(NIGHT_TCP_FLOW_TAU2 = "0"), mk(10000L))
+  expect_gt(on10, off10 + 0.02)                        # 10 draws: the wide prior lets the counted flow move the share
+  expect_lt(abs(on10000 - off10000), (on10 - off10) / 3)   # 10,000 draws: a small fraction of the effect (sd 0.010 to 0.020)
+  expect_equal(withr::with_envvar(c(NIGHT_TCP_FLOW_TAU2 = "0"), mk(10L)), off10)   # off is repeatable
 })
 
 test_that("night_apply_tcp(unseen = TRUE) keeps the counted result for the counted votes and projects only the unseen ones", {
