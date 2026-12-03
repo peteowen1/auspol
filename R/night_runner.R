@@ -792,6 +792,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares) else
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
+    if (nrow(obs)) obs[, counted_frac := unname(nu$counted[seat])]   # share of the seat's expected votes counted (the unseen-votes projection, night_apply_tcp)
     # A seat whose two-candidate count the VEC has replaced with a three-candidate one: the two-candidate pair is no longer
     # the commission's pick of the final two (it dropped that count because the pair was in doubt), so it moves no draws
     # onto its pair. Its counted flow still updates the draws that already hold the pair. Ivanhoe, 2 Dec 2026: a 34-vote
@@ -807,7 +808,9 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   }
   if (!is.null(fshift)) attr(sim, "flow_shift") <- fshift
   out <- list(sim = sim, nu = nu, shares = shares, sd = sdo, matched = matched, n_updated = nu$n_updated, n_tcp = n_tcp,
-       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest, three_cp = three_file)
+       class_split = if (is.null(ncs)) NULL else attr(ncs, "detail"), counted_est = cest, three_cp = three_file,
+       # votes in the commission's two-candidate count, by seat, and the seat's expected votes (the count-cover block of the JSON)
+       tcp_votes = if (!is.null(obs) && nrow(obs)) stats::setNames(obs$votes, obs$seat) else NULL, expected_votes = expected)
   if (!is.null(sc_g) || isTRUE(flow_pool) || isTRUE(tcp_by_type) || isTRUE(tcp_cand)) {
     out$same_class <- sc_det; out$flow_pool <- fpool_det
     out$tcp_by_type <- if (isTRUE(tcp_by_type) && !is.null(obs) && nrow(obs) && "type_mix" %in% names(obs)) obs[obs$type_mix] else NULL
@@ -913,6 +916,16 @@ night_build_json <- function(st, res, snapshot, base = NULL, election = "vic2026
     # elsewhere, so every other seat's JSON is unchanged (Pete, 2 Dec 2026: the page showed only our projections)
     v3 <- night_vec_3cp_json(res$three_cp, s, labof, cov = if (!is.null(res$counted_est[[s]])) res$counted_est[[s]]$votes_covered else NULL)
     if (!is.null(v3)) row$vec_3cp <- v3
+    # HOW MUCH OF THE SEAT EACH COUNT COVERS (Pete, 2 Dec 2026: "show both: primary counted % and 2CP/3CP counted %"), as a
+    # share of the seat's EXPECTED votes (the same denominator as counted_pct): primary_pct is counted_pct; cp_kind says
+    # which commission count (the VEC's three-candidate count where the seat has one, else its two-candidate count);
+    # cp_votes the votes in it; cp_pct the share of expected_votes. NULL where the seat has no such count or no expected figure.
+    ev <- if (!is.null(res$expected_votes) && s %in% names(res$expected_votes)) unname(res$expected_votes[[s]]) else NA_real_
+    cpv <- if (!is.null(v3)) v3$votes else if (!is.null(res$tcp_votes) && s %in% names(res$tcp_votes)) unname(res$tcp_votes[[s]]) else NA_real_
+    cpk <- if (!is.null(v3)) "3cp" else if (is.finite(cpv)) "2cp" else NULL
+    row$count_cover <- list(primary_pct = row$counted_pct, cp_kind = cpk, cp_votes = if (is.finite(cpv)) round(cpv) else NULL,
+                            cp_pct = if (is.finite(cpv) && is.finite(ev) && ev > 0) round(100 * cpv / ev, 1) else NULL,
+                            expected_votes = if (is.finite(ev)) round(ev) else NULL)
     row
   })
   list(election = election, election_date = election_date, built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
