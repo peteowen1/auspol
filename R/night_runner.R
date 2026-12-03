@@ -722,28 +722,30 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
         fshift$pair, fshift$shift, fshift$lo90, fshift$hi90, fshift$seats), collapse = "; ")))
     }
   }
-  # the Greens' flow learned from this election's counted booths (R/night_grn_flow.R; NIGHT_GRN_FLOW=1, default off): the
-  # Greens' cells (Labor / Coalition / One Nation survivors) move toward the share each pair's booths counted, shrunk by votes.
-  grn_est <- NULL
-  if (identical(Sys.getenv("NIGHT_GRN_FLOW"), "1") && !is.null(fshift)) {
-    # flow_shift has already moved every cell where a pair survives, the Greens' included, from the same booths: counting them twice
-    message("NGF2! NIGHT_GRN_FLOW skipped: flow_shift is on and has already moved the Greens' cells from the same counted booths")
-  } else if (identical(Sys.getenv("NIGHT_GRN_FLOW"), "1") && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
-    grn_est <- tryCatch(night_grn_flow_est(conv$tcp, conv$live, nu$units), error = function(e) { message("NGF9! Greens flow skipped this cycle: ", conditionMessage(e)); NULL })
-    if (!is.null(grn_est) && nrow(grn_est)) {
-      kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_GRN_FLOW_KAPPA", as.character(.NGF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NGF_KAPPA
-      grn_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_grn_flow_apply, est = grn_est, kappa = kp); attributes(o2) <- attributes(ov); o2 }
-      # every new object is built before any is stored, so a failure leaves the cycle as without the Greens' flow
-      grn_new <- tryCatch(list(ov = grn_ov(st$htv_ov), la = if (is.null(hc)) NULL else grn_ov(hc$labor_above), ga = if (is.null(hc)) NULL else grn_ov(hc$greens_above),
-                               cond = night_grn_flow_apply(st$fm$conditional, grn_est, kp), sup = night_grn_flow_apply(st$fm$superset, grn_est, kp)),
-                          error = function(e) { message("NGF9! Greens flow cells not applied this cycle: ", conditionMessage(e)); NULL })
-      if (!is.null(grn_new)) {
-        st$htv_ov <- grn_new$ov
-        if (!is.null(hc)) { hc$labor_above <- grn_new$la; hc$greens_above <- grn_new$ga }
-        st$fm$conditional <- grn_new$cond; st$fm$superset <- grn_new$sup
+  # preference flows learned from this election's counted booths (R/night_class_flow.R; NIGHT_CLASS_FLOW=1, default off): the
+  # cells that exclude the Greens or a major party, with Labor, the Coalition and One Nation as survivors, move toward the
+  # share each pair's booths counted, shrunk by votes.
+  cf_est <- NULL
+  if (identical(Sys.getenv("NIGHT_CLASS_FLOW"), "1") && !is.null(fshift)) {
+    # flow_shift has already moved every cell where a pair survives from the same booths: counting them twice
+    message("NCF2! NIGHT_CLASS_FLOW skipped: flow_shift is on and has already moved these cells from the same counted booths")
+  } else if (identical(Sys.getenv("NIGHT_CLASS_FLOW"), "1") && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    cf_est <- tryCatch(night_class_flow_est(conv$tcp, conv$live, nu$units), error = function(e) { message("NCF9! class flow skipped this cycle: ", conditionMessage(e)); NULL })
+    if (!is.null(cf_est) && nrow(cf_est)) {
+      kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_CLASS_FLOW_KAPPA", as.character(.NCF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NCF_KAPPA
+      cf_cl <- trimws(strsplit(Sys.getenv("NIGHT_CLASS_FLOW_CLASSES", "GRN"), ",", fixed = TRUE)[[1]])
+      cf_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_class_flow_apply, est = cf_est, kappa = kp, classes = cf_cl); attributes(o2) <- attributes(ov); o2 }
+      # every new object is built before any is stored, so a failure leaves the cycle as without the class flows
+      cf_new <- tryCatch(list(ov = cf_ov(st$htv_ov), la = if (is.null(hc)) NULL else cf_ov(hc$labor_above), ga = if (is.null(hc)) NULL else cf_ov(hc$greens_above),
+                              cond = night_class_flow_apply(st$fm$conditional, cf_est, kp, cf_cl), sup = night_class_flow_apply(st$fm$superset, cf_est, kp, cf_cl)),
+                         error = function(e) { message("NCF9! class flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(cf_new)) {
+        st$htv_ov <- cf_new$ov
+        if (!is.null(hc)) { hc$labor_above <- cf_new$la; hc$greens_above <- cf_new$ga }
+        st$fm$conditional <- cf_new$cond; st$fm$superset <- cf_new$sup
+        message(sprintf("NCF1  flow counted this election, cells moved for %s (share of the excluded class's votes to the first named, kappa %.0f): %s", paste(cf_cl, collapse = "+"), kp,
+                        paste(sprintf("%s from %s %.3f (se %.3f; %d booths, %s votes)", cf_est$pair, cf_est$from, cf_est$share_a, cf_est$se, cf_est$units, format(round(cf_est$votes), big.mark = ",")), collapse = "; ")))
       }
-      if (!is.null(grn_new)) message(sprintf("NGF1 Greens flow counted this election (share of Greens votes to the first named, kappa %.0f): %s", kp,
-                      paste(sprintf("%s %.3f (se %.3f; %d booths, %s Greens votes)", grn_est$pair, grn_est$share_a, grn_est$se, grn_est$units, format(round(grn_est$greens), big.mark = ",")), collapse = "; ")))
     }
   }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
