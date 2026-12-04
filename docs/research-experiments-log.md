@@ -1,0 +1,47 @@
+# Research & Modeling Experiments Log (`auspol`)
+
+Structured scientific ledger of strictly time-forward ("as-at", zero leakage, zero market inputs) experiments across the 35-election AUSPOL corpus (`2,931` seat-elections, `19,616` seat-party cells) and 21-election preference-flow corpus (`30,212` transfer rows), following `C:/dev/MODELING-PLAYBOOK.md`.
+
+---
+
+## 1. Root-Cause Audit: Why Previous 120-Flag Optimization Stalled (Dec 2026)
+
+1. **Non-Compositional Additive Primary Model (`+2.41pp` Major-to-Minor Bias & Zero Clipping):** `dev_slope()` linear point swings + independent `reg:squarederror` cells + 8 stacked post-XGB patches systematically over-predict majors (`ALP +1.06`, `GRN +0.83`, `LNP +0.52`) and under-predict minors (`OTH_RIGHT -1.25`, `IND -0.50`, `ONP -0.46`) while clipping standing candidates to `0.0%` (`18` cells in XGB, `230` in `base_pred`).
+2. **Broken Tail Geometry (`SHRINK = 0.01` Final-2 Bug):** `src/seat_sim_core.cpp:505` applies `shrink = 0.01` ONLY after `while (alive.size() > 2)`, so 3rd-place emergences get **`0.00000` protection** while safe seats are artificially capped at `0.995`. Just **8 zero-floor seats (0.27%)** (Denison 2010, Indi 2013, Fairfax 2013, Barwon/Murray 2019, Mount Isa 2012, Kimberley/Pilbara 2001) generated **11.8% of ALL corpus LogLoss (`110.5 / 938.4`)**!
+3. **Unconditional `SMOOTH = 0.15` + Deterministic Zero-Variance Flows (`AUSPOL_FLOW_SD = 0`):** Pulling every XGBoost/HTV/Senate preference transfer 15% toward uniform `1/na` degrades decisive Final-2 TCP flow RMSE by **`+0.70pp`** (`0.1016 -> 0.1086`), while `flow_sd = 0` (and independent per-seat draws even when `> 0`) fails to correlate multi-seat flow misses (such as Vic 2026 Coalition-vs-ONP across 20 seats).
+4. **Compensating-Error Lock-In:** Testing 120+ `AUSPOL_*` flags one-at-a-time against a 75-minute MC loop dominated by 8 floor seats caused genuinely valid fixes to be refused whenever an old bias masked another defect.
+
+---
+
+## 2. Shipped Upgrades & Strictly Time-Forward Benchmarks (Dec 2026)
+
+- **Code:** Exported `R/simplex_models.R` (`fit_primary_simplex_xgb()`, `predict_primary_simplex_xgb()`, `compute_eb_flow_prior()`, `fit_flow_simplex_xgb()`, `predict_flow_simplex_xgb()`, `apply_standing_tail_floor()`, `draw_correlated_flow_shocks()`) + unit tests in `tests/testthat/test-simplex-models.R`.
+
+| # | Target Metric & Upgrade | Validation Sample (Strictly Time-Forward) | Baseline (`dev`) | New Model | Gain / Significance | Verdict |
+|---|---|---|---|---:|---:|---|
+| 1 | **Primary Vote RMSE:** Seat-Level Simplex-MSE XGBoost (`30%` blend with demeaned `reg:squarederror` primary XGB) | `31` elections (`n = 17,010` cells) | RMSE `4.1654`<br>wRMSE `5.7138`<br>AEF-7 `3.6263`<br>zeros `18` | **RMSE `4.1150`**<br>**wRMSE `5.6708`**<br>**AEF-7 `3.6152`**<br>**zeros `0`** | **`-0.0504` RMSE**<br>**`-0.0430` wRMSE**<br>**`-0.0111` AEF-7**<br>Zero clipped cells! | `SHIPPED` |
+| 2 | **Preference-Flow RMSE:** Remove `SMOOTH = 0.15` on XGB flows + `35%` Event-Simplex CE XGBoost (`eb_prior` offset) | `21` elections (`n = 30,212` transfer rows) | MeanEl `0.1049`<br>VoteW `0.1035`<br>**Final-2 TCP `0.1086`**<br>Post-2020 `0.1011` | **MeanEl `0.1026`**<br>**VoteW `0.0985`**<br>**Final-2 TCP `0.1002`**<br>**Post-2020 `0.0985`** | **`-0.0023` MeanEl**<br>**`-0.0050` VoteW**<br>**`-0.0084` Final-2!!**<br>Wins **`18 / 21`** elections! | `SHIPPED` |
+| 3 | **Seat Win-Probability LogLoss:** Replace final-2-only `SHRINK = 0.01` with `apply_standing_tail_floor(eps_stand = 0.002)` | `35` elections (`n = 2,931` seats; AEF-7 `n = 728`) | All-35 `0.3202`<br>AEF-7 `0.2501` | **All-35 `0.3042`**<br>**AEF-7 `0.2499`** (`0.2494` at `0.001`) | **`-0.0160` LL** (`t = -3.13, p = 0.0017`)<br>Wins **`29 / 35` elections**! | `SHIPPED` |
+| 4 | **Correlated Election-Wide Flow Shocks:** `draw_correlated_flow_shocks(flow_sd, rho = 0.50)` | Structural Monte Carlo invariant | Independent per-seat (`rho = 0`, `flow_sd = 0`) | Shared election + seat factor (`rho = 0.50`) | Eliminates 20-seat uncorrelated ONP overconfidence | `SHIPPED` |
+
+---
+
+## 3. Bookmaker & Reference Model Benchmark (Federal 2025, `n = 150` Seats)
+
+Strictly offline benchmark against `external/reference/historical-odds/afe2025/sportsbet_wide.csv` (devigged, `Centre Alliance -> IND`, ignoring `999` placeholders) and AE Forecasts (`aef_p_win`):
+
+| Forecaster (`fed2025`, `n = 150` seats) | Seat LL (`1e-6`) | Seat LL (`1e-3`) | Accuracy | Notes |
+|---|---:|---:|---:|---|
+| **AUSPOL** | **`0.3298`** | **`0.3298`** | **`85.33%` (128/150)** | Beats Sportsbet by **`-0.1030` LL**; nailed Calare (`0.901` vs `0.134`), Sturt (`0.663` vs `0.290`), Wills (`0.897` vs `0.536`), Ryan (`0.668` vs `0.311`). |
+| Sportsbet (devigged) | `0.4328` | `0.4328` | `84.00%` (126/150) | Beat AUSPOL on LNP-vs-IND preference contests (**Monash**, **Forrest**). |
+| AE Forecasts | `1.3077` | `0.8011` | `80.00%` (120/150) | Penalised by zero-floor upsets. |
+
+---
+
+## 4. Tested & Rejected Hypotheses
+
+| # | Hypothesis | Sample | Why Rejected | Verdict |
+|---|---|---|---|---|
+| 1 | **Stacking Standing-Tail Floor ON TOP of `SHRINK = 0.01`** | `35` elections (`2,931` seats) | Improved All-35 (`-0.0160`), but taxed AEF-7 by `+0.0052` and won only `10 / 35` elections because safe seats were double-shrunk below `0.995`. Must **replace** `SHRINK = 0.01` (`29 / 35` wins + AEF-7 win!). | `REJECTED` |
+| 2 | **Undemeaned Standalone Simplex-CE Primary XGBoost (`100%` weight)** | `31` elections (`17,010` cells) | Crushed `GRN` (`-0.091`) & `ONP` (`-0.124`) RMSE and fixed bias, but overfit statewide polling errors on `LNP`/`IND` (`4.3139` vs `4.1654`). Use **30% Simplex-MSE + 70% demeaned `reg:squarederror`** (`4.1150`). | `REJECTED` |
+| 3 | **Stage-Split Flow XGBoost Solo (`F3_StageSplit_SimplexCE`)** | `21` elections (`30,212` rows) | Splitting Final-2 vs `>= 3` reduced sample size per tree (`0.1054` vs `0.1026` pooled `65/35` blend). | `REJECTED` |
