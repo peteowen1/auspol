@@ -43,7 +43,10 @@ simulate_seat_contests(
   zero_absent = zero_absent_on(),
   surge_level = surge_level_on(),
   seat_cluster = NULL,
-  cluster_rho = NULL
+  cluster_rho = NULL,
+  standing_floor = 0,
+  override_smooth = NULL,
+  flow_cor_rho = 0
 )
 }
 \arguments{
@@ -446,6 +449,24 @@ cluster, class) drawn on a separate stream: every cell's variance is unchanged (
 the error quantiles have RMS 1), seats in a cluster move together, and seat-count ranges
 widen. Needs \code{level_sd} and no \code{party_draws}. Both \code{NULL} (or every rho 0) is the old run,
 byte for byte.}
+
+\item{standing_floor}{Optional scalar in \verb{[0, 1)} (default \code{0}, off). When
+\verb{> 0}, replaces the final-two-only \code{shrink} coin toss with a draw over all
+standing candidates weighted by \code{sqrt(share + 2)} (zero mass on absent
+parties), fixing emergence-seat log-loss without capping safe seats at
+\code{1 - shrink/2}. Byte-identical across R and C++ engines.}
+
+\item{override_smooth}{Optional scalar in \verb{[0, 1]} or \code{NULL} (default,
+off). When non-\code{NULL}, overrides \code{smooth} on per-seat \code{conditional_override}
+hits (e.g., \code{0} removes \code{SMOOTH = 0.15} distortion on XGB/HTV/Senate flow
+predictions while keeping \code{smooth} on shared cells and \code{fallback_smooth} on
+fallbacks). Byte-identical across R and C++ engines.}
+
+\item{flow_cor_rho}{Optional scalar in \verb{[0, 1)} (default \code{0}, off). Share of
+each preference-flow shock variance that is election-wide (\code{z_elec[from, to]}),
+combined with seat-level noise via \code{sqrt(rho) * z_elec + sqrt(1 - rho) * z_seat}
+so marginal shock variance is preserved while multi-seat flow misses move
+together across seats. Byte-identical across R and C++ engines.}
 }
 \value{
 List: \code{win_prob} (data.frame, one row per seat and party with a

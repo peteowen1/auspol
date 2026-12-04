@@ -48,6 +48,8 @@ if (!dir.exists(OUT_W)) stop("AUSPOL_FLOW_TREE_OUT folder does not exist: ", OUT
 # a major party in only the past year").
 ONP_HL <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_TREE_ONP_HL", "0")))
 if (!is.finite(ONP_HL) || ONP_HL < 0) stop("AUSPOL_FLOW_TREE_ONP_HL must be a number >= 0")
+FLOW_SIMPLEX_W <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_SIMPLEX_W", "0")))
+if (!is.finite(FLOW_SIMPLEX_W) || FLOW_SIMPLEX_W < 0 || FLOW_SIMPLEX_W > 1) stop("AUSPOL_FLOW_SIMPLEX_W must be in [0, 1]")
 feat_f <- file.path(OUT, "xgb-flows-v1-features.csv")
 cols_f <- file.path(OUT, "xgb-flows-v1-final-cols.json")
 man0_f <- file.path(OUT, "xgb-flows-asat-manifest.csv")
@@ -121,6 +123,11 @@ for (e in elections) {
   xgb.save(m, f)
   te <- TF$election == e
   pe <- pmax(0, predict(m, X[te, , drop = FALSE]))
+  if (FLOW_SIMPLEX_W > 0) {
+    sf <- fit_flow_simplex_xgb(TF[keep], TF[te], feat_cols, seed = as.integer(Sys.getenv("AUSPOL_XGB_SEED", "42")))
+    xgb.save(sf$model, file.path(OUT_W, sprintf("xgb-flows-v1-%s-simplex-asat-%s.model", TAG, e)))
+    pe <- (1 - FLOW_SIMPLEX_W) * pe + FLOW_SIMPLEX_W * sf$pred
+  }
   cat(sprintf("XFT3  %-8s %2d prior elections, %5d rows; RMSE on this election %.4f\n",
               e, length(prior), sum(keep), sqrt(mean((pe - y[te])^2))))
   man[[e]] <- data.table(election = e, n_prior = length(prior), n_train = sum(keep), nrounds = NROUNDS,

@@ -381,6 +381,21 @@
 #'   the error quantiles have RMS 1), seats in a cluster move together, and seat-count ranges
 #'   widen. Needs `level_sd` and no `party_draws`. Both `NULL` (or every rho 0) is the old run,
 #'   byte for byte.
+#' @param standing_floor Optional scalar in `[0, 1)` (default `0`, off). When
+#'   `> 0`, replaces the final-two-only `shrink` coin toss with a draw over all
+#'   standing candidates weighted by `sqrt(share + 2)` (zero mass on absent
+#'   parties), fixing emergence-seat log-loss without capping safe seats at
+#'   `1 - shrink/2`. Byte-identical across R and C++ engines.
+#' @param override_smooth Optional scalar in `[0, 1]` or `NULL` (default,
+#'   off). When non-`NULL`, overrides `smooth` on per-seat `conditional_override`
+#'   hits (e.g., `0` removes `SMOOTH = 0.15` distortion on XGB/HTV/Senate flow
+#'   predictions while keeping `smooth` on shared cells and `fallback_smooth` on
+#'   fallbacks). Byte-identical across R and C++ engines.
+#' @param flow_cor_rho Optional scalar in `[0, 1)` (default `0`, off). Share of
+#'   each preference-flow shock variance that is election-wide (`z_elec[from, to]`),
+#'   combined with seat-level noise via `sqrt(rho) * z_elec + sqrt(1 - rho) * z_seat`
+#'   so marginal shock variance is preserved while multi-seat flow misses move
+#'   together across seats. Byte-identical across R and C++ engines.
 #' @return List: `win_prob` (data.frame, one row per seat and party with a
 #'   probability), `totals` (matrix of seats won per party per simulation),
 #'   `tcp_winner`, `tcp_runnerup` (n_sims x nseat character matrices naming
@@ -419,8 +434,28 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
                                    coalition_split = NULL, error_q = NULL,
                                    zero_absent = zero_absent_on(),
                                    surge_level = surge_level_on(),
-                                   seat_cluster = NULL, cluster_rho = NULL) {
+                                   seat_cluster = NULL, cluster_rho = NULL,
+                                   standing_floor = 0,
+                                   override_smooth = NULL,
+                                   flow_cor_rho = 0) {
   engine <- match.arg(engine)
+  if (!is.numeric(standing_floor) || length(standing_floor) != 1L ||
+      !is.finite(standing_floor) || standing_floor < 0 || standing_floor >= 1) {
+    stop("standing_floor must be a single finite number in [0, 1); got ",
+         paste(format(standing_floor), collapse = ", "))
+  }
+  if (!is.null(override_smooth)) {
+    if (!is.numeric(override_smooth) || length(override_smooth) != 1L ||
+        !is.finite(override_smooth) || override_smooth < 0 || override_smooth > 1) {
+      stop("override_smooth must be NULL or a single finite number in [0, 1]; got ",
+           paste(format(override_smooth), collapse = ", "))
+    }
+  }
+  if (!is.numeric(flow_cor_rho) || length(flow_cor_rho) != 1L ||
+      !is.finite(flow_cor_rho) || flow_cor_rho < 0 || flow_cor_rho >= 1) {
+    stop("flow_cor_rho must be a single finite number in [0, 1); got ",
+         paste(format(flow_cor_rho), collapse = ", "))
+  }
   if (!is.logical(surge_level) || length(surge_level) != 1L || is.na(surge_level))
     stop("surge_level must be TRUE or FALSE; got ", paste(format(surge_level), collapse = ", "))
   # SHRINK MAY BE PER-SEAT. A scalar applies the same rate everywhere and caps
@@ -1376,6 +1411,43 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
       has_clu <- TRUE
     }
   }
+  # STANDING-CANDIDATE TAIL FLOOR (replaces final-2 shrink when > 0): precomputed
+  # per-seat step CDF weighted by sqrt(share + 2) over standing candidates only
+  # (zero mass on absent parties). Shared identically between R and C++ engines.
+  sf_cdf <- base::matrix(0, 0L, 0L); sf_n <- integer(0)
+  if (standing_floor > 0) {
+    sf_cdf <- base::matrix(-1.0, nseat, K)
+    sf_n <- integer(nseat)
+    for (i in seq_len(nseat)) {
+      st <- if (za) which(!absent_m[i, ]) else which(shares[i, ] > 0)
+      if (!length(st)) st <- seq_len(K)
+      sf_n[i] <- length(st)
+      wt <- sqrt(pmax(shares[i, st], 0) + 2.0)
+      cs <- cumsum(wt / sum(wt))
+      cs[length(cs)] <- 1.0
+      sf_cdf[i, st] <- cs
+    }
+    storage.mode(sf_cdf) <- "double"
+  }
+  # CORRELATED ELECTION-WIDE FLOW SHOCKS (flow_cor_rho in (0, 1)): one shared
+  # standard normal per (sim, from, to) drawn on a separate RNG stream so the
+  # main stream stays untouched and R vs C++ stay byte-identical.
+  flow_ez <- base::matrix(0, 0L, 0L)
+  f_sr <- if (flow_cor_rho > 0) sqrt(flow_cor_rho) else 0
+  f_s1 <- if (flow_cor_rho > 0) sqrt(1 - flow_cor_rho) else 1
+  if (flow_cor_rho > 0) {
+    .had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+    .old <- if (.had) get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
+    .s5 <- if (!is.null(seed)) as.integer((as.numeric(seed) * 7919 + 1999993) %% .Machine$integer.max)
+           else if (.had) as.integer((abs(.old[length(.old)]) + 1999993) %% .Machine$integer.max) else 1999993L
+    set.seed(.s5)
+    flow_ez <- base::matrix(stats::rnorm(n_sims * K * K), n_sims, K * K)
+    if (.had) assign(".Random.seed", .old, envir = globalenv())
+    else rm(".Random.seed", envir = globalenv())
+    storage.mode(flow_ez) <- "double"
+  }
+  ov_smooth_cpp <- if (is.null(override_smooth)) -1.0 else as.numeric(override_smooth)
+
   if (engine == "auto") engine <- if (!identical(Sys.getenv("AUSPOL_SIM_ENGINE", "cpp"), "r") &&
                                       is.null(party_draws) && dense_cells &&
                                       shrink_k == 0) "cpp" else "r"
@@ -1522,7 +1594,9 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
                           has_split, as.integer(split_cls), split_r, as.numeric(split_fv),
                           has_eq, eq, za, absent_m, isTRUE(surge_level),
                           if (has_exhaust) as.numeric(EXHAUST_BY) else numeric(0),
-                          has_clu, clu_z, as.integer(clu_col), clu_load, isTRUE(keep_stages))
+                          has_clu, clu_z, as.integer(clu_col), clu_load, isTRUE(keep_stages),
+                          as.numeric(standing_floor), sf_cdf, as.integer(sf_n),
+                          as.numeric(ov_smooth_cpp), as.numeric(flow_cor_rho), flow_ez)
     # keep_stages (C++ engine only): per seat, the survivor sets seen with four and with three candidates left, how
     # often, and the mean vote share of each class at that moment ("who comes second", 30 Nov 2026)
     if (isTRUE(keep_stages) && !is.null(core$stages)) {
@@ -1546,15 +1620,16 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
   # One transfer's destination shares over `tgt`, by the same lookup, smoothing
   # and noise as the count below. Used only by the coalition-split count; the
   # one-candidate count keeps its own inline copy so it is untouched.
-  .split_flow <- function(i, from, tgt) {
+  .split_flow <- function(s_idx, i, from, tgt) {
     if (!length(tgt)) return(numeric(0))
     mask <- sum(bitwShiftL(1L, tgt - 1L))
     key <- from * 2^K + mask
-    row <- NULL; .ov_sd_hit <- 0
+    row <- NULL; .ov_sd_hit <- 0; .is_ov <- FALSE
     if (!is.null(conditional_override) && !is.null(conditional_override[[i]])) {
       .ok <- paste0(parties[from], "|", paste(sort(parties[tgt]), collapse = "+"))
       .or <- conditional_override[[i]][[.ok]]
       if (!is.null(.or)) {
+        .is_ov <- TRUE
         if (!is.null(conditional_override_sd) && !is.null(conditional_override_sd[[i]])) {
           .s1 <- conditional_override_sd[[i]][[.ok]]
           if (!is.null(.s1) && is.finite(.s1)) .ov_sd_hit <- .s1
@@ -1577,7 +1652,9 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
     n_tx <<- n_tx + 1L
     w <- row[tgt]; tot <- sum(w)
     u <- 1 / length(tgt)
-    sm <- if (!got_cell) max(smooth, fallback_smooth) else if (shrink_k > 0) {
+    sm <- if (!got_cell) max(smooth, fallback_smooth) else if (.is_ov && !is.null(override_smooth)) {
+      override_smooth
+    } else if (shrink_k > 0) {
       shrink_k / (get_n(key) + shrink_k)
     } else smooth
     p <- if (tot <= 0) rep(u, length(tgt)) else (1 - sm) * (w / tot) + sm * u
@@ -1585,7 +1662,13 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
     if (!got_cell) .fsd <- max(.fsd, fallback_flow_sd)
     if (.ov_sd_hit > 0) .fsd <- .ov_sd_hit
     if (.fsd > 0 && length(tgt) > 1L) {
-      p <- pmax(0, p + stats::rnorm(length(p), 0, .fsd / 100))
+      if (flow_cor_rho > 0) {
+        .zs <- stats::rnorm(length(p), 0, 1)
+        .ez <- flow_ez[s_idx, (from - 1L) * K + tgt]
+        p <- pmax(0, p + (f_sr * .ez + f_s1 * .zs) * (.fsd / 100))
+      } else {
+        p <- pmax(0, p + stats::rnorm(length(p), 0, .fsd / 100))
+      }
       ps <- sum(p)
       p <- if (ps > 0) p / ps else rep(u, length(tgt))
     }
@@ -1719,7 +1802,7 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
             if (.exL > 0) pot <- pot * (1 - .exL / 100)
             .jv <- 0; .jal <- FALSE
             others <- alive[alive != L]
-            p <- .split_flow(i, L, others)
+            p <- .split_flow(s, i, L, others)
             v[L] <- v[L] + split_f * pot
             v[others] <- v[others] + (1 - split_f) * pot * p
           } else if (.jal && from == L) {
@@ -1727,7 +1810,7 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
             pot <- v[L]
             if (.exL > 0) pot <- pot * (1 - .exL / 100)
             others <- alive[alive != L]
-            p <- .split_flow(i, L, others)
+            p <- .split_flow(s, i, L, others)
             v[others] <- v[others] + (1 - split_f) * pot * p
             v[L] <- .jv + split_f * pot
             .jv <- 0; .jal <- FALSE
@@ -1736,7 +1819,7 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
             .exr <- EXHAUST_BY[[from]]
             if (.exr > 0) pot <- pot * (1 - .exr / 100)
             alive <- alive[alive != from]
-            p <- .split_flow(i, from, alive)
+            p <- .split_flow(s, i, from, alive)
             add <- pot * p
             if (.jal) {
               # What the row sends the Coalition, divided by current tallies.
@@ -1761,7 +1844,14 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
             tcp_share[s, i] <- v[w] / sum(v[alive])
           }
         }
-        if (shrink[i] > 0 && .n0 > 1L && stats::runif(1) < shrink[i]) {
+        if (standing_floor > 0) {
+          if (sf_n[i] > 1L && stats::runif(1) < standing_floor) {
+            .u2 <- stats::runif(1)
+            for (.k in seq_len(K)) {
+              if (sf_cdf[i, .k] >= 0 && .u2 <= sf_cdf[i, .k]) { w <- .k; break }
+            }
+          }
+        } else if (shrink[i] > 0 && .n0 > 1L && stats::runif(1) < shrink[i]) {
           w <- fin[sample.int(2L, 1L)]
         }
         wins[i, w] <- wins[i, w] + 1L
@@ -1791,10 +1881,12 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
         # for the SHARED, much larger table below).
         row <- NULL
         .ov_sd_hit <- 0
+        .is_ov <- FALSE
         if (!is.null(conditional_override) && !is.null(conditional_override[[i]])) {
           .ok <- paste0(parties[from], "|", paste(sort(parties[alive]), collapse = "+"))
           .or <- conditional_override[[i]][[.ok]]
           if (!is.null(.or)) {
+            .is_ov <- TRUE
             # PER-CELL FLOW UNCERTAINTY, mirroring the compiled core's ov_sd.
             # How much THIS flow actually drifts between elections, fitted by
             # scripts/fit_flow_drift.R. 0 means not supplied and the
@@ -1860,6 +1952,8 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
         # different, already-flagged-dangerous question, not this parameter's.
         sm <- if (!got_cell) {
           max(smooth, fallback_smooth)
+        } else if (.is_ov && !is.null(override_smooth)) {
+          override_smooth
         } else if (shrink_k > 0) {
           n_cell <- get_n(key)
           shrink_k / (n_cell + shrink_k)
@@ -1883,7 +1977,13 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
         if (!got_cell) .fsd <- max(.fsd, fallback_flow_sd)
         if (.ov_sd_hit > 0) .fsd <- .ov_sd_hit
         if (.fsd > 0 && length(alive) > 1L) {
-          p <- pmax(0, p + stats::rnorm(length(p), 0, .fsd / 100))
+          if (flow_cor_rho > 0) {
+            .zs <- stats::rnorm(length(p), 0, 1)
+            .ez <- flow_ez[s, (from - 1L) * K + alive]
+            p <- pmax(0, p + (f_sr * .ez + f_s1 * .zs) * (.fsd / 100))
+          } else {
+            p <- pmax(0, p + stats::rnorm(length(p), 0, .fsd / 100))
+          }
           ps <- sum(p)
           p <- if (ps > 0) p / ps else rep(u, length(alive))
         }
@@ -1899,13 +1999,15 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
         tcp_runnerup[s, i] <- parties[alive[alive != w]]
         tcp_share[s, i] <- v[w] / sum(v[alive])
       }
-      # The per-draw calibration shrink. `alive` holds exactly the final two at
-      # this point, so tossing between them gives a marginal of
-      # (1 - shrink) * p + shrink * 0.5 -- and because it happens HERE, inside
-      # the draw, `totals` and `wins` move together. A temperature applied to
-      # `wins` afterwards would recalibrate the per-seat probabilities and leave
-      # the seat-count histogram describing a different model.
-      if (shrink[i] > 0 && length(alive) > 1L && stats::runif(1) < shrink[i]) {
+      # The per-draw calibration shrink (or standing_floor over ALL standing candidates).
+      if (standing_floor > 0) {
+        if (sf_n[i] > 1L && stats::runif(1) < standing_floor) {
+          .u2 <- stats::runif(1)
+          for (.k in seq_len(K)) {
+            if (sf_cdf[i, .k] >= 0 && .u2 <= sf_cdf[i, .k]) { w <- .k; break }
+          }
+        }
+      } else if (shrink[i] > 0 && length(alive) > 1L && stats::runif(1) < shrink[i]) {
         w <- alive[sample.int(length(alive), 1L)]
       }
       wins[i, w] <- wins[i, w] + 1L

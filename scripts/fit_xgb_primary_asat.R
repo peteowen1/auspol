@@ -104,8 +104,9 @@ params <- list(objective = "reg:squarederror", eta = 0.05, max_depth = 4,
 .decay_h <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_TRAIN_DECAY_H", "Inf"))); if (is.na(.decay_h) || .decay_h <= 0) .decay_h <- Inf
 .compl_on <- identical(Sys.getenv("AUSPOL_TRAIN_COMPLETENESS", "0"), "1")
 .demean_on <- identical(Sys.getenv("AUSPOL_TRAIN_DEMEAN", "0"), "1")
-cat(sprintf("XA0w training weights: decay half-life %s years, completeness %s, per-election demean %s\n",
-            format(.decay_h), if (.compl_on) "ON" else "off", if (.demean_on) "ON" else "off"))
+.simplex_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_SIMPLEX_W", "0"))); if (!is.finite(.simplex_w) || .simplex_w < 0) .simplex_w <- 0
+cat(sprintf("XA0w training weights: decay half-life %s years, completeness %s, per-election demean %s, simplex_w %.2f\n",
+            format(.decay_h), if (.compl_on) "ON" else "off", if (.demean_on) "ON" else "off", .simplex_w))
 train_w <- function(D, cutoff) {
   age <- as.numeric(as.Date(cutoff) - as.Date(D$.date)) / 365.25
   w <- if (is.finite(.decay_h)) 0.5^(age / .decay_h) else rep(1, nrow(D))
@@ -168,7 +169,7 @@ for (tg in targets) {
   # AUSPOL_XGB_SEED silently reused the previous seed's models (2026-10-02,
   # the noise-floor measurement's seed-99 run returned seed 7's predictions).
   key <- digest::digest(list(params, feat_cols, .base_margin_mode, Sys.getenv("AUSPOL_XGB_SEED", "42"),
-                             Sys.getenv("AUSPOL_XGB_ENSEMBLE", "1"), .decay_h, .compl_on, .demean_on,
+                             Sys.getenv("AUSPOL_XGB_ENSEMBLE", "1"), .decay_h, .compl_on, .demean_on, .simplex_w,
                              as.data.frame(TR[, c(id_cols, feat_cols), with = FALSE]),
                              as.data.frame(TE[, c(id_cols, feat_cols), with = FALSE])))
   mf <- file.path(MDIR, paste0(tg, ".ubj"))
@@ -212,6 +213,10 @@ for (tg in targets) {
     xgb.save(m, if (.k == 1L) mf else sub("[.]ubj$", sprintf("-m%d.ubj", .k), mf))
   }
   p <- pmax(0, .raw)
+  if (.simplex_w > 0) {
+    sm_fit <- fit_primary_simplex_xgb(TR, TE, feat_cols, seed = .seed0)
+    p <- (1 - .simplex_w) * p + .simplex_w * sm_fit$pred
+  }
   rb <- sqrt(mean((TE$base_pred - TE$actual_share)^2))
   ra <- sqrt(mean((p - TE$actual_share)^2))
   cat(sprintf("XA2  %s (%s): %d prior pairs, %d rows, %d rounds | primary RMSE base %.4f -> as-at %.4f | %.0fs\n",

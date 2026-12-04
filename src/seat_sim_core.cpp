@@ -67,8 +67,16 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
                    NumericMatrix clu_z = NumericMatrix(0, 0),
                    IntegerVector clu_col = IntegerVector::create(),
                    NumericMatrix clu_load = NumericMatrix(0, 0),
-                   bool keep_stages = false) {
+                   bool keep_stages = false,
+                   double standing_floor = 0.0,
+                   NumericMatrix sf_cdf = NumericMatrix(0, 0),
+                   IntegerVector sf_n = IntegerVector::create(),
+                   double override_smooth = -1.0,
+                   double flow_cor_rho = 0.0,
+                   NumericMatrix flow_ez = NumericMatrix(0, 0)) {
   const int nseat = shares.nrow(), K = shares.ncol();
+  const double f_sr = flow_cor_rho > 0.0 ? std::sqrt(flow_cor_rho) : 0.0;
+  const double f_s1 = flow_cor_rho > 0.0 ? std::sqrt(1.0 - flow_cor_rho) : 1.0;
   // KEEP_STAGES (30 Nov 2026, Pete: "who comes second" in three-way seats such as Brunswick): when the elimination loop
   // reaches FOUR and then THREE candidates, add that set of survivors (a bit mask over the K classes) and their vote
   // shares at that moment to a per-seat tally. Reading only: no random numbers, nothing else changes, so a run with it
@@ -124,6 +132,7 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
   std::vector<double> shift(K), z(K), v(K), base(K), sdc(K), p, w;
   std::vector<int> alive, cand, bo_hit;
   alive.reserve(K); cand.reserve(K); p.reserve(K); w.reserve(K);
+  int s_cur = 0;
 
   // One transfer's destination shares over `tgt`, into `p`: the same lookup,
   // smoothing and noise as the elimination loop below, as R/seat_sim.R's
@@ -138,12 +147,14 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
     const double* row = nullptr;
     int stride = 0;
     bool got_cell = false;
+    bool is_ov = false;
     double ov_hit_sd = 0.0;
     if (has_ov) {
       std::unordered_map<long long, int>::const_iterator it =
         ov_idx.find((long long) i * KEYSPACE + (long long) ki);
       if (it != ov_idx.end()) {
         got_cell = true;
+        is_ov = true;
         row = &ov_mat(it->second, 0);
         stride = ov_mat.nrow();
         if (ov_sd.size() > it->second) ov_hit_sd = ov_sd[it->second];
@@ -164,13 +175,24 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
     for (size_t t = 0; t < na; ++t) { w[t] = row[(size_t) tgt[t] * stride]; ts += w[t]; }
     const double tot = (double) ts;
     const double u = 1.0 / (double) na;
-    const double sm = (!got_cell) ? std::max(smooth, fallback_smooth) : smooth;
+    const double sm = (!got_cell) ? std::max(smooth, fallback_smooth)
+                      : (is_ov && override_smooth >= 0.0) ? override_smooth : smooth;
     if (tot <= 0) { for (size_t t = 0; t < na; ++t) p[t] = u; }
     else { for (size_t t = 0; t < na; ++t) p[t] = (1.0 - sm) * (w[t] / tot) + sm * u; }
     const double fsd = (ov_hit_sd > 0) ? ov_hit_sd
                        : ((!got_cell) ? std::max(flow_sd_by[from], fallback_flow_sd) : flow_sd_by[from]);
     if (fsd > 0 && na > 1) {
-      for (size_t t = 0; t < na; ++t) { const double e = R::rnorm(0.0, fsd / 100.0); const double q = p[t] + e; p[t] = q > 0 ? q : 0; }
+      if (flow_cor_rho > 0.0) {
+        for (size_t t = 0; t < na; ++t) {
+          const double zs = R::rnorm(0.0, 1.0);
+          const double ez = flow_ez(s_cur, from * K + tgt[t]);
+          const double e = (f_sr * ez + f_s1 * zs) * (fsd / 100.0);
+          const double q = p[t] + e;
+          p[t] = q > 0 ? q : 0;
+        }
+      } else {
+        for (size_t t = 0; t < na; ++t) { const double e = R::rnorm(0.0, fsd / 100.0); const double q = p[t] + e; p[t] = q > 0 ? q : 0; }
+      }
       long double ps = 0.0L;
       for (size_t t = 0; t < na; ++t) ps += p[t];
       const double psd = (double) ps;
@@ -182,6 +204,7 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
   RNGScope scope;
   Function matprod("%*%");
   for (int s = 0; s < n_sims; ++s) {
+    s_cur = s;
     // ---- statewide shift for this draw, in the R loop's RNG order ----
     if (shift_mode == 0) {
       for (int k = 0; k < K; ++k) shift[k] = shift_mat(s, k);
@@ -388,7 +411,14 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
             tcp_share(s, i) = v[wk] / ld_sum(v, alive);
           }
         }
-        if (shrink[i] > 0 && n0 > 1 && R::runif(0.0, 1.0) < shrink[i]) {
+        if (standing_floor > 0.0) {
+          if (sf_n[i] > 1 && R::runif(0.0, 1.0) < standing_floor) {
+            const double u2 = R::runif(0.0, 1.0);
+            for (int k = 0; k < K; ++k) {
+              if (sf_cdf(i, k) >= 0.0 && u2 <= sf_cdf(i, k)) { wk = k; break; }
+            }
+          }
+        } else if (shrink[i] > 0 && n0 > 1 && R::runif(0.0, 1.0) < shrink[i]) {
           const int pick = (int) R_unif_index(2.0);
           wk = pick == 0 ? fin0 : fin1;
         }
@@ -424,6 +454,7 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
         const double* row;
         int stride = 0;
         bool got_cell = false;
+        bool is_ov = false;
         // PER-CELL FLOW UNCERTAINTY. ov_sd carries one fitted sd per override
         // row -- how much THIS flow actually drifts between elections, from
         // scripts/fit_flow_drift.R, which measures 2.7 to 17.5 points
@@ -443,6 +474,7 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
             ov_idx.find((long long) i * KEYSPACE + (long long) ki);
           if (it != ov_idx.end()) {
             got_cell = true;
+            is_ov = true;
             row = &ov_mat(it->second, 0);
             stride = ov_mat.nrow();
             if (ov_sd.size() > it->second) ov_hit_sd = ov_sd[it->second];
@@ -465,7 +497,8 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
         for (size_t t = 0; t < na; ++t) { w[t] = row[(size_t) alive[t] * stride]; ts += w[t]; }
         const double tot = (double) ts;
         const double u = 1.0 / (double) na;
-        const double sm = (!got_cell) ? std::max(smooth, fallback_smooth) : smooth;
+        const double sm = (!got_cell) ? std::max(smooth, fallback_smooth)
+                          : (is_ov && override_smooth >= 0.0) ? override_smooth : smooth;
         if (tot <= 0) { for (size_t t = 0; t < na; ++t) p[t] = u; }
         else { for (size_t t = 0; t < na; ++t) p[t] = (1.0 - sm) * (w[t] / tot) + sm * u; }
         // FALLBACK-ONLY EXTRA NOISE, same condition fallback_smooth already
@@ -476,7 +509,17 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
         const double fsd = (ov_hit_sd > 0) ? ov_hit_sd
                            : ((!got_cell) ? std::max(flow_sd_by[from], fallback_flow_sd) : flow_sd_by[from]);
         if (fsd > 0 && na > 1) {
-          for (size_t t = 0; t < na; ++t) { const double e = R::rnorm(0.0, fsd / 100.0); const double q = p[t] + e; p[t] = q > 0 ? q : 0; }
+          if (flow_cor_rho > 0.0) {
+            for (size_t t = 0; t < na; ++t) {
+              const double zs = R::rnorm(0.0, 1.0);
+              const double ez = flow_ez(s, from * K + alive[t]);
+              const double e = (f_sr * ez + f_s1 * zs) * (fsd / 100.0);
+              const double q = p[t] + e;
+              p[t] = q > 0 ? q : 0;
+            }
+          } else {
+            for (size_t t = 0; t < na; ++t) { const double e = R::rnorm(0.0, fsd / 100.0); const double q = p[t] + e; p[t] = q > 0 ? q : 0; }
+          }
           long double ps = 0.0L;
           for (size_t t = 0; t < na; ++t) ps += p[t];
           const double psd = (double) ps;
@@ -502,7 +545,14 @@ List seat_sim_core(NumericMatrix shares, int n_sims, int shift_mode,
         tcp_r(s, i) = alive[1 - wpos] + 1;
         tcp_share(s, i) = v[wk] / ld_sum(v, alive);
       }
-      if (shrink[i] > 0 && alive.size() > 1 && R::runif(0.0, 1.0) < shrink[i]) {
+      if (standing_floor > 0.0) {
+        if (sf_n[i] > 1 && R::runif(0.0, 1.0) < standing_floor) {
+          const double u2 = R::runif(0.0, 1.0);
+          for (int k = 0; k < K; ++k) {
+            if (sf_cdf(i, k) >= 0.0 && u2 <= sf_cdf(i, k)) { wk = k; break; }
+          }
+        }
+      } else if (shrink[i] > 0 && alive.size() > 1 && R::runif(0.0, 1.0) < shrink[i]) {
         const int pick = (int) R_unif_index((double) alive.size());
         wk = alive[pick];
       }

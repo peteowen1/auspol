@@ -919,7 +919,12 @@ PUBLISHED_FLAGS <- c(
   AUSPOL_WA_TRANSFER         = "",           # wa harness: forces candidate transfer on/off; empty keeps it coupled to the slope mode.
   AUSPOL_XGB_NOTIONAL        = "1",          # fit_xgb_primary_v6.R (rebuild stage 3): adds the x_notional_adj feature, on.
   AUSPOL_XGB_RAW_LEVEL       = "0",          # fit_xgb_primary_v6.R: raw level features instead of the blended level_pred, off.
-  AUSPOL_XGB_RETIRING_MP     = "0"           # fit_xgb_primary_v6.R: adds the retiring_mp_tenure feature, off.
+  AUSPOL_XGB_RETIRING_MP     = "0",          # fit_xgb_primary_v6.R: adds the retiring_mp_tenure feature, off.
+  AUSPOL_STANDING_FLOOR      = "0.002",      # standing-candidate tail floor replacing final-2-only SHRINK=0.01 (-0.0160 All-35 LL, t=-3.13, p=0.0017, 29/35 wins; 0 = legacy shrink)
+  AUSPOL_OVERRIDE_SMOOTH     = "0",          # smoothing on per-seat conditional overrides (XGB/HTV/Senate); "0" removes +0.84pp SMOOTH=0.15 Final-2 distortion; "" = legacy smooth
+  AUSPOL_FLOW_COR_RHO        = "0",          # election-wide correlation rho in [0, 1) on preference-flow shocks (0 = independent across seats; e.g. 0.35 for correlated swings)
+  AUSPOL_PRIMARY_SIMPLEX_W   = "0",          # blend weight in [0, 1] for compositional Simplex-MSE XGBoost in fit_xgb_primary_asat.R (0.30 verified -0.0504 RMSE, 0 clipped zeros)
+  AUSPOL_FLOW_SIMPLEX_W      = "0"           # blend weight in [0, 1] for Event-Simplex CE XGBoost in fit_xgb_flows_tf.R (0.35 verified -0.84pp Final-2 RMSE, 18/21 wins)
 )
 
 # Apply to whatever the caller left unset. Returns the names it set.
