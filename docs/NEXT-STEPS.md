@@ -18,10 +18,8 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   others not covered. OPEN
 - **Not fixed: Broadmeadows** (AussiesElect Greens 72%, ours Labor 99%): a four-way cascade with independents alive, which the
   three-survivor cells do not reach. **Greenvale** 97% on a three-way tie within 1.6 points: too sure. OPEN
-- **BUILT on `dev`, not live: per-seat early and postal votes** at `count_cover.by_type` (`early` / `postal`: `counted`, `expected_prev`,
-  `vec_taken` / `vec_returned`, plus `vec_as_at`), Pete chose "both, labelled" on 3 Dec. Needs `NIGHT_POSTAL_EARLY_FILE=C:/night28/vec-downloads/postal-early.xlsx`
-  in a launcher (take 15) and a restart by explicit PID; then tell ITG the field name. Scratch run: 88 of 88 seats; statewide early counted
-  1,985,351 / last time 1,790,672 / VEC taken 2,283,139; postal 478,417 / 390,004 / 593,146. OPEN
+- **LIVE since take 15 (4 Dec 10:43am): per-seat early and postal votes** at `count_cover.by_type` (`early` / `postal`: `counted`, `expected_prev`,
+  `vec_taken` / `vec_returned`, plus `vec_as_at`); 88 of 88 seats. Launcher `live_take15.sh`. Done when: ITG confirms their page reads it, and the by_type code passes review-gate and `check_like_ci.R` before a PR to `main`. OPEN
 
 - **WALK WITH PETE: iterated preference flows (his idea, 29 Nov 11:05pm; register entry same date).** When a pair's own
   flow cell is thin or missing, build it from the three-way cell by passing the third party's share on the way that party's
