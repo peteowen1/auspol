@@ -1,0 +1,14 @@
+{
+  "verse": "auspol",
+  "domain": "Australian Elections",
+  "champion_version": "Sparse-Cholesky Trend + Simplex-MSE Primary Blend (30/70) + Event-Simplex Flow (65/35, override_smooth=0) + Standing Floor (0.2%) + Joint Seat Pricer",
+  "market_free": true,
+  "primary_metric": "35-Election Primary RMSE 4.1150 (-0.0504), Final-2 Flow RMSE 0.1002 (-0.84pp), All-35 Seat LL 0.3042 (-0.0160); Beats Sportsbet Fed25 0.3298 vs 0.4328",
+  "market_benchmark": "35-Election Corpus (2,931 seats) & Federal 2025 Sportsbet (n=150)",
+  "last_validated_date": "2026-12-04",
+  "frozen_holdout": "NSW March 2027 & upcoming state/federal elections",
+  "experiment_log": "docs/research-experiments-log.md",
+  "known_weaknesses": [
+    "Booth-level SA1 demographic crosswalk & Meta Ad Library / AEC donor spend for Teal/IND emergences"
+  ]
+}
