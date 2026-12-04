@@ -8,16 +8,18 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## NEEDS PETE
 
-- **DECIDE: run the Greens flow live (`NIGHT_CLASS_FLOW=1`, 3 Dec 2026).** Built on `dev`, off by default. Melton One Nation 20% to
-  62% (Greens only) on the 3pm snapshot; six seats move over 3 points (Eureka, Ripon, Sunbury, Thomastown LNP 99 to about 95;
-  Murray Plains 87 to 98). Needs a new launcher (take 14) and a restart by explicit PID. OPEN
-- **CHECK: the major parties' flows (`NIGHT_CLASS_FLOW_CLASSES=GRN,ALP,LNP,ONP`) before they go on.** The booth regression says One
-  Nation voters send 3.8% to Labor over the Coalition (prior 32%). Settle it against the VEC's full distribution of preferences
-  when published, or with a booth-type split. Independents and others are not covered (one pooled coefficient). OPEN
+- **DONE: the Greens flow is live (take 14, since 4:33pm on 3 Dec 2026, launcher `scripts/night_side/launchers/live_take14.sh`).**
+- **CHECK: the major parties' flows stay off (3 Dec 2026, 7:30pm scratch runs on the 7:12pm snapshot).** One Nation to Labor over the
+  Coalition 0.039 holds (358,515 votes, 945 booths, 47 seats; seat-resampled 95% range -0.004 to 0.083) and Labor to Coalition over One
+  Nation 0.84 (54,000 votes, 14 seats), but Liberal to Labor over One Nation is thin (0.06, 5 seats, range -0.04 to 0.25). Turning the
+  One Nation cells on moved Clarinda (100% counted, VEC count Liberal 54.4%) from Labor 0.8% to 14% by widening the prior flow spread
+  0.038 to 0.065; Broadmeadows, Bundoora and Essendon moved the same way; chamber Labor 4.36 to 4.68. Not on. Next: find why a flat
+  cell widens the draws' flow spread (`fsd` in `night_apply_tcp`), and let a fully counted seat follow its count. Independents and
+  others not covered. OPEN
 - **Not fixed: Broadmeadows** (AussiesElect Greens 72%, ours Labor 99%): a four-way cascade with independents alive, which the
   three-survivor cells do not reach. **Greenvale** 97% on a three-way tie within 1.6 points: too sure. OPEN
-- **Build: per-seat expected early and postal votes** as a field next to `expected_votes` (ITG asked 3 Dec, says "Pete's answer is
-  yes"; not confirmed with Pete). OPEN
+- **LIVE since take 15 (4 Dec 10:43am): per-seat early and postal votes** at `count_cover.by_type` (`early` / `postal`: `counted`, `expected_prev`,
+  `vec_taken` / `vec_returned`, plus `vec_as_at`); 88 of 88 seats. Launcher `live_take15.sh`. Done when: ITG confirms their page reads it, and the by_type code passes review-gate and `check_like_ci.R` before a PR to `main`. OPEN
 
 - **WALK WITH PETE: iterated preference flows (his idea, 29 Nov 11:05pm; register entry same date).** When a pair's own
   flow cell is thin or missing, build it from the three-way cell by passing the third party's share on the way that party's

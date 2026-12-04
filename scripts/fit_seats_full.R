@@ -1996,8 +1996,19 @@ t0 <- Sys.time()
 # numbers had it ahead of every scalar on fed2013 (0.3966-0.4092 against 0.4543).
 # See docs/NEXT-STEPS.md; it was not finished in this session.
 SHRINK <- as.numeric(Sys.getenv("AUSPOL_SHRINK", "0.01"))
-if (SHRINK > 0) cat(sprintf("CAL  calibration shrink %.2f applied
-", SHRINK))
+STANDING_FLOOR <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_STANDING_FLOOR", "0.002")))
+if (!is.finite(STANDING_FLOOR) || STANDING_FLOOR < 0) STANDING_FLOOR <- 0
+.ov_sm_env <- trimws(Sys.getenv("AUSPOL_OVERRIDE_SMOOTH", "0"))
+OVERRIDE_SMOOTH <- if (nzchar(.ov_sm_env)) as.numeric(.ov_sm_env) else NULL
+FLOW_COR_RHO <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_COR_RHO", "0")))
+if (!is.finite(FLOW_COR_RHO) || FLOW_COR_RHO < 0) FLOW_COR_RHO <- 0
+if (STANDING_FLOOR > 0) {
+  cat(sprintf("CAL  standing-candidate floor %.4f applied (replaces final-2 shrink)\n", STANDING_FLOOR))
+} else if (SHRINK > 0) {
+  cat(sprintf("CAL  calibration shrink %.2f applied\n", SHRINK))
+}
+if (!is.null(OVERRIDE_SMOOTH)) cat(sprintf("CAL  override_smooth = %.3f on per-seat flow overrides\n", OVERRIDE_SMOOTH))
+if (FLOW_COR_RHO > 0) cat(sprintf("CAL  correlated election-wide flow shocks rho = %.2f\n", FLOW_COR_RHO))
 # XGBOOST PREFERENCE FLOWS (AUSPOL_XGB_FLOWS). Per-seat conditional flow
 # dictionaries replacing the lookup table's, consulted before it rather than
 # instead of it -- a key the model does not supply still falls back exactly as
@@ -2135,7 +2146,8 @@ if (identical(.sw_net_live, "1"))
                               fallback_smooth = FB_SMOOTH, shrink_k = SHRINK_K, flow_sd = FLOW_SD,
                               surge_h = surge_arg, surge_party = surge_party_arg,
                               surge_from_zero = identical(Sys.getenv("AUSPOL_SURGE_FROM_ZERO", "0"), "1"), surge_mu = surge_mu_arg, surge_sd = surge_sd_arg,
-                              keep_fp = TRUE)   # per-seat ranges for the page; draws no random number
+                              keep_fp = TRUE,
+                              standing_floor = STANDING_FLOOR, override_smooth = OVERRIDE_SMOOTH, flow_cor_rho = FLOW_COR_RHO)   # per-seat ranges for the page; draws no random number
 sim <- if (is.finite(.card_p)) htv_mix_sims(.run_sim(.htv_lab), .run_sim(.htv_grn), .card_p) else .run_sim(.htv_ov)
 cat(sprintf("S6e  engine %s | surge recipient fell back: %d class(es) absent, %d seat-draws at zero share\n", sim$engine, sim$surge_recipient_fallback, sim$surge_recipient_fallback_draws))
 cat(sprintf("\nsimulated %d seats x %d runs in %.0fs | pooled fallback %.1f%%\n",

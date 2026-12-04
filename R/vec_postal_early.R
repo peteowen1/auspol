@@ -55,3 +55,36 @@ vec_postal_early_parse <- function(x) {
   attr(out, "as_at") <- as_at; attr(out, "statewide") <- stw
   out[]
 }
+
+#' Each seat's early and postal votes: counted so far, expected from last time, and the VEC's own totals
+#'
+#' For ITG's page (3 Dec 2026): the field sits in each seat's `count_cover$by_type`. Three figures per vote type, all labelled,
+#' because they differ and which to trust is the reader's call. `counted`: formal votes counted so far in that vote type.
+#' `expected_prev`: that vote type's total at the previous election (`ref`), a floor not a forecast (on 3 Dec the count had
+#' already passed it, early 1.10 times and postal 1.22 times). `vec_taken` / `vec_returned`: the VEC's "Postal and early voting
+#' summary" total on its last day (early votes taken, postal votes returned), ballots issued rather than counted: it ran 1.15
+#' times the counted early votes on 3 Dec, and postal returns keep arriving until the cut-off.
+#' @param live [night_booth_table()]'s `live` table (`district, booth_type, votes`).
+#' @param ref The previous election's booth table (`district, booth_type, votes`).
+#' @param sheet [vec_postal_early_read()] output, or NULL (the VEC figures are then left out).
+#' @return Named list by seat: `list(early = list(counted, expected_prev, vec_taken), postal = list(counted, expected_prev,
+#'   vec_returned), vec_as_at = text)`; a missing figure is NULL, not 0. NULL when `live` is empty.
+#' @export
+night_votes_by_type <- function(live, ref, sheet = NULL) {
+  if (is.null(live) || !nrow(live)) return(NULL)
+  L <- data.table::as.data.table(live); L[is.na(votes), votes := 0]
+  cnt <- L[L$booth_type %in% c("early", "postal"), list(v = sum(votes)), by = c("district", "booth_type")]
+  prv <- if (is.null(ref) || !nrow(ref)) NULL else { R <- .night_ref_latest(ref); R[is.na(votes), votes := 0]
+    R[R$booth_type %in% c("early", "postal"), list(v = sum(votes)), by = c("district", "booth_type")] }
+  vs <- NULL; as_at <- NULL
+  if (!is.null(sheet) && nrow(sheet)) { vs <- sheet[sheet$date == max(sheet$date)]; as_at <- attr(sheet, "as_at") }
+  pick <- function(tb, d, ty) { if (is.null(tb)) return(NULL); x <- tb$v[tb$district == d & tb$booth_type == ty]; if (length(x) == 1L && is.finite(x) && x > 0) round(x) else NULL }
+  vpick <- function(d, col) { if (is.null(vs)) return(NULL); x <- vs[[col]][vs$district == d]; if (length(x) == 1L && is.finite(x)) round(x) else NULL }
+  out <- list()
+  for (d in sort(unique(L$district))) {
+    out[[d]] <- list(early = list(counted = pick(cnt, d, "early"), expected_prev = pick(prv, d, "early"), vec_taken = vpick(d, "early_total")),
+                     postal = list(counted = pick(cnt, d, "postal"), expected_prev = pick(prv, d, "postal"), vec_returned = vpick(d, "postal_total")),
+                     vec_as_at = if (is.null(vs)) NULL else as_at)
+  }
+  out
+}

@@ -680,3 +680,54 @@ test_that("keep_stages records the sets of four and three still in without chang
     expect_equal(unname(rowSums(as.matrix(three[, c("ALP", "LNP", "GRN", "IND")]))), rep(1, nrow(three)), tolerance = 1e-9)
   }
 })
+
+test_that("standing_floor, override_smooth, and flow_cor_rho are byte-identical across R and C++ engines", {
+  P <- c("ALP", "LNP", "GRN", "ONP", "IND")
+  sh <- matrix(c(
+    45, 35, 12,  8,  0,
+    38, 40, 14,  0,  8,
+    30, 32, 20, 10,  8
+  ), nrow = 3, byrow = TRUE, dimnames = list(c("s1", "s2", "s3"), P))
+  fm <- build_flow_matrix(data.table::data.table(
+    election = "x", seat = rep(c("a", "b"), each = 2), round = 1L,
+    from = "GRN", to = c("ALP", "LNP", "ALP", "LNP"),
+    votes = c(850, 150, 800, 200)), min_n = 1L)
+  ov <- list(
+    list("ONP|ALP+GRN+LNP" = c(ALP = 30, LNP = 65, GRN = 5)),
+    list("IND|ALP+GRN+LNP" = c(ALP = 60, LNP = 30, GRN = 10)),
+    NULL
+  )
+  args <- list(
+    shares = sh, matrix = fm,
+    party_sd = stats::setNames(c(2, 2, 1.5, 1.5, 1.5), P),
+    seat_sd = 2.5, n_sims = 400, smooth = 0.15, seed = 42,
+    flow_sd = 6, zero_absent = TRUE,
+    conditional_override = ov,
+    standing_floor = 0.02, override_smooth = 0, flow_cor_rho = 0.35
+  )
+  r_eng <- do.call(simulate_seat_contests, c(args, list(engine = "r")))
+  c_eng <- do.call(simulate_seat_contests, c(args, list(engine = "cpp")))
+  for (nm in c("win_prob", "totals", "tcp_winner", "tcp_runnerup", "tcp_share")) {
+    expect_identical(c_eng[[nm]], r_eng[[nm]])
+  }
+  expect_identical(c_eng$engine, "cpp")
+  # Absent parties (IND in s1, ONP in s2) must still get exactly 0 wins under standing_floor
+  expect_false(any(c_eng$win_prob$seat == "s1" & c_eng$win_prob$party == "IND"))
+  expect_false(any(c_eng$win_prob$seat == "s2" & c_eng$win_prob$party == "ONP"))
+
+  # override_smooth = 0 removes SMOOTH=0.15 distortion on override hits deterministically
+  sh1 <- matrix(c(38, 40, 14, 8), nrow = 1, dimnames = list("s1", c("ALP", "LNP", "GRN", "OTH")))
+  fm1 <- build_flow_matrix(data.table::data.table(
+    election = "x", seat = rep(c("a", "b"), each = 2), round = 1L,
+    from = "GRN", to = c("ALP", "LNP", "ALP", "LNP"),
+    votes = c(100, 100, 100, 100)), min_n = 1L)
+  ov1 <- list(list("OTH|ALP+GRN+LNP" = c(ALP = 100)))
+  go_ov <- function(eng, osm) unname(simulate_seat_contests(
+    sh1, fm1, party_sd = stats::setNames(rep(0, 4), colnames(sh1)), seat_sd = 0,
+    n_sims = 2, smooth = 0.10, seed = 1, engine = eng,
+    conditional_override = ov1, override_smooth = osm)$tcp_share[1, 1])
+  # At override_smooth = 0: OTH's 8 goes 100% to ALP -> ALP 46, LNP 40, GRN 14 -> GRN 50/50 -> ALP 53.0%
+  expect_equal(go_ov("cpp", 0), 0.53)
+  expect_equal(go_ov("r", 0), 0.53)
+  expect_equal(go_ov("cpp", NULL), 0.526)
+})
