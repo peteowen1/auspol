@@ -18,11 +18,11 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   others not covered. OPEN
 - **Not fixed: Broadmeadows** (AussiesElect Greens 72%, ours Labor 99%): a four-way cascade with independents alive, which the
   three-survivor cells do not reach. **Greenvale** 97% on a three-way tie within 1.6 points: too sure. OPEN
-- **LIVE since take 16 (5 Dec 6:20pm), RUNNING FROM THE WORKTREE `C:/dev/auspol-ag` (branch `night-ag-flow`, `f7ea15d3`), not this checkout:**
+- **LIVE since take 16 (5 Dec 6:20pm; take 17 6:52pm adds `NIGHT_EXPECTED_BASIS=final`), RUNNING FROM THE WORKTREE `C:/dev/auspol-ag` (branch `night-ag-flow`, `c71bb145`), not this checkout:**
   `NIGHT_AG_FLOW=1` learns Labor's share over the Greens of the others' and One Nation's votes from the Labor v Greens booths. Held out: Ivanhoe 0.23 to 0.17 (count 0.13),
   Williamstown 0.23 to 0.15 (0.14). Done when: branch reviewed, merged to dev, live relaunched from `C:/dev/auspol`; then unlink the worktree's `output`/`external` junctions (JUNCTIONS-README.txt) before removing it. OPEN
 - **Next flows from the count (5 Dec):** Labor to Greens over Liberal (10 Greens v Liberal seats; decides Essendon, still LIB 92 against Poll Bludger's 49), and independents. OPEN
-- **`counted_pct` reads 100 where ~5,000 votes are still to come** (Broadmeadows: 35,141 counted of 40,202 expected in the booths file; AussiesElect 5,560 to come). The unseen-votes block may treat these seats as finished, so close seats are overconfident. Check `cfr` in a trace. OPEN
+- **Three-way stage too sure (5 Dec):** Broadmeadows sits ~97% in one exclusion order with Labor 32.1 v Greens 30.1, so Greens 10% against Poll Bludger's 54%. The counted share was NOT the cause (take 17 `NIGHT_EXPECTED_BASIS=final` moved Broadmeadows 0.1 points). Done when: the three-way stage's spread is traced for Broadmeadows and checked against Ivanhoe/Williamstown counts. OPEN
 - **LIVE since take 15 (4 Dec 10:43am): per-seat early and postal votes** at `count_cover.by_type` (`early` / `postal`: `counted`, `expected_prev`,
   `vec_taken` / `vec_returned`, plus `vec_as_at`); 88 of 88 seats. Launcher `live_take15.sh`. Done when: ITG confirms their page reads it, and the by_type code passes review-gate and `check_like_ci.R` before a PR to `main`. OPEN
 
