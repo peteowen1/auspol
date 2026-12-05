@@ -749,6 +749,27 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       }
     }
   }
+  # Labor's share over the Greens of the others' and One Nation's votes, from the Labor v Greens booths (NIGHT_AG_FLOW=1,
+  # default off; R/night_class_flow.R night_ag_flow_est): only the Labor:Greens split inside each cell moves
+  if (identical(Sys.getenv("NIGHT_AG_FLOW"), "1") && is.null(fshift) && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    ag_est <- tryCatch(night_ag_flow_est(conv$tcp, conv$live, nu$units), error = function(e) { message("NAG9! Labor v Greens flow skipped this cycle: ", conditionMessage(e)); NULL })
+    if (!is.null(ag_est) && nrow(ag_est)) {
+      kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_CLASS_FLOW_KAPPA", as.character(.NCF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NCF_KAPPA
+      ag_cl <- trimws(strsplit(Sys.getenv("NIGHT_AG_FLOW_CLASSES", "OTH,ONP"), ",", fixed = TRUE)[[1]])
+      if (!length(ag_cl) || !all(ag_cl %in% c("LNP", "ONP", "OTH", "IND", "OTH_RIGHT"))) { message("NAG3! NIGHT_AG_FLOW_CLASSES must be a comma list of LNP, ONP, OTH, IND, OTH_RIGHT (got '", Sys.getenv("NIGHT_AG_FLOW_CLASSES"), "'): OTH,ONP"); ag_cl <- c("OTH", "ONP") }
+      ag_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_ag_flow_apply, est = ag_est, kappa = kp, classes = ag_cl); attributes(o2) <- attributes(ov); o2 }
+      ag_new <- tryCatch(list(ov = ag_ov(st$htv_ov), la = if (is.null(hc)) NULL else ag_ov(hc$labor_above), ga = if (is.null(hc)) NULL else ag_ov(hc$greens_above),
+                              cond = night_ag_flow_apply(st$fm$conditional, ag_est, kp, ag_cl), sup = night_ag_flow_apply(st$fm$superset, ag_est, kp, ag_cl)),
+                         error = function(e) { message("NAG9! Labor v Greens flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(ag_new)) {
+        st$htv_ov <- ag_new$ov
+        if (!is.null(hc)) { hc$labor_above <- ag_new$la; hc$greens_above <- ag_new$ga }
+        st$fm$conditional <- ag_new$cond; st$fm$superset <- ag_new$sup
+        message(sprintf("NAG1  Labor v Greens flow counted this election, cells moved for %s (kappa %.0f): %s", paste(ag_cl, collapse = "+"), kp,
+                        paste(sprintf("%s to ALP over GRN %.3f (seat-bootstrap se %.3f; %d booths in %d seats, %s votes)", ag_est$from, ag_est$share_a, ag_est$se, ag_est$units, ag_est$seats, format(round(ag_est$votes), big.mark = ",")), collapse = "; ")))
+      }
+    } else message("NAG2  Labor v Greens flow: too few counted Labor v Greens booths this cycle; cells left as they were")
+  }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
   three <- .night_three_cp_file(); t3det <- NULL
   three_file <- three   # the VEC's seat totals as published: what seats[].vec_3cp shows, whatever the model reads below
