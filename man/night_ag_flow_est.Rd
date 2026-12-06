@@ -10,7 +10,9 @@ night_ag_flow_est(
   units,
   min_units = 30L,
   min_votes = 1000,
-  n_boot = 200L
+  n_boot = 200L,
+  a = "ALP",
+  b = "GRN"
 )
 }
 \arguments{

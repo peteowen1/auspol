@@ -773,6 +773,25 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   # The three-way split of each class's votes from the VEC's three-candidate counts by voting centre (NIGHT_3WAY_FLOW=1,
   # default off; R/night_class_flow.R night_3way_flow_est), applied to every seat's cells that hold all three survivors.
   # After the Labor v Greens flow, so where both speak the three-candidate counts have the last word.
+  # Labor's share to the Greens over the Liberal, from the Greens v Liberal booths (NIGHT_GL_FLOW=1, default off;
+  # night_ag_flow_est(a = "GRN", b = "LNP")): Labor's cells only, every seat and the shared tables. Essendon, 6 Dec 2026:
+  # Greens 60.6% on a cell worth 77% while the count says 74.5% (se 8.6).
+  if (identical(Sys.getenv("NIGHT_GL_FLOW"), "1") && is.null(fshift) && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    gl_est <- tryCatch(night_ag_flow_est(conv$tcp, conv$live, nu$units, a = "GRN", b = "LNP"), error = function(e) { message("NGL9! Greens v Liberal flow skipped this cycle: ", conditionMessage(e)); NULL })
+    gl_est <- if (is.null(gl_est)) NULL else gl_est[gl_est$from == "ALP"]
+    if (!is.null(gl_est) && nrow(gl_est) == 1L) {
+      gl_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_pair_flow_apply, est = gl_est); attributes(o2) <- attributes(ov); o2 }
+      gl_new <- tryCatch(list(ov = gl_ov(st$htv_ov), la = if (is.null(hc)) NULL else gl_ov(hc$labor_above), ga = if (is.null(hc)) NULL else gl_ov(hc$greens_above),
+                              cond = night_pair_flow_apply(st$fm$conditional, gl_est), sup = night_pair_flow_apply(st$fm$superset, gl_est)),
+                         error = function(e) { message("NGL9! Greens v Liberal flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(gl_new)) {
+        st$htv_ov <- gl_new$ov
+        if (!is.null(hc)) { hc$labor_above <- gl_new$la; hc$greens_above <- gl_new$ga }
+        st$fm$conditional <- gl_new$cond; st$fm$superset <- gl_new$sup
+        message(sprintf("NGL1  Labor to the Greens over the Liberal %.3f from the count (seat-bootstrap se %.3f; %d booths in %d seats, %s votes), Labor's cells moved", gl_est$share_a, gl_est$se, gl_est$units, gl_est$seats, format(round(gl_est$votes), big.mark = ",")))
+      }
+    } else message("NGL2  Greens v Liberal flow: too few counted Greens v Liberal booths this cycle; cells left as they were")
+  }
   g3_seats <- NULL   # the three-way flow's seats, for NIGHT_PAIR_REACH below
   if (identical(Sys.getenv("NIGHT_3WAY_FLOW"), "1") && is.null(fshift) && nu$n_updated > 0L) {
     bd3 <- Sys.getenv("NIGHT_TCP_3CP_BOOTH_DIR"); t23 <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS")

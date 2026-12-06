@@ -89,7 +89,7 @@ night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 10
 #' @return data.table as [night_class_flow_est()] (`pair` "ALP|GRN", `a` "ALP", `b` "GRN") plus `seats`; zero rows when
 #'   fewer than `min_units` booths or 2 seats count Labor v Greens.
 #' @export
-night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000, n_boot = 200L) {
+night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000, n_boot = 200L, a = "ALP", b = "GRN") {
   empty <- data.table::data.table(pair = character(), a = character(), b = character(), from = character(), share_a = numeric(), se = numeric(), units = integer(), votes = numeric(), seats = integer())
   if (is.null(tcp) || !nrow(tcp) || is.null(fp) || !nrow(fp) || !length(units)) return(empty)
   vt <- function(x) gsub("[^a-z]+", "_", tolower(x))
@@ -97,7 +97,7 @@ night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000,
   TT[, unit := ifelse(vote_type == "ordinary", booth, vt(vote_type))]
   FF <- data.table::as.data.table(fp); FF[is.na(votes), votes := 0]; FF[, cls := classify_party(party)]
   FF[, unit := ifelse(booth_type == "ordinary", booth, vt(booth_type))]
-  xc <- c("LNP", "ONP", "OTH", "IND", "OTH_RIGHT"); rows <- list()
+  xc <- setdiff(c("ALP", "GRN", "LNP", "ONP", "OTH", "IND", "OTH_RIGHT"), c(a, b)); rows <- list()
   for (s in names(units)) {
     u <- units[[s]]; if (!length(u)) next
     u <- ifelse(u %in% FF$booth[FF$district == s & FF$booth_type == "ordinary"], u, vt(u))
@@ -105,13 +105,13 @@ night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000,
     fs <- FF[FF$district == s & FF$unit %in% u]; if (!nrow(fs)) next
     tw <- tapply(ts$votes, list(ts$unit, ts$cls), sum); fw <- tapply(fs$votes, list(fs$unit, fs$cls), sum)
     for (un in intersect(rownames(tw), rownames(fw))) {
-      tv <- tw[un, ]; tv <- tv[!is.na(tv) & tv > 0]; if (length(tv) != 2L || !setequal(names(tv), c("ALP", "GRN"))) next
+      tv <- tw[un, ]; tv <- tv[!is.na(tv) & tv > 0]; if (length(tv) != 2L || !setequal(names(tv), c(a, b))) next
       fv <- fw[un, ]; fv[is.na(fv)] <- 0; V <- sum(tv); fsum <- sum(fv)
       if (!is.finite(V) || V < 50 || fsum <= 0 || V / fsum < 0.9 || V / fsum > 1.1) next
       g <- function(k) if (k %in% names(fv)) fv[[k]] else 0
-      r <- data.frame(seat = s, z = tv[["ALP"]] - g("ALP"), w = 1 / V)
+      r <- data.frame(seat = s, z = tv[[a]] - g(a), w = 1 / V)
       for (k in xc) r[[k]] <- g(k)
-      r$OTH <- r$OTH + (fsum - g("ALP") - g("GRN") - sum(vapply(xc, g, numeric(1))))   # a class outside the list counts as others
+      r$OTH <- r$OTH + (fsum - g(a) - g(b) - sum(vapply(xc, g, numeric(1))))   # a class outside the list counts as others
       rows[[length(rows) + 1L]] <- r
     }
   }
@@ -127,7 +127,7 @@ night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000,
   if (is.null(old_seed)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old_seed, envir = globalenv())
   out <- lapply(seq_along(xs), function(j) {
     if (is.na(b0[j])) return(NULL)
-    data.table::data.table(pair = "ALP|GRN", a = "ALP", b = "GRN", from = xs[j], share_a = min(0.99, max(0.01, b0[j])),
+    data.table::data.table(pair = paste(a, b, sep = "|"), a = a, b = b, from = xs[j], share_a = min(0.99, max(0.01, b0[j])),
                            se = stats::sd(bs[, j], na.rm = TRUE), units = nrow(d), votes = sum(d[[xs[j]]]), seats = length(seats))
   })
   out <- out[!vapply(out, is.null, logical(1))]
@@ -302,6 +302,35 @@ night_3way_flow_apply <- function(cells, est, tau = 0.15, se_mult = 2, classes =
       new[xs] <- qx; new[tri] <- direct; new <- new * all_t / sum(new[c(tri, xs)])
     }
     nn <- old; mv <- c(tri, xs); nn[mv] <- w * new[mv] + (1 - w) * old[mv]
+    if (all(is.finite(nn))) cells[[k]] <- nn
+  }
+  cells
+}
+
+#' Move one class's split between two survivors toward the counted one, by precision
+#'
+#' The Greens v Liberal companion of [night_ag_flow_apply()] (6 Dec 2026): `est` is [night_ag_flow_est()] run with
+#' `a = "GRN", b = "LNP"` (Labor's votes went 0.745 to the Greens over the Liberal in 211 booths of 10 seats, seat-bootstrap
+#' se 0.086). In every cell `"<class>|<survivors>"` where both `a` and `b` survive, the a:b split moves toward the estimate
+#' with weight `tau^2 / (tau^2 + se^2)`; their total and every other survivor are kept.
+#' @param cells Named list of preference cells.
+#' @param est [night_ag_flow_est()] output for one pair.
+#' @param classes Classes whose cells move (default Labor's).
+#' @param tau Prior sd of a cell's share (0.15, a starting value).
+#' @return `cells`, moved where an estimate applies; a cell with an NA or a zero total is left alone.
+#' @export
+night_pair_flow_apply <- function(cells, est, classes = "ALP", tau = 0.15) {
+  if (is.null(est) || !nrow(est) || !length(cells)) return(cells)
+  a <- est$a[1]; b <- est$b[1]
+  for (k in names(cells)[grepl("|", names(cells), fixed = TRUE)]) {
+    ex <- substr(k, 1L, regexpr("|", k, fixed = TRUE) - 1L); old <- cells[[k]]
+    if (!ex %in% classes || !is.numeric(old) || !all(c(a, b) %in% names(old))) next
+    e <- est[est$from == ex]
+    if (nrow(e) != 1L || !is.finite(e$share_a) || !is.finite(e$se)) next
+    tot <- old[[a]] + old[[b]]; if (!is.finite(tot) || tot <= 0) next
+    w <- tau^2 / (tau^2 + e$se^2)
+    p1 <- w * e$share_a + (1 - w) * old[[a]] / tot
+    nn <- old; nn[[a]] <- p1 * tot; nn[[b]] <- (1 - p1) * tot
     if (all(is.finite(nn))) cells[[k]] <- nn
   }
   cells

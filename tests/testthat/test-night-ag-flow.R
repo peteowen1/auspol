@@ -46,3 +46,20 @@ test_that("night_ag_flow_apply moves only the Labor:Greens split, keeps their to
   z <- list("OTH|ALP+GRN" = c(ALP = 0, GRN = 0), "OTH|ALP+GRN+LNP" = c(ALP = NA_real_, GRN = 10, LNP = 90))
   expect_identical(night_ag_flow_apply(z, est), z)   # a 0, 0 split or an NA is left alone, never NaN
 })
+
+test_that("night_ag_flow_est takes another pair, and night_pair_flow_apply moves that class's split by precision", {
+  f <- .ag_fixture()
+  e <- night_ag_flow_est(f$tcp, f$fp, f$units, a = "GRN", b = "ALP")      # the same booths read from the Greens' side
+  expect_true(all(e$pair == "GRN|ALP")); expect_setequal(e$from, c("LNP", "ONP", "OTH"))
+  expect_lt(abs(e$share_a[e$from == "OTH"] - 0.9), 0.05); expect_lt(abs(e$share_a[e$from == "LNP"] - 0.3), 0.08)
+  est <- data.table::data.table(pair = "GRN|LNP", a = "GRN", b = "LNP", from = c("ALP", "ONP"), share_a = c(0.745, 0.07), se = c(0.086, 0.076), units = 211L, votes = c(59606, 56158), seats = 10L)
+  cells <- list("ALP|GRN+LNP" = c(GRN = 80, LNP = 20), "ALP|GRN+LNP+ONP" = c(GRN = 60, LNP = 20, ONP = 20), "ONP|GRN+LNP" = c(GRN = 30, LNP = 70), "ALP|LNP+ONP" = c(LNP = 50, ONP = 50))
+  o <- night_pair_flow_apply(cells, est)
+  w <- 0.15^2 / (0.15^2 + 0.086^2)
+  expect_equal(o[[1]][["GRN"]], 100 * (w * 0.745 + (1 - w) * 0.8)); expect_equal(sum(o[[1]]), 100)
+  expect_equal(o[[2]][["ONP"]], 20); expect_equal(o[[2]][["GRN"]] + o[[2]][["LNP"]], 80); expect_lt(o[[2]][["GRN"]], 60)
+  expect_identical(o[[3]], cells[[3]]); expect_identical(o[[4]], cells[[4]])              # not Labor's cell / the pair not both surviving
+  expect_lt(night_pair_flow_apply(cells, est, classes = c("ALP", "ONP"))[[3]][["GRN"]], 30)
+  expect_identical(night_pair_flow_apply(cells, est[0]), cells); expect_identical(night_pair_flow_apply(cells, NULL), cells)
+  z <- list("ALP|GRN+LNP" = c(GRN = 0, LNP = 0)); expect_identical(night_pair_flow_apply(z, est), z)
+})
