@@ -281,8 +281,27 @@ night_3way_flow_apply <- function(cells, est, tau = 0.15, se_mult = 2, classes =
     if (nrow(e) != length(tri) || anyNA(e$share) || anyNA(e$se)) next
     tot <- sum(old[tri]); if (!is.finite(tot) || tot <= 0) next
     p <- pmax(0.005, e$share); p <- p / sum(p)
+    # The estimate is where the class's votes END UP among the three. The count passes them on one exclusion at a time, so
+    # the share this cell gives another survivor (One Nation, say) later takes THAT class's split (0.95 to the Liberal).
+    # So with other survivors in the cell the WHOLE cell moves: where the cell's votes end up now (direct plus passed on)
+    # is u, the estimate is t, and each of the three's ratio r = t / u scales its direct share AND the share of any other
+    # survivor that feeds it (One Nation's share scales with the Liberal's ratio), so the cell does not change which of
+    # those two leads the other. The direct shares are then what is left of t after the passed-on votes.
     w <- tau^2 / (tau^2 + (se_mult * max(e$se))^2)
-    nn <- old; nn[tri] <- (w * p + (1 - w) * old[tri] / tot) * tot
+    xs <- setdiff(names(old), tri); xs <- xs[is.finite(old[xs]) & old[xs] > 0]
+    new <- old
+    if (!length(xs)) new[tri] <- p * tot else {
+      all_t <- tot + sum(old[xs])
+      PX <- vapply(xs, function(x) { ex_e <- est[est$from == x]; ex_e <- ex_e[match(tri, ex_e$to)]
+        if (nrow(ex_e) == length(tri) && !anyNA(ex_e$share)) { z <- pmax(0.005, ex_e$share); z / sum(z) } else unname(old[tri] / tot) }, numeric(length(tri)))
+      PX <- matrix(PX, nrow = length(tri))                       # tri x other survivors: where each other survivor's votes end up
+      u <- unname(old[tri]) + as.vector(PX %*% old[xs]); tt <- p * all_t
+      r <- ifelse(u > 0, tt / u, 1)
+      qx <- old[xs] * as.vector(crossprod(PX, r))                # each other survivor's share, scaled by the ratios of those it feeds
+      direct <- pmax(0.005 * all_t, tt - as.vector(PX %*% qx))
+      new[xs] <- qx; new[tri] <- direct; new <- new * all_t / sum(new[c(tri, xs)])
+    }
+    nn <- old; mv <- c(tri, xs); nn[mv] <- w * new[mv] + (1 - w) * old[mv]
     if (all(is.finite(nn))) cells[[k]] <- nn
   }
   cells
