@@ -841,6 +841,13 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
     if (nrow(obs)) obs[, counted_frac := unname(nu$counted[seat])]   # share of the seat's expected votes counted (the unseen-votes projection, night_apply_tcp)
+    # late-count spread (NIGHT_TCP_LATE_SPREAD): the votes the VEC's own figures say are still out, a floor on the unseen votes
+    if (nrow(obs) && nzchar(Sys.getenv("NIGHT_TCP_LATE_SPREAD")) && nzchar(Sys.getenv("NIGHT_POSTAL_EARLY_FILE"))) {
+      uk <- tryCatch(night_unseen_known(conv$live, ref, vec_postal_early_read(Sys.getenv("NIGHT_POSTAL_EARLY_FILE"))),
+                     error = function(e) { message("NPE3! votes still out not built (", conditionMessage(e), "): the late-count spread uses the expected total alone"); NULL })
+      if (!is.null(uk)) { obs[, unseen_known := unname(uk[seat])]
+        message(sprintf("NPE4  votes still out from the VEC's figures: %d of %d seats, median %.0f, total %.0f", sum(is.finite(obs$unseen_known)), nrow(obs), stats::median(obs$unseen_known, na.rm = TRUE), sum(obs$unseen_known, na.rm = TRUE))) }
+    }
     # A seat whose two-candidate count the VEC has replaced with a three-candidate one: the two-candidate pair is no longer
     # the commission's pick of the final two (it dropped that count because the pair was in doubt), so it moves no draws
     # onto its pair. Its counted flow still updates the draws that already hold the pair. Ivanhoe, 2 Dec 2026: a 34-vote
@@ -1239,8 +1246,12 @@ night_cycle <- function(cfg) {
         miss <- setdiff(seats, cache$web_places$district)
         if (length(miss) && !isTRUE(cfg$allow_unmatched)) stop(sprintf("NW10! %d seat(s) have no voting centre in the places list (%s)", length(miss), paste(utils::head(miss, 8), collapse = ", ")), call. = FALSE)
       }
-      conv <- vec_web_booth_table(webp$fp, webp$tcp, places = cache$web_places)
-    } else conv <- night_booth_table(feed, cache$lookup, cache$places)
+      # NIGHT_INCLUDE_LATE=1 (6 Dec 2026): keep the absent, provisional and marked-as-voted votes. Off (the election-night
+      # setting) the count a week on was missing every absent vote already counted (about 97,000 formal votes statewide;
+      # Prahran 1,900 at 53.7% Greens). Use with NIGHT_EXPECTED_BASIS=final, whose expected total holds every vote type.
+      inc_late <- identical(Sys.getenv("NIGHT_INCLUDE_LATE"), "1")
+      conv <- vec_web_booth_table(webp$fp, webp$tcp, places = cache$web_places, include_late = inc_late)
+    } else conv <- night_booth_table(feed, cache$lookup, cache$places, include_late = identical(Sys.getenv("NIGHT_INCLUDE_LATE"), "1"))
     stamp_t("convert")
     night_check_coverage(rownames(cache$st$shares), conv$live$district, cfg$allow_unmatched)
     if (!web && !is.null(cache$places)) night_check_places(rownames(cache$st$shares), cache$places, cfg$allow_unmatched)

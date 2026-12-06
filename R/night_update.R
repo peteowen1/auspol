@@ -836,7 +836,14 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
       # LATE SPREAD (late = c(tau, u_min, p_corr), NIGHT_TCP_LATE_SPREAD): a seat is never read as more than 1 - u_min counted
       # (Prahran, 6 Dec: 39,711 votes in the count against 39,836 expected, with postal and absent votes still to come), so
       # a seat at or past its expected total still projects its last votes here.
-      if (!is.null(late) && is.finite(cfr) && cfr > 1 - late[2]) { cfr <- 1 - late[2]; E_k <- tall_k / cfr }
+      # obs$unseen_known ([night_unseen_known()]: the VEC's early votes taken and postal votes returned less those counted,
+      # plus last time's absent and provisional votes less those counted) is a floor on the unseen votes, with the votes
+      # counted on first preferences but not yet in the two-candidate count.
+      if (!is.null(late) && is.finite(cfr) && is.finite(tall_k) && tall_k > 0) {
+        uk <- if ("unseen_known" %in% names(obs)) obs$unseen_known[k] else NA_real_
+        if (is.finite(uk)) { E_k <- tall_k + max(E_k - tall_k, uk + max(0, obs$fp_all[k] - tall_k)); cfr <- tall_k / E_k }
+        if (cfr > 1 - late[2]) { cfr <- 1 - late[2]; E_k <- tall_k / cfr }
+      }
       if (all(is.finite(c(cfr, E_k, tall_k, cfa_k, cfb_k, raw_k, obs$flow[k]))) && cfr > 0.05 && cfr < 0.999 && tall_k > 0) {
         U_k <- E_k - tall_k
         # the draws' own first preferences when kept (own_fp), else the seat's projected final first preferences
@@ -878,8 +885,8 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
           if (is.finite(sdd) && sdd > 0) sc <- rep(min(1, tgt / sdd), length(dev))
           if (late[3] > 0) sc[(seq_along(dev) + j) %% max(1L, as.integer(round(1 / late[3]))) == 0L] <- 1
           if (s %in% strsplit(Sys.getenv("NIGHT_TRACE_SEAT"), ";", fixed = TRUE)[[1]]) message(sprintf(
-            "NTT3 %s late spread: counted share %.4f, draws' sd %.4f, target sd %.4f, %d of %d draws keep the full spread",
-            s, cfr, sdd, tgt, sum(sc == 1 & tgt < sdd), length(sc)))
+            "NTT3 %s late spread: %.0f votes unseen, counted share %.4f, draws' sd %.4f, target sd %.4f, %d of %d draws keep the full spread",
+            s, U_k, cfr, sdd, tgt, sum(sc == 1 & tgt < sdd), length(sc)))
         }
         na <- pmin(1, pmax(0, mean(na_u) + sp_k * sc * dev))
       }
