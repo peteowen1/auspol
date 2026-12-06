@@ -697,6 +697,13 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
   e_sd <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_E_SD", "0.02"))); if (!is.finite(e_sd) || e_sd < 0) e_sd <- 0.02
   sp_k <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_SPREAD", "1"))); if (!is.finite(sp_k) || sp_k < 0) sp_k <- 1
   flow_tau2 <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_FLOW_TAU2", "0.028"))); if (!is.finite(flow_tau2) || flow_tau2 < 0) flow_tau2 <- 0.028
+  # NIGHT_TCP_LATE_SPREAD="tau,u_min,p_corr" (e.g. "0.055,0.02,0.0167"): the late-count spread, see the unseen block. Unset = off.
+  late <- NULL; ls_env <- Sys.getenv("NIGHT_TCP_LATE_SPREAD")
+  if (nzchar(ls_env)) {
+    late <- suppressWarnings(as.numeric(strsplit(ls_env, ",", fixed = TRUE)[[1]]))
+    if (length(late) != 3L || !all(is.finite(late)) || late[1] <= 0 || late[2] < 0 || late[2] >= 0.5 || late[3] < 0 || late[3] > 0.5)
+      stop("NX34! NIGHT_TCP_LATE_SPREAD must be \"tau,u_min,p_corr\" (tau > 0, 0 <= u_min < 0.5, 0 <= p_corr <= 0.5), got ", ls_env, call. = FALSE)
+  }
   if (is.null(unseen_kappa)) { unseen_kappa <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_TCP_UNSEEN_KAPPA", "1000"))); if (!is.finite(unseen_kappa) || unseen_kappa < 0) unseen_kappa <- 1000 }
   if (!is.null(pair_r) && (!is.numeric(pair_r) || length(pair_r) != 1L || !is.finite(pair_r) || pair_r <= 0 || pair_r >= 1))
     stop("NX12! pair_r must be NULL or one number strictly between 0 and 1 (got ", paste(format(pair_r), collapse = ", "), ")", call. = FALSE)
@@ -826,6 +833,10 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
       # UNSEEN here too (a 2CP page that lags the first-preference feed must not read as a smaller seat).
       tall_k <- obs$fp_votes[k]; cfa_k <- obs$cfa[k]; cfb_k <- obs$cfb[k]
       E_k <- obs$fp_all[k] / obs$counted_frac[k]; cfr <- tall_k / E_k
+      # LATE SPREAD (late = c(tau, u_min, p_corr), NIGHT_TCP_LATE_SPREAD): a seat is never read as more than 1 - u_min counted
+      # (Prahran, 6 Dec: 39,711 votes in the count against 39,836 expected, with postal and absent votes still to come), so
+      # a seat at or past its expected total still projects its last votes here.
+      if (!is.null(late) && is.finite(cfr) && cfr > 1 - late[2]) { cfr <- 1 - late[2]; E_k <- tall_k / cfr }
       if (all(is.finite(c(cfr, E_k, tall_k, cfa_k, cfb_k, raw_k, obs$flow[k]))) && cfr > 0.05 && cfr < 0.999 && tall_k > 0) {
         U_k <- E_k - tall_k
         # the draws' own first preferences when kept (own_fp), else the seat's projected final first preferences
@@ -855,7 +866,22 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
         # The MEAN moves to the unseen-votes projection; the draws keep the spread they had (the old rule's calibrated
         # spread, times unseen_spread, NIGHT_TCP_UNSEEN_SPREAD, default 1). First run with the spread dropped (all draws of a
         # seat on one blended flow) put St Albans at 0.999 and Prahran at 0.997 from 0.52 and 0.68: far too sure.
-        na <- pmin(1, pmax(0, mean(na_u) + sp_k * (na - mean(na))))
+        # LATE SPREAD: the counted votes are fixed, so the spread left is the unseen votes' share times how many there are:
+        # sd (1 - cfr) * tau, never wider than the draws already are. tau 0.055 is measured (C:/night28/trace_ag/late2.py,
+        # 33 archived VEC snapshots 28 Nov - 6 Dec 2026, 83 seats): the later votes' two-candidate share sat 4.6-5.7 points
+        # (rms) from the share counted at the time at every counted level from 50% up, and the share moved 0.92 points after
+        # 80-90% counted, 0.39 after 90-95%, 0.24 after 95-98%, against the draws' fixed ~1.2. One seat in 60 moved 4 points
+        # after 98% (Narracan, a count correction), so one draw in round(1 / p_corr) keeps its full spread.
+        dev <- na - mean(na); sc <- rep(1, length(dev))
+        if (!is.null(late)) {
+          sdd <- stats::sd(dev); tgt <- (1 - cfr) * late[1]
+          if (is.finite(sdd) && sdd > 0) sc <- rep(min(1, tgt / sdd), length(dev))
+          if (late[3] > 0) sc[(seq_along(dev) + j) %% max(1L, as.integer(round(1 / late[3]))) == 0L] <- 1
+          if (s %in% strsplit(Sys.getenv("NIGHT_TRACE_SEAT"), ";", fixed = TRUE)[[1]]) message(sprintf(
+            "NTT3 %s late spread: counted share %.4f, draws' sd %.4f, target sd %.4f, %d of %d draws keep the full spread",
+            s, cfr, sdd, tgt, sum(sc == 1 & tgt < sdd), length(sc)))
+        }
+        na <- pmin(1, pmax(0, mean(na_u) + sp_k * sc * dev))
       }
     }
     cm <- list(mean = mean(na))
