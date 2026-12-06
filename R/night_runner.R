@@ -773,19 +773,29 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   # The three-way split of each class's votes from the VEC's three-candidate counts by voting centre (NIGHT_3WAY_FLOW=1,
   # default off; R/night_class_flow.R night_3way_flow_est), applied to every seat's cells that hold all three survivors.
   # After the Labor v Greens flow, so where both speak the three-candidate counts have the last word.
+  g3_seats <- NULL   # the three-way flow's seats, for NIGHT_PAIR_REACH below
   if (identical(Sys.getenv("NIGHT_3WAY_FLOW"), "1") && is.null(fshift) && nu$n_updated > 0L) {
     bd3 <- Sys.getenv("NIGHT_TCP_3CP_BOOTH_DIR"); t23 <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS")
     if (!nzchar(bd3) && nzchar(t23)) bd3 <- file.path(dirname(t23), "3cp-booth")
     w3 <- if (nzchar(bd3) && dir.exists(bd3)) tryCatch(night_3way_flow_est(bd3, conv$live), error = function(e) { message("N3W9! three-way flow skipped this cycle: ", conditionMessage(e)); NULL }) else NULL
     if (!is.null(w3) && nrow(w3)) {
-      w3_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_3way_flow_apply, est = w3); attributes(o2) <- attributes(ov); o2 }
-      w3_new <- tryCatch(list(ov = w3_ov(st$htv_ov), la = if (is.null(hc)) NULL else w3_ov(hc$labor_above), ga = if (is.null(hc)) NULL else w3_ov(hc$greens_above),
-                              cond = night_3way_flow_apply(st$fm$conditional, w3), sup = night_3way_flow_apply(st$fm$superset, w3)),
+      # SCOPE (Pete, 6 Dec 2026): only the seats whose last three are the estimate's three (Labor, Greens, Liberal), by the
+      # seat's own cells as they stand. Read from the last FOUR: all three in it, the Greens not the lowest, and the fourth
+      # not in the top two (two independents count as one class here, so Essendon's last three read wrongly as holding one). The rates come from two inner-suburban seats; applied everywhere they took 1.4-2.6
+      # points off the Liberal before the last three in One Nation contests (Sunbury LIB 95 to 79). Seat cells only: the
+      # shared tables every other seat falls back on are left alone.
+      tri3 <- unique(w3$to)
+      g3 <- tryCatch(names(Filter(isTRUE, vapply(rownames(shares), function(s) { l4 <- .night_last_three(shares[s, ], st$htv_ov[[s]], st$fm, n = 4L); if (is.null(l4) || !all(tri3 %in% names(l4))) return(FALSE)
+        x4 <- setdiff(names(l4), tri3); l4[["GRN"]] > min(l4) && !x4 %in% names(sort(l4, decreasing = TRUE))[1:2] }, NA))),
+                     error = function(e) { message("N3W9! three-way flow: last three not found (", conditionMessage(e), ")"); character(0) })
+      w3_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- ov; for (s in intersect(names(ov), g3)) o2[[s]] <- night_3way_flow_apply(ov[[s]], w3); o2 }
+      w3_new <- tryCatch(list(ov = w3_ov(st$htv_ov), la = if (is.null(hc)) NULL else w3_ov(hc$labor_above), ga = if (is.null(hc)) NULL else w3_ov(hc$greens_above)),
                          error = function(e) { message("N3W9! three-way flow cells not applied this cycle: ", conditionMessage(e)); NULL })
-      if (!is.null(w3_new)) {
+      if (!is.null(w3_new) && length(g3)) {
         st$htv_ov <- w3_new$ov
         if (!is.null(hc)) { hc$labor_above <- w3_new$la; hc$greens_above <- w3_new$ga }
-        st$fm$conditional <- w3_new$cond; st$fm$superset <- w3_new$sup
+        g3_seats <- g3
+        message(sprintf("N3W3  three-way flow applied in %d seat(s) ending %s: %s", length(g3), paste(tri3, collapse = ", "), paste(g3, collapse = ", ")))
         message(sprintf("N3W1  three-way flow from the three-candidate counts (%d centres in %d seats), cells moved for ONP, OTH, IND: %s", w3$units[1], w3$seats[1],
                         paste(vapply(unique(w3$from), function(f) { e <- w3[w3$from == f]; sprintf("%s to %s (se %.2f; %s votes)", f, paste(sprintf("%s %.2f", e$to, e$share), collapse = " / "), max(e$se), format(round(e$votes[1]), big.mark = ",")) }, ""), collapse = "; ")))
       }
@@ -875,6 +885,22 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     # Labor v Liberal page from 7:50pm on the night, carried 495 rounds after the VEC withdrew it, moved 4,773 of 20,000
     # draws onto Labor v Liberal (0.46 -> 0.70) while the three-candidate count had Labor third.
     if (nrow(obs) && !is.null(t3det) && nrow(t3det)) obs[, pair_evidence := !seat %in% t3det$seat]
+    # NIGHT_PAIR_REACH=<points> (Pete, 6 Dec 2026; unset = off): where the third of the seat's last three is within that many
+    # points of the lower of the VEC's counted pair, the VEC's choice of pair is no evidence of the final two (it was made
+    # before the count showed a three-way contest) and moves no draws. Broadmeadows: Labor 31.2 v Greens 31.0 at the last
+    # three, 48% of draws on Labor v Liberal, 71% after the VEC's Labor v Liberal count was read as evidence.
+    # With the three-way flow on, only in ITS seats (the last three Labor, Greens, Liberal, where the flows are learned from real
+    # counts): everywhere, it flipped Melton to Liberal 77% on unlearned flows (Labor third by 1.2 points), against the count-watchers.
+    reach <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_PAIR_REACH")))
+    if (nrow(obs) && is.finite(reach) && reach >= 0) {
+      near <- tryCatch(vapply(seq_len(nrow(obs)), function(i) { s <- obs$seat[i]; if (!s %in% rownames(shares) || (!is.null(g3_seats) && !s %in% g3_seats)) return(FALSE)
+        l3 <- .night_last_three(shares[s, ], st$htv_ov[[s]], st$fm); pr <- c(obs$a[i], obs$b[i])
+        if (is.null(l3) || !all(pr %in% names(l3))) return(FALSE)
+        isTRUE(l3[[setdiff(names(l3), pr)]] >= min(l3[pr]) - reach) }, NA), error = function(e) { message("NPR9! pair reach skipped: ", conditionMessage(e)); rep(FALSE, nrow(obs)) })
+      if (any(near)) { if (!"pair_evidence" %in% names(obs)) obs[, pair_evidence := TRUE]
+        obs[near, pair_evidence := FALSE]
+        message(sprintf("NPR1  the VEC's counted pair moves no draws in %d seat(s) with a third candidate within %.1f points: %s", sum(near), reach, paste(obs$seat[near], collapse = ", "))) }
+    }
     if (isTRUE(flow_pool)) {
       obs_pool <- obs
       if (!is.null(dop_obs) && nrow(dop_obs)) obs_pool <- data.table::rbindlist(list(obs[!obs$seat %in% dop_obs$seat], dop_obs), use.names = TRUE, fill = TRUE)
