@@ -25,6 +25,9 @@ night_ag_flow_est(
 \item{min_units, min_votes}{A pair or class with fewer counted booths or fewer votes than these is left out.}
 
 \item{n_boot}{Seat-bootstrap draws for \code{se} (fixed seed, so a cycle is reproducible).}
+
+\item{a, b}{The pair's classes: booths whose two-candidate count is \code{a} v \code{b}, and the estimate is the share going to
+\code{a} over \code{b} (default Labor over the Greens; the Greens v Liberal flow passes \verb{"GRN", "LNP"}).}
 }
 \value{
 data.table as \code{\link[=night_class_flow_est]{night_class_flow_est()}} (\code{pair} "ALP|GRN", \code{a} "ALP", \code{b} "GRN") plus \code{seats}; zero rows when

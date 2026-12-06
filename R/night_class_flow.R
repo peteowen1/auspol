@@ -86,6 +86,8 @@ night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 10
 #'
 #' @inheritParams night_class_flow_est
 #' @param n_boot Seat-bootstrap draws for `se` (fixed seed, so a cycle is reproducible).
+#' @param a,b The pair's classes: booths whose two-candidate count is `a` v `b`, and the estimate is the share going to
+#'   `a` over `b` (default Labor over the Greens; the Greens v Liberal flow passes `"GRN", "LNP"`).
 #' @return data.table as [night_class_flow_est()] (`pair` "ALP|GRN", `a` "ALP", `b` "GRN") plus `seats`; zero rows when
 #'   fewer than `min_units` booths or 2 seats count Labor v Greens.
 #' @export
@@ -122,9 +124,10 @@ night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000,
   fit <- function(dd) { X <- as.matrix(dd[xs]); sw <- sqrt(dd$w); b <- tryCatch(qr.coef(qr(X * sw), dd$z * sw), error = function(e) NULL); if (is.null(b)) rep(NA_real_, length(xs)) else unname(b) }
   b0 <- fit(d)
   old_seed <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
+  on.exit(if (is.null(old_seed)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else assign(".Random.seed", old_seed, envir = globalenv()), add = TRUE)
   set.seed(20261205L)
   bs <- t(vapply(seq_len(n_boot), function(i) { idx <- unlist(lapply(sample(seats, replace = TRUE), function(s) which(d$seat == s))); fit(d[idx, , drop = FALSE]) }, numeric(length(xs))))
-  if (is.null(old_seed)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old_seed, envir = globalenv())
+  # (the caller's random-number stream is put back by the on.exit above, on an error too)
   out <- lapply(seq_along(xs), function(j) {
     if (is.na(b0[j])) return(NULL)
     data.table::data.table(pair = paste(a, b, sep = "|"), a = a, b = b, from = xs[j], share_a = min(0.99, max(0.01, b0[j])),
@@ -223,7 +226,7 @@ night_class_flow_apply <- function(cells, est, kappa = .NCF_KAPPA, classes = c("
 #' @export
 night_3way_flow_est <- function(books, live, tri = c("ALP", "GRN", "LNP"), min_units = 20L, n_boot = 200L) {
   empty <- data.table::data.table(from = character(), to = character(), share = numeric(), se = numeric(), votes = numeric(), units = integer(), seats = integer())
-  if (is.character(books)) books <- lapply(list.files(books, pattern = "[.]xlsx?$", full.names = TRUE), function(f) tryCatch(night_3cp_booth_read(f), error = function(e) NULL))
+  if (is.character(books)) books <- lapply(list.files(books, pattern = "[.]xlsx?$", full.names = TRUE), function(f) tryCatch(night_3cp_booth_read(f), error = function(e) { message("T3W9! ", basename(f), " not read for the three-way flow: ", conditionMessage(e)); NULL }))
   books <- Filter(function(b) !is.null(b) && nrow(b), books)
   if (!length(books) || is.null(live) || !nrow(live)) return(empty)
   L <- data.table::as.data.table(live); L[is.na(votes), votes := 0]; L[, cls := classify_party(party)]
@@ -241,7 +244,7 @@ night_3way_flow_est <- function(books, live, tri = c("ALP", "GRN", "LNP"), min_u
                                      as.list(stats::setNames(lu$v, paste0("x_", lu$cls))))
     }
   }
-  if (length(rows) < min_units) return(empty)
+  if (length(rows) < min_units) { message(sprintf("N3W4  three-way flow: %d workbook(s) read, %d voting centre(s) matched to first preferences (needs %d): nothing learned", length(books), length(rows), as.integer(min_units))); return(empty) }
   M <- data.table::rbindlist(rows, fill = TRUE); xc <- grep("^x_", names(M), value = TRUE)
   for (j in xc) data.table::set(M, which(is.na(M[[j]])), j, 0)
   xc <- xc[vapply(xc, function(j) sum(M[[j]]) > 0, TRUE)]
