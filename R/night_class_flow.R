@@ -205,3 +205,85 @@ night_class_flow_apply <- function(cells, est, kappa = .NCF_KAPPA, classes = c("
   }
   cells
 }
+
+#' Where each class's votes go between three survivors, from the commission's three-candidate counts by voting centre
+#'
+#' The only direct evidence of a three-way split (6 Dec 2026). The pair flows above cannot see it: the Labor v Greens booths
+#' gave One Nation to Labor over the Greens 0.14 (se 0.31), while the Ivanhoe and Williamstown three-candidate counts show
+#' One Nation's votes going 0.95 to the Liberal, and the others' and independents' votes 0.72 and 0.64 to the Greens. Each
+#' centre's votes passed to a survivor are regressed on the excluded candidates' first preferences by class (no intercept,
+#' weights 1 / votes thrown), over every workbook whose three candidates are exactly `tri`.
+#' @param books List of [night_3cp_booth_read()] tables (`seat, unit, cand, party, fp, flow`), or a folder of the workbooks.
+#' @param live The live first-preference table (`district, booth, party, votes`).
+#' @param tri The three surviving classes.
+#' @param min_units Fewest matched centres.
+#' @param n_boot Bootstrap draws for the se (centres resampled; `set.seed` fixed, the caller's stream restored).
+#' @return data.table `from, to, share, se, votes` (the class's first preferences in the matched centres), `units, seats`;
+#'   shares are the raw coefficients (can sit a little outside 0-1). Empty when too few centres match.
+#' @export
+night_3way_flow_est <- function(books, live, tri = c("ALP", "GRN", "LNP"), min_units = 20L, n_boot = 200L) {
+  empty <- data.table::data.table(from = character(), to = character(), share = numeric(), se = numeric(), votes = numeric(), units = integer(), seats = integer())
+  if (is.character(books)) books <- lapply(list.files(books, pattern = "[.]xlsx?$", full.names = TRUE), function(f) tryCatch(night_3cp_booth_read(f), error = function(e) NULL))
+  books <- Filter(function(b) !is.null(b) && nrow(b), books)
+  if (!length(books) || is.null(live) || !nrow(live)) return(empty)
+  L <- data.table::as.data.table(live); L[is.na(votes), votes := 0]; L[, cls := classify_party(party)]
+  rows <- list()
+  for (b in books) {
+    b <- data.table::as.data.table(b); b[, cls := classify_party(party)]
+    if (!setequal(unique(b$cls), tri) || data.table::uniqueN(b$cand) != 3L) next
+    sx <- b$seat[1]; Ls <- L[L$district == sx & !L$cls %in% tri]
+    for (u in intersect(unique(b$unit), unique(Ls$booth))) {
+      bu <- b[b$unit == u]; lu <- Ls[Ls$booth == u, list(v = sum(votes)), by = "cls"]
+      thrown <- sum(lu$v); got <- sum(bu$flow)
+      # a centre whose three-candidate count is on older figures than the first preferences is left out, not rescaled
+      if (!is.finite(thrown) || thrown < 20 || !is.finite(got) || abs(got - thrown) / thrown > 0.15) next
+      rows[[length(rows) + 1L]] <- c(list(seat = sx, unit = u, thrown = thrown), as.list(stats::setNames(bu$flow[match(tri, bu$cls)], paste0("to_", tri))),
+                                     as.list(stats::setNames(lu$v, paste0("x_", lu$cls))))
+    }
+  }
+  if (length(rows) < min_units) return(empty)
+  M <- data.table::rbindlist(rows, fill = TRUE); xc <- grep("^x_", names(M), value = TRUE)
+  for (j in xc) data.table::set(M, which(is.na(M[[j]])), j, 0)
+  xc <- xc[vapply(xc, function(j) sum(M[[j]]) > 0, TRUE)]
+  if (!length(xc) || nrow(M) <= length(xc)) return(empty)
+  fit <- function(d) { X <- as.matrix(d[, xc, with = FALSE]); w <- sqrt(1 / pmax(d$thrown, 1))
+    vapply(paste0("to_", tri), function(y) { co <- qr.coef(qr(X * w), d[[y]] * w); co[is.na(co)] <- NA_real_; co }, numeric(length(xc))) }
+  est <- matrix(fit(M), nrow = length(xc), dimnames = list(xc, tri))
+  old_seed <- if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) get(".Random.seed", envir = globalenv()) else NULL
+  on.exit(if (is.null(old_seed)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else assign(".Random.seed", old_seed, envir = globalenv()), add = TRUE)
+  set.seed(20261206L)
+  B <- vapply(seq_len(n_boot), function(i) c(fit(M[sample.int(nrow(M), replace = TRUE)])), numeric(length(xc) * length(tri)))
+  se <- matrix(apply(B, 1L, stats::sd, na.rm = TRUE), nrow = length(xc), dimnames = list(xc, tri))
+  out <- data.table::rbindlist(lapply(xc, function(j) data.table::data.table(from = sub("^x_", "", j), to = tri, share = unname(est[j, ]), se = unname(se[j, ]),
+                                                                              votes = sum(M[[j]]), units = nrow(M), seats = data.table::uniqueN(M$seat))))
+  out[is.finite(out$share) & is.finite(out$se)]
+}
+
+#' Move the three-way split inside each preference cell toward the counted one
+#'
+#' For a cell `"<class>|<survivors>"` whose survivors include all three of the estimate's classes: the votes the cell gives
+#' those three keep their total, and their split moves toward [night_3way_flow_est()]'s by precision, not by votes:
+#' weight `tau^2 / (tau^2 + (se_mult x se)^2)`, `se` the largest of the class's three. Every other survivor is untouched.
+#' @param cells Named list of preference cells (named numeric vectors), as in the flow model.
+#' @param est [night_3way_flow_est()] output.
+#' @param tau Prior sd of a cell's share (0.15, a starting value).
+#' @param se_mult Multiplier on the centre-bootstrap se (2, a starting value: the centres come from a handful of seats).
+#' @param classes Classes whose cells move.
+#' @return `cells`, moved where an estimate applies; a cell with an NA or a zero total is left alone.
+#' @export
+night_3way_flow_apply <- function(cells, est, tau = 0.15, se_mult = 2, classes = c("ONP", "OTH", "IND")) {
+  if (is.null(est) || !nrow(est) || !length(cells)) return(cells)
+  tri <- unique(est$to)
+  for (k in names(cells)[grepl("|", names(cells), fixed = TRUE)]) {
+    ex <- substr(k, 1L, regexpr("|", k, fixed = TRUE) - 1L); old <- cells[[k]]
+    if (!ex %in% classes || !is.numeric(old) || !all(tri %in% names(old))) next
+    e <- est[est$from == ex]; e <- e[match(tri, e$to)]
+    if (nrow(e) != length(tri) || anyNA(e$share) || anyNA(e$se)) next
+    tot <- sum(old[tri]); if (!is.finite(tot) || tot <= 0) next
+    p <- pmax(0.005, e$share); p <- p / sum(p)
+    w <- tau^2 / (tau^2 + (se_mult * max(e$se))^2)
+    nn <- old; nn[tri] <- (w * p + (1 - w) * old[tri] / tot) * tot
+    if (all(is.finite(nn))) cells[[k]] <- nn
+  }
+  cells
+}

@@ -770,6 +770,27 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       }
     } else message("NAG2  Labor v Greens flow: too few counted Labor v Greens booths this cycle; cells left as they were")
   }
+  # The three-way split of each class's votes from the VEC's three-candidate counts by voting centre (NIGHT_3WAY_FLOW=1,
+  # default off; R/night_class_flow.R night_3way_flow_est), applied to every seat's cells that hold all three survivors.
+  # After the Labor v Greens flow, so where both speak the three-candidate counts have the last word.
+  if (identical(Sys.getenv("NIGHT_3WAY_FLOW"), "1") && is.null(fshift) && nu$n_updated > 0L) {
+    bd3 <- Sys.getenv("NIGHT_TCP_3CP_BOOTH_DIR"); t23 <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS")
+    if (!nzchar(bd3) && nzchar(t23)) bd3 <- file.path(dirname(t23), "3cp-booth")
+    w3 <- if (nzchar(bd3) && dir.exists(bd3)) tryCatch(night_3way_flow_est(bd3, conv$live), error = function(e) { message("N3W9! three-way flow skipped this cycle: ", conditionMessage(e)); NULL }) else NULL
+    if (!is.null(w3) && nrow(w3)) {
+      w3_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_3way_flow_apply, est = w3); attributes(o2) <- attributes(ov); o2 }
+      w3_new <- tryCatch(list(ov = w3_ov(st$htv_ov), la = if (is.null(hc)) NULL else w3_ov(hc$labor_above), ga = if (is.null(hc)) NULL else w3_ov(hc$greens_above),
+                              cond = night_3way_flow_apply(st$fm$conditional, w3), sup = night_3way_flow_apply(st$fm$superset, w3)),
+                         error = function(e) { message("N3W9! three-way flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(w3_new)) {
+        st$htv_ov <- w3_new$ov
+        if (!is.null(hc)) { hc$labor_above <- w3_new$la; hc$greens_above <- w3_new$ga }
+        st$fm$conditional <- w3_new$cond; st$fm$superset <- w3_new$sup
+        message(sprintf("N3W1  three-way flow from the three-candidate counts (%d centres in %d seats), cells moved for ONP, OTH, IND: %s", w3$units[1], w3$seats[1],
+                        paste(vapply(unique(w3$from), function(f) { e <- w3[w3$from == f]; sprintf("%s to %s (se %.2f; %s votes)", f, paste(sprintf("%s %.2f", e$to, e$share), collapse = " / "), max(e$se), format(round(e$votes[1]), big.mark = ",")) }, ""), collapse = "; ")))
+      }
+    } else message("N3W2  three-way flow: no three-candidate counts by voting centre to learn from this cycle; cells left as they were")
+  }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
   three <- .night_three_cp_file(); t3det <- NULL
   three_file <- three   # the VEC's seat totals as published: what seats[].vec_3cp shows, whatever the model reads below
