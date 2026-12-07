@@ -1,0 +1,155 @@
+# Pre-Registration & Architecture Plan: Candidate Political Compass & Quality (`gemini-decision-1`)
+
+- **Date:** 2026-12-07
+- **Status:** Pre-registered (no target election scored yet; committed before any evaluation)
+- **Origin:** `C:\dev\vault\IDEAS.md` Row 32 (Candidate quality and ideology scores for `auspol`) + live Dec 7 smoke test of Google's `gemini-decision-1` Decisions API (`0` output tokens, calibrated `noul` / `choice` / `score` probabilities in one prefill pass).
+- **Switches (default `"0"` until shipped; register in `scripts/published_flags.R` and `docs/CONSTANTS.md`):**
+  - `AUSPOL_FLOW_COMPASS` (Phase 1: preference-flow spatial ideology features)
+  - `AUSPOL_XGB_COMPASS` (Phase 2: primary-vote quality + ideology features in both `base_pred` and XGB/simplex)
+
+---
+
+## 1. Motivation & Core Hypothesis
+
+`output/candidacies.csv` (22,592 rows across 44 elections) collapses 278 raw party labels (`party_raw`) and 2,665 independents into three heterogeneous buckets (`R/parties.R`):
+- **`OTH` (3,028 rows, 173 `party_raw` labels):** lumps far-left (`Victorian Socialists` 128, `Socialist Alliance` 100), animal rights (`Animal Justice Party` 394), centrist (`Australian Democrats` 364), environmental (`Sustainable Australia` 140), and anti-tax/populist (`No Land Tax Campaign` 93, `Australian Federation Party` 61).
+- **`OTH_RIGHT` (4,710 rows, 80 `party_raw` labels):** lumps social conservatives (`Family First` 1,080, `Christian Democratic Party` 643), agrarian populists (`Katter's Australian Party` 172, `SFF`), libertarians (`Liberal Democrats` 155), and populist vehicles (`UAP` 302, `PUP` 201, `CEC` 220).
+- **`IND` (2,665 rows):** lumps Teal/Climate-200 community independents, rural ex-Nationals/defectors, centrist local figures, and fringe/conservative independents.
+
+Today:
+1. **Preference flows (`fit_xgb_flows_v1.R` -> `fit_xgb_flows_tf.R`)** know nothing about *who* the `IND`, `OTH`, or `OTH_RIGHT` candidate is (except `dest_same`/`dest_same_mp`), so a Teal independent and an ex-National independent receive identical predicted flow vectors.
+2. **Primary vote (`fit_xgb_primary_v6.R` -> `fit_xgb_primary_asat.R`)** and **multi-IND seat splitting (`R/class_split.R`)** rely on coarse binary signals (`c200`, `voices`, `council_*`, `cred2`) rather than a continuous pre-election candidate quality/ideology representation.
+
+**Hypothesis:** Placing every candidate/party onto an anchor-calibrated 2D Australian political compass (`econ_lr`, `soc_pc`) plus a strictly blinded pre-election campaign viability score (`qual_score`) using `gemini-decision-1` will:
+1. **Phase 1 (highest leverage, fastest falsification):** Cut decisive preference-flow RMSE on `from`/`to` in `{IND, OTH, OTH_RIGHT}` by giving `fit_xgb_flows_tf.R` / `fit_flow_simplex_xgb()` ideological distance and softmax proximity across the actual surviving set `surv`.
+2. **Phase 2:** Improve first-time `IND`/`OTH`/`OTH_RIGHT` primary RMSE and multi-IND seat splits without degrading pooled seat log loss.
+3. **Phase 3 (presentation):** Power an interactive 2D candidate political compass artifact (`output/compass-<election>.json`) for `inthegame-blog` (`nsw2027`, `fed2028`, and `vic2026` post-mortem).
+
+---
+
+## 2. Data, Coverage & Leakage Guardrails (Non-Negotiable)
+
+### 2.1 Honest Inventory & Missingness
+- **Tier 0 (100% corpus coverage; 99.5% `party_raw` populated):** `output/candidacies.csv`, `output/candidate-ids.csv`, `external/reference/climate200/endorsements.csv`, `output/council-history.csv`, prior-election candidacy/defector history (`< polling_day`). Zero web scraping required for Phase 1 `party_raw` scoring (~280 unique strings).
+- **Tier 1 (Pre-election bio/platform text, priority on `IND` + live elections):** Strictly `< polling_day` revisions fetched by extending `scripts/fetch_wikipedia_preelection.py` (`rvdir=older`, `rvstart = (polling_day - 1)T23:59:59Z`, hard `SystemExit` if `ts[:10] >= election_date`) and `scripts/fetch_abc_guide_snapshots.py` (Wayback CDX `to = (polling_day - 1)120000`, hard `SystemExit` if `Memento-Datetime >= polling_day`).
+- **BANNED source:** `external/reference/abc/` (820 HTMLs across `fed2022`..`wa2025`) contains **post-election results pages** (swings, winners, counts). Never read it.
+- **Missingness rule:** Where no Tier-1 pre-election text exists, pass `NA` natively to XGBoost (never 0-fill, which turns historical Wayback/Wikipedia sparsity into an era/jurisdiction label; mirror `council_coverage` in `R/council_features.R:72-79`).
+
+### 2.2 Critical Guard: Defeating LLM Parametric Knowledge Leakage
+`gemini-decision-1` weights know the outcomes of `fed2022`, `fed2025`, `vic2022`, `nsw2023`, `sa2026`, etc. Passing real candidate names (e.g. `"Monique Ryan, Kooyong, 2022"`) for historical scoring leaks future outcomes and invalidates backtests.
+
+**Mandatory two-track discipline:**
+1. **Strict blinding for ALL historical candidate scoring (and identical live parity):**
+   - Replace candidate names with `"Candidate A"` / `"Candidate B"`.
+   - Redact election years, electorate names (when tied to famous upsets), and any outcome tokens (`WARN_RE`: `elected|won|defeated|results?|swing|margin`).
+   - Supply ONLY `< polling_day` scrubbed bio text + pre-election structured credentials (prior office, council record, C200/Voices endorsement, party history).
+2. **Leakage audit before any Phase 2 model run:** Score 50 matched historical `IND` winner-vs-loser pairs (matched on pre-election credentials) both **blinded** and **unblinded**. Measure the blinded-vs-unblinded gap; unblinded historical scores are strictly **ORACLE / LEAKED** and can never clear a shipping gate.
+3. **Party-level era awareness (`party_raw`):** Supply `< polling_day` party platform summary (for parties whose platform shifted across decades, e.g. Democrats/DLP, key cache by `(party_raw, era_decade)`).
+
+### 2.3 Join & Multi-Candidate Hygiene
+- Join strictly on `(election, normalise_seat(seat), candidate_key)` via `R/names.R` `search_form()` (full given + surname, never 2-letter `given_stem()` which collides Michelle/Michael O'Brien). Assert 1-to-1 uniqueness (`nrow` invariant).
+- **Multiple candidates in one `(election, seat, party)` cell** (10-33 multi-IND seats per election):
+  - Primary quality: aggregate as `compass_qual_max` (strongest candidate) and `compass_qual_2nd` (also feeds `R/class_split.R`), never naive `mean()`.
+  - Flow ideology: weight by predicted/prior candidate share (lead candidate for `to=IND`; share-weighted mean for `from in {IND, OTH, OTH_RIGHT}`).
+
+---
+
+## 3. Scoring Methodology (`gemini-decision-1` + Anchor-Pinned Bradley-Terry/Ridge)
+
+### 3.1 Three Dimensions
+1. **`econ_lr` (Economic Left-Right, `[-1, +1]`):** Redistribution/public ownership/regulation (`-1`) to free-market/tax cuts/deregulation (`+1`).
+2. **`soc_pc` (Social & Climate Progressive-Conservative, `[-1, +1]`):** Strong climate action/progressive social policy (`-1`) to fossil/nuclear/social conservatism/migration restriction (`+1`). Separates Teals (`econ ~ +0.1, soc ~ -0.7`), Greens (`-0.8, -0.9`), Libertarians (`+0.9, -0.1`), and Family First/ONP (`+0.3/+0.4, +0.9`).
+3. **`qual_score` (Blinded Pre-Election Campaign Viability, `[0, 1]`):** Rubric probability expectation across 5 tiers (paper candidate -> minor activist -> local profile -> organized community/defector campaign -> established MP/mayor-grade contender).
+
+### 3.2 Anchor-Calibrated Scale (Zero Drift Across Elections)
+Pin 12 fixed Australian political anchor profiles (covering `Victorian Socialists`, `Australian Greens`, `ALP Left`, `ALP Right/Mainstream`, `Teal/Community IND`, `Rural Agrarian IND`, `Liberal Moderate`, `Liberal Conservative`, `Nationals`, `Katter's Australian Party`, `Libertarian / LDP`, `Family First`, `One Nation`) to fixed coordinates on `[-1, +1]`.
+
+For each party/candidate dossier:
+1. **Pass 1 (O(N) fast rubric):** Single `gemini-decision-1` call returning calibrated `score` expectations on `econ_lr`, `soc_pc`, and `qual_score` (`0` output tokens).
+2. **Pass 2 (Anchor-bracketed pairwise `noul`):** Select the `K = 4` nearest bracketing anchors per axis from Pass 1 (plus same-seat rivals for `IND`s). Run **orientation-symmetrized** pairwise calls (`(A, B)` and `(B, A)`, taking `p_sym = 0.5 * (P(A>B) + 1 - P(B>A))`).
+3. **Solve:** Fit anchor-pinned L2-regularized Bradley-Terry / Ridge in logit space to produce `(econ_lr, econ_se, soc_pc, soc_se, qual_score, qual_se)`. Pinning the 12 anchors guarantees live `nsw2027` / `fed2028` candidates land on the exact numeric scale of `fed2007`-`vic2026`.
+
+### 3.3 Raw Caching & Stability Gate (Must Pass Before Modeling)
+- Cache every raw `gemini-decision-1` JSON response (probabilities, model ID, `prompt_ver`, `dossier_sha256`) under `external/reference/compass/raw/` (`CLAUDE.md:212-228`). Downstream Ridge/BT fits never re-pay API calls.
+- Output flat table: `output/candidate-compass.csv` (`election, seat, name, party, party_raw, dossier_tier, econ_lr, econ_se, soc_pc, soc_se, qual_score, qual_se, prompt_ver, blinded`).
+- **Stability & anti-symmetry gate (50-candidate audit):**
+  - Test-retest correlation `r >= 0.95` and MAD `<= 0.08` (on `[-1, +1]` scale) across two independent runs and a prompt-paraphrase check.
+  - Pairwise order-bias mean `|P(A>B) + P(B>A) - 1| <= 0.05` before symmetrization.
+  - Print `% exact zero`, `n distinct values`, and `largest tied block` (`CLAUDE.md:188-195`) before any ranking/scaling.
+
+---
+
+## 4. Dry-Run on Known Answers (Before Scoring Any Target Election)
+
+Before running any backtest or flow evaluation, assert in code (`stopifnot()`) that the scorer passes all 5 unambiguous anchor sanity checks AND fails on a deliberately shuffled dossier table:
+1. **Victorian Socialists vs Family First:** `soc_pc(VS) < -0.7`, `soc_pc(FF) > +0.7`, `econ_lr(VS) < -0.6`.
+2. **Teal / Climate-200 IND archetype (blinded bio) vs Rural ex-National IND archetype (blinded bio):** `soc_pc(Teal) < -0.4` and `soc_pc(Teal) < soc_pc(Rural_IND) - 0.5`, while `econ_lr(Teal) > econ_lr(GRN) + 0.4`.
+3. **Libertarian / LDP vs Family First:** `econ_lr(LDP) > +0.6` and `soc_pc(LDP) < soc_pc(FF) - 0.4`.
+4. **Blinded quality ordering:** Sitting MP / Mayor with local campaign > grassroots community-backed candidate > zero-bio paper candidate (`qual_score` strictly ordered by `>= 0.25` per step).
+5. **Shuffled-input negative control:** Randomly permuting dossiers breaks >= 4 of the 4 assertions above.
+
+---
+
+## 5. Model Integration Hooks (Exact Train/Serve Parity)
+
+New R module `R/compass_features.R` (same `.ord`-preserving, `NA`-native pattern as `R/council_features.R`):
+
+### Phase 1: Preference Flows (`AUSPOL_FLOW_COMPASS`)
+- **`compass_flow_features(events_dt, tab = NULL)`** adds per `(event, to)` row:
+  - `from_econ`, `from_soc`, `to_econ`, `to_soc`
+  - `compass_dist = sqrt((from_econ - to_econ)^2 + (from_soc - to_soc)^2)`
+  - `compass_rel_prox = exp(-compass_dist) / sum_{k in surv} exp(-compass_dist_k)` (softmax ideological proximity over the actual surviving set `surv`)
+  - `compass_econ_diff`, `compass_soc_diff`
+- **Hooks:**
+  - Training: `scripts/fit_xgb_flows_v1.R` (~line 204) -> time-forward `scripts/fit_xgb_flows_tf.R` + `fit_flow_simplex_xgb()` (`R/simplex_models.R:228`).
+  - Serving: `R/xgb_flow_override.R` inside `xgb_flow_conditional_override_for()` (~line 404).
+
+### Phase 2: Primary Vote & Multi-IND Split (`AUSPOL_XGB_COMPASS`)
+- **`compass_primary_features(keys, tab = NULL)`** adds per `(pair, seat, party)` cell:
+  - `compass_qual_max`, `compass_qual_2nd`, `compass_econ`, `compass_soc`, `within_class_econ_dev`, `within_class_soc_dev`
+- **Hooks (testing BOTH `base_pred` and XGB per `CLAUDE.md:551-579`):**
+  - Base layer: shrunk time-forward prior lift for high-`qual_score` new independents.
+  - XGB / Simplex layer: `scripts/fit_xgb_primary_v6.R` (~line 644) -> `scripts/fit_xgb_primary_asat.R` -> `scripts/fit_xgb_primary_v6_final.R` (`feat_cols.txt` verbatim) + `fit_primary_simplex_xgb()` (`R/simplex_models.R:76`).
+  - Serving: `R/xgb_primary_override.R` inside `xgb_primary_predict_live()` (~line 623).
+  - Multi-IND split: optional test in `R/class_split.R` using `compass_qual` ratio alongside `cred2`.
+
+### Phase 3: `inthegame-blog` Display Bus
+- Emit sibling artifact `output/compass-<election>.json` -> R2 `auspol/compass-<election>.json` (keeping `forecast-<election>.json` lean) containing `{ econ, soc, econ_se, soc_se, label, dossier_tier, anchors }` for interactive seat compass plots on `/politics/nsw2027/` and `/politics/vic2026/`. Coordinate with the ITG session before editing `inthegame-blog/politics/`.
+
+---
+
+## 6. Pre-Registered 9-Clause Decision Rule (`docs/PRE-REGISTRATION-RULES.md`)
+
+1. **Primary metric (Phase 1 - Flows):** Decisive Final-2 TCP & targeted (`from` or `to` in `{IND, OTH, OTH_RIGHT}`) preference-flow RMSE across all time-forward flow elections (`fit_xgb_flows_tf.R`). Must improve over baseline AND beat within-election **placebo shuffle (`--perm=200`)** by **`> 1 SE` clustered by election**.
+2. **Primary metric (Phase 2 - Primaries):** Share-weighted primary RMSE on targeted `IND`/`OTH`/`OTH_RIGHT` cells across all scored pairs, beating baseline and within-election placebo shuffle by **`> 1 SE` clustered by election**.
+3. **Pooled seat guard:** Pooled seat **log loss** (`eps = 1e-6`) across all scored elections (22/35 pairs) must not worsen by `> 1 SE`; report Brier and tail reliability bands (`0.9, 0.95, 0.99, 0.999`) in that order.
+4. **No single-election blowup:** No individual election worsens by `> 2 SE` of its own paired seat log-loss diffs.
+5. **Leave-one-election-out (LOEO) stability:** Primary improvement remains `> 1 SE` after dropping any single election.
+6. **Outlier robustness:** Dropping the 2 largest-gain seats preserves the positive sign of the primary gain.
+7. **Flagship seat sanity check:** Inspect predicted shares and flows by eye on named flagship seats (`Goldstein`, `Kooyong`, `Indi`, `Fowler`, `Prahran`, `Richmond`, `Kiama`) before shipping.
+8. **Refusal / Unacceptable conditions (named in advance):**
+   - Any evidence of historical outcome leakage in the blinded-vs-unblinded audit (blinded signal collapses while unblinded spikes).
+   - Non-target major-party classes in targeted seats degrade by more than the targeted gain.
+   - Stability audit fails (`r < 0.95` test-retest or excessive tie-block collapse).
+9. **Execution & verification gates:**
+   - Cheap screen + `--perm=200` placebo test (read-only, never writes `output/`).
+   - `scripts/quick_arm.R` on AEF-7 (`681` seats, `--sims=1000`).
+   - Deciding run via `scripts/deciding_run.ps1` (20,000 sims on all scored pairs) + `Rscript scripts/check_like_ci.R`.
+   - Visible amendments only: never edit clauses 1-9 after results; append `## ADDENDUM` or `## RESULT`.
+
+---
+
+## 7. Phased Build Checklist (Fastest Falsification First)
+
+1. **Step 1 (Zero-scrape Phase 1 Pilot -- ~1-2 hours, <\$1 on Ultra API credits):**
+   - Write `scripts/score_candidate_compass.py` for the ~280 unique `party_raw` labels in `output/candidacies.csv` using `gemini-decision-1` (rubric + anchor-bracketed symmetrized pairwise `noul` -> anchor-pinned Ridge/BT).
+   - Run Section 4 dry-run assertions + 50-item test-retest audit.
+   - Wire `R/compass_features.R` into `fit_xgb_flows_v1.R` -> `fit_xgb_flows_tf.R` under `AUSPOL_FLOW_COMPASS=1` and run cheap time-forward screen + `--perm=200` placebo test.
+   - **Decision point:** If `party_raw` spatial flows alone beat baseline + placebo on `OTH`/`OTH_RIGHT` flows, proceed immediately to Step 2; if not, diagnose why before spending time scraping IND bios.
+2. **Step 2 (Blinded Pre-Election IND Dossiers & Phase 1/2 Full Test):**
+   - Write `scripts/build_candidate_dossiers.py` reusing `fetch_wikipedia_preelection.py` & `fetch_abc_guide_snapshots.py` (strict `< polling_day` hard exits + full blinding/redaction) for `IND` candidates across AEF-7 + historical elections.
+   - Run the 50-pair blinded-vs-unblinded leakage audit.
+   - Score blinded IND dossiers with `gemini-decision-1`, re-run Phase 1 flows (`IND` + `OTH` + `OTH_RIGHT`) and Phase 2 primaries (`base_pred` + `fit_xgb_primary_asat.R` + `class_split.R`).
+   - Run `quick_arm.R` (AEF-7) -> `deciding_run.ps1` (20k sims) -> `check_like_ci.R`.
+3. **Step 3 (Live `nsw2027` + `inthegame-blog` Compass Artifact):**
+   - Wire live dossier fetch + `output/compass-nsw2027.json` export and regenerate `DATA-REGISTRY.md`, `DATA-DICTIONARY.md`, `MODEL-REGISTRY.md`, `CONSTANTS.md`.
