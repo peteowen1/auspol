@@ -174,3 +174,26 @@ New R module `R/compass_features.R` (same `.ord`-preserving, `NA`-native pattern
   - **Guard (`from in {ALP, LNP, GRN, ONP}`, `n = 7,584`):** RMSE `0.0949 -> 0.0910` (`-4.13%`, `t = -2.94`, `17/21` wins).
   - **Feature gain (`as-at sa2026`):** `compass_rel_prox` ranked `#2` (`12.1%` gain, behind only `cond_rate` at `65.0%`), `compass_dist` `#3` (`3.7%`), and all 8 compass features ranked in the top 15 (`21.6%` combined gain).
 - **Decision (Step 1 gate):** **PASS.** Strong time-forward gain clearing both baseline (`t = -2.48` to `-3.75`) and within-class re-train placebo (`5/5`), justifying proceeding to Step 2 (blinded `< polling_day` `IND` dossiers + `quick_arm.R` on AEF-7 + `deciding_run.ps1`). `AUSPOL_FLOW_COMPASS` remains `"0"` in `scripts/published_flags.R` until the full seat-simulation deciding run clears Clauses 3, 4, and 7.
+
+## RESULT: Phase 1 AEF-7 Seat Screen & Phase 2 Blinded IND Compass (2026-12-08)
+
+- **Phase 1 AEF-7 seat-simulation screen (`scripts/quick_arm.R "AUSPOL_FLOW_COMPASS=1 AUSPOL_FLOW_MODEL_TAG=tf2cmp" --sims=1000`, `681` seats across `7` elections, common random numbers, `HD1` verified):**
+  - **Pooled AEF-7 seat-winner log loss:** `0.2409 -> 0.2384` (`-0.0026`, election-clustered SE `0.0022`, **BETTER by `> 1 SE`**).
+  - Per-election log loss diffs: `fed2025 -0.0075`, `fed2022 -0.0065`, `sa2026 -0.0028`, `wa2025 -0.0027`, `qld2024 -0.0013`, `nsw2023 0.0000`, `vic2022 +0.0087` (`5/7` better, `1` flat, `1` worse; `0` primary-share drift).
+- **Phase 2 blinded `< polling_day` IND dossiers (`scripts/build_candidate_dossiers.py`, `scripts/score_ind_compass.py`):**
+  - Built `2,665` strictly `< polling_day` blinded `IND` dossiers (`1,076` rich/bio, `459` explicit pre-election ideology signals, `0` timestamp leaks; never reads `external/reference/abc/`).
+  - **Section 4 blinded archetype & quality dry-run:** `5/5` PASS (`Teal IND econ=+0.199, soc=-0.522, qual=0.748`; `Rural ex-NAT econ=+0.441, soc=+0.661, qual=0.862`; `Greens ref econ=-0.723, soc=-0.797`; quality ladder `paper=0.089 < grassroots=0.690 < sitting_MP_mayor=0.969`).
+  - **Section 2.2 mandatory 50-pair blinded-vs-unblinded leakage audit:** Matched `50` strong-vs-weak historical `IND` pairs on pre-election credential tier:
+    - Blinded `qual_score` diff: `mean = +0.0969`, `strong > weak = 66.0%` (`3` ties).
+    - Unblinded `qual_score` diff: `mean = +0.2219`, `strong > weak = 88.0%` (`0` ties).
+    - **Parametric leakage gap (`unblinded - blinded`) = `+0.1250` (`+22.0pp`)**, empirically confirming why strict blinding is mandatory and unblinded historical scores are ORACLE/LEAKED.
+  - Scored `975` unique blinded dossiers (`1,435,199` input tokens, `0` output tokens, est. cost $0.14, `112.8s`) -> `output/ind-compass.csv` (`462` `IND` candidates with blinded 2D compass coords, `2,203` `NA`; all `2,665` with blinded `qual_score`).
+- **Combined Phase 1 + Phase 2 time-forward preference-flow screen (`scripts/screen_flow_compass.R`, `21` as-at elections `wa2008..sa2026`, `HL = 2.0`, `nrounds = 980`, read-only):**
+  - `IND` flow coverage rose `1.5% -> 26.1%`, and `ALP` `compass_rel_prox` rose `41.3% -> 71.0%` (Teal/IND vs LNP seats).
+  - **All scored rows (`n = 30,212`):** RMSE `0.1019 -> 0.0987` (`-3.15%`, `t = -3.85`, `17/21` wins, `LOEO_worst_t = -3.54`, `drop2_diff = -0.0031`).
+  - **All Decisive Final-2 (`n = 3,856`):** RMSE `0.1007 -> 0.0914` (`-9.26%`, `t = -3.62`, `18/21` wins, `LOEO_worst_t = -3.31`, `drop2_diff = -0.0088`).
+  - **Targeted `IND/OTH/OTH_RIGHT` Final-2 (`n = 708`):** RMSE `0.1331 -> 0.1204` (`-9.53%`, `t = -3.08`, `16/21` wins, `LOEO_worst_t = -2.77`, `drop2_diff = -0.0112`), more than doubling Phase 1's `-4.67%` gain.
+  - **Targeted `OTH/OTH_RIGHT` Final-2 (`n = 326`):** RMSE `0.1396 -> 0.1244` (`-10.93%`, `t = -1.79`, `12/16` wins, `drop2_diff = -0.0135`).
+  - **Guard (`from in {ALP, LNP, GRN, ONP}`, `n = 7,584`):** RMSE `0.0949 -> 0.0907` (`-4.41%`, `t = -3.25`, `16/21` wins).
+  - `compass_rel_prox` gain share rose to `13.15%` (`#2` overall behind `cond_rate`).
+- **Next gate before flipping `AUSPOL_FLOW_COMPASS`:** Refit `tf2cmp2` with `ind-compass.csv`, re-run `quick_arm.R` on AEF-7, then run `scripts/deciding_run.ps1` (20,000 sims across all scored pairs) + `Rscript scripts/check_like_ci.R` + flagship seat check (Clause 7).

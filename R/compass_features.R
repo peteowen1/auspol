@@ -32,7 +32,7 @@ COMPASS_FLOW_COLS <- c(
 #' @return A list with `cell` (`election, k, party, econ_lr, soc_pc`) and `major`
 #'   (`party, econ_lr, soc_pc` canonical fallback for majors).
 #' @keywords internal
-.compass_cell_table <- function(tab = NULL, cand_dt = NULL, min_identifiable = 0.25) {
+.compass_cell_table <- function(tab = NULL, cand_dt = NULL, min_identifiable = 0.25, ind_tab = NULL) {
   if (is.null(tab)) {
     f <- out_path("party-compass.csv")
     if (!file.exists(f)) {
@@ -69,6 +69,33 @@ COMPASS_FLOW_COLS <- c(
     soc_pc  = mean(soc_pc, na.rm = TRUE)
   ), by = list(election, k, party)]
 
+  # Optional Phase 2 blinded IND coordinates (output/ind-compass.csv), weighted by
+  # strictly pre-election blinded qual_score when multiple IND candidates share a seat.
+  if (is.null(ind_tab)) {
+    ind_f <- out_path("ind-compass.csv")
+    if (file.exists(ind_f)) {
+      ind_tab <- data.table::fread(ind_f, select = c("election", "seat", "party", "econ_lr", "soc_pc", "qual_score"), showProgress = FALSE)
+    }
+  } else if (isFALSE(ind_tab)) {
+    ind_tab <- NULL
+  } else {
+    ind_tab <- if (data.table::is.data.table(ind_tab)) data.table::copy(ind_tab) else data.table::as.data.table(ind_tab)
+  }
+  if (!is.null(ind_tab) && nrow(ind_tab)) {
+    ind_ok <- ind_tab[is.finite(econ_lr) & is.finite(soc_pc)]
+    if (nrow(ind_ok)) {
+      ind_ok[, `:=`(k = normalise_seat(seat), w = ifelse(is.finite(qual_score), pmax(0.05, qual_score), 0.25))]
+      ind_cell <- ind_ok[, list(
+        econ_lr = stats::weighted.mean(econ_lr, w = w),
+        soc_pc  = stats::weighted.mean(soc_pc, w = w)
+      ), by = list(election, k, party)]
+      # Prefer blinded candidate-level IND coordinates over generic party_raw IND rows
+      ind_keys <- paste(ind_cell$election, ind_cell$k, ind_cell$party, sep = "\x1f")
+      cell <- cell[!paste(election, k, party, sep = "\x1f") %in% ind_keys]
+      cell <- data.table::rbindlist(list(cell, ind_cell), use.names = TRUE)
+    }
+  }
+
   # Canonical fallback for single-identity major classes when a seat row is missing from candidacies.csv
   maj_tab <- tab[is.finite(econ_lr) & is.finite(soc_pc)]
   if ("identifiable_p" %in% names(maj_tab)) {
@@ -103,7 +130,7 @@ COMPASS_FLOW_COLS <- c(
 #' @return Copy of `events_dt` in its exact original row order with
 #'   `COMPASS_FLOW_COLS` added.
 #' @export
-compass_flow_features <- function(events_dt, tab = NULL, cand_dt = NULL, min_identifiable = 0.25) {
+compass_flow_features <- function(events_dt, tab = NULL, cand_dt = NULL, min_identifiable = 0.25, ind_tab = NULL) {
   out <- if (data.table::is.data.table(events_dt)) data.table::copy(events_dt) else data.table::as.data.table(events_dt)
   out[, `.ord` := .I]
   if (!nrow(out)) {
@@ -116,7 +143,7 @@ compass_flow_features <- function(events_dt, tab = NULL, cand_dt = NULL, min_ide
   drop_old <- intersect(COMPASS_FLOW_COLS, names(out))
   if (length(drop_old)) out[, (drop_old) := NULL]
 
-  lut <- .compass_cell_table(tab = tab, cand_dt = cand_dt, min_identifiable = min_identifiable)
+  lut <- .compass_cell_table(tab = tab, cand_dt = cand_dt, min_identifiable = min_identifiable, ind_tab = ind_tab)
   cell <- lut$cell
   maj  <- lut$major
 
