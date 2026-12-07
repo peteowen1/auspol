@@ -156,6 +156,21 @@ REENTRY_PAIRS <- all_election_pairs()
 #                             three lines below the code that disproved it.
 
 SHRINK  <- as.numeric(Sys.getenv("AUSPOL_SHRINK", "0"))
+# THE PUBLISHED SIMULATOR'S THREE ARGUMENTS, defined exactly as scripts/fit_seats_full.R does so a backtest scores the
+# simulator the forecast ships (standing_floor, override_smooth, flow_cor_rho; inline defaults 0.002 / 0 / 0).
+STANDING_FLOOR <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_STANDING_FLOOR", "0.002")))
+if (!is.finite(STANDING_FLOOR) || STANDING_FLOOR < 0) STANDING_FLOOR <- 0
+.ov_sm_env <- trimws(Sys.getenv("AUSPOL_OVERRIDE_SMOOTH", "0"))
+OVERRIDE_SMOOTH <- if (nzchar(.ov_sm_env)) as.numeric(.ov_sm_env) else NULL
+FLOW_COR_RHO <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_COR_RHO", "0")))
+if (!is.finite(FLOW_COR_RHO) || FLOW_COR_RHO < 0) FLOW_COR_RHO <- 0
+if (STANDING_FLOOR > 0) {
+  cat(sprintf("CAL  standing-candidate floor %.4f applied (replaces final-2 shrink)\n", STANDING_FLOOR))
+} else if (SHRINK > 0) {
+  cat(sprintf("CAL  calibration shrink %.2f applied\n", SHRINK))
+}
+if (!is.null(OVERRIDE_SMOOTH)) cat(sprintf("CAL  override_smooth = %.3f on per-seat flow overrides\n", OVERRIDE_SMOOTH))
+if (FLOW_COR_RHO > 0) cat(sprintf("CAL  correlated election-wide flow shocks rho = %.2f\n", FLOW_COR_RHO))
 SMOOTH  <- as.numeric(Sys.getenv("AUSPOL_SMOOTH", "0.15"))
 FB_SMOOTH <- as.numeric(Sys.getenv("AUSPOL_FALLBACK_SMOOTH", "0"))
 SHRINK_K  <- as.numeric(Sys.getenv("AUSPOL_FLOW_SHRINK_K", "0"))    # EXPERIMENTAL, docs/plans/prereg-flow-cell-shrinkage-2026-09-10.md
@@ -854,7 +869,8 @@ for (K in PAIRS) {
                                 seat_sd = sd_used * SEAT_SD_MULT,
                                 breakout_p = .bo$p, breakout_q = .bo$q, coalition_split = coalition_split_args(el_to, rownames(shares)), error_q = error_dist_args(el_to, colnames(shares)),
                                 n_sims = N_SIMS, smooth = SMOOTH, seed = SEED,
-                                shrink = SHRINK, fallback_smooth = FB_SMOOTH, shrink_k = SHRINK_K,
+                                shrink = SHRINK, standing_floor = STANDING_FLOOR, override_smooth = OVERRIDE_SMOOTH, flow_cor_rho = FLOW_COR_RHO,
+                                fallback_smooth = FB_SMOOTH, shrink_k = SHRINK_K,
                                 conditional_override = .htv_ov, conditional_override_sd = attr(.htv_ov, "sd"),
                                 # WA passed only the SCALAR surge_h and never
                                 # surge_party/mu/sd, because it has no salience

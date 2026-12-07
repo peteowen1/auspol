@@ -35,6 +35,8 @@ param(
   [string]$Label = "run",
   [string]$Pairs = "all",
   [string]$At = "",
+  [int]$MinFreeGB = 0,        # wait (polling each minute) until this much memory is free; 0 = start at once
+  [int]$WaitHours = 8,        # give up (FAILED, nothing run) if it is not free within this many hours
   [switch]$Worker,
   [string]$RunDir = ""
 )
@@ -52,6 +54,20 @@ if ($Worker) {
     Remove-Item (Join-Path $RunDir "PENDING") -ErrorAction SilentlyContinue
     "started $(Get-Date -Format s)" | Set-Content (Join-Path $RunDir "RUNNING")
     $p = Get-Content (Join-Path $RunDir "params.json") -Raw | ConvertFrom-Json
+    # MEMORY GATE (8 Dec 2026: the live count loop shares this machine). Unlike scheduled_rebuild.ps1 it never
+    # "starts anyway": a run that would not fit is FAILED with nothing run, so it cannot starve another job.
+    if ($p.MinFreeGB -gt 0) {
+      $freeGB = { [math]::Round((Get-Counter '\Memory\Available MBytes').CounterSamples[0].CookedValue / 1024, 1) }
+      $until = (Get-Date).AddHours($p.WaitHours)
+      while ((& $freeGB) -lt $p.MinFreeGB -and (Get-Date) -lt $until) {
+        "waiting since $(Get-Date -Format s) for $($p.MinFreeGB) GB free (now $(& $freeGB)), until $(Get-Date $until -Format s)" | Set-Content (Join-Path $RunDir "WAITING")
+        Start-Sleep -Seconds 60
+      }
+      $f = & $freeGB
+      Remove-Item (Join-Path $RunDir "WAITING") -ErrorAction SilentlyContinue
+      if ($f -lt $p.MinFreeGB) { $code = 4; throw "memory never freed: $f GB free at $(Get-Date -Format s), wanted $($p.MinFreeGB) within $($p.WaitHours) h; nothing was run" }
+      "free $f GB at $(Get-Date -Format s) (wanted $($p.MinFreeGB))" | Set-Content (Join-Path $RunDir "memory.txt")
+    }
     Set-Location $p.Code
     $me = Get-CimInstance Win32_Process -Filter "ProcessId=$PID"
     $par = Get-CimInstance Win32_Process -Filter "ProcessId=$($me.ParentProcessId)" -ErrorAction SilentlyContinue
@@ -147,7 +163,7 @@ $ErrorActionPreference = "Continue"   # PowerShell 5.1 turns git's progress line
 $ErrorActionPreference = "Stop"
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $snap "DESCRIPTION"))) { Remove-Item $RunDir; throw "could not create the code snapshot at $snap" }
 $quickDir = Join-Path $work "scratch"
-@{ Arm = $Arm; Base = $Base; Sims = $Sims; Label = $Label; Pairs = $Pairs; At = $At; Commit = $sha;
+@{ Arm = $Arm; Base = $Base; Sims = $Sims; Label = $Label; Pairs = $Pairs; At = $At; MinFreeGB = $MinFreeGB; WaitHours = $WaitHours; Commit = $sha;
    TaskName = $task; QuickDir = $quickDir; Code = $snap; Repo = $repo } | ConvertTo-Json | Set-Content (Join-Path $RunDir "params.json")
 
 Write-Host "deciding run: arm {$Arm} vs baseline {$(if ($Base) { $Base } else { 'shipped' })}"
