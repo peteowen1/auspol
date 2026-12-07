@@ -413,7 +413,7 @@ quick_source_dirs <- function(repo) {
   }
   list(repo = repo, main_checkout = main_checkout,
        src_output = Sys.getenv("AUSPOL_QUICK_SRC_OUTPUT", pick("output", "xgb-primary-asat-predictions.csv")),
-       src_external = pick("external", "elections"))
+       src_external = pick("external", "aus-polling-analyser"))
 }
 
 #' The input, code and external identity a quick_arm cache key is built from

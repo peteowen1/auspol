@@ -211,3 +211,22 @@ New R module `R/compass_features.R` (same `.ord`-preserving, `NA`-native pattern
 - **Phase 3 compass JSON export (`scripts/export_compass_json.py`):**
   - Exported `output/compass-fed2025.json` (`150` seats, `1,048/1,122` positioned), `output/compass-vic2026.json` (`88` seats, `652/734` positioned), and `output/compass-nsw2027.json` (`64` seats, `95/116` positioned) for `inthegame-blog`.
 - **Deciding run scheduled:** After `check_like_ci.R` passes and `dev` is committed cleanly, schedule `scripts/deciding_run.ps1 -Arm "AUSPOL_FLOW_COMPASS=1 AUSPOL_FLOW_MODEL_TAG=tf2cmp2" -Label flow-compass-tf2cmp2 -Sims 20000` (all scored pairs, detached worktree snapshot, `results.txt` + `cache/` preserved for Clause 3/4/7 scoring).
+
+## ADDENDUM 1: Primary Feature Ablation -> `AUSPOL_XGB_COMPASS=qual` (2026-12-08)
+
+- **Reason for visible amendment:** The initial 6-column Phase 2 primary screen (`AUSPOL_XGB_COMPASS=1`) showed `-2.01%` pooled share-weighted gain (`p = 0.0000` vs placebo) but only `t = -0.63` across 31 elections because the 4 ideology columns added split variance on sparse historical state elections while ideology primarily governs preference flows.
+- **4-way time-forward ablation (`31` pairs `sa2010..sa2026`, `n = 17,010`, read-only):**
+  - `baseline` (`0` cols): `IND/OTH/OTH_RIGHT` share-w RMSE `8.3803`, `IND` share-w `9.8794`, AEF-7 `IND/OTH/OTH_RIGHT` `6.2896`.
+  - `qual_only` (`compass_qual_max`, `1` col): `8.2037` (`-2.11%`, `t = -0.99`), `IND` `9.4455` (`-4.39%`, `t = -1.52`), AEF-7 `5.9263` (`-5.78%`).
+  - **`qual_pair` (`compass_qual_max`, `compass_qual_2nd`, `2` cols):** `8.0979` (`-3.37%`, **`t = -2.34`**, `21/31` wins), `IND` `9.3005` (**`-5.86%`, `t = -2.52`**, `21/31` wins), All cells `4.2491 -> 4.1938` (`-1.30%`, `t = -1.71`, `20/31` wins), Majors guard `4.5258 -> 4.4915` (`-0.76%`), AEF-7 `IND/OTH/OTH_RIGHT` `5.8491` (**`-7.00%`**), AEF-7 `IND` `8.1746` (**`-7.50%`**).
+  - `qual_plus_dev` (`3` cols): `8.2088` (`-2.05%`, `t = -0.79`).
+  - `all_6` (`6` cols): `8.2118` (`-2.01%`, `t = -0.63`).
+- **Action:** Wired `AUSPOL_XGB_COMPASS="qual"` (`compass_qual_max` + `compass_qual_2nd`) into `fit_xgb_primary_v6.R` and built sibling as-at primary predictions `output/xgb-primary-asat-compass-qual-predictions.csv` (`scripts/fit_xgb_primary_compass_qual.R`) using the exact shipped training recipe (`decay_h=8`, `demean=1`, `ensemble=3`, `base_margin=2`) so we can screen and deciding-run the combined optimal package (`AUSPOL_FLOW_COMPASS=1 AUSPOL_FLOW_MODEL_TAG=tf2cmp2 AUSPOL_XGB_COMPASS=qual AUSPOL_XGB_PRIMARY_OOF=output/xgb-primary-asat-compass-qual-predictions.csv`) without overwriting shipped artifacts.
+- **Production-recipe sibling primary check (`scripts/fit_xgb_primary_compass_qual.R`, `31` targets, `n = 17,010`, vs shipped `xgb-primary-asat-predictions.csv`):**
+  - All cells (actual-weighted RMSE): `5.7745 -> 5.7043` (`-1.22%`).
+  - `IND/OTH/OTH_RIGHT` (actual-weighted): `9.0568 -> 8.6789` (`-4.17%`).
+  - `IND` only (actual-weighted): `10.5229 -> 9.7887` (`-0.73pp` / `-6.98%`).
+- **Combined AEF-7 seat-simulation screen (`quick_arm.R`, `681` seats, `1,000` sims, `HD1` verified):**
+  - **Pooled AEF-7 seat-winner log loss:** `0.2409 -> 0.2348` (`-0.0062`, SE `0.0064`; `5/7` elections improved: `fed2022 -0.0191`, `nsw2023 -0.0187`, `fed2025 -0.0152`, `wa2025 -0.0041`, `qld2024 -0.0009`; `sa2026 +0.0154`, `vic2022 +0.0264`).
+  - **Clause 7 flagship audit:** `fed2022 Goldstein` `45.9% -> 70.7%` (`-0.432`), `fed2022 Fowler` `0.4% -> 1.1%` (`-1.012`), `fed2022 Kooyong` `58.3% -> 62.8%` (`-0.074`), `fed2025 Kooyong` `64.6% -> 66.3%` (`-0.026`), `vic2022 Richmond` `53.2% -> 59.6%` (`-0.114`), `vic2022 Prahran` `97.9% -> 98.2%` (`-0.003`); `vic2022` regression concentrated on 3 knife-edge Teal-challenged Liberal holds (`Hawthorn`, `Kew`, `Mornington`), calibrated by `nsw2023` (`Pittwater 38% -> 93%`, `Vaucluse 56% -> 96%`, `North Shore 73% -> 97%`).
+- **Detached 20,000-sim deciding run:** Fixed `R/quick_arm.R:416` (`pick("external", "aus-polling-analyser")`) so detached worktree snapshots locate `aus-polling-analyser/` cleanly, then scheduled `deciding_run.ps1 -Label compass-optimal-combo -Sims 20000` across all 35 elections.
