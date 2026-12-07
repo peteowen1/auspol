@@ -170,3 +170,24 @@ night_three_cp_apply <- function(ov, shares, three, kappa = .night_3cp_kappa(), 
   attr(ov, "three_cp") <- if (length(det)) data.table::rbindlist(det) else NULL
   ov
 }
+
+# The last three standing in a seat and their shares, by the same reading of the cells as .night_3cp_cascade(): the lowest
+# candidate goes out and its votes split by the seat's cell, else the shared tables, else in proportion. `fp` named percent.
+# NULL with fewer than three candidates. Used to tell which seats end Labor, Greens, Liberal (the three-way flow's scope)
+# and whether a third candidate is within reach of the commission's counted pair (NIGHT_PAIR_REACH).
+.night_last_three <- function(fp, cells, fm = NULL, n = 3L) {
+  v <- fp[is.finite(fp) & fp > 0]
+  if (length(v) < n || is.null(names(v)) || anyDuplicated(names(v))) return(NULL)
+  while (length(v) > n) {
+    lo <- names(v)[which.min(v)]; surv <- setdiff(names(v), lo)
+    key <- paste0(lo, "|", paste(sort(surv), collapse = "+")); f <- NULL
+    for (k in 1:3) {
+      src <- if (k == 1L) cells else if (k == 2L) fm$conditional else fm$superset
+      w <- if (is.list(src)) src[[key]] else NULL
+      if (is.numeric(w) && all(surv %in% names(w)) && sum(w[surv]) > 0) { f <- w[surv] / sum(w[surv]); break }
+    }
+    if (is.null(f)) f <- v[surv] / sum(v[surv])
+    v <- v[surv] + v[[lo]] * f[surv]
+  }
+  v
+}

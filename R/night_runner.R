@@ -749,6 +749,86 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       }
     }
   }
+  # seat cells changed by a flow step, c(cells, seats): what each step's log line reports
+  cells_moved <- function(o, n) { if (is.null(o) || is.null(n)) return(c(0L, 0L)); k <- vapply(names(o), function(s) sum(!mapply(identical, o[[s]], n[[s]])), 0L); c(sum(k), sum(k > 0L)) }
+  # Labor's share over the Greens of the others' and One Nation's votes, from the Labor v Greens booths (NIGHT_AG_FLOW=1,
+  # default off; R/night_class_flow.R night_ag_flow_est): only the Labor:Greens split inside each cell moves
+  if (identical(Sys.getenv("NIGHT_AG_FLOW"), "1") && is.null(fshift) && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    ag_est <- tryCatch(night_ag_flow_est(conv$tcp, conv$live, nu$units), error = function(e) { message("NAG9! Labor v Greens flow skipped this cycle: ", conditionMessage(e)); NULL })
+    if (!is.null(ag_est) && nrow(ag_est)) {
+      kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_CLASS_FLOW_KAPPA", as.character(.NCF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NCF_KAPPA
+      ag_cl <- trimws(strsplit(Sys.getenv("NIGHT_AG_FLOW_CLASSES", "OTH,ONP"), ",", fixed = TRUE)[[1]])
+      if (!length(ag_cl) || !all(ag_cl %in% c("LNP", "ONP", "OTH", "IND", "OTH_RIGHT"))) { message("NAG3! NIGHT_AG_FLOW_CLASSES must be a comma list of LNP, ONP, OTH, IND, OTH_RIGHT (got '", Sys.getenv("NIGHT_AG_FLOW_CLASSES"), "'): OTH,ONP"); ag_cl <- c("OTH", "ONP") }
+      ag_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_ag_flow_apply, est = ag_est, kappa = kp, classes = ag_cl); attributes(o2) <- attributes(ov); o2 }
+      ag_new <- tryCatch(list(ov = ag_ov(st$htv_ov), la = if (is.null(hc)) NULL else ag_ov(hc$labor_above), ga = if (is.null(hc)) NULL else ag_ov(hc$greens_above),
+                              cond = night_ag_flow_apply(st$fm$conditional, ag_est, kp, ag_cl), sup = night_ag_flow_apply(st$fm$superset, ag_est, kp, ag_cl)),
+                         error = function(e) { message("NAG9! Labor v Greens flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(ag_new)) {
+        mv_ag <- cells_moved(st$htv_ov, ag_new$ov); st$htv_ov <- ag_new$ov
+        if (!is.null(hc)) { hc$labor_above <- ag_new$la; hc$greens_above <- ag_new$ga }
+        st$fm$conditional <- ag_new$cond; st$fm$superset <- ag_new$sup
+        message(sprintf("NAG1%s Labor v Greens flow counted this election, %d seat cell(s) moved in %d seat(s) for %s (kappa %.0f): %s", if (mv_ag[1] > 0L) " " else "!", mv_ag[1], mv_ag[2], paste(ag_cl, collapse = "+"), kp,
+                        paste(sprintf("%s to ALP over GRN %.3f (seat-bootstrap se %.3f; %d booths in %d seats, %s votes)", ag_est$from, ag_est$share_a, ag_est$se, ag_est$units, ag_est$seats, format(round(ag_est$votes), big.mark = ",")), collapse = "; ")))
+      }
+    } else if (!is.null(ag_est)) message("NAG2  Labor v Greens flow: too few counted Labor v Greens booths this cycle; cells left as they were")
+  } else if (identical(Sys.getenv("NIGHT_AG_FLOW"), "1")) { message("NAG8! NIGHT_AG_FLOW is set but skipped this cycle (flow shift on, two-candidate counts off or none counted, or no seat updated)")
+  }
+  # The three-way split of each class's votes from the VEC's three-candidate counts by voting centre (NIGHT_3WAY_FLOW=1,
+  # default off; R/night_class_flow.R night_3way_flow_est), applied to every seat's cells that hold all three survivors.
+  # After the Labor v Greens flow, so where both speak the three-candidate counts have the last word.
+  # Labor's share to the Greens over the Liberal, from the Greens v Liberal booths (NIGHT_GL_FLOW=1, default off;
+  # night_ag_flow_est(a = "GRN", b = "LNP")): Labor's cells only, every seat and the shared tables. Essendon, 6 Dec 2026:
+  # Greens 60.6% on a cell worth 77% while the count says 74.5% (se 8.6).
+  if (identical(Sys.getenv("NIGHT_GL_FLOW"), "1") && is.null(fshift) && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    gl_est <- tryCatch(night_ag_flow_est(conv$tcp, conv$live, nu$units, a = "GRN", b = "LNP"), error = function(e) { message("NGL9! Greens v Liberal flow skipped this cycle: ", conditionMessage(e)); NULL })
+    gl_err <- is.null(gl_est); gl_est <- if (gl_err) NULL else gl_est[gl_est$from == "ALP"]
+    if (!is.null(gl_est) && nrow(gl_est) == 1L) {
+      gl_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_pair_flow_apply, est = gl_est); attributes(o2) <- attributes(ov); o2 }
+      gl_new <- tryCatch(list(ov = gl_ov(st$htv_ov), la = if (is.null(hc)) NULL else gl_ov(hc$labor_above), ga = if (is.null(hc)) NULL else gl_ov(hc$greens_above),
+                              cond = night_pair_flow_apply(st$fm$conditional, gl_est), sup = night_pair_flow_apply(st$fm$superset, gl_est)),
+                         error = function(e) { message("NGL9! Greens v Liberal flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(gl_new)) {
+        mv_gl <- cells_moved(st$htv_ov, gl_new$ov); st$htv_ov <- gl_new$ov
+        if (!is.null(hc)) { hc$labor_above <- gl_new$la; hc$greens_above <- gl_new$ga }
+        st$fm$conditional <- gl_new$cond; st$fm$superset <- gl_new$sup
+        message(sprintf("NGL1%s Labor to the Greens over the Liberal %.3f from the count (seat-bootstrap se %.3f; %d booths in %d seats, %s votes), %d seat cell(s) moved in %d seat(s)", if (mv_gl[1] > 0L) " " else "!", gl_est$share_a, gl_est$se, gl_est$units, gl_est$seats, format(round(gl_est$votes), big.mark = ","), mv_gl[1], mv_gl[2]))
+      }
+    } else if (!gl_err) message("NGL2  Greens v Liberal flow: too few counted Greens v Liberal booths this cycle; cells left as they were")
+  } else if (identical(Sys.getenv("NIGHT_GL_FLOW"), "1")) { message("NGL8! NIGHT_GL_FLOW is set but skipped this cycle (flow shift on, two-candidate counts off or none counted, or no seat updated)")
+  }
+  # the three-way flow's seats, for NIGHT_PAIR_REACH below: NULL = that flow is off (reach applies everywhere);
+  # character(0) = it is on but moved no seat this cycle (reach then applies NOWHERE: review, 7 Dec 2026)
+  g3_seats <- if (identical(Sys.getenv("NIGHT_3WAY_FLOW"), "1")) character(0) else NULL
+  if (identical(Sys.getenv("NIGHT_3WAY_FLOW"), "1") && is.null(fshift) && nu$n_updated > 0L) {
+    bd3 <- Sys.getenv("NIGHT_TCP_3CP_BOOTH_DIR"); t23 <- Sys.getenv("NIGHT_TCP_SEAT_TOTALS")
+    if (!nzchar(bd3) && nzchar(t23)) bd3 <- file.path(dirname(t23), "3cp-booth")
+    w3 <- if (nzchar(bd3) && dir.exists(bd3)) tryCatch(night_3way_flow_est(bd3, conv$live), error = function(e) { message("N3W9! three-way flow skipped this cycle: ", conditionMessage(e)); NULL }) else NULL
+    if (!is.null(w3) && nrow(w3)) {
+      # SCOPE (Pete, 6 Dec 2026): only the seats whose last three are the estimate's three (Labor, Greens, Liberal), by the
+      # seat's own cells as they stand. Read from the last FOUR: all three in it, the Greens not the lowest, and the fourth
+      # not in the top two (two independents count as one class here, so Essendon's last three read wrongly as holding one). The rates come from two inner-suburban seats; applied everywhere they took 1.4-2.6
+      # points off the Liberal before the last three in One Nation contests (Sunbury LIB 95 to 79). Seat cells only: the
+      # shared tables every other seat falls back on are left alone.
+      tri3 <- unique(w3$to)
+      g3 <- tryCatch(names(Filter(isTRUE, vapply(rownames(shares), function(s) { l4 <- .night_last_three(shares[s, ], st$htv_ov[[s]], st$fm, n = 4L); if (is.null(l4) || !all(tri3 %in% names(l4))) return(FALSE)
+        x4 <- setdiff(names(l4), tri3); l4[["GRN"]] > min(l4) && !x4 %in% names(sort(l4, decreasing = TRUE))[1:2] }, NA))),
+                     error = function(e) { message("N3W9! three-way flow: last three not found (", conditionMessage(e), ")"); character(0) })
+      w3_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- ov; for (s in intersect(names(ov), g3)) o2[[s]] <- night_3way_flow_apply(ov[[s]], w3); o2 }
+      ov3_before <- st$htv_ov
+      w3_new <- tryCatch(list(ov = w3_ov(st$htv_ov), la = if (is.null(hc)) NULL else w3_ov(hc$labor_above), ga = if (is.null(hc)) NULL else w3_ov(hc$greens_above)),
+                         error = function(e) { message("N3W9! three-way flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(w3_new) && length(g3)) {
+        st$htv_ov <- w3_new$ov
+        if (!is.null(hc)) { hc$labor_above <- w3_new$la; hc$greens_above <- w3_new$ga }
+        g3_seats <- g3; mv3 <- cells_moved(ov3_before, st$htv_ov)
+        message(sprintf("N3W3%s three-way flow: %d cell(s) moved in %d of %d seat(s) ending %s: %s", if (mv3[1] > 0L) " " else "!", mv3[1], mv3[2], length(g3), paste(tri3, collapse = ", "), paste(g3, collapse = ", ")))
+        message(sprintf("N3W1  three-way flow from the three-candidate counts (%d centres in %d seats), cells moved for ONP, OTH, IND: %s", w3$units[1], w3$seats[1],
+                        paste(vapply(unique(w3$from), function(f) { e <- w3[w3$from == f]; sprintf("%s to %s (se %.2f; %s votes)", f, paste(sprintf("%s %.2f", e$to, e$share), collapse = " / "), max(e$se), format(round(e$votes[1]), big.mark = ",")) }, ""), collapse = "; ")))
+      }
+      else if (!is.null(w3_new)) message("N3W2  three-way flow: no seat ends Labor, Greens, Liberal by its own cells this cycle; cells left as they were")
+    } else message(sprintf("N3W2  three-way flow: nothing learned this cycle (folder %s, %d workbook file(s)); cells left as they were", if (nzchar(bd3)) bd3 else "not set", if (nzchar(bd3) && dir.exists(bd3)) length(list.files(bd3, pattern = "[.]xlsx?$")) else 0L))
+  } else if (identical(Sys.getenv("NIGHT_3WAY_FLOW"), "1")) { message("N3W8! NIGHT_3WAY_FLOW is set but skipped this cycle (flow shift on, or no seat updated)")
+  }
   # three-candidate counts (R/night_three_cp.R): the seat's own cells pulled toward the VEC's three-way split
   three <- .night_three_cp_file(); t3det <- NULL
   three_file <- three   # the VEC's seat totals as published: what seats[].vec_3cp shows, whatever the model reads below
@@ -820,12 +900,40 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
     n_tcp <- nrow(obs)
     if (nrow(obs)) obs[, counted_frac := unname(nu$counted[seat])]   # share of the seat's expected votes counted (the unseen-votes projection, night_apply_tcp)
+    # late-count spread (NIGHT_TCP_LATE_SPREAD): the votes the VEC's own figures say are still out, a floor on the unseen votes
+    if (nrow(obs) && nzchar(Sys.getenv("NIGHT_TCP_LATE_SPREAD")) && !nzchar(Sys.getenv("NIGHT_POSTAL_EARLY_FILE"))) message("NPE5! NIGHT_TCP_LATE_SPREAD is set without NIGHT_POSTAL_EARLY_FILE: the late-count spread uses the expected total alone")
+    if (nrow(obs) && nzchar(Sys.getenv("NIGHT_TCP_LATE_SPREAD")) && !identical(Sys.getenv("NIGHT_INCLUDE_LATE"), "1")) message("NPE6! NIGHT_TCP_LATE_SPREAD without NIGHT_INCLUDE_LATE=1: absent and provisional votes already counted read as still to come")
+    if (nrow(obs) && nzchar(Sys.getenv("NIGHT_TCP_LATE_SPREAD")) && nzchar(Sys.getenv("NIGHT_POSTAL_EARLY_FILE"))) {
+      uk <- tryCatch(night_unseen_known(conv$live, ref, vec_postal_early_read(Sys.getenv("NIGHT_POSTAL_EARLY_FILE"))),
+                     error = function(e) { message("NPE3! votes still out not built (", conditionMessage(e), "): the late-count spread uses the expected total alone"); NULL })
+      if (is.null(uk)) message("NPE5! votes still out: nothing built from the postal and early summary (empty sheet or no live votes); the late-count spread uses the expected total alone")
+      if (!is.null(uk)) { obs[, unseen_known := unname(uk[seat])]
+        message(sprintf("NPE4  votes still out from the VEC's figures: %d of %d seats, median %.0f, total %.0f", sum(is.finite(obs$unseen_known)), nrow(obs), stats::median(obs$unseen_known, na.rm = TRUE), sum(obs$unseen_known, na.rm = TRUE))) }
+    }
     # A seat whose two-candidate count the VEC has replaced with a three-candidate one: the two-candidate pair is no longer
     # the commission's pick of the final two (it dropped that count because the pair was in doubt), so it moves no draws
     # onto its pair. Its counted flow still updates the draws that already hold the pair. Ivanhoe, 2 Dec 2026: a 34-vote
     # Labor v Liberal page from 7:50pm on the night, carried 495 rounds after the VEC withdrew it, moved 4,773 of 20,000
     # draws onto Labor v Liberal (0.46 -> 0.70) while the three-candidate count had Labor third.
     if (nrow(obs) && !is.null(t3det) && nrow(t3det)) obs[, pair_evidence := !seat %in% t3det$seat]
+    # NIGHT_PAIR_REACH=<points> (Pete, 6 Dec 2026; unset = off): where the third of the seat's last three is within that many
+    # points of the lower of the VEC's counted pair, the VEC's choice of pair is no evidence of the final two (it was made
+    # before the count showed a three-way contest) and moves no draws. Broadmeadows: Labor 31.2 v Greens 31.0 at the last
+    # three, 48% of draws on Labor v Liberal, 71% after the VEC's Labor v Liberal count was read as evidence.
+    # With the three-way flow on, only in ITS seats (the last three Labor, Greens, Liberal, where the flows are learned from real
+    # counts): everywhere, it flipped Melton to Liberal 77% on unlearned flows (Labor third by 1.2 points), against the count-watchers.
+    reach <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_PAIR_REACH")))
+    if (nzchar(Sys.getenv("NIGHT_PAIR_REACH")) && !(is.finite(reach) && reach >= 0)) message("NPR8! NIGHT_PAIR_REACH='", Sys.getenv("NIGHT_PAIR_REACH"), "' is not a number of points: pair reach is off")
+    if (is.finite(reach) && reach >= 0 && !is.null(g3_seats) && !length(g3_seats)) message("NPR2  pair reach: the three-way flow moved no seat this cycle, so the VEC's counted pair is read as usual everywhere")
+    if (nrow(obs) && is.finite(reach) && reach >= 0) {
+      near <- tryCatch(vapply(seq_len(nrow(obs)), function(i) { s <- obs$seat[i]; if (!s %in% rownames(shares) || (!is.null(g3_seats) && !s %in% g3_seats)) return(FALSE)
+        l3 <- .night_last_three(shares[s, ], st$htv_ov[[s]], st$fm); pr <- c(obs$a[i], obs$b[i])
+        if (is.null(l3) || !all(pr %in% names(l3))) return(FALSE)
+        isTRUE(l3[[setdiff(names(l3), pr)]] >= min(l3[pr]) - reach) }, NA), error = function(e) { message("NPR9! pair reach skipped: ", conditionMessage(e)); rep(FALSE, nrow(obs)) })
+      if (any(near)) { if (!"pair_evidence" %in% names(obs)) obs[, pair_evidence := TRUE]
+        obs[near, pair_evidence := FALSE]
+        message(sprintf("NPR1  the VEC's counted pair moves no draws in %d seat(s) with a third candidate within %.1f points (looked in %s): %s", sum(near), reach, if (is.null(g3_seats)) "every seat" else sprintf("the three-way flow's %d seats", length(g3_seats)), paste(obs$seat[near], collapse = ", "))) }
+    }
     if (isTRUE(flow_pool)) {
       obs_pool <- obs
       if (!is.null(dop_obs) && nrow(dop_obs)) obs_pool <- data.table::rbindlist(list(obs[!obs$seat %in% dop_obs$seat], dop_obs), use.names = TRUE, fill = TRUE)
@@ -1218,8 +1326,13 @@ night_cycle <- function(cfg) {
         miss <- setdiff(seats, cache$web_places$district)
         if (length(miss) && !isTRUE(cfg$allow_unmatched)) stop(sprintf("NW10! %d seat(s) have no voting centre in the places list (%s)", length(miss), paste(utils::head(miss, 8), collapse = ", ")), call. = FALSE)
       }
-      conv <- vec_web_booth_table(webp$fp, webp$tcp, places = cache$web_places)
-    } else conv <- night_booth_table(feed, cache$lookup, cache$places)
+      # NIGHT_INCLUDE_LATE=1 (6 Dec 2026): keep the absent, provisional and marked-as-voted votes. Off (the election-night
+      # setting) the count a week on was missing every absent vote already counted (about 97,000 formal votes statewide;
+      # Prahran 1,900 at 53.7% Greens). Use with NIGHT_EXPECTED_BASIS=final, whose expected total holds every vote type.
+      inc_late <- identical(Sys.getenv("NIGHT_INCLUDE_LATE"), "1")
+      if (inc_late && !identical(Sys.getenv("NIGHT_EXPECTED_BASIS"), "final")) message("NIL1! NIGHT_INCLUDE_LATE=1 without NIGHT_EXPECTED_BASIS=final: absent votes are counted against an expected total that leaves them out, so the counted share reads too high")
+      conv <- vec_web_booth_table(webp$fp, webp$tcp, places = cache$web_places, include_late = inc_late)
+    } else conv <- night_booth_table(feed, cache$lookup, cache$places, include_late = identical(Sys.getenv("NIGHT_INCLUDE_LATE"), "1"))
     stamp_t("convert")
     night_check_coverage(rownames(cache$st$shares), conv$live$district, cfg$allow_unmatched)
     if (!web && !is.null(cache$places)) night_check_places(rownames(cache$st$shares), cache$places, cfg$allow_unmatched)

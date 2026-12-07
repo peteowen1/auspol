@@ -88,3 +88,39 @@ night_votes_by_type <- function(live, ref, sheet = NULL) {
   }
   out
 }
+
+#' Votes known to be still uncounted in each seat, from the VEC's own figures
+#'
+#' For the late-count spread of [night_apply_tcp()] (6 Dec 2026): a week after polling day the seat's expected total
+#' (enrolment x 2022 turnout) had been passed in many seats while postal and absent votes were still out (Benambra: read as
+#' fully counted on a 126-vote lead with about 800 votes to come). Formal votes still to count = early votes taken and postal
+#' votes returned (the VEC's summary, ballots issued) times the formal share of each, less the formal votes counted in that
+#' type, plus last election's absent, provisional and marked-as-voted votes less those counted. Never negative per type.
+#' @inheritParams night_votes_by_type
+#' @param formal Formal votes counted per ballot issued: `c(early, postal)`. Early 0.9416 is measured (formal over all
+#'   early votes counted, 83 seats' VEC pages, 6 Dec 2026); postal 0.96 is a starting value (formal share 0.9692 on the same
+#'   pages, less rejected declarations, not measured).
+#' @return Named numeric by seat (formal votes still out); a seat missing from `sheet` is left out. NULL without `live` or `sheet`.
+#' @export
+night_unseen_known <- function(live, ref, sheet, formal = c(early = 0.9416, postal = 0.96)) {
+  if (is.null(live) || !nrow(live) || is.null(sheet) || !nrow(sheet)) return(NULL)
+  bt <- night_votes_by_type(live, ref, sheet)
+  L <- data.table::as.data.table(live); L[is.na(votes), votes := 0]
+  oth_types <- c("absent", "provisional", "marked_as_voted")
+  cnt <- L[L$booth_type %in% oth_types, list(v = sum(votes)), by = c("district", "booth_type")]
+  prv <- if (is.null(ref) || !nrow(ref)) NULL else { R <- .night_ref_latest(ref); R[is.na(votes), votes := 0]
+    R[R$booth_type %in% oth_types, list(v = sum(votes)), by = c("district", "booth_type")] }
+  z <- function(x) if (is.null(x)) 0 else x
+  out <- numeric(0)
+  for (d in names(bt)) {
+    b <- bt[[d]]
+    if (is.null(b$early$vec_taken) || is.null(b$postal$vec_returned)) next
+    u <- max(0, b$early$vec_taken * formal[["early"]] - z(b$early$counted)) + max(0, b$postal$vec_returned * formal[["postal"]] - z(b$postal$counted))
+    if (!is.null(prv)) for (ty in oth_types) {
+      p <- sum(prv$v[prv$district == d & prv$booth_type == ty]); cc <- sum(cnt$v[cnt$district == d & cnt$booth_type == ty])
+      u <- u + max(0, p - cc)
+    }
+    out[[d]] <- u
+  }
+  out
+}
