@@ -153,3 +153,24 @@ New R module `R/compass_features.R` (same `.ord`-preserving, `NA`-native pattern
    - Run `quick_arm.R` (AEF-7) -> `deciding_run.ps1` (20k sims) -> `check_like_ci.R`.
 3. **Step 3 (Live `nsw2027` + `inthegame-blog` Compass Artifact):**
    - Wire live dossier fetch + `output/compass-nsw2027.json` export and regenerate `DATA-REGISTRY.md`, `DATA-DICTIONARY.md`, `MODEL-REGISTRY.md`, `CONSTANTS.md`.
+
+---
+
+## RESULT: Phase 1 Zero-Scrape Party Compass Screen (2026-12-08)
+
+- **Scorer:** `scripts/score_party_compass.py` scored all `346` unique `(party, party_raw)` pairs from `output/candidacies.csv` using `gemini-decision-1` (`695,910` input tokens, `0` output tokens, est. cost $0.07, runtime `40.1s`). Raw JSON cached to `external/reference/compass/raw/party_raw_cache.json` (gitignored); flat table written to `output/party-compass.csv` (gitignored).
+- **Dry-run & stability audit:**
+  - `7/7` anchor assertions PASSED (`VS soc=-1.00/econ=-1.00`, `FF soc=+1.00`, `LDP econ=+1.00/soc=+0.23`, `GRN soc=-0.92`, `ONP soc=+0.87`), and shuffled negative control broke `3/4` core assertions as expected.
+  - Test-retest stability (`N = 25`): `r = 1.00000`, `MAD = 0.00000` on both `econ_lr` and `soc_pc`. Distinct scores: `324/346` `econ_lr`, `311/346` `soc_pc`, `0` exact zeros.
+  - Pre-symmetrization mean pairwise order bias was `0.1706` (median `0.1609`), confirming that orientation-symmetrization (`0.5 * (P(A>B) + 1 - P(B>A))`) is required for `gemini-decision-1` pairwise comparisons.
+- **Read-only time-forward flow screen (`scripts/screen_flow_compass.R`, `21` as-at elections `wa2008..sa2026`, `HL = 2.0`, `nrounds = 980`, `AUSPOL_FLOW_COMPASS` wired default `"0"`):**
+  - **All scored rows (`n = 30,212`):** RMSE `0.1019 -> 0.0988` (`-3.02%`, election-clustered `t = -3.75`, `17/21` wins, `LOEO_worst_t = -3.44`, `drop2_diff = -0.0030`).
+  - **All Decisive Final-2 (`n = 3,856`):** RMSE `0.1007 -> 0.0931` (`-7.55%`, `t = -3.34`, `16/21` wins, `LOEO_worst_t = -3.03`, `drop2_diff = -0.0071`).
+  - **Targeted `OTH/OTH_RIGHT` all (`n = 19,348`):** RMSE `0.1058 -> 0.1030` (`-2.65%`, `t = -2.48`, `15/21` wins, `LOEO_worst_t = -2.18`, `drop2_diff = -0.0027`).
+    - Test-time within-class placebo (`200` perms): `real = 0.1030` vs `placebo = 0.1086 +/- 0.0015` (`gap = -0.0056`, `p = 0.0000`, `0/200`).
+    - Full time-forward re-train placebo (`5` full `21`-election re-trains): `real = 0.1030` vs `retrain_placebo = 0.1050 +/- 0.0006` (`gap = -0.0020`, real beats `5/5`).
+  - **Targeted `OTH/OTH_RIGHT` Final-2 (`n = 326`):** RMSE `0.1396 -> 0.1303` (`-6.66%`, `t = -1.63`, `10/16` wins, `LOEO_worst_t = -1.26`, `drop2_diff = -0.0071`); beats `5/5` full re-train placebos (`0.1380 +/- 0.0078`, `gap = -0.0076`).
+  - **Targeted `IND/OTH/OTH_RIGHT` Final-2 (`n = 708`):** RMSE `0.1331 -> 0.1269` (`-4.67%`, `t = -2.10`, `15/21` wins, `LOEO_worst_t = -1.77`, `drop2_diff = -0.0049`).
+  - **Guard (`from in {ALP, LNP, GRN, ONP}`, `n = 7,584`):** RMSE `0.0949 -> 0.0910` (`-4.13%`, `t = -2.94`, `17/21` wins).
+  - **Feature gain (`as-at sa2026`):** `compass_rel_prox` ranked `#2` (`12.1%` gain, behind only `cond_rate` at `65.0%`), `compass_dist` `#3` (`3.7%`), and all 8 compass features ranked in the top 15 (`21.6%` combined gain).
+- **Decision (Step 1 gate):** **PASS.** Strong time-forward gain clearing both baseline (`t = -2.48` to `-3.75`) and within-class re-train placebo (`5/5`), justifying proceeding to Step 2 (blinded `< polling_day` `IND` dossiers + `quick_arm.R` on AEF-7 + `deciding_run.ps1`). `AUSPOL_FLOW_COMPASS` remains `"0"` in `scripts/published_flags.R` until the full seat-simulation deciding run clears Clauses 3, 4, and 7.
