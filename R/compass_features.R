@@ -220,3 +220,125 @@ compass_flow_features <- function(events_dt, tab = NULL, cand_dt = NULL, min_ide
   out[, c(".k", ".ev_k", ".ord") := NULL]
   out[]
 }
+
+#' Primary-vote political compass & blinded candidate quality columns (`AUSPOL_XGB_COMPASS`)
+#' @export
+COMPASS_PRIMARY_COLS <- c(
+  "compass_qual_max", "compass_qual_2nd",
+  "compass_econ", "compass_soc",
+  "within_class_econ_dev", "within_class_soc_dev"
+)
+
+#' Attach political compass ideology and blinded IND quality features to primary-vote cells
+#'
+#' Mirrors `R/council_features.R`: preserves exact input row order via `.ord` and
+#' leaves unmatched cells as `NA_real_` (never 0-filled) so XGBoost routes missing
+#' values natively.
+#'
+#' @param keys `data.table` (or `data.frame`) with `pair`, `seat`, `party`.
+#' @param tab Optional `party-compass.csv` table.
+#' @param ind_tab Optional `ind-compass.csv` table (`FALSE` disables IND overlay).
+#' @param cand_dt Optional `candidacies.csv` table.
+#' @param min_identifiable Minimum `identifiable_p` threshold for `party_raw` (default `0.25`).
+#' @return Copy of `keys` in exact original row order with `COMPASS_PRIMARY_COLS` added.
+#' @export
+compass_primary_features <- function(keys, tab = NULL, ind_tab = NULL, cand_dt = NULL, min_identifiable = 0.25) {
+  out <- if (data.table::is.data.table(keys)) data.table::copy(keys) else data.table::as.data.table(keys)
+  out[, `.ord` := .I]
+  if (!nrow(out)) {
+    for (cc in COMPASS_PRIMARY_COLS) out[, (cc) := numeric(0)]
+    out[, `.ord` := NULL]
+    return(out[])
+  }
+
+  drop_old <- intersect(COMPASS_PRIMARY_COLS, names(out))
+  if (length(drop_old)) out[, (drop_old) := NULL]
+
+  lut <- .compass_cell_table(tab = tab, cand_dt = cand_dt, min_identifiable = min_identifiable, ind_tab = ind_tab)
+  cell <- lut$cell
+  maj  <- lut$major
+
+  out[, `.k` := normalise_seat(seat)]
+  cell_key <- paste(cell$election, cell$k, cell$party, sep = "\x1f")
+  idx <- match(paste(out$pair, out[[".k"]], out$party, sep = "\x1f"), cell_key)
+
+  c_econ <- ifelse(is.na(idx), NA_real_, cell$econ_lr[idx])
+  c_soc  <- ifelse(is.na(idx), NA_real_, cell$soc_pc[idx])
+
+  # Canonical fallback ONLY for single-identity major parties when missing
+  miss_m <- is.na(c_econ)
+  if (any(miss_m)) {
+    mi <- match(out$party[miss_m], maj$party)
+    ok <- !is.na(mi)
+    if (any(ok)) {
+      pos <- which(miss_m)[ok]
+      c_econ[pos] <- maj$econ_lr[mi[ok]]
+      c_soc[pos]  <- maj$soc_pc[mi[ok]]
+    }
+  }
+
+  # Static class reference medians (computed from party-compass.csv, zero election leakage)
+  if (is.null(tab)) {
+    pf <- out_path("party-compass.csv")
+    ptab <- if (file.exists(pf)) data.table::fread(pf, showProgress = FALSE) else NULL
+  } else {
+    ptab <- if (data.table::is.data.table(tab)) tab else data.table::as.data.table(tab)
+  }
+  cls_ref <- if (!is.null(ptab) && nrow(ptab)) {
+    ok_p <- ptab[is.finite(econ_lr) & is.finite(soc_pc)]
+    if ("identifiable_p" %in% names(ok_p)) ok_p <- ok_p[is.finite(identifiable_p) & identifiable_p >= min_identifiable]
+    ok_p[, list(ref_e = stats::median(econ_lr, na.rm = TRUE),
+                ref_s = stats::median(soc_pc, na.rm = TRUE)), by = list(party)]
+  } else {
+    data.table::data.table(party = character(0), ref_e = numeric(0), ref_s = numeric(0))
+  }
+  # Anchor IND class deviation around neutral (0, 0) since generic IND has no fixed party centre
+  cls_ref <- cls_ref[party != "IND"]
+  cls_ref <- data.table::rbindlist(list(
+    cls_ref,
+    data.table::data.table(party = "IND", ref_e = 0, ref_s = 0)
+  ), use.names = TRUE)
+
+  ri <- match(out$party, cls_ref$party)
+  ref_e <- ifelse(is.na(ri), 0, cls_ref$ref_e[ri])
+  ref_s <- ifelse(is.na(ri), 0, cls_ref$ref_s[ri])
+
+  # Blinded IND quality: top-1 and top-2 qual_score per (pair, k, party = "IND")
+  q_max <- rep(NA_real_, nrow(out))
+  q_2nd <- rep(NA_real_, nrow(out))
+  if (is.null(ind_tab)) {
+    ind_f <- out_path("ind-compass.csv")
+    itab <- if (file.exists(ind_f)) data.table::fread(ind_f, select = c("election", "seat", "party", "qual_score"), showProgress = FALSE) else NULL
+  } else if (isFALSE(ind_tab)) {
+    itab <- NULL
+  } else {
+    itab <- if (data.table::is.data.table(ind_tab)) data.table::copy(ind_tab) else data.table::as.data.table(ind_tab)
+  }
+  if (!is.null(itab) && nrow(itab) && "qual_score" %in% names(itab)) {
+    iq <- itab[is.finite(qual_score)]
+    if (nrow(iq)) {
+      iq[, `.k` := normalise_seat(seat)]
+      q_agg <- iq[, {
+        qs <- sort(qual_score, decreasing = TRUE)
+        list(qm = qs[1L], q2 = if (length(qs) >= 2L) qs[2L] else NA_real_)
+      }, by = list(election, `.k`, party)]
+      q_key <- paste(q_agg$election, q_agg[[".k"]], q_agg$party, sep = "\x1f")
+      qi <- match(paste(out$pair, out[[".k"]], out$party, sep = "\x1f"), q_key)
+      ok_q <- !is.na(qi)
+      q_max[ok_q] <- q_agg$qm[qi[ok_q]]
+      q_2nd[ok_q] <- q_agg$q2[qi[ok_q]]
+    }
+  }
+
+  out[, `:=`(
+    compass_qual_max      = q_max,
+    compass_qual_2nd      = q_2nd,
+    compass_econ          = c_econ,
+    compass_soc           = c_soc,
+    within_class_econ_dev = c_econ - ref_e,
+    within_class_soc_dev  = c_soc  - ref_s
+  )]
+  data.table::setorder(out, `.ord`)
+  out[, c(".k", ".ord") := NULL]
+  out[]
+}

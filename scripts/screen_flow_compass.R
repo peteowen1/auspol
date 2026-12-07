@@ -34,7 +34,7 @@ dates <- election_dates()
 el_dates <- dates[TX$election]
 elections <- names(sort(dates[unique(TX$election)]))
 
-cat(sprintf("SC0  screen_flow_compass (READ-ONLY) | %d rows, %d elections (%s..%s) | HL=%.1f | nrounds=%d | perm=%d | retrain_perm=%d\n",
+cat(sprintf("CFP0 screen_flow_compass (READ-ONLY) | %d rows, %d elections (%s..%s) | HL=%.1f | nrounds=%d | perm=%d | retrain_perm=%d\n",
             nrow(TX), length(elections), elections[1], elections[length(elections)], HL, NROUNDS, N_PERM, N_RETRAIN))
 
 # ---- 1. Rebuild time-forward rate columns (identical to fit_xgb_flows_tf.R) ----
@@ -65,7 +65,7 @@ cov_by_from <- TF_cmp[, list(
   dist_ok = round(100 * mean(is.finite(compass_dist)), 1),
   prox_ok = round(100 * mean(is.finite(compass_rel_prox)), 1)
 ), by = from][order(-rows)]
-cat("\nSC1  Compass coverage by `from` class (%):\n")
+cat("\nCFP1 Compass coverage by `from` class (%):\n")
 print(cov_by_from)
 
 # Helper: renormalise raw non-negative predictions within each event_id (always double)
@@ -86,7 +86,7 @@ for (e in elections) {
   prior <- unique(TF$election[tf_dates < dates[[e]]])
   if (length(prior) >= MIN_PAIRS) scored_els <- c(scored_els, e)
 }
-cat(sprintf("\nSC2  Scoring %d time-forward elections: %s\n", length(scored_els), paste(scored_els, collapse = ", ")))
+cat(sprintf("\nCFP2 Scoring %d time-forward elections: %s\n", length(scored_els), paste(scored_els, collapse = ", ")))
 
 # Fit all as-at models for a given feature table + feature column vector
 run_asat <- function(DT, fcols, return_models = FALSE) {
@@ -115,7 +115,7 @@ res_base <- run_asat(TF, base_cols, return_models = FALSE)
 t1 <- proc.time()[["elapsed"]]
 res_cmp  <- run_asat(TF_cmp, cmp_cols, return_models = TRUE)
 t2 <- proc.time()[["elapsed"]]
-cat(sprintf("SC3  Trained %d as-at models: baseline %.1fs | compass %.1fs\n",
+cat(sprintf("CFP3 Trained %d as-at models: baseline %.1fs | compass %.1fs\n",
             length(scored_els), t1 - t0, t2 - t1))
 
 # ---- 3. Evaluation slices + election-clustered SE, LOEO, drop-2-seats ----
@@ -169,7 +169,7 @@ summarise_slice <- function(sub, label) {
   invisible(list(r_base = r_base, r_cmp = r_cmp, diff = r_cmp - r_base, by_e = by_e, t_d = t_d))
 }
 
-cat("\nSC4  Time-forward RMSE (0-1 share scale; negative diff = compass better):\n")
+cat("\nCFP4 Time-forward RMSE (0-1 share scale; negative diff = compass better):\n")
 s_all    <- summarise_slice(EV_sc, "All scored rows")
 s_f2     <- summarise_slice(EV_sc[n_survivors == 2L], "All Decisive Final-2 (n_surv=2)")
 s_oth    <- summarise_slice(EV_sc[from %in% c("OTH", "OTH_RIGHT") | to %in% c("OTH", "OTH_RIGHT")], "Targeted OTH/OTH_RIGHT (all)")
@@ -193,7 +193,7 @@ shuffle_compass_within_party <- function(tab, seed) {
 }
 
 # ---- 5. Test-time within-election placebo (--perm=200) ----
-cat(sprintf("\nSC5  Test-time within-election placebo (%d permutations of party_raw within each party class)...\n", N_PERM))
+cat(sprintf("\nCFP5 Test-time within-election placebo (%d permutations of party_raw within each party class)...\n", N_PERM))
 idx_oth    <- which(EV_sc$from %in% c("OTH", "OTH_RIGHT") | EV_sc$to %in% c("OTH", "OTH_RIGHT"))
 idx_oth_f2 <- which(EV_sc$n_survivors == 2L & (EV_sc$from %in% c("OTH", "OTH_RIGHT") | EV_sc$to %in% c("OTH", "OTH_RIGHT")))
 TF_sc_base <- TF[election %in% scored_els]
@@ -229,7 +229,7 @@ cat(sprintf("  Targeted OTH/OTH_RIGHT Final-2:  real=%.4f | placebo_mean=%.4f (s
 
 # ---- 6. Full time-forward re-train placebo (--retrain-perm) ----
 if (N_RETRAIN > 0L) {
-  cat(sprintf("\nSC6  Full time-forward re-train placebo (%d full 21-election re-trains on within-class shuffled compass)...\n", N_RETRAIN))
+  cat(sprintf("\nCFP6 Full time-forward re-train placebo (%d full 21-election re-trains on within-class shuffled compass)...\n", N_RETRAIN))
   rt_oth <- numeric(N_RETRAIN)
   rt_oth_f2 <- numeric(N_RETRAIN)
   t_r0 <- proc.time()[["elapsed"]]
@@ -252,7 +252,7 @@ if (N_RETRAIN > 0L) {
 # ---- 7. Feature importance & concrete party_raw case studies ----
 last_el <- scored_els[length(scored_els)]
 imp <- xgb.importance(feature_names = cmp_cols, model = res_cmp$models[[last_el]])
-cat(sprintf("\nSC7  Top 15 features by gain (as-at %s):\n", last_el))
+cat(sprintf("\nCFP7 Top 15 features by gain (as-at %s):\n", last_el))
 print(head(imp, 15))
 
 # Case study: Final-2 ALP+LNP exclusions by named minor party_raw
@@ -269,5 +269,5 @@ cases <- f2_alp[!is.na(party_raw), list(
   rmse_base     = round(100 * sqrt(mean((p_base - y)^2)), 2),
   rmse_cmp      = round(100 * sqrt(mean((p_cmp  - y)^2)), 2)
 ), by = list(from, party_raw)][n >= 15][order(actual_to_ALP)]
-cat("\nSC8  Case study -- OTH / OTH_RIGHT -> ALP when ALP+LNP survive (n >= 15, % scale):\n")
+cat("\nCFP8 Case study -- OTH / OTH_RIGHT -> ALP when ALP+LNP survive (n >= 15, % scale):\n")
 print(cases)

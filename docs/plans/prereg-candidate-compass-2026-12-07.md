@@ -197,3 +197,17 @@ New R module `R/compass_features.R` (same `.ord`-preserving, `NA`-native pattern
   - **Guard (`from in {ALP, LNP, GRN, ONP}`, `n = 7,584`):** RMSE `0.0949 -> 0.0907` (`-4.41%`, `t = -3.25`, `16/21` wins).
   - `compass_rel_prox` gain share rose to `13.15%` (`#2` overall behind `cond_rate`).
 - **Next gate before flipping `AUSPOL_FLOW_COMPASS`:** Refit `tf2cmp2` with `ind-compass.csv`, re-run `quick_arm.R` on AEF-7, then run `scripts/deciding_run.ps1` (20,000 sims across all scored pairs) + `Rscript scripts/check_like_ci.R` + flagship seat check (Clause 7).
+
+## RESULT: Combined `tf2cmp2` AEF-7 Screen, Phase 2 Primaries (`AUSPOL_XGB_COMPASS`), & Phase 3 JSON Export (2026-12-08)
+
+- **Combined `tf2cmp2` AEF-7 seat-simulation screen (`scripts/quick_arm.R "AUSPOL_FLOW_COMPASS=1 AUSPOL_FLOW_MODEL_TAG=tf2cmp2" --sims=1000`, `681` seats, `7` elections, `HD1` verified):**
+  - **Pooled AEF-7 seat-winner log loss:** `0.2409 -> 0.2382` (`-0.0027`, election-clustered SE `0.0051`, within `1 SE`).
+  - Per-election diffs: `fed2025 -0.0192` (more than doubled Phase 1's `-0.0075`), `sa2026 -0.0045`, `fed2022 -0.0034`, `wa2025 -0.0020`, `qld2024 -0.0009`, `nsw2023 +0.0021`, `vic2022 +0.0204` (`5/7` better, `2/7` worse; `vic2022` single-election swing widened SE from `0.0022` to `0.0051` and needs inspection in the 20,000-sim deciding run).
+- **Phase 2 Primaries screen (`AUSPOL_XGB_COMPASS`, `scripts/screen_primary_compass.R --perm=200`, `31` time-forward pairs `sa2010..sa2026`, `n = 17,010`, read-only):**
+  - **Targeted `IND/OTH/OTH_RIGHT` (share-weighted):** RMSE `8.3803 -> 8.2118` (`-0.1684pp` / `-2.01%`, `18/31` election wins, `drop2 = -0.1104`), beating `200`-perm placebo (`8.5597 +/- 0.0734`, `p = 0.0000`).
+  - **`IND` only (share-weighted):** `9.8794 -> 9.6923` (`-1.89%`), beating placebo (`10.0866 +/- 0.0962`, `p = 0.0000`).
+  - **Feature gain (`as-at sa2026`):** `compass_qual_max` ranked `#2` (`9.28%` gain, behind `base_pred` at `14.44%`), and 5 of 6 compass features landed in the top 11.
+  - **Decision (Clause 2 gate):** **KEEP OFF (`AUSPOL_XGB_COMPASS = "0"`).** Election-clustered `t = -0.63` (`mean_el = -0.0765`, `SE = 0.1206`) does not clear Clause 2's `> 1 SE` bar because `base_pred` + `c200` + `council_*` + `historic_elected_i` already absorb most Tier-0 credentials.
+- **Phase 3 compass JSON export (`scripts/export_compass_json.py`):**
+  - Exported `output/compass-fed2025.json` (`150` seats, `1,048/1,122` positioned), `output/compass-vic2026.json` (`88` seats, `652/734` positioned), and `output/compass-nsw2027.json` (`64` seats, `95/116` positioned) for `inthegame-blog`.
+- **Deciding run scheduled:** After `check_like_ci.R` passes and `dev` is committed cleanly, schedule `scripts/deciding_run.ps1 -Arm "AUSPOL_FLOW_COMPASS=1 AUSPOL_FLOW_MODEL_TAG=tf2cmp2" -Label flow-compass-tf2cmp2 -Sims 20000` (all scored pairs, detached worktree snapshot, `results.txt` + `cache/` preserved for Clause 3/4/7 scoring).

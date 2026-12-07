@@ -925,7 +925,8 @@ PUBLISHED_FLAGS <- c(
   AUSPOL_FLOW_COR_RHO        = "0",          # election-wide correlation rho in [0, 1) on preference-flow shocks (0 = independent across seats; e.g. 0.35 for correlated swings)
   AUSPOL_PRIMARY_SIMPLEX_W   = "0",          # blend weight in [0, 1] for compositional Simplex-MSE XGBoost in fit_xgb_primary_asat.R (0.30 verified -0.0504 RMSE, 0 clipped zeros)
   AUSPOL_FLOW_SIMPLEX_W      = "0",          # blend weight in [0, 1] for Event-Simplex CE XGBoost in fit_xgb_flows_tf.R (0.35 verified -0.84pp Final-2 RMSE, 18/21 wins)
-  AUSPOL_FLOW_COMPASS        = "0"           # Phase 1 political-compass spatial ideology features in preference flows (R/compass_features.R; docs/plans/prereg-candidate-compass-2026-12-07.md). "0" = byte-identical.
+  AUSPOL_FLOW_COMPASS        = "0",          # Phase 1+2 political-compass spatial ideology features in preference flows (R/compass_features.R; docs/plans/prereg-candidate-compass-2026-12-07.md). "0" = byte-identical.
+  AUSPOL_XGB_COMPASS         = "0"           # Phase 2 political-compass ideology + blinded IND quality features in primary XGBoost (R/compass_features.R; docs/plans/prereg-candidate-compass-2026-12-07.md). "0" = byte-identical.
 )
 
 # Apply to whatever the caller left unset. Returns the names it set.
