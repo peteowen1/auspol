@@ -413,7 +413,10 @@ quick_source_dirs <- function(repo) {
   }
   list(repo = repo, main_checkout = main_checkout,
        src_output = Sys.getenv("AUSPOL_QUICK_SRC_OUTPUT", pick("output", "xgb-primary-asat-predictions.csv")),
-       src_external = pick("external", "elections"))
+       # probe the anchor clone, which git never tracks: external/elections/ has held a TRACKED file since
+       # 1 Dec 2026 (tcp-composite-flows.csv), so every worktree snapshot has that folder and the old
+       # "elections" probe picked the snapshot's one-file copy (deciding run 20261208-0050-floor-proof)
+       src_external = pick("external", "aus-polling-analyser"))
 }
 
 #' The input, code and external identity a quick_arm cache key is built from
