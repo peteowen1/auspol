@@ -36,6 +36,7 @@ test_that("level_recent_decay_fit() per-class mode sets GRN k=Inf when recent po
 })
 
 test_that("seat_state_sim() honours AUSPOL_OVERRIDE_SMOOTH and AUSPOL_FLOW_COR_RHO", {
+  withr::local_envvar(AUSPOL_FLOW_CARRY = "0", AUSPOL_ONP_FLOW_SENATE_SHARED = "0")
   old_os <- Sys.getenv("AUSPOL_OVERRIDE_SMOOTH", unset = NA_character_)
   old_rho <- Sys.getenv("AUSPOL_FLOW_COR_RHO", unset = NA_character_)
   on.exit({
