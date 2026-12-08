@@ -92,25 +92,29 @@ senate_onp_rates <- function(target_election, dir = file.path(pkg_root(), "exter
 #' Senate rate of ranking party `a` above One Nation among papers whose top of {a, ONP, extra} is a or ONP
 #'
 #' @param target_election Label, e.g. "nsw2027".
-#' @param a "COAL" (rows for x = LNP and NAT) or "ALP" (rows for x = ALP).
-#' @param extra_sets List of character vectors from {ALP, GRN}: other survivors to condition on (`character(0)` =
-#'   pairwise, identical to [senate_onp_rates()] for a = "COAL").
+#' @param a `"COAL"` (rows for `x = LNP` and `NAT`), `"ALP"` (`x = ALP`), or `"GRN"` (`x = GRN`).
+#' @param extra_sets List of character vectors from `{COAL, ALP, GRN}`: other survivors to condition on
+#'   (`character(0)` = pairwise, identical to [senate_onp_rates()] for `a = "COAL"`).
 #' @param dir Directory of senate-four-order files.
-#' @return data.table from, x, extra ("" or "ALP", "GRN", "ALP+GRN"), r_sen, ballots, senate, state; zero rows when no
+#' @return data.table from, x, extra ("" or "ALP", "GRN", "COAL", etc.), r_sen, ballots, senate, state; zero rows when no
 #'   Senate election precedes the target.
 #' @keywords internal
-senate_cond_rates <- function(target_election, a = "COAL", extra_sets = .SENATE_EXTRA_SETS,
+senate_cond_rates <- function(target_election, a = "COAL", extra_sets = NULL,
                               dir = file.path(pkg_root(), "external", "reference", "upper-house", "derived")) {
   empty <- data.table::data.table(from = character(), x = character(), extra = character(), r_sen = numeric(),
                                   ballots = numeric(), senate = character(), state = character())
-  if (!a %in% c("COAL", "ALP")) stop("senate_cond_rates: a must be \"COAL\" or \"ALP\"", call. = FALSE)
+  if (!a %in% c("COAL", "ALP", "GRN")) stop("senate_cond_rates: a must be \"COAL\", \"ALP\", or \"GRN\"", call. = FALSE)
+  if (is.null(extra_sets)) {
+    other2 <- setdiff(c("ALP", "COAL", "GRN"), a)
+    extra_sets <- list(character(0), other2[1L], other2[2L], other2)
+  }
   S <- .senate_ballots(target_election, dir)
   if (is.null(S)) return(empty)
   B <- data.table::copy(S$B)
   pos <- function(o, p) vapply(strsplit(o, ">", fixed = TRUE), function(v) { i <- match(p, v); if (is.na(i)) NA_integer_ else i }, 0L)
-  B[, pa := if (a == "COAL") pc else pos(order, "ALP")]
-  P <- list(ALP = pos(B$order, "ALP"), GRN = pos(B$order, "GRN"))
-  own <- if (a == "COAL") c("LNP", "NAT", "ONP") else c("ALP", "ONP")
+  P <- list(ALP = pos(B$order, "ALP"), COAL = B$pc, GRN = pos(B$order, "GRN"))
+  B[, pa := P[[a]]]
+  own <- if (a == "COAL") c("LNP", "NAT", "ONP") else c(a, "ONP")
   out <- list()
   for (ex in extra_sets) {
     if (a %in% ex) next
@@ -119,16 +123,64 @@ senate_cond_rates <- function(target_election, a = "COAL", extra_sets = .SENATE_
     keep <- !is.na(top_pair) & (is.na(top_ex) | top_pair < top_ex)
     b <- B[keep]
     b[, a_first := !is.na(pa) & (is.na(po) | pa < po)]
-    R <- b[!(b$from %in% c(own, ex)), list(r_sen = (sum(n * a_first) + 0.5) / (sum(n) + 1), ballots = sum(n)), by = "from"]
-    R[, extra := paste(ex, collapse = "+")]
+    ex_own <- unlist(lapply(ex, function(e) if (e == "COAL") c("LNP", "NAT") else e))
+    R <- b[!(b$from %in% c(own, ex_own)), list(r_sen = (sum(n * a_first) + 0.5) / (sum(n) + 1), ballots = sum(n)), by = "from"]
+    R[, extra := paste(sort(ex), collapse = "+")]
     out[[length(out) + 1L]] <- R
   }
   R <- data.table::rbindlist(out)
   if (!nrow(R)) return(empty)
-  xs <- if (a == "COAL") c("LNP", "NAT") else "ALP"
+  xs <- if (a == "COAL") c("LNP", "NAT") else a
   res <- data.table::rbindlist(lapply(xs, function(x) data.table::copy(R)[, x := x]))
   res[, `:=`(senate = S$sen, state = paste(S$states, collapse = "+"))]
   res[, list(from, x, extra, r_sen, ballots, senate, state)]
+}
+
+#' Senate-ballot preference split of One Nation voters among surviving major/Greens parties
+#'
+#' Computes pairwise rates on Senate papers whose first preference is `ONP` (One Nation),
+#' e.g. Coalition above Labor (`pair = "COAL_vs_ALP"`), Coalition above Greens (`"COAL_vs_GRN"`),
+#' and Labor above Greens (`"ALP_vs_GRN"`). Resolves the unbuilt One Nation voter split anchor
+#' noted in `docs/PETE-ASKED-FOR.md`.
+#'
+#' @param target_election Label, e.g. `"nsw2027"`.
+#' @param dir Directory of senate-four-order files.
+#' @return data.table with `from` (`"ONP"`), `a`, `b`, `r_sen` (share ranking `a` above `b`),
+#'   `ballots`, `senate`, `state`.
+#' @keywords internal
+senate_onp_own_rates <- function(target_election, dir = file.path(pkg_root(), "external", "reference", "upper-house", "derived")) {
+  empty <- data.table::data.table(from = character(), a = character(), b = character(), r_sen = numeric(),
+                                  ballots = numeric(), senate = character(), state = character())
+  S <- .senate_ballots(target_election, dir)
+  if (is.null(S)) return(empty)
+  B <- data.table::copy(S$B)[from == "ONP"]
+  if (!nrow(B)) return(empty)
+  pos <- function(o, p) vapply(strsplit(o, ">", fixed = TRUE), function(v) { i <- match(p, v); if (is.na(i)) NA_integer_ else i }, 0L)
+  P <- list(ALP = pos(B$order, "ALP"), COAL = B$pc, GRN = pos(B$order, "GRN"))
+  pairs <- list(c("COAL", "ALP"), c("COAL", "GRN"), c("ALP", "GRN"))
+  rows <- lapply(pairs, function(pr) {
+    pa <- P[[pr[1L]]]; pb <- P[[pr[2L]]]
+    keep <- !(is.na(pa) & is.na(pb))
+    if (!any(keep)) return(NULL)
+    a_first <- !is.na(pa[keep]) & (is.na(pb[keep]) | pa[keep] < pb[keep])
+    nn <- B$n[keep]
+    data.table::data.table(
+      from = "ONP", a = pr[1L], b = pr[2L],
+      r_sen = (sum(nn * a_first) + 0.5) / (sum(nn) + 1),
+      ballots = sum(nn), senate = S$sen, state = paste(S$states, collapse = "+")
+    )
+  })
+  out <- data.table::rbindlist(rows)
+  if (!nrow(out)) empty else out
+}
+
+#' Switch for extending the Senate ONP anchor to ALP v ONP and GRN v ONP
+#' @return TRUE when `AUSPOL_ONP_FLOW_SENATE_ALL` is `"1"`.
+#' @keywords internal
+onp_flow_senate_all_on <- function() {
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_ALL", "0")
+  if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_SENATE_ALL must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
+  identical(m, "1")
 }
 
 #' Switch for the survivor-conditioned Senate rate
@@ -148,11 +200,17 @@ onp_flow_senate_cond_on <- function() {
 #'   "none" = only survivors the four-order files do not rank).
 #' @keywords internal
 senate_cond_extra <- function(surv, x_cls) {
-  others <- setdiff(surv, c("LNP", "NAT", "ONP", x_cls))
-  ex <- intersect(c("ALP", "GRN"), others)
-  rest <- setdiff(others, ex)
-  level <- if (!length(others)) "pair" else if (!length(rest)) "full" else if (length(ex)) "partial" else "none"
-  list(extra = paste(ex, collapse = "+"), level = level)
+  x_grp <- if (x_cls %in% c("LNP", "NAT")) c("LNP", "NAT") else x_cls
+  others <- setdiff(surv, c(x_grp, "ONP"))
+  ex_tokens <- character(0)
+  if ("ALP" %in% others && !("ALP" %in% x_grp)) ex_tokens <- c(ex_tokens, "ALP")
+  if (any(c("LNP", "NAT") %in% others) && !any(c("LNP", "NAT") %in% x_grp)) ex_tokens <- c(ex_tokens, "COAL")
+  if ("GRN" %in% others && !("GRN" %in% x_grp)) ex_tokens <- c(ex_tokens, "GRN")
+  ex_tokens <- sort(ex_tokens)
+  mapped_other <- unlist(lapply(ex_tokens, function(e) if (e == "COAL") c("LNP", "NAT") else e))
+  rest <- setdiff(others, mapped_other)
+  level <- if (!length(others)) "pair" else if (!length(rest)) "full" else if (length(ex_tokens)) "partial" else "none"
+  list(extra = paste(ex_tokens, collapse = "+"), level = level)
 }
 
 #' Switch for the Senate anchor

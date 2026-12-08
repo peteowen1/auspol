@@ -37,8 +37,17 @@ seat_state_sim <- function(pair, ...) {
   # AUSPOL_FLOW_RANKING (R/flow_ranking.R): the ranking model's cells go into the shared conditional table first, so the
   # steps after it and the dump see them. Off ("0"): the list is returned exactly as given.
   args <- flow_carry_args(pair, onp_anchor_args(pair, flow_ranking_args(pair, list(...))))
-  # Live-vs-backtest parity: honour AUSPOL_OVERRIDE_SMOOTH and AUSPOL_FLOW_COR_RHO in every harness,
-  # matching scripts/fit_seats_full.R (default unset/0 = unchanged when caller did not override).
+  # Live-vs-backtest parity: honour AUSPOL_STANDING_FLOOR, AUSPOL_OVERRIDE_SMOOTH and AUSPOL_FLOW_COR_RHO
+  # whenever set (e.g. via apply_published_flags()); default "" leaves direct simulate_seat_contests() calls identical.
+  if (!"standing_floor" %in% names(args)) {
+    .sf_str <- Sys.getenv("AUSPOL_STANDING_FLOOR", "")
+    if (nzchar(.sf_str)) {
+      .sf_v <- suppressWarnings(as.numeric(.sf_str))
+      if (!is.finite(.sf_v) || .sf_v < 0 || .sf_v >= 0.5)
+        stop("AUSPOL_STANDING_FLOOR must be in [0, 0.5), not ", .sf_str, call. = FALSE)
+      if (.sf_v > 0) args$standing_floor <- .sf_v
+    }
+  }
   if (!"override_smooth" %in% names(args)) {
     .ov_sm <- Sys.getenv("AUSPOL_OVERRIDE_SMOOTH", "")
     if (nzchar(.ov_sm)) {
@@ -98,7 +107,7 @@ seat_state_named_args <- function(args) {
                               "breakout_q", "level_sd", "party_sd", "seat_sd", "flow_sd", "fallback_flow_sd",
                               "n_sims", "seed", "smooth", "fallback_smooth", "shrink_k", "exhaust", "engine",
                               "keep_fp", "surge_parties", "surge_floor", "surge_from_zero", "zero_absent",
-                              "surge_level", "level_mult", "cluster_rho", "override_smooth", "flow_cor_rho")
+                              "surge_level", "level_mult", "cluster_rho", "standing_floor", "override_smooth", "flow_cor_rho")
 
 #' Restrict a saved argument list to some seats
 #'

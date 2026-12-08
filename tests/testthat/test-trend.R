@@ -28,3 +28,22 @@ test_that("fit_trend errors on too few polls", {
   syn <- make_synthetic(n_polls = 4)
   expect_error(fit_trend(syn$polls, "ALP", scale = "points"), "not enough")
 })
+
+test_that("AUSPOL_TREND_SZC=recent downweights dormant early-cycle firms in the sum-to-zero centre", {
+  syn <- make_synthetic(n_polls = 45)
+  early_dates <- seq(min(syn$dates), min(syn$dates) + 57, length.out = 20L)
+  early_alp <- syn$latent[match(as.Date(early_dates), syn$dates)] + 8
+  p_all <- wrap_polls(
+    c(syn$polls$date, as.Date(early_dates)),
+    c(syn$polls$firm, rep("EarlyBiased", 20L)),
+    c(syn$polls$ALP, early_alp),
+    T_days = 400
+  )
+  fit_polls <- withr::with_envvar(c(AUSPOL_TREND_SZC = "polls"), fit_trend(p_all, "ALP", prior_result = 35, scale = "points"))
+  fit_recent <- withr::with_envvar(c(AUSPOL_TREND_SZC = "recent"), fit_trend(p_all, "ALP", prior_result = 35, scale = "points"))
+  truth_end <- tail(syn$latent, 1)
+  err_polls <- abs(tail(fit_polls$trend$mean, 1) - truth_end)
+  err_recent <- abs(tail(fit_recent$trend$mean, 1) - truth_end)
+  # Recency-weighted SZC prevents the dormant early-cycle firm from dragging the late-campaign level
+  expect_lt(err_recent, err_polls)
+})

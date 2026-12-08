@@ -928,6 +928,7 @@ PUBLISHED_FLAGS <- c(
   AUSPOL_FLOW_SIMPLEX_W      = "0",          # blend weight in [0, 1] for Event-Simplex CE XGBoost in fit_xgb_flows_tf.R (0.35 verified -0.84pp Final-2 RMSE, 18/21 wins)
   AUSPOL_FLOW_COMPASS        = "0",          # Phase 1+2 political-compass spatial ideology features in preference flows (R/compass_features.R; docs/plans/prereg-candidate-compass-2026-12-07.md). "0" = byte-identical.
   AUSPOL_XGB_COMPASS         = "qual",       # SHIPPED 2026-12-08 (Pete's call; Addendum 3 of prereg-candidate-compass-2026-12-07.md): 2-col qual_pair (compass_qual_max, compass_qual_2nd) in primary XGBoost. 35-election 20k deciding run (20261208-1402-compass-qual-only): All-35 LL 0.3059 -> 0.3046 (-0.0013, SE 0.0023), AEF-7 0.2411 -> 0.2342 (-0.0069, SE 0.0044, t=-1.57), vic2022 +0.0015, fed2019 -0.0103. "0" = off (byte-identical), "1" = all 6 cols.
+  AUSPOL_ONP_FLOW_SENATE_ALL = "0",          # R/onp_flow_senate.R + R/onp_flow_cal.R: "1" extends the Senate ONP anchor from COAL v ONP to ALP v ONP and GRN v ONP as well (docs/PETE-ASKED-FOR.md); "0" = byte-identical Coalition-only anchor.
   AUSPOL_AS_AT               = ""            # DIAGNOSTIC ONLY (scripts/fit_seats_full.R): ISO date YYYY-MM-DD to evaluate trend/fundamentals/recent-poll blend strictly as at that date ("" = Sys.Date()). Never set on published runs.
 )
 
