@@ -704,6 +704,10 @@ jobs:
           if [ -s output/party-pages.json ]; then
             wrangler r2 object put "inthegame-data/auspol/party-pages.json" --file output/party-pages.json --content-type application/json --cache-control "public, max-age=300" --remote && echo "OK party-pages.json" || echo "::warning::party-pages.json upload failed"
           else echo "::warning::no output/party-pages.json -- the party pages keep yesterday's data"; fi
+          # Phase 3 2D political compass JSON (scripts/export_compass_json.py): optional when present.
+          if [ -s output/compass-vic2026.json ]; then
+            wrangler r2 object put "inthegame-data/auspol/compass-vic2026.json" --file output/compass-vic2026.json --content-type application/json --cache-control "public, max-age=300" --remote && echo "OK compass-vic2026.json" || echo "::warning::compass-vic2026.json upload failed"
+          fi
       - name: Keep a dated copy of the forecast on R2 (as-at history)
         # inthegame-blog#610: the live files above are overwritten every day, so
         # this keeps auspol/history/forecast-vic2026-<date>.json and
@@ -783,6 +787,10 @@ jobs:
             wrangler r2 object put "inthegame-data/auspol/$(basename "$f")" --file "$f" --content-type "$ct" --cache-control "public, max-age=300" --remote
             echo "OK $(basename "$f")"
           done
+          # Phase 3 2D political compass JSON (scripts/export_compass_json.py): optional when present.
+          if [ -s output/compass-nsw2027.json ]; then
+            wrangler r2 object put "inthegame-data/auspol/compass-nsw2027.json" --file output/compass-nsw2027.json --content-type application/json --cache-control "public, max-age=300" --remote && echo "OK compass-nsw2027.json" || echo "::warning::compass-nsw2027.json upload failed"
+          fi
           # The forecast is out; now raise the alarm if the chart was not (R2 still holds the previous day's).
           if [ -f output/.nsw-trend-failed ]; then echo "::error::NSW poll-trend page data failed; the page shows the previous chart"; exit 1; fi
       - name: Keep a dated copy of the NSW 2027 forecast on R2 (as-at history)
