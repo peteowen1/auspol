@@ -3,7 +3,7 @@ test_that("level_recent_per_class() validates AUSPOL_LEVEL_RECENT_PER_CLASS", {
   on.exit(if (is.na(old)) Sys.unsetenv("AUSPOL_LEVEL_RECENT_PER_CLASS") else Sys.setenv(AUSPOL_LEVEL_RECENT_PER_CLASS = old), add = TRUE)
 
   Sys.unsetenv("AUSPOL_LEVEL_RECENT_PER_CLASS")
-  expect_false(level_recent_per_class())
+  expect_true(level_recent_per_class())
   Sys.setenv(AUSPOL_LEVEL_RECENT_PER_CLASS = "0")
   expect_false(level_recent_per_class())
   Sys.setenv(AUSPOL_LEVEL_RECENT_PER_CLASS = "1")

@@ -251,7 +251,7 @@ fed_state_breakdowns_merge <- function(wiki, bt, alias) {
 #' @return `TRUE` when `"1"`, `FALSE` when `"0"` (default, pooled k across classes).
 #' @export
 level_recent_per_class <- function() {
-  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "0")
+  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "1")
   if (!v %in% c("0", "1")) stop("AUSPOL_LEVEL_RECENT_PER_CLASS must be \"0\" or \"1\", not ", v, call. = FALSE)
   identical(v, "1")
 }
@@ -285,7 +285,7 @@ level_recent_decay_fit <- function(target, tab = NULL) {
   # AUSPOL_LEVEL_RECENT_HALFLIFE fixes the half-life (days) and fits only k
   # (prereg Amendment 3: the free fit ran to 1 day and was too jumpy). Unset or
   # "fit": the grid above.
-  hl <- Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "20")
+  hl <- Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "10")
   if (!identical(hl, "fit")) {
     hv <- suppressWarnings(as.numeric(hl))
     if (!is.finite(hv) || hv <= 0) stop("AUSPOL_LEVEL_RECENT_HALFLIFE must be \"fit\" or a positive number of days, not ", hl)
@@ -468,9 +468,9 @@ level_recent_apply <- function(levels, target, region, election_date, code = "LR
 .lr_decay_fit_cached <- function(target, tab = NULL) {
   if (!is.null(tab)) return(level_recent_decay_fit(target, tab))
   f <- out_path("level-recent.csv")
-  key <- paste(target, Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "20"), Sys.getenv("AUSPOL_LEVEL_FED_R", "0.15"),
+  key <- paste(target, Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "10"), Sys.getenv("AUSPOL_LEVEL_FED_R", "0.15"),
                Sys.getenv("AUSPOL_LEVEL_FED_GAP_HL", "90"), Sys.getenv("AUSPOL_LEVEL_RECENT_CLS", "ALP,LNP,GRN"),
-               Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "0"),
+               Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "1"),
                if (file.exists(f)) paste(file.info(f)$mtime, file.info(f)$size) else "none")
   if (is.null(.lr_fit_memo[[key]])) assign(key, level_recent_decay_fit(target, NULL), envir = .lr_fit_memo)
   .lr_fit_memo[[key]]
