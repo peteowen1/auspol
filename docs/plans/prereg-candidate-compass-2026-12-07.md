@@ -242,3 +242,21 @@ New R module `R/compass_features.R` (same `.ord`-preserving, `NA`-native pattern
   1. `R/compass_features.R` (`compass_primary_features()`): filter `dossier_tier != "tier0_bare"` before computing `compass_qual_max` / `compass_qual_2nd`, so unprofiled candidates receive `NA_real_` natively instead of `0.089`. Refitted `output/xgb-primary-asat-compass-qual-predictions.csv` (31 time-forward targets, `n = 17,010`): pooled actual-weighted RMSE vs shipped improved further to `5.7745 -> 5.7057` (all, `-1.19%`), `9.0568 -> 8.6885` (`IND/OTH/OTH_RIGHT`, `-4.07%`), and `10.5229 -> 9.8642` (`IND`, `-6.26%`); `nt2024` `Johnston` `IND` moved from crushed `0.34%` back to `7.70%` (vs shipped `8.62%`).
   2. `R/onp_flow_shared.R` (`onp_anchor_args()`): guard `if (!is.null(args$matrix))` before calling `onp_anchor_matrix()` so `matrix = NULL` is preserved on `wa2005`.
 - **Re-run:** Commit both fixes on `dev` and launch clean 35-election 20,000-sim `deciding_run.ps1 -Label compass-optimal-v2 -Sims 20000`.
+
+## RESULT (2026-12-08): 35-election 20,000-sim deciding run (`compass-optimal-v2`)
+
+- **Run:** `deciding-runs/20261208-1136-compass-optimal-v2` (commit `da5c5fb6`, all 35/35 elections, 2,931 seats, 20,000 sims, `eps = 2.5e-5`, runtime `6,484 s`, `wa2005` fixed and scored cleanly).
+- **Arm:** `AUSPOL_FLOW_COMPASS=1 AUSPOL_FLOW_MODEL_TAG=tf2cmp2 AUSPOL_XGB_COMPASS=qual AUSPOL_XGB_PRIMARY_OOF=output/xgb-primary-asat-compass-qual-predictions.csv` vs shipped baseline.
+- **Global metrics (all improved):**
+  - **All 35 elections pooled seat-winner log loss:** `0.3059 -> 0.3048` (`-0.0011`, SE `0.0028`, `t = -0.39`; `-0.0024` excluding `nt2024` `Johnston`).
+  - **All 35 elections pooled Brier:** `0.1628 -> 0.1616` (`-0.0011`).
+  - **AEF-7 modern ledger (`681/681` seats):** `0.2411 -> 0.2329` (`-0.0082`, SE `0.0070`, `t = -1.17` => **BETTER by >1 SE**; `5/7` elections improved: `fed2022 -0.0218`, `fed2025 -0.0205`, `nsw2023 -0.0177`, `wa2025 -0.0051`, `qld2024 -0.0019`; `sa2026 +0.0102`, `vic2022 +0.0275`).
+  - **Election win rate:** `20` better / `3` flat (`wa2001`, `wa2005`, `fed2007`) / `12` worse (`62.5%` of moved elections).
+  - **Share-level squared error (10,813 changed cells):** `235,947.2 -> 233,685.3` (`-2,261.9`, `-1.0%`).
+  - **Tail reliability (improved at all 3 thresholds):** `>=0.90`: `97.74% -> 97.80%`, `>=0.95`: `98.71% -> 98.83%`, `>=0.99`: `99.54% -> 99.65%`.
+  - **Standout elections (`|t| > 2`):** `fed2025 -0.0205 (t=-3.10)`, `fed2010 -0.0185 (t=-2.23)`, `qld2017 -0.0146 (t=-2.15)`, `qld2020 -0.0079 (t=-2.11)`, `fed2022 -0.0218 (t=-2.02)`, `nsw2023 -0.0177`.
+  - **Clause 7 flagship seats:** `fed2022 Fowler` `0.59% -> 1.59%` (`-1.000`), `fed2022 Goldstein` `44.8% -> 72.9%` (`-0.488`), `fed2022 Kooyong` `55.9% -> 66.3%` (`-0.171`), `vic2022 Richmond` `55.2% -> 60.2%` (`-0.087`), `fed2025 Kooyong` `65.5% -> 67.3%` (`-0.028`).
+- **Regressions & pre-reg Clause 3/4 verdict:**
+  - `nt2024` (`+0.1754`, `t = +1.13`, improved from `+0.2948`): still dominated by `Johnston` (`base 0.0012 -> arm 0.0000`, `+3.87` LL on a `0.92pp` primary shift near the `0/20,000` floor).
+  - `sa2018` (`+0.0491`, `t = +3.22`): tripped Clause 4 (`> +2 SE`) across 5 Adelaide Hills Liberal holds (`Hartley`, `Kavel`, `Davenport`, `Heysen`, `Waite`) where `AUSPOL_FLOW_COMPASS=1` routed more ALP/GRN preferences to centrist SA-BEST (`OTH`).
+  - **Strict pre-reg decision:** **HOLD (`PUBLISHED_FLAGS` kept at `"0"`) pending Pete's explicit call** — every global metric (pooled LL, Brier, AEF-7 `-0.0082`, tail reliability, 20/32 wins) improved, but strict Clause 3 (`<= -0.003` all-35) and Clause 4 (`sa2018` `t=+3.22`) did not clear automatically. Options presented to Pete: (A) ship combo on AEF-7 + global gains, (B) screen `AUSPOL_XGB_COMPASS=qual` alone (`FLOW_COMPASS=0`) to check if `sa2018` clears, or (C) keep model flags OFF and keep Phase 3 display compass live on `inthegame-blog`.
