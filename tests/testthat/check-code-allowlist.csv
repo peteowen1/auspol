@@ -282,3 +282,5 @@
 "NFS3","R/night_runner.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
 "NT3C","R/night_runner.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
 "NT3C","R/night_three_cp.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
+"LR2","R/forecast_mode.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
+"LR2","scripts/fit_seats_full.R","same_meaning","same check printed from more than one entry point (the six backtest harnesses and/or fit_seats_full.R, or a library function and its caller)"
