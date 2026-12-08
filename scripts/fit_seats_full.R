@@ -472,7 +472,8 @@ cat(sprintf(paste0("S6  run config: seed %d, FP sd %s, flow %+.2f, ",
             if (default_run) "PASS" else
               paste("FAIL -- NOT A DEFAULT PUBLISH RUN; changed:",
                     paste(changed, collapse = ", "))))
-now <- trend_as_at(polls, YEAR, cycles, Sys.Date(), priors, fl, with_series = TRUE)
+AS_AT <- if (nzchar(Sys.getenv("AUSPOL_AS_AT", ""))) as.Date(Sys.getenv("AUSPOL_AS_AT")) else Sys.Date()
+now <- trend_as_at(polls, YEAR, cycles, AS_AT, priors, fl, with_series = TRUE)
 
 .stage("S7: does the PUBLISHED trend follow the polls it was fitted ")
 # ---- S7: does the PUBLISHED trend follow the polls it was fitted to? --------
@@ -574,7 +575,7 @@ last <- as.data.table(now$series)[, .SD[which.max(date)], by = party]
 tppr <- last[party == "TPP_ALP"]
 mix <- fread("output/projection-mix.csv")
 .reg <- REGION; .yr <- YEAR   # never a bare column-name symbol inside [ (CLAUDE.md, data.table NSE)
-days_out <- as.integer(cycles[cycles$region == .reg & cycles$year == .yr, end] - Sys.Date())
+days_out <- max(0L, as.integer(cycles[cycles$region == .reg & cycles$year == .yr, end] - AS_AT))
 fdat <- build_fundamentals_data(); m_tpp <- fit_fundamentals(fdat, "@TPP")
 live <- build_fundamentals_data(polled_only = FALSE, require_actual = FALSE)
 kf <- live$region == REGION & live$year == YEAR & live$party == "@TPP"
@@ -649,7 +650,7 @@ if (LEVEL_ANCHOR && "OTH" %in% names(state_mean)) {
 # under AUSPOL_LIVE_LEVEL_PRED_TREND=1 (audit F12, plans/prereg-live-level-pred-2026-10-25.md; LLP1 below).
 .state_mean_trend <- state_mean
 .slr <- tryCatch(level_recent_apply(state_mean, TGT, REGION, as.Date(unname(election_dates()[TGT])),
-                                    code = "LR2", as_at = Sys.Date()),
+                                    code = "LR2", as_at = AS_AT),
                  error = function(e) { cat(sprintf("LR2!! level_recent_apply() FAILED (%s) -- the statewide level is the trend alone\n",
                                                    conditionMessage(e))); NULL })
 if (!is.null(.slr)) state_mean <- .slr
