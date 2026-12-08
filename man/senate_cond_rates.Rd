@@ -7,22 +7,22 @@
 senate_cond_rates(
   target_election,
   a = "COAL",
-  extra_sets = .SENATE_EXTRA_SETS,
+  extra_sets = NULL,
   dir = file.path(pkg_root(), "external", "reference", "upper-house", "derived")
 )
 }
 \arguments{
 \item{target_election}{Label, e.g. "nsw2027".}
 
-\item{a}{"COAL" (rows for x = LNP and NAT) or "ALP" (rows for x = ALP).}
+\item{a}{\code{"COAL"} (rows for \code{x = LNP} and \code{NAT}), \code{"ALP"} (\code{x = ALP}), or \code{"GRN"} (\code{x = GRN}).}
 
-\item{extra_sets}{List of character vectors from {ALP, GRN}: other survivors to condition on (\code{character(0)} =
-pairwise, identical to \code{\link[=senate_onp_rates]{senate_onp_rates()}} for a = "COAL").}
+\item{extra_sets}{List of character vectors from \verb{\{COAL, ALP, GRN\}}: other survivors to condition on
+(\code{character(0)} = pairwise, identical to \code{\link[=senate_onp_rates]{senate_onp_rates()}} for \code{a = "COAL"}).}
 
 \item{dir}{Directory of senate-four-order files.}
 }
 \value{
-data.table from, x, extra ("" or "ALP", "GRN", "ALP+GRN"), r_sen, ballots, senate, state; zero rows when no
+data.table from, x, extra ("" or "ALP", "GRN", "COAL", etc.), r_sen, ballots, senate, state; zero rows when no
 Senate election precedes the target.
 }
 \description{

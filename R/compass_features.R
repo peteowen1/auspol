@@ -127,6 +127,8 @@ COMPASS_FLOW_COLS <- c(
 #'   placebo shuffles and unit tests).
 #' @param cand_dt Optional `candidacies.csv` table.
 #' @param min_identifiable Minimum `identifiable_p` threshold (default `0.25`).
+#' @param ind_tab Optional `ind-compass.csv` table (overrides disk read; used for
+#'   placebo shuffles and unit tests).
 #' @return Copy of `events_dt` in its exact original row order with
 #'   `COMPASS_FLOW_COLS` added.
 #' @export

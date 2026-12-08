@@ -22,6 +22,9 @@ placebo shuffles and unit tests).}
 \item{cand_dt}{Optional \code{candidacies.csv} table.}
 
 \item{min_identifiable}{Minimum \code{identifiable_p} threshold (default \code{0.25}).}
+
+\item{ind_tab}{Optional \code{ind-compass.csv} table (overrides disk read; used for
+placebo shuffles and unit tests).}
 }
 \value{
 Copy of \code{events_dt} in its exact original row order with
