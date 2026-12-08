@@ -817,6 +817,7 @@ PUBLISHED_FLAGS <- c(
   AUSPOL_IND_TYPICAL_STAT    = "median",     # with AUSPOL_IND_TYPICAL: "median" = the typical member of the signal group, "mean" = its average (smearing factor).
   AUSPOL_LEVEL_RECENT_CLS    = "ALP,LNP,GRN", # ARM BLD (plans/prereg-poll-lean-2026-11-02.md Amendment 1): classes the recent-poll blend moves (R/level_recent.R lr_classes()). "ALP,LNP,GRN,ONP" adds One Nation, whose published level is otherwise the trend alone; OTH is not allowed (the polls' Others is not the result classes' OTH).
   AUSPOL_LEVEL_RECENT_HALFLIFE = "20",     # with AUSPOL_LEVEL_RECENT=decay: "fit" = half-life fitted on earlier elections (refused, too jumpy), or a fixed number of days (prereg Amendment 3 tries 10).
+  AUSPOL_LEVEL_RECENT_PER_CLASS = "0",     # ARM 2026-12-08: "1" fits blend constant k separately per class (ALP/LNP/GRN[/ONP], allowing k=Inf when recent polls add noise to a class like GRN), strictly time-forward (R/level_recent.R). "0" = byte-identical pooled k.
   AUSPOL_TREND_SIGMAS        = "default",  # REFUSED 2026-10-12 (plans/prereg-responsive-trend-2026-10-12.md, all arms): trend noise and walk in the statewide forecast (R/forecast_mode.R). "pooled_tf" = time-forward marginal likelihood (arm T1).
   AUSPOL_TREND_RW_MULT       = "1",        # REFUSED 2026-10-12, same prereg: multiplier on the default daily random-walk sd in the statewide forecast trend (arm T2 grid 1,2,4,8,16).
   AUSPOL_TREND_SZC           = "polls",    # REFUSED 2026-10-12, same prereg (arm T3): "firms" = each pollster counts once in the house-effect sum-to-zero (R/trend.R trend_prior_system), not each poll. Reaches every trend fit, including the page.
@@ -926,7 +927,7 @@ PUBLISHED_FLAGS <- c(
   AUSPOL_PRIMARY_SIMPLEX_W   = "0",          # blend weight in [0, 1] for compositional Simplex-MSE XGBoost in fit_xgb_primary_asat.R (0.30 verified -0.0504 RMSE, 0 clipped zeros)
   AUSPOL_FLOW_SIMPLEX_W      = "0",          # blend weight in [0, 1] for Event-Simplex CE XGBoost in fit_xgb_flows_tf.R (0.35 verified -0.84pp Final-2 RMSE, 18/21 wins)
   AUSPOL_FLOW_COMPASS        = "0",          # Phase 1+2 political-compass spatial ideology features in preference flows (R/compass_features.R; docs/plans/prereg-candidate-compass-2026-12-07.md). "0" = byte-identical.
-  AUSPOL_XGB_COMPASS         = "0"           # Phase 2 blinded IND quality / compass features in primary XGBoost: "0" = off (byte-identical), "qual" = 2-col qual_pair (compass_qual_max, compass_qual_2nd; Addendum 1), "1" = all 6 cols.
+  AUSPOL_XGB_COMPASS         = "qual"        # SHIPPED 2026-12-08 (Pete's call; Addendum 3 of prereg-candidate-compass-2026-12-07.md): 2-col qual_pair (compass_qual_max, compass_qual_2nd) in primary XGBoost. 35-election 20k deciding run (20261208-1402-compass-qual-only): All-35 LL 0.3059 -> 0.3046 (-0.0013, SE 0.0023), AEF-7 0.2411 -> 0.2342 (-0.0069, SE 0.0044, t=-1.57), vic2022 +0.0015, fed2019 -0.0103. "0" = off (byte-identical), "1" = all 6 cols.
 )
 
 # Apply to whatever the caller left unset. Returns the names it set.

@@ -12,10 +12,15 @@ level_recent_decay_fit(target, tab = NULL)
 \item{tab}{\code{output/level-recent.csv} when NULL.}
 }
 \value{
-list \code{half_life}, \code{k} (Inf with no earlier election), \code{n_el}.
+list \code{half_life}, \code{k} (Inf with no earlier election), \code{k_by_cls}
+(named numeric vector when per-class mode is on, else NULL), \code{n_el}.
 }
 \description{
 Grid over the half-life (days) and \code{k}, minimising squared error of the
 blended ALP/LNP/GRN level against the actual over every election in \code{tab}
 dated before \code{target} (the unblended trend and actual come from \code{tab}).
+When \code{AUSPOL_LEVEL_RECENT_PER_CLASS="1"}, fits \code{k} separately per class
+(allowing \code{k = Inf}, i.e. weight 0, when recent polls add noise to a class
+such as GRN), falling back to the pooled \code{k} for any class with fewer than
+3 earlier elections in \code{tab}.
 }

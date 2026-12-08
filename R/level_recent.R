@@ -246,15 +246,30 @@ fed_state_breakdowns_merge <- function(wiki, bt, alias) {
   list(sum = vapply(res, `[[`, 0, "sum"), wt = vapply(res, `[[`, 0, "wt"), n_eff = r * sum(wf))
 }
 
+#' Fit blend constant k separately per class? (AUSPOL_LEVEL_RECENT_PER_CLASS)
+#'
+#' @return `TRUE` when `"1"`, `FALSE` when `"0"` (default, pooled k across classes).
+#' @export
+level_recent_per_class <- function() {
+  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "0")
+  if (!v %in% c("0", "1")) stop("AUSPOL_LEVEL_RECENT_PER_CLASS must be \"0\" or \"1\", not ", v, call. = FALSE)
+  identical(v, "1")
+}
+
 #' Half-life and blend constant for the decayed level, fitted on earlier elections
 #'
 #' Grid over the half-life (days) and `k`, minimising squared error of the
 #' blended ALP/LNP/GRN level against the actual over every election in `tab`
 #' dated before `target` (the unblended trend and actual come from `tab`).
+#' When `AUSPOL_LEVEL_RECENT_PER_CLASS="1"`, fits `k` separately per class
+#' (allowing `k = Inf`, i.e. weight 0, when recent polls add noise to a class
+#' such as GRN), falling back to the pooled `k` for any class with fewer than
+#' 3 earlier elections in `tab`.
 #'
 #' @param target Election label.
 #' @param tab `output/level-recent.csv` when NULL.
-#' @return list `half_life`, `k` (Inf with no earlier election), `n_el`.
+#' @return list `half_life`, `k` (Inf with no earlier election), `k_by_cls`
+#'   (named numeric vector when per-class mode is on, else NULL), `n_el`.
 #' @export
 level_recent_decay_fit <- function(target, tab = NULL) {
   if (is.null(tab)) {
@@ -263,7 +278,7 @@ level_recent_decay_fit <- function(target, tab = NULL) {
     tab <- data.table::fread(f, showProgress = FALSE)
   }
   d <- tab[elections_before(tab$election, target) & is.finite(tab$trend) & is.finite(tab$actual)]
-  if (!nrow(d)) return(list(half_life = NA_real_, k = Inf, n_el = 0L))
+  if (!nrow(d)) return(list(half_life = NA_real_, k = Inf, k_by_cls = NULL, n_el = 0L))
   prs <- all_election_pairs(); prev <- stats::setNames(vapply(prs, `[[`, "", "prev"), vapply(prs, `[[`, "", "election"))
   eds <- election_dates()
   hs <- c(1, 1.5, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 150)
@@ -276,7 +291,9 @@ level_recent_decay_fit <- function(target, tab = NULL) {
     if (!is.finite(hv) || hv <= 0) stop("AUSPOL_LEVEL_RECENT_HALFLIFE must be \"fit\" or a positive number of days, not ", hl)
     hs <- hv
   }
+  per_cls <- level_recent_per_class()
   ks <- exp(seq(log(0.01), log(400), length.out = 90))
+  ks_cls <- c(ks, Inf)
   best <- list(sse = Inf)
   for (h in hs) {
     A <- data.table::rbindlist(lapply(unique(d$election), function(e) {
@@ -286,14 +303,39 @@ level_recent_decay_fit <- function(target, tab = NULL) {
     m <- merge(d[, list(election, cls, trend, actual)], A, by = c("election", "cls"))
     m <- m[is.finite(m$avg) & m$n_eff > 0]
     if (!nrow(m)) next
+    best_pool <- list(sse = Inf, k = Inf)
     for (k in ks) {
       w <- m$n_eff / (m$n_eff + k)
       sse <- sum((m$trend + w * (m$avg - m$trend) - m$actual)^2)
-      if (sse < best$sse) best <- list(sse = sse, half_life = h, k = k)
+      if (sse < best_pool$sse) best_pool <- list(sse = sse, k = k)
+    }
+    if (!per_cls) {
+      if (best_pool$sse < best$sse) best <- list(sse = best_pool$sse, half_life = h, k = best_pool$k, k_by_cls = NULL)
+    } else {
+      clss <- lr_classes()
+      k_vec <- stats::setNames(rep(best_pool$k, length(clss)), clss)
+      tot_sse <- 0
+      for (cc in clss) {
+        mc <- m[m$cls == cc]
+        if (nrow(mc) < 3L) {
+          w <- if (is.finite(best_pool$k)) mc$n_eff / (mc$n_eff + best_pool$k) else 0
+          tot_sse <- tot_sse + sum((mc$trend + w * (mc$avg - mc$trend) - mc$actual)^2)
+          next
+        }
+        bc <- list(sse = Inf, k = Inf)
+        for (k in ks_cls) {
+          w <- if (is.finite(k)) mc$n_eff / (mc$n_eff + k) else 0
+          sse <- sum((mc$trend + w * (mc$avg - mc$trend) - mc$actual)^2)
+          if (sse < bc$sse) bc <- list(sse = sse, k = k)
+        }
+        k_vec[[cc]] <- bc$k
+        tot_sse <- tot_sse + bc$sse
+      }
+      if (tot_sse < best$sse) best <- list(sse = tot_sse, half_life = h, k = best_pool$k, k_by_cls = k_vec)
     }
   }
-  if (!is.finite(best$sse)) return(list(half_life = NA_real_, k = Inf, n_el = 0L))
-  list(half_life = best$half_life, k = best$k, n_el = data.table::uniqueN(d$election))
+  if (!is.finite(best$sse)) return(list(half_life = NA_real_, k = Inf, k_by_cls = NULL, n_el = 0L))
+  list(half_life = best$half_life, k = best$k, k_by_cls = best$k_by_cls, n_el = data.table::uniqueN(d$election))
 }
 
 #' Mean of the polls fielded in the 28 days before polling day
@@ -365,34 +407,59 @@ level_recent_apply <- function(levels, target, region, election_date, code = "LR
                                as_at = election_date) {
   mode <- level_recent_mode()
   if (identical(mode, "0")) return(levels)
+  k_by_cls <- NULL
   if (identical(mode, "decay")) {
     fit <- .lr_decay_fit_cached(target, tab)
     cs <- .lr_prev_date(target)
     ra <- if (is.finite(fit$half_life) && !is.na(cs))
       level_recent_decay_avg(region, election_date, fit$half_life, cs, as_at = as_at) else list(avg = stats::setNames(rep(NA_real_, length(lr_classes())), lr_classes()), n_eff = 0)
-    n <- ra$n_eff; k <- fit$k
-    note <- sprintf("half-life %s days, n_eff %.2f, k %.2f (fitted on %d earlier elections)",
-                    if (is.finite(fit$half_life)) format(fit$half_life) else "-", n, k, fit$n_el)
+    n <- ra$n_eff; k <- fit$k; k_by_cls <- fit$k_by_cls
+    note <- if (!is.null(k_by_cls)) {
+      sprintf("half-life %s days, n_eff %.2f, k_cls [%s] (fitted on %d earlier elections)",
+              if (is.finite(fit$half_life)) format(fit$half_life) else "-", n,
+              paste(sprintf("%s=%s", names(k_by_cls), ifelse(is.finite(k_by_cls), sprintf("%.2f", k_by_cls), "Inf")), collapse = ","),
+              fit$n_el)
+    } else {
+      sprintf("half-life %s days, n_eff %.2f, k %.2f (fitted on %d earlier elections)",
+              if (is.finite(fit$half_life)) format(fit$half_life) else "-", n, k, fit$n_el)
+    }
   } else {
     ra <- level_recent_avg(region, election_date, as_at = as_at)
     kf <- level_recent_k(target, tab)
     n <- ra$n; k <- kf$k
     note <- sprintf("%d polls in 28 days, k %.2f (fitted on %d earlier elections)", ra$n, kf$k, kf$n_el)
   }
-  w <- if (n > 0 && is.finite(k)) n / (n + k) else 0
   out <- levels
   hit <- intersect(lr_classes(), names(levels))
   hit <- hit[is.finite(ra$avg[hit])]
-  if (w > 0 && length(hit)) {
-    new <- (1 - w) * levels[hit] + w * ra$avg[hit]
-    delta <- sum(new - levels[hit])
-    oth <- setdiff(names(levels), hit)
-    out[hit] <- new
-    if (length(oth) && sum(levels[oth]) > 0) out[oth] <- levels[oth] * max(0, sum(levels[oth]) - delta) / sum(levels[oth])
+  if (!is.null(k_by_cls)) {
+    k_hit <- k_by_cls[hit]
+    k_hit[is.na(k_hit)] <- k
+    w_vec <- ifelse(n > 0 & is.finite(k_hit), n / (n + k_hit), 0)
+    if (length(hit) && any(w_vec > 0)) {
+      new <- (1 - w_vec) * levels[hit] + w_vec * ra$avg[hit]
+      delta <- sum(new - levels[hit])
+      oth <- setdiff(names(levels), hit)
+      out[hit] <- new
+      if (length(oth) && sum(levels[oth]) > 0) out[oth] <- levels[oth] * max(0, sum(levels[oth]) - delta) / sum(levels[oth])
+    }
+    w_str <- paste(sprintf("%s=%.2f", hit, w_vec), collapse = ",")
+    cat(sprintf("%s  recent-poll level blend (decay-per-class) for %s: %s, w [%s]: %s\n",
+                code, target, note, w_str,
+                paste(sprintf("%s %.1f->%.1f (polls %.1f)", hit, levels[hit], out[hit], ra$avg[hit]), collapse = ", ")))
+  } else {
+    w <- if (n > 0 && is.finite(k)) n / (n + k) else 0
+    if (w > 0 && length(hit)) {
+      new <- (1 - w) * levels[hit] + w * ra$avg[hit]
+      delta <- sum(new - levels[hit])
+      oth <- setdiff(names(levels), hit)
+      out[hit] <- new
+      if (length(oth) && sum(levels[oth]) > 0) out[oth] <- levels[oth] * max(0, sum(levels[oth]) - delta) / sum(levels[oth])
+    }
+    cat(sprintf("%s  recent-poll level blend (%s) for %s: %s, w %.2f: %s\n",
+                code, if (identical(mode, "decay")) "decay" else "28-day window", target, note, w,
+                paste(sprintf("%s %.1f->%.1f (polls %.1f)", hit, levels[hit], out[hit], ra$avg[hit]), collapse = ", ")))
   }
-  cat(sprintf("%s  recent-poll level blend (%s) for %s: %s, w %.2f: %s\n",
-              code, if (identical(mode, "decay")) "decay" else "28-day window", target, note, w,
-              paste(sprintf("%s %.1f->%.1f (polls %.1f)", hit, levels[hit], out[hit], ra$avg[hit]), collapse = ", ")))
   out
 }
 
@@ -402,7 +469,9 @@ level_recent_apply <- function(levels, target, region, election_date, code = "LR
   if (!is.null(tab)) return(level_recent_decay_fit(target, tab))
   f <- out_path("level-recent.csv")
   key <- paste(target, Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "20"), Sys.getenv("AUSPOL_LEVEL_FED_R", "0.15"),
-               Sys.getenv("AUSPOL_LEVEL_FED_GAP_HL", "90"), Sys.getenv("AUSPOL_LEVEL_RECENT_CLS", "ALP,LNP,GRN"), if (file.exists(f)) paste(file.info(f)$mtime, file.info(f)$size) else "none")
+               Sys.getenv("AUSPOL_LEVEL_FED_GAP_HL", "90"), Sys.getenv("AUSPOL_LEVEL_RECENT_CLS", "ALP,LNP,GRN"),
+               Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "0"),
+               if (file.exists(f)) paste(file.info(f)$mtime, file.info(f)$size) else "none")
   if (is.null(.lr_fit_memo[[key]])) assign(key, level_recent_decay_fit(target, NULL), envir = .lr_fit_memo)
   .lr_fit_memo[[key]]
 }
