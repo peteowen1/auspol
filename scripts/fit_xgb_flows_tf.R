@@ -87,6 +87,15 @@ for (e in elections) {
 TF <- rbindlist(rows_out, use.names = TRUE)
 for (cc in c("cond_rate", "cond_n", "pool_rate", "pool_n")) set(TF, which(is.na(TF[[cc]])), cc, 0)
 if (nrow(TF) != nrow(TX)) stop(sprintf("row count changed: %d -> %d", nrow(TX), nrow(TF)))
+if (identical(Sys.getenv("AUSPOL_FLOW_COMPASS", "0"), "1")) {
+  TF <- compass_flow_features(TF)
+  feat_cols <- unique(c(feat_cols, COMPASS_FLOW_COLS))
+  writeLines(jsonlite::toJSON(feat_cols), file.path(OUT_W, sprintf("xgb-flows-v1-%s-cols.json", TAG)))
+  cat(sprintf("XFT1b compass_dist populated on %d of %d rows (%.1f%%), compass_rel_prox on %.1f%%\n",
+              sum(is.finite(TF$compass_dist)), nrow(TF),
+              100 * mean(is.finite(TF$compass_dist)),
+              100 * mean(is.finite(TF$compass_rel_prox))))
+}
 cat(sprintf("XFT1  rate columns rebuilt: cond_rate populated (>0 n) on %d of %d rows (%.1f%%); old LOO feature populated on %.1f%%\n",
             sum(TF$cond_n > 0), nrow(TF), 100 * mean(TF$cond_n > 0), 100 * mean(old$cond_n > 0)))
 # ANCHOR: One Nation -> Liberal, Labor and Liberal left, the cell that started this.

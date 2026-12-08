@@ -240,7 +240,8 @@ xgb_flow_conditional_override_for <- function(shares, target_election, prev_elec
   # it, and say loudly when falling back, because a silent fallback is a
   # leaked backtest that reads as a good result.
   loo_f   <- out_path(sprintf("xgb-flows-v1%s-loo-%s.model", .flow_model_tag(), target_election))
-  cols_f  <- out_path("xgb-flows-v1-final-cols.json")
+  tag_cols_f <- out_path(sprintf("xgb-flows-v1%s-cols.json", .flow_model_tag()))
+  cols_f  <- if (nzchar(.flow_model_tag()) && file.exists(tag_cols_f)) tag_cols_f else out_path("xgb-flows-v1-final-cols.json")
   feat_f  <- out_path("xgb-flows-v1-features.csv")
   model_f <- if (file.exists(loo_f)) loo_f else out_path("xgb-flows-v1-final.model")
   .asat <- .flow_asat_model(target_election)
@@ -421,6 +422,14 @@ xgb_flow_conditional_override_for <- function(shares, target_election, prev_elec
   for (cl in CLASSES) ALLR[[paste0("from_", cl)]] <- as.integer(ALLR$from == cl)
   for (cl in CLASSES) ALLR[[paste0("to_",   cl)]] <- as.integer(ALLR$to   == cl)
   for (r in region_levels) ALLR[[paste0("region_", r)]] <- as.integer(region == r)
+  if (any(COMPASS_FLOW_COLS %in% feat_cols) || identical(Sys.getenv("AUSPOL_FLOW_COMPASS", "0"), "1")) {
+    ALLR[, `:=`(election = target_election, seat = seats[seat_i])]
+    ALLR <- compass_flow_features(ALLR)
+    cat(sprintf("XF9  compass_dist populated on %d of %d rows (%.1f%%), compass_rel_prox on %.1f%%\n",
+                sum(is.finite(ALLR$compass_dist)), nrow(ALLR),
+                100 * mean(is.finite(ALLR$compass_dist)),
+                100 * mean(is.finite(ALLR$compass_rel_prox))))
+  }
   miss <- setdiff(feat_cols, names(ALLR))
   if (length(miss)) {
     cat(sprintf("XF9! feature mismatch, missing: %s -- per-seat override skipped\n", paste(miss, collapse=",")))

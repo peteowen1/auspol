@@ -36,6 +36,10 @@ on:
         description: "Also build the what-if scenarios on this manual run (daily runs always build them)"
         type: boolean
         default: false
+      include_vic2026_scenarios:
+        description: "Include post-election vic2026 what-if scenarios (retired from daily runs 2026-12-08 to focus CI on nsw2027)"
+        type: boolean
+        default: false
       n_sims:
         description: "Simulations for the Victorian forecast and its what-if scenarios (default 100000, Pete 25 Nov 2026; was 20000)"
         type: string
@@ -704,6 +708,10 @@ jobs:
           if [ -s output/party-pages.json ]; then
             wrangler r2 object put "inthegame-data/auspol/party-pages.json" --file output/party-pages.json --content-type application/json --cache-control "public, max-age=300" --remote && echo "OK party-pages.json" || echo "::warning::party-pages.json upload failed"
           else echo "::warning::no output/party-pages.json -- the party pages keep yesterday's data"; fi
+          # Phase 3 2D political compass JSON (scripts/export_compass_json.py): optional when present.
+          if [ -s output/compass-vic2026.json ]; then
+            wrangler r2 object put "inthegame-data/auspol/compass-vic2026.json" --file output/compass-vic2026.json --content-type application/json --cache-control "public, max-age=300" --remote && echo "OK compass-vic2026.json" || echo "::warning::compass-vic2026.json upload failed"
+          fi
       - name: Keep a dated copy of the forecast on R2 (as-at history)
         # inthegame-blog#610: the live files above are overwritten every day, so
         # this keeps auspol/history/forecast-vic2026-<date>.json and
@@ -783,6 +791,10 @@ jobs:
             wrangler r2 object put "inthegame-data/auspol/$(basename "$f")" --file "$f" --content-type "$ct" --cache-control "public, max-age=300" --remote
             echo "OK $(basename "$f")"
           done
+          # Phase 3 2D political compass JSON (scripts/export_compass_json.py): optional when present.
+          if [ -s output/compass-nsw2027.json ]; then
+            wrangler r2 object put "inthegame-data/auspol/compass-nsw2027.json" --file output/compass-nsw2027.json --content-type application/json --cache-control "public, max-age=300" --remote && echo "OK compass-nsw2027.json" || echo "::warning::compass-nsw2027.json upload failed"
+          fi
           # The forecast is out; now raise the alarm if the chart was not (R2 still holds the previous day's).
           if [ -f output/.nsw-trend-failed ]; then echo "::error::NSW poll-trend page data failed; the page shows the previous chart"; exit 1; fi
       - name: Keep a dated copy of the NSW 2027 forecast on R2 (as-at history)
@@ -970,9 +982,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # New South Wales joins only while its forecast is published
-        # (AUSPOL_PUBLISH_NSW2027): its outputs are in scenario-inputs then.
-        target: ${{ fromJSON(vars.AUSPOL_PUBLISH_NSW2027 == '1' && '["vic2026","nsw2027"]' || '["vic2026"]') }}
+        # Post-vic2026 (2026-12-08): daily scenarios run nsw2027 only (cutting ~55% of daily CI runner minutes);
+        # pass include_vic2026_scenarios=true on manual workflow_dispatch to rebuild vic2026 scenarios.
+        target: ${{ fromJSON((inputs.include_vic2026_scenarios && vars.AUSPOL_PUBLISH_NSW2027 == '1') && '["vic2026","nsw2027"]' || (vars.AUSPOL_PUBLISH_NSW2027 == '1' && '["nsw2027"]' || '["vic2026"]')) }}
         party: [ONP, ALP, LNP, GRN]
         mode: [exact, polled]
     steps:
@@ -1088,8 +1100,8 @@ jobs:
         shell: bash
         run: |
           set -e
-          python3 -I scripts/combine_scenarios.py --target=vic2026
-          if [ "${{ vars.AUSPOL_PUBLISH_NSW2027 }}" = "1" ]; then python3 -I scripts/combine_scenarios.py --target=nsw2027; fi
+          if ls output/seat-probs-vic-2026-scn-* >/dev/null 2>&1; then python3 -I scripts/combine_scenarios.py --target=vic2026; fi
+          if [ "${{ vars.AUSPOL_PUBLISH_NSW2027 }}" = "1" ] && ls output/seat-probs-nsw-2027-scn-* >/dev/null 2>&1; then python3 -I scripts/combine_scenarios.py --target=nsw2027; fi
       - name: Publish to the forecast-latest release and R2
         shell: bash
         env:
@@ -1098,8 +1110,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -e
-          files=output/scenario-vic2026.json
+          files=""
+          [ -s output/scenario-vic2026.json ] && files="$files output/scenario-vic2026.json"
           [ -s output/scenario-nsw2027.json ] && files="$files output/scenario-nsw2027.json"
+          test -n "$files" || { echo "::error::no scenario JSON built"; exit 1; }
           gh release upload forecast-latest $files --clobber
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning::R2 secrets not set -- $files on the release only"

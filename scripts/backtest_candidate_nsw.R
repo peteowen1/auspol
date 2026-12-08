@@ -1282,7 +1282,7 @@ if (nzchar(.dmp)) {
                smooth = SMOOTH, seed = SEED, party_cor = PARTY_COR, shrink = SHRINK, htv_ov = .htv_ov,
                fb_smooth = FB_SMOOTH, shrink_k = SHRINK_K, flow_sd = FLOW_SD, surge_h = surge_arg,
                surge_party = surge_party_arg, surge_from_zero = identical(Sys.getenv("AUSPOL_SURGE_FROM_ZERO", "0"), "1"),
-               surge_mu = surge_mu_arg, surge_sd = surge_sd_arg, truth = truth, keep = keep), .dpath)
+               surge_mu = surge_mu_arg, surge_sd = surge_sd_arg, exhaust = EXHAUST_ARG, truth = truth, keep = keep), .dpath)
   cat(sprintf("NX8  night state for nsw%d saved to %s
 ", TO, .dpath))
 }

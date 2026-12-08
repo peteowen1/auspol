@@ -201,9 +201,18 @@ for (cl in CLASSES) TX[[paste0("to_",   cl)]] <- as.integer(TX$to   == cl)
 region_levels <- sort(unique(TX$region))
 for (r in region_levels) TX[[paste0("region_", r)]] <- as.integer(TX$region == r)
 
+if (identical(Sys.getenv("AUSPOL_FLOW_COMPASS", "0"), "1")) {
+  TX <- compass_flow_features(TX)
+  cat(sprintf("XF5b compass_dist populated on %d of %d rows (%.1f%%), compass_rel_prox on %.1f%%\n",
+              sum(is.finite(TX$compass_dist)), nrow(TX),
+              100 * mean(is.finite(TX$compass_dist)),
+              100 * mean(is.finite(TX$compass_rel_prox))))
+}
+
 feat_cols <- c("cond_rate","cond_n","pool_rate","pool_n","to_primary","from_primary",
                "dest_same","dest_same_mp","n_survivors",
                if (identical(Sys.getenv("AUSPOL_FLOW_FRAG", "0"), "1")) "lead_primary" else NULL,
+               if (identical(Sys.getenv("AUSPOL_FLOW_COMPASS", "0"), "1")) COMPASS_FLOW_COLS else NULL,
                paste0("surv_", CLASSES), paste0("from_", CLASSES), paste0("to_", CLASSES),
                paste0("region_", region_levels))
 cat(sprintf("XF6  %d rows, %d features\n", nrow(TX), length(feat_cols)))

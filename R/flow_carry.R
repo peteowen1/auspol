@@ -342,7 +342,7 @@ flow_carry_apply_ov <- function(ov, est) {
 #' @return NULL ("0"), 0 ("1"), or AUSPOL_FLOW_RATE_HL ("2").
 #' @keywords internal
 flow_carry_mode_hl <- function() {
-  m <- Sys.getenv("AUSPOL_FLOW_CARRY", "0")
+  m <- Sys.getenv("AUSPOL_FLOW_CARRY", "2")
   if (!m %in% c("0", "1", "2")) stop("AUSPOL_FLOW_CARRY must be \"0\", \"1\" or \"2\", not ", m, call. = FALSE)
   if (m == "0") return(NULL)
   if (m == "1") return(0)

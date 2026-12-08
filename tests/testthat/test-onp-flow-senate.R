@@ -284,3 +284,26 @@ test_that("shared-table anchor: with Liberals and Nationals both alive the Coali
   utils::capture.output(p1 <- onp_flow_cal_apply(ov, r0, 20, "t", anchor = s$anchor), p2 <- onp_flow_cal_apply(p1, r0, 20, "t", anchor = s$anchor))
   expect_false(isTRUE(all.equal(p1, p2)))
 })
+
+test_that("senate_cond_rates supports GRN v ONP and senate_onp_own_rates computes ONP voter preference splits", {
+  d <- withr::local_tempdir()
+  sen_fixture(d, 2022, "NSW", list(
+    name = c("Australian Labor Party", "Australian Labor Party", "Pauline Hanson's One Nation", "Pauline Hanson's One Nation"),
+    order = c("ALP>GRN>ONP>COAL", "ALP>ONP>GRN>COAL", "ONP>COAL>ALP>GRN", "ONP>ALP>COAL>GRN"),
+    n = c(80, 20, 70, 30)
+  ))
+  r_grn <- senate_cond_rates("nsw2023", a = "GRN", extra_sets = list(character(0)), dir = d)
+  expect_equal(r_grn$x[r_grn$from == "ALP"], "GRN")
+  expect_equal(r_grn$r_sen[r_grn$from == "ALP"], (80 + 0.5) / (100 + 1))
+
+  own <- senate_onp_own_rates("nsw2023", dir = d)
+  expect_equal(own$r_sen[own$a == "COAL" & own$b == "ALP"], (70 + 0.5) / (100 + 1))
+  expect_equal(own$ballots[own$a == "COAL" & own$b == "ALP"], 100)
+
+  # onp_flow_cal_apply anchors GRN v ONP cleanly when present in anchor
+  ov <- list(list("ALP|GRN+ONP" = c(GRN = 0.50, ONP = 0.50)))
+  rates0 <- data.table::data.table(from = character(), x = character(), r_hist = numeric(), n_elec = integer())
+  utils::capture.output(out <- onp_flow_cal_apply(ov, rates0, 20, "nsw2023", anchor = r_grn[, .(from, x, r_sen)]))
+  expect_equal(out[[1]][["ALP|GRN+ONP"]][["GRN"]], (80 + 0.5) / (100 + 1))
+  expect_equal(sum(out[[1]][["ALP|GRN+ONP"]]), 1)
+})

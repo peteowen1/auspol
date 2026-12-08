@@ -37,6 +37,33 @@ seat_state_sim <- function(pair, ...) {
   # AUSPOL_FLOW_RANKING (R/flow_ranking.R): the ranking model's cells go into the shared conditional table first, so the
   # steps after it and the dump see them. Off ("0"): the list is returned exactly as given.
   args <- flow_carry_args(pair, onp_anchor_args(pair, flow_ranking_args(pair, list(...))))
+  # Live-vs-backtest parity: honour AUSPOL_STANDING_FLOOR, AUSPOL_OVERRIDE_SMOOTH and AUSPOL_FLOW_COR_RHO
+  # whenever set (e.g. via apply_published_flags()); default "" leaves direct simulate_seat_contests() calls identical.
+  if (!"standing_floor" %in% names(args)) {
+    .sf_str <- Sys.getenv("AUSPOL_STANDING_FLOOR", "")
+    if (nzchar(.sf_str)) {
+      .sf_v <- suppressWarnings(as.numeric(.sf_str))
+      if (!is.finite(.sf_v) || .sf_v < 0 || .sf_v >= 0.5)
+        stop("AUSPOL_STANDING_FLOOR must be in [0, 0.5), not ", .sf_str, call. = FALSE)
+      if (.sf_v > 0) args$standing_floor <- .sf_v
+    }
+  }
+  if (!"override_smooth" %in% names(args)) {
+    .ov_sm <- Sys.getenv("AUSPOL_OVERRIDE_SMOOTH", "")
+    if (nzchar(.ov_sm)) {
+      .ov_v <- suppressWarnings(as.numeric(.ov_sm))
+      if (!is.finite(.ov_v) || .ov_v < 0 || .ov_v > 1)
+        stop("AUSPOL_OVERRIDE_SMOOTH must be empty or a number in [0, 1], not ", .ov_sm, call. = FALSE)
+      args$override_smooth <- .ov_v
+    }
+  }
+  if (!"flow_cor_rho" %in% names(args)) {
+    .fc_rho <- Sys.getenv("AUSPOL_FLOW_COR_RHO", "0")
+    .fc_v <- suppressWarnings(as.numeric(.fc_rho))
+    if (!is.finite(.fc_v) || .fc_v < 0 || .fc_v >= 1)
+      stop("AUSPOL_FLOW_COR_RHO must be in [0, 1), not ", .fc_rho, call. = FALSE)
+    if (.fc_v > 0) args$flow_cor_rho <- .fc_v
+  }
   path <- Sys.getenv("AUSPOL_SEAT_STATE_DUMP", "")
   if (nzchar(path) && !grepl("[.]rds$", path)) stop("SKQ9! AUSPOL_SEAT_STATE_DUMP must end in .rds (the pair label is inserted before it), not ", path)
   sim <- do.call(simulate_seat_contests, args)
@@ -80,7 +107,7 @@ seat_state_named_args <- function(args) {
                               "breakout_q", "level_sd", "party_sd", "seat_sd", "flow_sd", "fallback_flow_sd",
                               "n_sims", "seed", "smooth", "fallback_smooth", "shrink_k", "exhaust", "engine",
                               "keep_fp", "surge_parties", "surge_floor", "surge_from_zero", "zero_absent",
-                              "surge_level", "level_mult", "cluster_rho")
+                              "surge_level", "level_mult", "cluster_rho", "standing_floor", "override_smooth", "flow_cor_rho")
 
 #' Restrict a saved argument list to some seats
 #'

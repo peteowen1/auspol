@@ -169,9 +169,18 @@ trend_prior_system <- function(prep, sigma_rw, sigma_house, anchor, szc_sd) {
   hj <- T_ + seq_len(J)
   add(hj, hj, rep(1 / sigma_house^2, J))
   wj <- prep$obs[, .N, by = j][order(j), N] / nrow(prep$obs)
-  # AUSPOL_TREND_SZC = "firms" (arm T3, docs/plans/prereg-responsive-trend-2026-10-12.md): each firm counts
-  # once in the sum-to-zero, so the busiest pollster no longer defines the centre. Default "polls" = as before.
-  if (identical(Sys.getenv("AUSPOL_TREND_SZC", "polls"), "firms")) wj <- rep(1 / J, J)
+  # AUSPOL_TREND_SZC:
+  #   "polls"  (default) = poll-count weighted sum-to-zero across the full cycle.
+  #   "firms"            = equal weight 1/J per firm (arm T3).
+  #   "recent"           = exponentially time-decayed recency weight (45d half-life) per pollster,
+  #                        so dormant early-cycle firms cannot anchor the late-campaign level.
+  szc_mode <- Sys.getenv("AUSPOL_TREND_SZC", "polls")
+  if (identical(szc_mode, "firms")) {
+    wj <- rep(1 / J, J)
+  } else if (identical(szc_mode, "recent")) {
+    rec_w <- prep$obs[, .(w = sum(0.5^((T_ - t) / 45))), by = j][order(j), w]
+    wj <- if (sum(rec_w) > 0) rec_w / sum(rec_w) else rep(1 / J, J)
+  }
   w_szc <- 1 / szc_sd^2
   add(rep(hj, each = J), rep(hj, times = J), as.vector(outer(wj, wj)) * w_szc)
 

@@ -90,7 +90,8 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
       if (!"ONP" %in% names(v)) next
       f_cls <- sub("[|].*$", "", ky)
       if (f_cls == "ONP") next
-      xs <- intersect(c("ALP", "LNP", "NAT"), setdiff(names(v), f_cls))
+      base_xs <- if (!is.null(anchor) && "GRN" %in% anchor$x) c("ALP", "LNP", "NAT", "GRN") else c("ALP", "LNP", "NAT")
+      xs <- intersect(base_xs, setdiff(names(v), f_cls))
       if (!length(xs) || !(v[["ONP"]] > 0)) next
       grp <- c(xs, "ONP"); tot <- sum(v[grp])
       changed <- FALSE
@@ -227,15 +228,26 @@ onp_flow_cal_setup <- function(hist, target_election) {
     rates$n_elec <- rates$n_eff
   }
   anchor <- NULL
+  all_on <- onp_flow_senate_all_on()
   if (sen_on) {
     anchor <- senate_onp_rates(target_election)
+    if (all_on && nrow(anchor)) {
+      ext_alp <- senate_cond_rates(target_election, a = "ALP", extra_sets = list(character(0)))
+      ext_grn <- senate_cond_rates(target_election, a = "GRN", extra_sets = list(character(0)))
+      anchor <- data.table::rbindlist(list(
+        anchor,
+        ext_alp[, list(from, x, r_sen, ballots, senate, state)],
+        ext_grn[, list(from, x, r_sen, ballots, senate, state)]
+      ), use.names = TRUE)
+    }
     if (!nrow(anchor)) {
       cat(sprintf("OFS1 %s: no Senate anchor (no ballot-level Senate file before this election, they start with fed2016; or One Nation had no Senate group in this state): Coalition v One Nation splits stay on the trees + calibration\n", target_election))
       anchor <- NULL
     } else {
       a1 <- anchor[anchor$x == "LNP"]
-      cat(sprintf("OFS1 %s: Senate anchor from %s (%s), Coalition above One Nation: %s\n", target_election, a1$senate[1], a1$state[1],
-                  paste(sprintf("%s %.1f%% (%s ballots)", a1$from, 100 * a1$r_sen, format(a1$ballots, big.mark = ",")), collapse = ", ")))
+      cat(sprintf("OFS1 %s: Senate anchor from %s (%s), Coalition above One Nation: %s%s\n", target_election, a1$senate[1], a1$state[1],
+                  paste(sprintf("%s %.1f%% (%s ballots)", a1$from, 100 * a1$r_sen, format(a1$ballots, big.mark = ",")), collapse = ", "),
+                  if (all_on) " [+ALP/GRN v ONP]" else ""))
     }
     if (identical(mode, "0")) rates <- rates[0]   # calibration off: the anchor alone, no history pull
   }
@@ -245,7 +257,14 @@ onp_flow_cal_setup <- function(hist, target_election) {
   if (cond_on) {
     if (!sen_on) stop("AUSPOL_ONP_FLOW_SENATE_COND needs AUSPOL_ONP_FLOW_SENATE=1", call. = FALSE)
     if (!is.null(anchor)) {
-      anchor_cond <- senate_cond_rates(target_election)
+      anchor_cond <- senate_cond_rates(target_election, a = "COAL")
+      if (all_on) {
+        anchor_cond <- data.table::rbindlist(list(
+          anchor_cond,
+          senate_cond_rates(target_election, a = "ALP"),
+          senate_cond_rates(target_election, a = "GRN")
+        ), use.names = TRUE)
+      }
       c1 <- anchor_cond[anchor_cond$x == "LNP" & nzchar(anchor_cond$extra) & anchor_cond$from %in% c("ALP", "GRN", "IND", "OTH", "OTH_RIGHT")]
       cat(sprintf("OSC0 %s: Senate rate conditioned on survivors (%s), Coalition above One Nation: %s\n", target_election,
                   anchor_cond$senate[1], paste(sprintf("%s|%s %.1f%%", c1$from, c1$extra, 100 * c1$r_sen), collapse = ", ")))

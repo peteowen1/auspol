@@ -642,6 +642,14 @@ if (Sys.getenv("AUSPOL_XGB_SENATE", "0") %in% c("1", "minor", "dev")) {
   cat(sprintf("XS1  Senate features ON: %.1f%% of %d rows carry a Senate share
 ", 100 * mean(!is.na(ALL$senate_pct)), nrow(ALL)))
 }
+.xgb_cmp_mode <- Sys.getenv("AUSPOL_XGB_COMPASS", "0")
+if (.xgb_cmp_mode %in% c("1", "qual")) {
+  .cp <- compass_primary_features(ALL[, .(pair, seat, party)])
+  .cp_cols <- if (identical(.xgb_cmp_mode, "qual")) c("compass_qual_max", "compass_qual_2nd") else COMPASS_PRIMARY_COLS
+  for (.cc in .cp_cols) ALL[, (.cc) := .cp[[.cc]]]
+  cat(sprintf("XCP1 compass primary features ON (%s): qual_max on %.1f%% of %d rows\n",
+              .xgb_cmp_mode, 100 * mean(is.finite(ALL$compass_qual_max)), nrow(ALL)))
+}
 
 cat(sprintf("\nbuilt %d rows across %d pairs, %d cols\n", nrow(ALL), length(unique(ALL$pair)), ncol(ALL)))
 
@@ -819,6 +827,8 @@ feat_cols <- c("base_pred", "seat_prev_pcv", "seat_outperf", "level_prev",
                if (identical(Sys.getenv("AUSPOL_XGB_COUNCIL", "0"), "1")) c("council_mayor", "council_elected", "council_lost", "council_pct"),
                if (identical(Sys.getenv("AUSPOL_XGB_BOOTH", "0"), "1")) c("booth_spread", "early_gap"),
                if (identical(Sys.getenv("AUSPOL_XGB_ENDORSE", "0"), "1")) c("c200", "voices"),
+               if (identical(Sys.getenv("AUSPOL_XGB_COMPASS", "0"), "qual")) c("compass_qual_max", "compass_qual_2nd")
+               else if (identical(Sys.getenv("AUSPOL_XGB_COMPASS", "0"), "1")) COMPASS_PRIMARY_COLS,
                # "dev": the geography only, no raw Senate level (Victorian Labor runs far
                # ahead of its Senate vote at state elections; the level misled arm "1")
                if (identical(Sys.getenv("AUSPOL_XGB_SENATE", "0"), "dev")) "senate_dev",

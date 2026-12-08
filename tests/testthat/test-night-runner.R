@@ -803,3 +803,31 @@ test_that("night_stale_check warns once per quiet spell and resets on a new snap
   off <- night_stale_check(NULL, "x", t0, 0)
   expect_null(night_stale_check(off, "x", t0 + 999 * 60, 0)$message)   # 0 turns it off
 })
+
+test_that("NIGHT_TCP_LATE_SPREAD narrows the spread to the unseen votes, keeps the mean and one draw in 1/p_corr wide; off is unchanged", {
+  n <- 600L
+  fp <- array(0, c(n, 1, 2), dimnames = list(NULL, "S", c("ALP", "LNP"))); fp[, 1, "ALP"] <- 31; fp[, 1, "LNP"] <- 26
+  sim <- list(totals = cbind(ALP = rep(1L, n), LNP = rep(0L, n)), win_prob = data.frame(seat = "S", party = "ALP", prob = 1),
+              tcp_winner = matrix("ALP", n, 1, dimnames = list(NULL, "S")), tcp_runnerup = matrix("LNP", n, 1, dimnames = list(NULL, "S")),
+              tcp_share = matrix(seq(0.50, 0.56, length.out = n), n, 1, dimnames = list(NULL, "S")), fp_draws = fp)
+  obs <- data.frame(seat = "S", a = "ALP", b = "LNP", fp_a = 31, fp_b = 26, flow = 0.5033, flow_se = 0.0376, share_a = 0.5284,
+                    raw_share_a = 0.5288, votes = 29000, fp_votes = 29000, fp_all = 29000, cfa = 8300, cfb = 6800, counted_frac = 0.95)
+  sh <- function(s) ifelse(s$tcp_winner[, 1] == "ALP", s$tcp_share[, 1], 1 - s$tcp_share[, 1])
+  withr::local_envvar(NIGHT_TCP_LATE_SPREAD = NA)
+  off <- sh(night_apply_tcp(sim, obs, unseen = TRUE))
+  withr::local_envvar(NIGHT_TCP_LATE_SPREAD = "0.055,0.02,0")
+  on <- sh(night_apply_tcp(sim, obs, unseen = TRUE))
+  expect_equal(mean(on), mean(off), tolerance = 1e-9)                 # the mean is the unseen-votes projection either way
+  expect_equal(stats::sd(on), 0.05 * 0.055, tolerance = 1e-6)         # sd = unseen share x tau
+  expect_lt(stats::sd(on), stats::sd(off))
+  withr::local_envvar(NIGHT_TCP_LATE_SPREAD = "0.055,0.02,0.02")     # one draw in 50 keeps its full spread (a count correction)
+  on_c <- sh(night_apply_tcp(sim, obs, unseen = TRUE))
+  expect_equal(sum(abs(on_c - off) < 1e-12), n / 50)
+  withr::local_envvar(NIGHT_TCP_LATE_SPREAD = "5,0.02,0")             # a target wider than the draws never widens them
+  expect_equal(sh(night_apply_tcp(sim, obs, unseen = TRUE)), off)
+  obs_full <- obs; obs_full$counted_frac <- 1                          # past the expected total: still read as 2% unseen, not skipped
+  withr::local_envvar(NIGHT_TCP_LATE_SPREAD = "0.055,0.02,0")
+  expect_equal(stats::sd(sh(night_apply_tcp(sim, obs_full, unseen = TRUE))), 0.02 * 0.055, tolerance = 1e-6)
+  withr::local_envvar(NIGHT_TCP_LATE_SPREAD = "0.055,0.9,0")
+  expect_error(night_apply_tcp(sim, obs, unseen = TRUE), "NX34")
+})

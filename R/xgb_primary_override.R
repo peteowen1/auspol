@@ -621,6 +621,12 @@ xgb_primary_predict_live <- function(shares, mat22, a22, state_mean, returns,
       cat("XC1!! live council features: no mayor or councillor found for", .lp, "-- check output/council-history.csv shipped
 ")
   }
+  # Political compass & blinded IND quality (AUSPOL_XGB_COMPASS=1): R/compass_features.R.
+  if (any(COMPASS_PRIMARY_COLS %in% feat_cols)) {
+    .lp <- paste0(region, year)
+    .cp <- compass_primary_features(data.table::data.table(pair = .lp, seat = rows$seat, party = rows$party))
+    for (.cc in COMPASS_PRIMARY_COLS) rows[, (.cc) := .cp[[.cc]]]
+  }
   miss <- setdiff(feat_cols, names(rows))
   if (length(miss)) stop("xgb_primary_predict_live(): model expects columns not built here: ",
                           paste(miss, collapse = ", "))

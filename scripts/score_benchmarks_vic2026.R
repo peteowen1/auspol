@@ -39,8 +39,11 @@ if (!DRY && length(RESULTS) != 1L) stop("EB0! give --results=<csv> (district, wi
 ROOT <- "docs/benchmarks/vic2026"
 RECORD <- "2026-11-27"           # the comparison of record (plan: Fri 27 Nov, the day before polling day)
 EARLY  <- "2026-11-17"           # reported beside it: the day before early voting
-SOURCES <- c("ours", "aeforecasts", "ges", "jago-ours")
-PROB_SOURCES <- c("ours", "aeforecasts")
+SOURCES <- c("ours", "aeforecasts", "poliwave", "firstpreference", "theswingison",
+             "sportsbet", "tab", "betfair", "ges", "jago-ours")
+PROB_SOURCES <- c("ours", "aeforecasts", "poliwave", "firstpreference", "theswingison",
+                  "sportsbet", "tab", "betfair")
+PARTIAL_SOURCES <- c("sportsbet", "tab", "betfair")
 N_DISTRICTS <- 88L
 CLAMP <- 1e-6; CLAMP_ALT <- 1e-4
 
@@ -62,11 +65,12 @@ read_calls <- function(src, day) {
   dt <- fread(f, colClasses = c(district = "character", call_class = "character", prob = "numeric"))
   if (!identical(names(dt), c("district", "call_class", "prob"))) stop("EB2! ", f, " columns are ", paste(names(dt), collapse = ","))
   nd <- uniqueN(dt$district)
-  if (nd != N_DISTRICTS) stop(sprintf("EB2! %s names %d districts, not %d", f, nd, N_DISTRICTS))
+  if (nd != N_DISTRICTS && !src %in% PARTIAL_SOURCES)
+    stop(sprintf("EB2! %s names %d districts, not %d", f, nd, N_DISTRICTS))
   if (src %in% PROB_SOURCES) {
     if (anyNA(dt$prob)) stop("EB2! ", f, " is a probability source with blank probabilities")
     tot <- dt[, .(s = sum(prob)), by = district]
-    if (any(abs(tot$s - 1) > 0.01)) stop(sprintf("EB2! %s: probabilities do not sum to 1 in %d districts", f, sum(abs(tot$s - 1) > 0.01)))
+    if (any(abs(tot$s - 1) > 0.015)) stop(sprintf("EB2! %s: probabilities do not sum to 1 in %d districts", f, sum(abs(tot$s - 1) > 0.015)))
   } else {
     if (nrow(dt) != N_DISTRICTS) stop(sprintf("EB2! %s is call-only but has %d rows for %d districts", f, nrow(dt), N_DISTRICTS))
   }
@@ -130,9 +134,19 @@ score_date <- function(freeze, label) {
   cat("\nSeat-winner log loss and Brier on the actual winner's probability (lower is better):\n")
   per_seat <- list()
   for (s in intersect(PROB_SOURCES, use)) {
-    p <- merge(scored, calls[[s]], by.x = c("district", "actual"), by.y = c("district", "call_class"), all.x = TRUE)
+    sc_use <- if (s %in% PARTIAL_SOURCES) scored[district %in% unique(calls[[s]]$district)] else scored
+    p <- merge(sc_use, calls[[s]], by.x = c("district", "actual"), by.y = c("district", "call_class"), all.x = TRUE)
+    # Bookmakers list unpriced minor winners under ANY_OTHER when the winning class is absent
+    miss_idx <- which(is.na(p$prob))
+    if (length(miss_idx)) {
+      ao <- calls[[s]][call_class == "ANY_OTHER", .(district, ao_prob = prob)]
+      if (nrow(ao)) {
+        m_ao <- ao$ao_prob[match(p$district[miss_idx], ao$district)]
+        p$prob[miss_idx] <- fifelse(is.na(m_ao), 0, m_ao)
+      }
+    }
     p[is.na(prob), prob := 0]
-    if (nrow(p) != nrow(scored)) stop("EB5! ", s, ": ", nrow(p), " scored rows for ", nrow(scored), " declared districts")
+    if (nrow(p) != nrow(sc_use)) stop("EB5! ", s, ": ", nrow(p), " scored rows for ", nrow(sc_use), " declared districts")
     per_seat[[s]] <- p[, .(district, ll = -log(pmax(prob, CLAMP)), ll_alt = -log(pmax(prob, CLAMP_ALT)), br = (1 - prob)^2)]
   }
   pt <- rbindlist(lapply(names(per_seat), function(s) per_seat[[s]][, .(source = s, n = .N,
