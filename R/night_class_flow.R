@@ -32,8 +32,11 @@
 #' @return data.table, one row per pair and class (`pair` "ALP|LNP" sorted, `a`, `b`, `from` the class excluded: "GRN" or the
 #'   pair's third major party): `share_a` (its votes reaching `a` over `b`, 0-1), `se`, `units`, `votes` (its votes behind
 #'   it); zero rows when nothing qualifies.
+#' @param opv Logical; `TRUE` for Optional Preferential Voting (NSW), allowing `V < 0.9 * fsum`
+#'   due to ballot exhaustion and converting live regressions `(b_a, b_b)` to conditional share
+#'   `b_a / (b_a + b_b)`.
 #' @export
-night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000) {
+night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000, opv = FALSE) {
   empty <- data.table::data.table(pair = character(), a = character(), b = character(), from = character(), share_a = numeric(), se = numeric(), units = integer(), votes = numeric())
   if (is.null(tcp) || !nrow(tcp) || is.null(fp) || !nrow(fp) || !length(units)) return(empty)
   vt <- function(x) gsub("[^a-z]+", "_", tolower(x))
@@ -42,6 +45,7 @@ night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 10
   FF <- data.table::as.data.table(fp); FF[is.na(votes), votes := 0]; FF[, cls := classify_party(party)]
   FF[, unit := ifelse(booth_type == "ordinary", booth, vt(booth_type))]
   maj <- c("ALP", "LNP", "ONP"); rows <- list()
+  min_ratio <- if (isTRUE(opv)) 0.25 else 0.9
   for (s in names(units)) {
     u <- units[[s]]; if (!length(u)) next
     u <- ifelse(u %in% FF$booth[FF$district == s & FF$booth_type == "ordinary"], u, vt(u))
@@ -51,10 +55,10 @@ night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 10
     for (un in intersect(rownames(tw), rownames(fw))) {
       tv <- tw[un, ]; tv <- tv[!is.na(tv) & tv > 0]; if (length(tv) != 2L || !all(names(tv) %in% maj)) next
       fv <- fw[un, ]; fv[is.na(fv)] <- 0; V <- sum(tv); fsum <- sum(fv)
-      if (!is.finite(V) || V < 50 || fsum <= 0 || V / fsum < 0.9 || V / fsum > 1.1) next   # the 2CP must cover the unit's first preferences
+      if (!is.finite(V) || V < 50 || fsum <= 0 || V / fsum < min_ratio || V / fsum > 1.1) next
       A <- sort(names(tv))[1]; B <- sort(names(tv))[2]; g <- function(k) if (k %in% names(fv)) fv[[k]] else 0
       oth <- setdiff(maj, c(A, B))
-      rows[[length(rows) + 1L]] <- data.frame(A = A, B = B, third = oth, z = tv[[A]] - g(A), GRN = g("GRN"), O1 = g(oth), OTHER = fsum - g(A) - g(B) - g("GRN") - g(oth), w = 1 / V)
+      rows[[length(rows) + 1L]] <- data.frame(A = A, B = B, third = oth, z = tv[[A]] - g(A), zb = tv[[B]] - g(B), GRN = g("GRN"), O1 = g(oth), OTHER = fsum - g(A) - g(B) - g("GRN") - g(oth), w = 1 / V)
     }
   }
   if (!length(rows)) return(empty)
@@ -64,12 +68,21 @@ night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 10
     if (nrow(x) < min_units) next
     f <- tryCatch(stats::lm(z ~ 0 + GRN + O1 + OTHER, data = x, weights = w), error = function(e) NULL)
     if (is.null(f)) next
+    fb_mod <- if (isTRUE(opv)) tryCatch(stats::lm(zb ~ 0 + GRN + O1 + OTHER, data = x, weights = w), error = function(e) NULL) else NULL
     sm <- tryCatch(suppressWarnings(summary(f)$coefficients), error = function(e) NULL)
     ab <- strsplit(pr, "|", fixed = TRUE)[[1]]; third <- x$third[1]
     for (cf in list(c("GRN", "GRN"), c("O1", third))) {
       b0 <- stats::coef(f)[[cf[1]]]; vv <- sum(x[[cf[1]]])
       if (is.na(b0) || vv < min_votes) next
       se <- if (is.null(sm) || !cf[1] %in% rownames(sm)) NA_real_ else sm[cf[1], 2]
+      if (isTRUE(opv) && !is.null(fb_mod)) {
+        bb <- stats::coef(fb_mod)[[cf[1]]]
+        if (is.finite(bb) && (max(0, b0) + max(0, bb)) > 0.05) {
+          live_tot <- max(0, b0) + max(0, bb)
+          b0 <- max(0, b0) / live_tot
+          if (is.finite(se)) se <- se / live_tot
+        }
+      }
       out[[paste(pr, cf[2])]] <- data.table::data.table(pair = pr, a = ab[1], b = ab[2], from = cf[2], share_a = min(0.99, max(0.01, b0)), se = se, units = nrow(x), votes = vv)
     }
   }
@@ -90,8 +103,9 @@ night_class_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 10
 #'   `a` over `b` (default Labor over the Greens; the Greens v Liberal flow passes `"GRN", "LNP"`).
 #' @return data.table as [night_class_flow_est()] (`pair` "ALP|GRN", `a` "ALP", `b` "GRN") plus `seats`; zero rows when
 #'   fewer than `min_units` booths or 2 seats count Labor v Greens.
+#' @param opv Logical; `TRUE` for Optional Preferential Voting (NSW).
 #' @export
-night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000, n_boot = 200L, a = "ALP", b = "GRN") {
+night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000, n_boot = 200L, a = "ALP", b = "GRN", opv = FALSE) {
   empty <- data.table::data.table(pair = character(), a = character(), b = character(), from = character(), share_a = numeric(), se = numeric(), units = integer(), votes = numeric(), seats = integer())
   if (is.null(tcp) || !nrow(tcp) || is.null(fp) || !nrow(fp) || !length(units)) return(empty)
   vt <- function(x) gsub("[^a-z]+", "_", tolower(x))
@@ -100,6 +114,7 @@ night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000,
   FF <- data.table::as.data.table(fp); FF[is.na(votes), votes := 0]; FF[, cls := classify_party(party)]
   FF[, unit := ifelse(booth_type == "ordinary", booth, vt(booth_type))]
   xc <- setdiff(c("ALP", "GRN", "LNP", "ONP", "OTH", "IND", "OTH_RIGHT"), c(a, b)); rows <- list()
+  min_ratio <- if (isTRUE(opv)) 0.25 else 0.9
   for (s in names(units)) {
     u <- units[[s]]; if (!length(u)) next
     u <- ifelse(u %in% FF$booth[FF$district == s & FF$booth_type == "ordinary"], u, vt(u))
@@ -109,9 +124,9 @@ night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000,
     for (un in intersect(rownames(tw), rownames(fw))) {
       tv <- tw[un, ]; tv <- tv[!is.na(tv) & tv > 0]; if (length(tv) != 2L || !setequal(names(tv), c(a, b))) next
       fv <- fw[un, ]; fv[is.na(fv)] <- 0; V <- sum(tv); fsum <- sum(fv)
-      if (!is.finite(V) || V < 50 || fsum <= 0 || V / fsum < 0.9 || V / fsum > 1.1) next
+      if (!is.finite(V) || V < 50 || fsum <= 0 || V / fsum < min_ratio || V / fsum > 1.1) next
       g <- function(k) if (k %in% names(fv)) fv[[k]] else 0
-      r <- data.frame(seat = s, z = tv[[a]] - g(a), w = 1 / V)
+      r <- data.frame(seat = s, z = tv[[a]] - g(a), zb = tv[[b]] - g(b), w = 1 / V)
       for (k in xc) r[[k]] <- g(k)
       r$OTH <- r$OTH + (fsum - g(a) - g(b) - sum(vapply(xc, g, numeric(1))))   # a class outside the list counts as others
       rows[[length(rows) + 1L]] <- r
@@ -121,7 +136,18 @@ night_ag_flow_est <- function(tcp, fp, units, min_units = 30L, min_votes = 1000,
   d <- do.call(rbind, rows); seats <- unique(d$seat)
   if (nrow(d) < min_units || length(seats) < 2L) return(empty)
   xs <- xc[colSums(d[xc]) >= min_votes]; if (!length(xs)) return(empty)
-  fit <- function(dd) { X <- as.matrix(dd[xs]); sw <- sqrt(dd$w); b <- tryCatch(qr.coef(qr(X * sw), dd$z * sw), error = function(e) NULL); if (is.null(b)) rep(NA_real_, length(xs)) else unname(b) }
+  fit <- function(dd) {
+    X <- as.matrix(dd[xs]); sw <- sqrt(dd$w)
+    ba <- tryCatch(qr.coef(qr(X * sw), dd$z * sw), error = function(e) NULL)
+    if (is.null(ba)) return(rep(NA_real_, length(xs)))
+    ba <- unname(ba)
+    if (!isTRUE(opv)) return(ba)
+    bb <- tryCatch(qr.coef(qr(X * sw), dd$zb * sw), error = function(e) NULL)
+    if (is.null(bb)) return(ba)
+    bb <- unname(bb)
+    live <- pmax(0, ba) + pmax(0, bb)
+    ifelse(live > 0.05, pmax(0, ba) / live, ba)
+  }
   b0 <- fit(d)
   old_seed <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
   on.exit(if (is.null(old_seed)) suppressWarnings(rm(".Random.seed", envir = globalenv())) else assign(".Random.seed", old_seed, envir = globalenv()), add = TRUE)
@@ -335,6 +361,51 @@ night_pair_flow_apply <- function(cells, est, classes = "ALP", tau = 0.15) {
     p1 <- w * e$share_a + (1 - w) * old[[a]] / tot
     nn <- old; nn[[a]] <- p1 * tot; nn[[b]] <- (1 - p1) * tot
     if (all(is.finite(nn))) cells[[k]] <- nn
+  }
+  cells
+}
+
+#' Estimate live booth-level preference flows across ALL observed finalist pairs
+#'
+#' Generalizes [night_ag_flow_est()] beyond hardcoded ALP/GRN or ALP/LNP/ONP
+#' pairs by discovering every two-candidate pairing present in `tcp` (including
+#' `IND`, `ONP`, `GRN`, `ALP`, `LNP` contests) and running seat-bootstrapped
+#' booth regression per pair (OPV-aware when `opv = TRUE`).
+#'
+#' @inheritParams night_ag_flow_est
+#' @return Combined `data.table` of pair-specific class flow estimates.
+#' @export
+night_all_pair_flows_est <- function(tcp, fp, units, min_units = 20L, min_votes = 1000, n_boot = 200L, opv = FALSE) {
+  empty <- data.table::data.table(pair = character(), a = character(), b = character(), from = character(), share_a = numeric(), se = numeric(), units = integer(), votes = numeric(), seats = integer())
+  if (is.null(tcp) || !nrow(tcp) || is.null(fp) || !nrow(fp) || !length(units)) return(empty)
+  TT <- data.table::as.data.table(tcp)
+  TT[is.na(votes), votes := 0]
+  TT[, cls := classify_party(party_raw)]
+  by_seat <- TT[votes > 0, list(v = sum(votes)), by = c("district", "cls")]
+  seat_pairs <- by_seat[, if (.N == 2L) list(pair = paste(sort(cls), collapse = "|")) else NULL, by = "district"]
+  if (!nrow(seat_pairs)) return(empty)
+  pair_counts <- seat_pairs[, list(n_seats = .N), by = "pair"][n_seats >= 2L]
+  if (!nrow(pair_counts)) return(empty)
+  parts <- lapply(pair_counts$pair, function(pr) {
+    ab <- strsplit(pr, "|", fixed = TRUE)[[1]]
+    night_ag_flow_est(tcp, fp, units, min_units = min_units, min_votes = min_votes, n_boot = n_boot, a = ab[1], b = ab[2], opv = opv)
+  })
+  parts <- Filter(function(z) !is.null(z) && nrow(z) > 0L, parts)
+  if (!length(parts)) empty else data.table::rbindlist(parts, use.names = TRUE)
+}
+
+#' Apply multi-pair precision-weighted flow updates from [night_all_pair_flows_est()]
+#'
+#' @param cells Named list of preference cells.
+#' @param est Combined output of [night_all_pair_flows_est()].
+#' @param tau Prior sd of a cell's share (default 0.15).
+#' @return Updated `cells`.
+#' @export
+night_all_pair_flows_apply <- function(cells, est, tau = 0.15) {
+  if (is.null(est) || !nrow(est) || !length(cells)) return(cells)
+  for (pr in unique(est$pair)) {
+    sub <- est[est$pair == pr]
+    cells <- night_pair_flow_apply(cells, sub, classes = unique(sub$from), tau = tau)
   }
   cells
 }

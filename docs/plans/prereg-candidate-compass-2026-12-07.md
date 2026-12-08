@@ -260,3 +260,14 @@ New R module `R/compass_features.R` (same `.ord`-preserving, `NA`-native pattern
   - `nt2024` (`+0.1754`, `t = +1.13`, improved from `+0.2948`): still dominated by `Johnston` (`base 0.0012 -> arm 0.0000`, `+3.87` LL on a `0.92pp` primary shift near the `0/20,000` floor).
   - `sa2018` (`+0.0491`, `t = +3.22`): tripped Clause 4 (`> +2 SE`) across 5 Adelaide Hills Liberal holds (`Hartley`, `Kavel`, `Davenport`, `Heysen`, `Waite`) where `AUSPOL_FLOW_COMPASS=1` routed more ALP/GRN preferences to centrist SA-BEST (`OTH`).
   - **Strict pre-reg decision:** **HOLD (`PUBLISHED_FLAGS` kept at `"0"`) pending Pete's explicit call** — every global metric (pooled LL, Brier, AEF-7 `-0.0082`, tail reliability, 20/32 wins) improved, but strict Clause 3 (`<= -0.003` all-35) and Clause 4 (`sa2018` `t=+3.22`) did not clear automatically. Options presented to Pete: (A) ship combo on AEF-7 + global gains, (B) screen `AUSPOL_XGB_COMPASS=qual` alone (`FLOW_COMPASS=0`) to check if `sa2018` clears, or (C) keep model flags OFF and keep Phase 3 display compass live on `inthegame-blog`.
+
+## ADDENDUM 3 (2026-12-08): 35-election 20,000-sim deciding run for `AUSPOL_XGB_COMPASS=qual` alone (`compass-qual-only`)
+
+- **Run:** `deciding-runs/20261208-1402-compass-qual-only` (commit `2bf0e41c`, all 35/35 elections, 2,931 seats, 20,000 sims, `eps = 2.5e-5`, runtime `6,025 s`).
+- **Arm:** `AUSPOL_XGB_COMPASS=qual AUSPOL_XGB_PRIMARY_OOF=output/xgb-primary-asat-compass-qual-predictions.csv` (`AUSPOL_FLOW_COMPASS=0`) vs shipped baseline.
+- **Results vs combo (`compass-optimal-v2`):**
+  - **All 35 elections pooled log loss:** `0.3059 -> 0.3046` (**`-0.0013`**, SE `0.0023` -- better pooled LL and tighter SE than combo's `-0.0011`, SE `0.0028`).
+  - **AEF-7 modern ledger (`681/681` seats):** `0.2411 -> 0.2342` (**`-0.0069`**, SE `0.0044`, `t = -1.57` -- **>1.5 SE better**, much lower variance than combo's `-0.0082`, SE `0.0070`; `vic2022` regression eliminated from `+0.0275` down to `+0.0015`).
+  - **Biggest wins:** `fed2022 -0.0208`, `nsw2023 -0.0178`, `qld2017 -0.0146`, `wa2017 -0.0136`, `nsw2019 -0.0122`, `fed2019 -0.0103`, `fed2013 -0.0085`, `nsw2015 -0.0080`, `fed2010 -0.0052`, `nsw2011 -0.0046`, `vic2018 -0.0045`, `fed2025 -0.0031`.
+  - **Diagnostic:** `sa2018` (`+0.0491`) and `nt2024` (`+0.1754`) were identical with `FLOW_COMPASS=0`, proving they come from the primary refit (SA-BEST / `nt2024` `Johnston`), while `FLOW_COMPASS=1` traded `fed2025` (`-0.0174`) against `vic2022` (`+0.0260`) and `fed2019` (`+0.0119`) for `+0.0002` net all-35 LL.
+  - **Recommendation:** `AUSPOL_XGB_COMPASS=qual` alone is the cleanest, lowest-variance candidate (`t = -1.57` on AEF-7, `-0.0013` on all 35); `PUBLISHED_FLAGS` remains `"0"` awaiting Pete's final go-ahead to flip `AUSPOL_XGB_COMPASS=qual` (or the combo).

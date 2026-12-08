@@ -4,7 +4,14 @@
 \alias{night_class_flow_est}
 \title{Preference flow of each class by pair, from the counted booths}
 \usage{
-night_class_flow_est(tcp, fp, units, min_units = 30L, min_votes = 1000)
+night_class_flow_est(
+  tcp,
+  fp,
+  units,
+  min_units = 30L,
+  min_votes = 1000,
+  opv = FALSE
+)
 }
 \arguments{
 \item{tcp}{Booth 2CP rows (\verb{district, booth, vote_type, party_raw, votes}), as \code{\link[=night_tcp_obs]{night_tcp_obs()}} reads them.}
@@ -14,6 +21,10 @@ night_class_flow_est(tcp, fp, units, min_units = 30L, min_votes = 1000)
 \item{units}{Named list: the counted units per seat (\code{night_booth_update()}'s \code{units}).}
 
 \item{min_units, min_votes}{A pair or class with fewer counted booths or fewer votes than these is left out.}
+
+\item{opv}{Logical; \code{TRUE} for Optional Preferential Voting (NSW), allowing \code{V < 0.9 * fsum}
+due to ballot exhaustion and converting live regressions \verb{(b_a, b_b)} to conditional share
+\code{b_a / (b_a + b_b)}.}
 }
 \value{
 data.table, one row per pair and class (\code{pair} "ALP|LNP" sorted, \code{a}, \code{b}, \code{from} the class excluded: "GRN" or the

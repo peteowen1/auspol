@@ -12,7 +12,8 @@ night_ag_flow_est(
   min_votes = 1000,
   n_boot = 200L,
   a = "ALP",
-  b = "GRN"
+  b = "GRN",
+  opv = FALSE
 )
 }
 \arguments{
@@ -28,6 +29,8 @@ night_ag_flow_est(
 
 \item{a, b}{The pair's classes: booths whose two-candidate count is \code{a} v \code{b}, and the estimate is the share going to
 \code{a} over \code{b} (default Labor over the Greens; the Greens v Liberal flow passes \verb{"GRN", "LNP"}).}
+
+\item{opv}{Logical; \code{TRUE} for Optional Preferential Voting (NSW).}
 }
 \value{
 data.table as \code{\link[=night_class_flow_est]{night_class_flow_est()}} (\code{pair} "ALP|GRN", \code{a} "ALP", \code{b} "GRN") plus \code{seats}; zero rows when

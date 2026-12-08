@@ -649,8 +649,8 @@ if (LEVEL_ANCHOR && "OTH" %in% names(state_mean)) {
 # under AUSPOL_LIVE_LEVEL_PRED_TREND=1 (audit F12, plans/prereg-live-level-pred-2026-10-25.md; LLP1 below).
 .state_mean_trend <- state_mean
 .slr <- tryCatch(level_recent_apply(state_mean, TGT, REGION, as.Date(unname(election_dates()[TGT])),
-                                    code = "FSLR", as_at = Sys.Date()),
-                 error = function(e) { cat(sprintf("FSLR!! level_recent_apply() FAILED (%s) -- the statewide level is the trend alone\n",
+                                    code = "LR2", as_at = Sys.Date()),
+                 error = function(e) { cat(sprintf("LR2!! level_recent_apply() FAILED (%s) -- the statewide level is the trend alone\n",
                                                    conditionMessage(e))); NULL })
 if (!is.null(.slr)) state_mean <- .slr
 ll_before <- ll_implied(state_mean * 100 / sum(state_mean))
@@ -2115,6 +2115,7 @@ if (identical(.sw_net_live, "1"))
 # The seat cluster factor is set up first so the state carries it (seat_cluster_setup() restores the caller's random
 # stream after its k-means), and the night starts from the same joint law of seats as this forecast.
 .scc <- seat_cluster_setup(TGT, shares, tag = "SCC1")
+.exhaust_arg <- nsw_exhaust_rates(TGT, colnames(shares))
 {
   .dmp <- sprintf("output/night-state-%s%s.rds", TARGET$out_stem, OUT_SUFFIX)
   .yr_of <- function(x) as.integer(sub("^[a-z]+", "", x))
@@ -2133,7 +2134,7 @@ if (identical(.sw_net_live, "1"))
                htv_card = if (is.finite(.card_p)) list(p = .card_p, labor_above = .htv_lab, greens_above = .htv_grn) else NULL,
                fb_smooth = FB_SMOOTH, shrink_k = SHRINK_K, flow_sd = FLOW_SD, surge_h = surge_arg, surge_party = surge_party_arg,
                surge_from_zero = identical(Sys.getenv("AUSPOL_SURGE_FROM_ZERO", "0"), "1"), surge_mu = surge_mu_arg, surge_sd = surge_sd_arg,
-               seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho,
+               seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, exhaust = .exhaust_arg,
                saved_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z")), .dmp)
   cat(sprintf("NS1  night state for %s saved to %s (%d seats, %d sims%s)\n", TGT, .dmp, nrow(shares), .ns_k,
               if (.ns_k < N_SIMS) sprintf("; the forecast itself runs %d", N_SIMS) else ""))
@@ -2146,7 +2147,7 @@ if (identical(.sw_net_live, "1"))
                               fallback_smooth = FB_SMOOTH, shrink_k = SHRINK_K, flow_sd = FLOW_SD,
                               surge_h = surge_arg, surge_party = surge_party_arg,
                               surge_from_zero = identical(Sys.getenv("AUSPOL_SURGE_FROM_ZERO", "0"), "1"), surge_mu = surge_mu_arg, surge_sd = surge_sd_arg,
-                              keep_fp = TRUE,
+                              keep_fp = TRUE, exhaust = .exhaust_arg,
                               standing_floor = STANDING_FLOOR, override_smooth = OVERRIDE_SMOOTH, flow_cor_rho = FLOW_COR_RHO)   # per-seat ranges for the page; draws no random number
 sim <- if (is.finite(.card_p)) htv_mix_sims(.run_sim(.htv_lab), .run_sim(.htv_grn), .card_p) else .run_sim(.htv_ov)
 cat(sprintf("S6e  engine %s | surge recipient fell back: %d class(es) absent, %d seat-draws at zero share\n", sim$engine, sim$surge_recipient_fallback, sim$surge_recipient_fallback_draws))

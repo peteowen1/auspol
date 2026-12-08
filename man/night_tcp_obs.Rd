@@ -4,7 +4,15 @@
 \alias{night_tcp_obs}
 \title{The VEC's two-candidate count, turned into a projected final 2CP per seat}
 \usage{
-night_tcp_obs(tcp, fp, units, post, cand_level = FALSE, by_type = NULL)
+night_tcp_obs(
+  tcp,
+  fp,
+  units,
+  post,
+  cand_level = FALSE,
+  by_type = NULL,
+  opv = FALSE
+)
 }
 \arguments{
 \item{tcp}{Booth 2CP rows (\verb{district, booth, vote_type, party_raw, votes}), e.g.
@@ -25,6 +33,10 @@ fraction). Needs a \code{candidate} column in \code{fp}; without one it is the c
 weighted by each type's share of the others' votes at the reference election, a type's gap to the ordinary flow
 partial-pooled across the night's seats (\code{.night_tcp_type_mix()}); columns \code{flow_class_mix} (the flow before)
 and \code{type_mix} are added.}
+
+\item{opv}{Logical; \code{TRUE} for Optional Preferential Voting (NSW), where \code{tv < fv} in a
+booth reflects ballot exhaustion rather than a partly-counted unit. Defaults to \code{FALSE}
+(or \code{TRUE} when \code{NIGHT_OPV=1} or \code{isTRUE(attr(tcp, "opv"))}).}
 }
 \value{
 data.table \verb{seat, a, b, flow} (share of the others' votes reaching \code{a}, 0-1), \code{share_a}

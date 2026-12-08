@@ -395,8 +395,12 @@ night_booth_update <- function(shares, prior_sd, frac, live, ref, seed = 2022L, 
 #' @return data.table `seat, a, b, flow` (share of the others' votes reaching `a`, 0-1), `share_a`
 #'   (projected final 2CP share of `a`, 0-1), `raw_share_a` (the RAW counted 2CP share of `a` over `a` + `b` in the counted units, no projection), `votes` (2CP votes counted). Seats with no counted
 #'   2CP, not exactly two classes, a class missing from `post`, or no other votes, are absent.
+#' @param opv Logical; `TRUE` for Optional Preferential Voting (NSW), where `tv < fv` in a
+#'   booth reflects ballot exhaustion rather than a partly-counted unit. Defaults to `FALSE`
+#'   (or `TRUE` when `NIGHT_OPV=1` or `isTRUE(attr(tcp, "opv"))`).
 #' @export
-night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NULL) {
+night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NULL, opv = FALSE) {
+  opv_on <- isTRUE(opv) || isTRUE(attr(tcp, "opv")) || identical(Sys.getenv("NIGHT_OPV"), "1")
   PT <- list()
   # vote-type labels differ between the two files ("marked as voted" / "marked_as_voted"): one spelling
   .vt <- function(x) gsub("[^a-z]+", "_", tolower(x))
@@ -442,47 +446,72 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     tu0 <- TT[TT$district == s & TT$unit %in% u, list(tv = sum(votes)), by = "unit"]
     tu <- tu0$unit[tu0$tv > 0]
     if (seat_only) tu <- unique(FF$unit[FF$district == s & FF$unit %in% u])   # every counted unit: the seat totals are not by booth
-    # PARTLY RE-COUNTED UNITS (30 Nov 6:40pm, Pete, after @rippinghottakes on Narre Warren South: "is it comparing the larger
-    # postal batch counted to primary and the smaller postal batch counted to LIB vs ALP?"). After the VEC's 22-seat re-count
-    # a unit's two-candidate count can cover only part of its first preferences (Narre Warren South postal: 1,376 of 3,049).
-    # Each unit's two-candidate SHARE is scaled to its first-preference total, so a part-counted batch reads as a sample of
-    # that unit, never as if the uncounted votes had all gone to the other side. Units fully counted are unchanged.
+    # PARTLY RE-COUNTED UNITS (CPV) vs BALLOT EXHAUSTION (OPV)
+    exh_hat <- 0
+    tcp_counted_v <- NA_real_; seen_a_v <- NA_real_; cfa_counted_v <- NA_real_; cfb_counted_v <- NA_real_
     if (!seat_only && length(tu)) {
-      tt_u <- TT[TT$district == s & TT$unit %in% tu, list(ta = sum(votes[cls == a]), tv = sum(votes)), by = "unit"]
+      tt_u <- TT[TT$district == s & TT$unit %in% tu, list(ta = sum(votes[cls == a]), tb = sum(votes[cls == b]), tv = sum(votes)), by = "unit"]
       ff_u <- FF[FF$district == s & FF$unit %in% tu, list(fv = sum(votes)), by = "unit"]
       sc <- merge(tt_u, ff_u, by = "unit"); sc <- sc[sc$tv > 0 & sc$fv > 0]
-      part <- sc[sc$tv < 0.95 * sc$fv]
-      if (nrow(part)) message(sprintf("NTS5 %s: %d unit(s) only partly in the two-candidate count, scaled to their first preferences: %s", s, nrow(part),
-                                      paste(sprintf("%s %s of %s", part$unit, format(part$tv, big.mark = ","), format(part$fv, big.mark = ",")), collapse = "; ")))
-      # Each unit's flow is read from its own counted batch, and units are WEIGHTED BY THE VOTES ACTUALLY IN THE
-      # TWO-CANDIDATE COUNT (times their others' share), not by the size of their pile: 30 Nov 7:15pm, Narre Warren South's
-      # early pile held 188 re-counted votes (the mobile booth) of 21,985, and scaling by the pile gave those 188 votes
-      # the weight of 21,985. The seat's pair totals are then first preferences plus that flow over every unit.
+      if (!opv_on) {
+        part <- sc[sc$tv < 0.95 * sc$fv]
+        if (nrow(part)) message(sprintf("NTS5 %s: %d unit(s) only partly in the two-candidate count, scaled to their first preferences: %s", s, nrow(part),
+                                        paste(sprintf("%s %s of %s", part$unit, format(part$tv, big.mark = ","), format(part$fv, big.mark = ",")), collapse = "; ")))
+      }
       fab <- FF[FF$district == s & FF$unit %in% sc$unit, list(fa_u = sum(votes[cls == a]), fb_u = sum(votes[cls == b])), by = "unit"]
       sc <- merge(sc, fab, by = "unit"); sc[, rst_u := fv - fa_u - fb_u]; sc <- sc[sc$rst_u > 0]
       if (nrow(sc)) {
-        sc[, f_u := (ta / tv - fa_u / fv) / (rst_u / fv)]   # not clamped here: a fully counted unit must give back its exact count (the flow is clamped below)
-        wu <- sc$tv * sc$rst_u / sc$fv
-        fhat <- sum(wu * sc$f_u) / sum(wu)
-        # vote types: read each unit as an election-day flow (minus its type's offset), then apply the seat's own mix
-        # of types among ALL its counted first preferences, so a count that is short of postals is not read as the seat
-        if (!is.null(tofs)) {
-          pk <- paste(a, b, sep = "|"); ord_b <- FF$booth[FF$district == s & FF$booth_type == "ordinary"]
-          dl <- function(ty) { z <- tofs$delta[tofs$delta$pair == pk & tofs$delta$type == ty]; if (nrow(z)) z$delta[1] else 0 }
-          sc[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]
-          dd <- vapply(sc$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)
-          f_ord <- sum(wu * (sc$f_u - dd)) / sum(wu)
-          mix <- FF[FF$district == s & FF$unit %in% u, list(rs = sum(votes) - sum(votes[cls == a]) - sum(votes[cls == b])), by = "unit"]
-          mix[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]; mix <- mix[mix$rs > 0, list(rs = sum(rs)), by = "ty"]
-          if (nrow(mix)) {
-            fhat_t <- f_ord + sum(mix$rs * vapply(mix$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)) / sum(mix$rs)
-            if (abs(fhat_t - fhat) > 0.005) message(sprintf("NTO2 %s %s: flow to %s %.3f from the count as it stands, %.3f with each vote type's offset and the seat's own type mix", s, pk, a, fhat, fhat_t))
-            fhat <- fhat_t
+        if (opv_on) {
+          # Under OPV (NSW), fv - tv is exhausted ballots (NOT partial counting).
+          # Measure live preference flow to a and b separately, plus exhaustion rate among other votes.
+          sc[, live_rst := pmax(0, tv - fa_u - fb_u)]
+          sc[, exh_u := pmin(1, pmax(0, (fv - tv) / rst_u))]
+          sc[, f_u := ifelse(live_rst > 0, (ta - fa_u) / live_rst, 0.5)]
+          wu_exh <- sc$rst_u
+          exh_hat <- min(0.95, max(0, sum(wu_exh * sc$exh_u) / sum(wu_exh)))
+          wu <- sc$live_rst
+          fhat <- if (sum(wu) > 0) sum(wu * sc$f_u) / sum(wu) else 0.5
+          tcp_counted_v <- sum(sc$fv); seen_a_v <- sum(sc$ta)
+          cfa_counted_v <- sum(sc$fa_u); cfb_counted_v <- sum(sc$fb_u)
+          # Store effective live-basis totals in x for downstream consistency
+          live_tot <- sum(sc$fa_u) + sum(sc$fb_u) + (1 - exh_hat) * sum(sc$rst_u)
+          xa <- sum(sc$fa_u) + fhat * (1 - exh_hat) * sum(sc$rst_u)
+          x <- data.table::data.table(cls = c(a, b), v = c(xa, max(0, live_tot - xa)))
+          tu <- sc$unit
+        } else {
+          sc[, f_u := (ta / tv - fa_u / fv) / (rst_u / fv)]   # not clamped here: a fully counted unit must give back its exact count (the flow is clamped below)
+          wu <- sc$tv * sc$rst_u / sc$fv
+          fhat <- sum(wu * sc$f_u) / sum(wu)
+          # Exact counted-unit carry (A0): track actual 2CP-counted votes & pro-rated FP per unit
+          frac_u <- pmin(1, sc$tv / sc$fv)
+          tcp_counted_v <- sum(pmin(sc$tv, sc$fv))
+          seen_a_v <- sum(sc$ta)
+          cfa_counted_v <- sum(sc$fa_u * frac_u)
+          cfb_counted_v <- sum(sc$fb_u * frac_u)
+          # vote types: read each unit as an election-day flow (minus its type's offset), then apply the seat's own mix
+          # of types among ALL its counted first preferences, attenuated smoothly by 2CP-to-FP coverage so lagging 2CP
+          # counts never extrapolate early type offsets onto huge un-2CP-counted blocks.
+          if (!is.null(tofs)) {
+            pk <- paste(a, b, sep = "|"); ord_b <- FF$booth[FF$district == s & FF$booth_type == "ordinary"]
+            dl <- function(ty) { z <- tofs$delta[tofs$delta$pair == pk & tofs$delta$type == ty]; if (nrow(z)) z$delta[1] else 0 }
+            sc[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]
+            dd <- vapply(sc$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)
+            f_ord <- sum(wu * (sc$f_u - dd)) / sum(wu)
+            mix <- FF[FF$district == s & FF$unit %in% u, list(rs = sum(votes) - sum(votes[cls == a]) - sum(votes[cls == b])), by = "unit"]
+            mix[, ty := ifelse(unit %in% ord_b, "ordinary", unit)]; mix <- mix[mix$rs > 0, list(rs = sum(rs)), by = "ty"]
+            if (nrow(mix)) {
+              fhat_raw <- f_ord + sum(mix$rs * vapply(mix$ty, function(ty) if (ty == "ordinary") 0 else dl(ty), 0)) / sum(mix$rs)
+              fp_all_s <- sum(FF$votes[FF$district == s & FF$unit %in% u])
+              cov_2cp <- if (fp_all_s > 0) min(1, sum(sc$tv) / fp_all_s) else 1
+              fhat_t <- fhat + cov_2cp * (fhat_raw - fhat)
+              if (abs(fhat_t - fhat) > 0.005) message(sprintf("NTO2 %s %s: flow to %s %.3f from the count as it stands, %.3f with each vote type's offset and the seat's own type mix (2CP cover %.0f%%)", s, pk, a, fhat, fhat_t, 100 * cov_2cp))
+              fhat <- fhat_t
+            }
           }
+          xt <- sum(sc$fv); xa <- sum(sc$fa_u) + fhat * sum(sc$rst_u)
+          x <- data.table::data.table(cls = c(a, b), v = c(xa, xt - xa))
+          tu <- sc$unit
         }
-        xt <- sum(sc$fv); xa <- sum(sc$fa_u) + fhat * sum(sc$rst_u)
-        x <- data.table::data.table(cls = c(a, b), v = c(xa, xt - xa))
-        tu <- sc$unit
       }
     }
     f <- FF[FF$district == s & FF$unit %in% tu, list(v = sum(votes)), by = "cls"]
@@ -499,23 +528,24 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     }
     rest <- tot - fa - fb
     if (rest <= 0) next
-    flow <- min(1, max(0, (x$v[1] - fa) / rest))
+    live_rest <- rest * (1 - exh_hat)
+    flow <- if (live_rest > 0) min(1, max(0, (x$v[1] - fa) / live_rest)) else 0.5
     # Its standard error from the spread of the flow between counted booths, weighted by their
     # other-party votes: flows differ booth to booth far more than sampling alone implies, and that
     # heterogeneity is what an early count does not pin down. Unbiased weighted form (divides by
     # 1 - sum(w^2)); under 3 booths the spread cannot be measured, so the flow is held loosely (0.25).
     # Review of #161: the biased form gave 0.01 for two equal booths and the flow ~99% weight.
     pb_t <- TT[TT$district == s & TT$unit %in% tu, list(ta = sum(votes[cls == a]), tv = sum(votes)), by = "unit"]
-    if (!seat_only) {   # the per-unit spread on the same scaled basis as above
+    if (!seat_only && !opv_on) {   # the per-unit spread on the same scaled basis as above (CPV only)
       fvu <- FF[FF$district == s & FF$unit %in% tu, list(fv = sum(votes)), by = "unit"]
       pb_t <- merge(pb_t, fvu, by = "unit"); pb_t[, ta := ifelse(tv > 0, ta / tv * fv, ta)]
     }
-    pb_t <- pb_t[, list(unit, ta)]
+    pb_t <- pb_t[, list(unit, ta, tv)]
     pb_f <- if (!is.null(sen_a) && !is.na(sen_a) && !is.na(sen_b)) {
       sa_ <- sen_a; sb_ <- sen_b
       FF[FF$district == s & FF$unit %in% tu, list(fa = sum(votes[cls == a & candidate %in% sa_]), fb = sum(votes[cls == b & candidate %in% sb_]), tot = sum(votes)), by = "unit"]
     } else FF[FF$district == s & FF$unit %in% tu, list(fa = sum(votes[cls == a]), fb = sum(votes[cls == b]), tot = sum(votes)), by = "unit"]
-    pbk <- merge(pb_t, pb_f, by = "unit"); pbk[, rst := tot - fa - fb]; pbk <- pbk[pbk$rst > 0]
+    pbk <- merge(pb_t, pb_f, by = "unit"); pbk[, rst := if (opv_on) pmax(0, tv - fa - fb) else tot - fa - fb]; pbk <- pbk[pbk$rst > 0]
     se <- if (nrow(pbk) >= 3L) {
       fj <- pmin(1, pmax(0, (pbk$ta - pbk$fa) / pbk$rst)); w <- pbk$rst / sum(pbk$rst)
       sqrt(sum(w * (fj - sum(w * fj))^2) * sum(w^2) / max(1 - sum(w^2), 1e-6))
@@ -568,15 +598,25 @@ night_tcp_obs <- function(tcp, fp, units, post, cand_level = FALSE, by_type = NU
     }
     if (seat_only && !used_seat) next   # seat totals too thin to stand in for a booth-level count
     pa <- post[s, a] * ra; pb <- post[s, b] * rb
+    proj_live_den <- pa + pb + (1 - exh_hat) * (100 - pa - pb)
+    proj_share_a <- if (proj_live_den > 0) (pa + flow * (1 - exh_hat) * (100 - pa - pb)) / proj_live_den else 0.5
+    fp_v_s <- sum(FF$votes[FF$district == s & FF$unit %in% tu])
+    cfa_s <- ra * sum(FF$votes[FF$district == s & FF$unit %in% tu & FF$cls == a])
+    cfb_s <- rb * sum(FF$votes[FF$district == s & FF$unit %in% tu & FF$cls == b])
     out[[s]] <- data.table::data.table(seat = s, a = a, b = b, flow = flow, flow_se = max(se, if (used_seat) 0.01 else 0.02),
+                                       exhaust = exh_hat, booths = nrow(pbk),
                                        fp_a = pa, fp_b = pb,
-                                       share_a = (pa + flow * (100 - pa - pb)) / 100, raw_share_a = x_raw$v[1] / sum(x_raw$v), votes = sum(x_raw$v),
+                                       share_a = proj_share_a, raw_share_a = x_raw$v[1] / sum(x_raw$v), votes = sum(x_raw$v),
                                        # first preferences in the counted units (all, and the pair's), for the unseen-votes projection
-                                       fp_votes = sum(FF$votes[FF$district == s & FF$unit %in% tu]),
+                                       fp_votes = fp_v_s,
                                        fp_all = sum(FF$votes[FF$district == s & FF$unit %in% u]),   # every counted unit, 2CP or not
                                        # the pair's votes in the 2CP units, on the same footing as fp_a / fp_b (ra, rb: the senior candidate's share of the class under cand_level, else 1)
-                                       cfa = ra * sum(FF$votes[FF$district == s & FF$unit %in% tu & FF$cls == a]),
-                                       cfb = rb * sum(FF$votes[FF$district == s & FF$unit %in% tu & FF$cls == b]))
+                                       cfa = cfa_s, cfb = cfb_s,
+                                       # Exact 2CP-counted unit totals (A0: keeps un-2CP-counted portion of partly-counted units in unseen)
+                                       tcp_counted_votes = if (is.finite(tcp_counted_v) && !used_seat) tcp_counted_v else fp_v_s,
+                                       seen_a = if (is.finite(seen_a_v) && !used_seat) seen_a_v else x_raw$v[1],
+                                       cfa_counted = if (is.finite(cfa_counted_v) && !used_seat) ra * cfa_counted_v else cfa_s,
+                                       cfb_counted = if (is.finite(cfb_counted_v) && !used_seat) rb * cfb_counted_v else cfb_s)
   }
   if (length(not_used)) message(sprintf("NTS2! seat-level two-candidate totals present but NOT used in %d seat(s): %s", length(not_used),
                                         paste(utils::head(not_used, 12), collapse = "; ")), if (length(not_used) > 12) " ..." else "")
@@ -804,34 +844,35 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
     # those must not be used twice: the 2CP updates the preference FLOW, and every draw shifts by
     # the change in flow times the other parties' share. (Combining 2CP shares directly double-
     # counted the first preferences and over-sharpened close seats: Mornington 0.69 -> 0.04.)
+    exh_k <- if ("exhaust" %in% names(obs) && is.finite(obs$exhaust[k])) max(0, min(0.95, obs$exhaust[k])) else 0
     if (isTRUE(own_fp)) {
       # each draw's own primaries: its implied flow and its own remainder (not the count's)
       fa <- sim$fp_draws[hit, j, a] / 100; fb <- sim$fp_draws[hit, j, b] / 100
       rest <- pmax(0.005, 1 - fa - fb); rest[!is.finite(rest)] <- 0.005
-      fi <- (pa - fa) / rest
+      live_rest <- pmax(0.002, (1 - exh_k) * rest)
+      live_den <- pmax(0.01, fa + fb + live_rest)
+      fi <- (pa * live_den - fa) / live_rest
     } else {
       rest <- (100 - obs$fp_a[k] - obs$fp_b[k]) / 100
       if (!is.finite(rest) || rest <= 0.005) rest <- 0.005
-      fi <- (pa - obs$fp_a[k] / 100) / rest                   # each draw's implied flow to a
+      live_rest <- pmax(0.002, (1 - exh_k) * rest)
+      live_den <- pmax(0.01, (obs$fp_a[k] + obs$fp_b[k]) / 100 + live_rest)
+      fi <- (pa * live_den - obs$fp_a[k] / 100) / live_rest                   # each draw's implied live flow to a
     }
-    # center = "median": the shift targets the TYPICAL draw. With "mean" (default, byte-identical) a minority
-    # of outlying draws (Wentworth fed2022: 305 surge draws, implied flow 1.05 against 0.70) moves the mean flow
-    # and the shift then drags every other draw across 50% (Spender 0.996 -> 0.302 at 97% counted).
     fm <- if (center == "median") stats::median(fi) else mean(fi); fsd <- max(stats::sd(fi), flow_sd_floor)
-    # The draws' own spread says nothing about how wrong the prior flow is for THIS seat when few draws hold the
-    # pair (Melton 724 draws, sd 0.015 against a counted flow 0.52 vs prior 0.41). Extra variance tau2 * 100 / (100 + n):
-    # measured 3 Dec 2026 over 86 seats (prior vs counted flow, minus both variances): tau2 0.028 under 100 draws
-    # (n=5), 0.004 for 100-1000 (n=6), none above 1000 (n=75); a half-weight at 100 draws is the smooth form.
-    # NIGHT_TCP_FLOW_TAU2 = 0 switches it off (byte-identical).
     if (flow_tau2 > 0) fsd <- sqrt(fsd^2 + flow_tau2 * 100 / (100 + length(hit)))
     cm <- combine_prior_projection(fm, obs$flow[k], fsd, obs$flow_se[k])
     flow_post <- cm$mean                                        # kept for pair_cal: cm is overwritten below
-    na <- pmin(1, pmax(0, pa + (cm$mean - fm) * rest))
+    na <- pmin(1, pmax(0, pa + (cm$mean - fm) * (live_rest / live_den)))
     if (isTRUE(unseen) && all(c("counted_frac", "fp_votes", "fp_all", "cfa", "cfb") %in% names(obs))) {
-      # E = the seat's expected votes (all counted first preferences / the counted share); the votes already in the 2CP count
-      # are tall_k (units whose 2CP has votes), so units counted on first preferences but not yet in the 2CP count are
-      # UNSEEN here too (a 2CP page that lags the first-preference feed must not read as a smaller seat).
-      tall_k <- obs$fp_votes[k]; cfa_k <- obs$cfa[k]; cfb_k <- obs$cfb[k]
+      # Exact counted-unit carry (A0): when tcp_counted_votes is present and NIGHT_TCP_UNSEEN_EXACT != "0",
+      # partly-2CP-counted units carry only their actual 2CP-counted fraction into seen, leaving the rest in unseen.
+      use_exact_a0 <- !identical(Sys.getenv("NIGHT_TCP_UNSEEN_EXACT", "1"), "0") &&
+        all(c("tcp_counted_votes", "cfa_counted", "cfb_counted") %in% names(obs)) &&
+        is.finite(obs$tcp_counted_votes[k]) && obs$tcp_counted_votes[k] > 0
+      tall_k <- if (use_exact_a0) obs$tcp_counted_votes[k] else obs$fp_votes[k]
+      cfa_k <- if (use_exact_a0) obs$cfa_counted[k] else obs$cfa[k]
+      cfb_k <- if (use_exact_a0) obs$cfb_counted[k] else obs$cfb[k]
       E_k <- obs$fp_all[k] / obs$counted_frac[k]; cfr <- tall_k / E_k
       # LATE SPREAD (late = c(tau, u_min, p_corr), NIGHT_TCP_LATE_SPREAD): a seat is never read as more than 1 - u_min counted
       # (Prahran, 6 Dec: 39,711 votes in the count against 39,836 expected, with postal and absent votes still to come), so
@@ -859,12 +900,14 @@ night_apply_tcp <- function(sim, obs, pair_min = 0.2, center = c("mean", "median
         ua <- pmax(0, U_k * ca_s + w_l * (fa_u * E_k - cfa_k - U_k * ca_s))
         ub <- pmax(0, U_k * cb_s + w_l * (fb_u * E_k - cfb_k - U_k * cb_s))   # first preferences of the unseen votes
         ru <- pmax(0, U_k - ua - ub)
-        ua <- rep_len(ua, length(fi)); ub <- rep_len(ub, length(fi)); ru <- rep_len(ru, length(fi)); den <- ua + ub + ru   # one value per draw
-        # (without the rep_len a seat on the seat-level first preferences got ONE value for all its draws: NX13!, 2 Dec)
-        nc <- max(0, tall_k - cfa_k - cfb_k)                                  # other-party votes whose preferences are counted
-        f_u <- (nc * obs$flow[k] + unseen_kappa * fi) / (nc + unseen_kappa)   # counted flow and the draw's own prior flow
-        su <- ifelse(den > 0, (ua + f_u * ru) / den, raw_k)
-        na_u <- pmin(1, pmax(0, cfr * raw_k + (1 - cfr) * su))                # counted votes keep their own result
+        ua <- rep_len(ua, length(fi)); ub <- rep_len(ub, length(fi)); ru <- rep_len(ru, length(fi))
+        ru_live <- (1 - exh_k) * ru
+        den <- ua + ub + ru_live   # live (non-exhausted) unseen two-candidate votes per draw
+        nc <- max(0, (tall_k - cfa_k - cfb_k) * (1 - exh_k))                    # live other-party votes whose preferences are counted
+        f_u <- (nc * obs$flow[k] + unseen_kappa * fi) / (nc + unseen_kappa)     # counted flow and the draw's own prior flow
+        su <- ifelse(den > 0, (ua + f_u * ru_live) / den, raw_k)
+        cfr_live <- if (exh_k > 0 && is.finite(obs$votes[k]) && obs$votes[k] > 0) obs$votes[k] / (obs$votes[k] + den) else cfr
+        na_u <- pmin(1, pmax(0, cfr_live * raw_k + (1 - cfr_live) * su))         # counted votes keep their own result
         if (any(!is.finite(na_u))) message(sprintf("NTU1! %s: %d of %d draws had no unseen-votes share (kept the blended-flow share for them)", s, sum(!is.finite(na_u)), length(na_u)))
         na_u <- ifelse(is.finite(na_u), na_u, na)
         if (s %in% strsplit(Sys.getenv("NIGHT_TRACE_SEAT"), ";", fixed = TRUE)[[1]]) message(sprintf(
@@ -1093,15 +1136,23 @@ night_lane_a_args <- function(booth_reg = NULL, booth_reg_all = NULL, type_pool 
     o <- g[g$ty == "ordinary"]
     for (k in which(g$ty != "ordinary")) if (g$n[k] >= 50)
       rows[[length(rows) + 1]] <- data.table::data.table(seat = s, pair = paste(a1, b1, sep = "|"), type = g$ty[k], d = g$f[k] - o$f,
-                                                          se2 = 0.25 / g$n[k] + 0.25 / o$n)
+                                                          # Add conservative between-unit heterogeneity (5pp SD = 0.0025 var) so
+                                                          # small mobile early booths never masquerade as low-SE measurements.
+                                                          se2 = 0.25 / g$n[k] + 0.25 / o$n + 0.0025)
   }
   if (!length(rows)) return(NULL)
   D <- data.table::rbindlist(rows); D <- D[is.finite(D$d)]
   out <- list()
+  # Empirical-Bayes shrinkage of mu_type toward 0 (prior SD 8pp -> prior_var = 0.0064) and conservative
+  # between-seat tau2 floor (5pp SD = 0.0025) when few seats have reported (fixes early-night NTO2 noise).
+  prior_mu_var <- 0.0064
   for (ty in unique(D$type)) {
     x <- D[D$type == ty]
-    tau2 <- if (nrow(x) >= 3) max(0, stats::var(x$d) - mean(x$se2)) else 0
-    w <- 1 / (tau2 + x$se2); mu_type <- sum(w * x$d) / sum(w)
+    tau2 <- if (nrow(x) >= 5) max(0, stats::var(x$d) - mean(x$se2)) else max(0.0025, if (nrow(x) >= 3) max(0, stats::var(x$d) - mean(x$se2)) else 0.0025)
+    w <- 1 / (tau2 + x$se2)
+    v_mu <- 1 / sum(w)
+    mu_raw <- sum(w * x$d) * v_mu
+    mu_type <- (prior_mu_var / (prior_mu_var + v_mu)) * mu_raw
     pm <- x[, list(mu_pair = sum(d / (tau2 + se2)) / sum(1 / (tau2 + se2)), v = 1 / sum(1 / (tau2 + se2)), n_seats = .N), by = "pair"]
     t2p <- if (nrow(pm) >= 2) max(0, stats::var(pm$mu_pair) - mean(pm$v)) else 0
     if (!is.finite(t2p)) t2p <- 0

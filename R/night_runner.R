@@ -631,6 +631,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   csp <- .night_merge_split(st$coalition_split, ncs, seats)
   # seat_cluster / cluster_rho: the seat cluster factor the afternoon forecast ran with (AUSPOL_SEAT_CLUSTER_COR,
   # saved by fit_seats_full.R since 26 Nov 2026); NULL in an older state, which is the run without it.
+  opv_mode <- is_opv_election(st$pair) || identical(Sys.getenv("NIGHT_OPV"), "1")
   run <- function(ov) simulate_seat_contests(seat_cluster = st[["seat_cluster"]], cluster_rho = st[["cluster_rho"]],
                                 level_sd = st$level_sd, sd_override = sdo, level_mult = st$level_mult, shares, st$fm,
                                 party_sd = st$psd, statewide_draws = swd, seat_sd = st$seat_sd, n_sims = sims,
@@ -640,6 +641,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
                                 fallback_smooth = st$fb_smooth, shrink_k = st$shrink_k, flow_sd = st$flow_sd,
                                 surge_h = sh, surge_party = st$surge_party, surge_from_zero = st$surge_from_zero,
                                 surge_mu = st$surge_mu, surge_sd = st$surge_sd, keep_fp = use_tcp && isTRUE(tcp_own_fp),
+                                exhaust = if (is.null(st[["exhaust"]])) 0 else st[["exhaust"]],
                                 # the sets of four and three still in, for "who comes second" (reading only; NIGHT_STAGES=0 turns it off)
                                 keep_stages = !identical(Sys.getenv("NIGHT_STAGES"), "0"))
   # Liberal card still unknown when the state was saved (fit_seats_full.R HTV2): mix the two card runs exactly as the
@@ -660,7 +662,9 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
   # table alike. Off, nothing here runs and the cycle is the cycle before it.
   fshift <- NULL
   if (isTRUE(flow_shift) && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
-    obs0 <- night_tcp_obs(conv$tcp, conv$live, nu$units, shares)
+    obs0 <- night_tcp_obs(conv$tcp, conv$live, nu$units, shares, opv = opv_mode)
+    fs_early <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_FLOW_SHIFT_EARLY", "0.15")))
+    if (!is.finite(fs_early) || fs_early < 0) fs_early <- 0.15
     .k <- function(o, A, B) paste0(o, "|", paste(sort(c(A, B)), collapse = "+"))
     base <- function(s, o, A, B) {
       for (src in list(st$htv_ov[[s]], st$fm$conditional, st$fm$superset)) {
@@ -684,7 +688,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       cap <- Sys.getenv("NIGHT_FLOW_CAPTURE")   # scratch evaluation only: the fit's inputs, as this cycle saw them
       if (nzchar(cap)) saveRDS(list(obs = obs0, shares = shares, htv_ov = st$htv_ov, conditional = st$fm$conditional,
                                     superset = st$fm$superset, three = three0), cap)
-      pf <- night_flow_pulls2_est(obs0, shares, cellf, three = three0)
+      pf <- night_flow_pulls2_est(obs0, shares, cellf, three = three0, early = fs_early)
       if (!is.null(pf)) {
         shift_ov2 <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_pulls2_apply, fit = pf); attributes(o2) <- attributes(ov); o2 }
         st$htv_ov <- shift_ov2(st$htv_ov)
@@ -711,7 +715,7 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
           paste(sprintf("%s %+.2f", names(pf$d), pf$d), collapse = ", ")))
         fshift <- data.table::data.table(mode = "pulls", party = names(pf$p), pull = unname(pf$p))
       }
-    } else fshift <- night_flow_shift_est(obs0, shares, base, prior = flow_shift_prior)
+    } else fshift <- night_flow_shift_est(obs0, shares, base, prior = flow_shift_prior, early = fs_early)
     if (!flow_shift_mode %in% c("pulls", "pulls2") && nrow(fshift)) {
       shift_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_flow_shift_apply, est = fshift); attributes(o2) <- attributes(ov); o2 }
       st$htv_ov <- shift_ov(st$htv_ov)
@@ -811,7 +815,9 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
       # shared tables every other seat falls back on are left alone.
       tri3 <- unique(w3$to)
       g3 <- tryCatch(names(Filter(isTRUE, vapply(rownames(shares), function(s) { l4 <- .night_last_three(shares[s, ], st$htv_ov[[s]], st$fm, n = 4L); if (is.null(l4) || !all(tri3 %in% names(l4))) return(FALSE)
-        x4 <- setdiff(names(l4), tri3); l4[["GRN"]] > min(l4) && !x4 %in% names(sort(l4, decreasing = TRUE))[1:2] }, NA))),
+        x4 <- setdiff(names(l4), tri3)
+        if ("GRN" %in% tri3) l4[["GRN"]] > min(l4) && !x4 %in% names(sort(l4, decreasing = TRUE))[1:2]
+        else min(l4[tri3]) > min(l4) && !x4 %in% names(sort(l4, decreasing = TRUE))[1:2] }, NA))),
                      error = function(e) { message("N3W9! three-way flow: last three not found (", conditionMessage(e), ")"); character(0) })
       w3_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- ov; for (s in intersect(names(ov), g3)) o2[[s]] <- night_3way_flow_apply(ov[[s]], w3); o2 }
       ov3_before <- st$htv_ov
@@ -896,8 +902,8 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
     sc_det <- attr(sim, "same_class")
   }
   if (use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
-    obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares) else
-      night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL)
+    obs <- if (!isTRUE(tcp_cand) && !isTRUE(tcp_by_type)) night_tcp_obs(conv$tcp, conv$live, nu$units, shares, opv = opv_mode) else
+      night_tcp_obs(conv$tcp, conv$live, nu$units, shares, cand_level = isTRUE(tcp_cand), by_type = if (isTRUE(tcp_by_type)) ref else NULL, opv = opv_mode)
     n_tcp <- nrow(obs)
     if (nrow(obs)) obs[, counted_frac := unname(nu$counted[seat])]   # share of the seat's expected votes counted (the unseen-votes projection, night_apply_tcp)
     # late-count spread (NIGHT_TCP_LATE_SPREAD): the votes the VEC's own figures say are still out, a floor on the unseen votes
@@ -1410,6 +1416,7 @@ night_cycle <- function(cfg) {
                             # flow shift (R/night_flow_shift.R), OFF unless cfg$flow_shift is "on" or NIGHT_FLOW_SHIFT=1 (an
                             # environment switch, so a replay can turn it on without editing the running loop script)
                             flow_shift = identical(cfg$flow_shift, "on") || Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("1", "pulls", "pulls2"),
+                            flow_shift_prior = .night_flow_shift_prior_cfg(cache),
                             flow_shift_mode = if (Sys.getenv("NIGHT_FLOW_SHIFT") %in% c("pulls", "pulls2")) Sys.getenv("NIGHT_FLOW_SHIFT") else "pair",
                             # lane E (docs/plans/prereg-night-booth-history-2026-12-01.md): booth history, OFF unless NIGHT_BOOTH_HISTORY=1
                             booth_hist = .night_booth_hist_cfg(cache)); stamp_t("update_simulate")
@@ -1534,4 +1541,34 @@ night_cycle <- function(cfg) {
   message(sprintf("NFG1 cross-seat flow pooling by region: %s", if (is.null(g)) "no regions found, pair only" else sprintf("%d seats in %d regions", sum(!is.na(g)), length(unique(stats::na.omit(g))))))
   cache$flow_group <- g
   g
+}
+
+#' Carried pre-election pair flow shift prior for [night_flow_shift_est()]
+#'
+#' Computed once per night from [flow_carry_shifts()] for `cache$st$pair` and
+#' cached on `cache$flow_shift_prior`. Returns `list()` if unavailable or if
+#' `NIGHT_FLOW_SHIFT_CARRY=0`.
+#' @keywords internal
+.night_flow_shift_prior_cfg <- function(cache) {
+  if (identical(Sys.getenv("NIGHT_FLOW_SHIFT_CARRY"), "0")) return(list())
+  if (!is.null(cache$flow_shift_prior)) return(cache$flow_shift_prior)
+  pair <- if (!is.null(cache$st$pair)) cache$st$pair else NULL
+  if (is.null(pair) || !nzchar(pair)) { cache$flow_shift_prior <- list(); return(list()) }
+  est <- tryCatch(flow_carry_shifts(pair), error = function(e) {
+    message("NFS8! carried flow shift prior unavailable for ", pair, ": ", conditionMessage(e))
+    NULL
+  })
+  pr <- list()
+  if (!is.null(est) && nrow(est)) {
+    for (i in seq_len(nrow(est))) {
+      p_key <- est$pair[i]
+      mu <- est$shift[i]
+      sc <- if ("se" %in% names(est) && is.finite(est$se[i]) && est$se[i] > 0) est$se[i] else 0.35
+      if (is.finite(mu)) pr[[p_key]] <- list(centre = mu, scale = sc)
+    }
+    if (length(pr)) message(sprintf("NFS0  carried flow shift prior for %s: %s", pair,
+                                    paste(sprintf("%s %+.2f (sd %.2f)", names(pr), vapply(pr, `[[`, 0, "centre"), vapply(pr, `[[`, 0, "scale")), collapse = "; ")))
+  }
+  cache$flow_shift_prior <- pr
+  pr
 }
