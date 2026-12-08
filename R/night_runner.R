@@ -726,15 +726,35 @@ night_run_update <- function(st, conv, ref, gap_k = 5, total = c("projected", "t
         fshift$pair, fshift$shift, fshift$lo90, fshift$hi90, fshift$seats), collapse = "; ")))
     }
   }
-  # preference flows learned from this election's counted booths (R/night_class_flow.R; NIGHT_CLASS_FLOW=1, default off): the
-  # cells that exclude the Greens or a major party, with Labor, the Coalition and One Nation as survivors, move toward the
-  # share each pair's booths counted, shrunk by votes.
+  # preference flows learned from this election's counted booths (R/night_class_flow.R; NIGHT_CLASS_FLOW=1 or "all",
+  # default off): "1" moves major/ONP/GRN cells via night_class_flow_est(); "all" (or NIGHT_ALL_PAIR_FLOWS=1) discovers
+  # and updates ALL finalist pairings (including IND/LNP, ALP/IND, ALP/GRN, LNP/ONP) via night_all_pair_flows_est().
   cf_est <- NULL
-  if (identical(Sys.getenv("NIGHT_CLASS_FLOW"), "1") && !is.null(fshift)) {
+  .ncf_mode <- Sys.getenv("NIGHT_CLASS_FLOW", "")
+  .all_pairs_on <- identical(.ncf_mode, "all") || identical(Sys.getenv("NIGHT_ALL_PAIR_FLOWS"), "1")
+  if ((identical(.ncf_mode, "1") || .all_pairs_on) && !is.null(fshift)) {
     # flow_shift has already moved every cell where a pair survives from the same booths: counting them twice
     message("NCF2! NIGHT_CLASS_FLOW skipped: flow_shift is on and has already moved these cells from the same counted booths")
-  } else if (identical(Sys.getenv("NIGHT_CLASS_FLOW"), "1") && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
-    cf_est <- tryCatch(night_class_flow_est(conv$tcp, conv$live, nu$units), error = function(e) { message("NCF9! class flow skipped this cycle: ", conditionMessage(e)); NULL })
+  } else if (.all_pairs_on && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    cf_est <- tryCatch(night_all_pair_flows_est(conv$tcp, conv$live, nu$units, opv = opv_mode),
+                       error = function(e) { message("NCF9! all-pair flow skipped this cycle: ", conditionMessage(e)); NULL })
+    if (!is.null(cf_est) && nrow(cf_est)) {
+      kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_CLASS_FLOW_KAPPA", as.character(.NCF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NCF_KAPPA
+      ap_ov <- function(ov) { if (is.null(ov)) return(ov); o2 <- lapply(ov, night_all_pair_flows_apply, est = cf_est, kappa = kp); attributes(o2) <- attributes(ov); o2 }
+      cf_new <- tryCatch(list(ov = ap_ov(st$htv_ov), la = if (is.null(hc)) NULL else ap_ov(hc$labor_above), ga = if (is.null(hc)) NULL else ap_ov(hc$greens_above),
+                              cond = night_all_pair_flows_apply(st$fm$conditional, cf_est, kp), sup = night_all_pair_flows_apply(st$fm$superset, cf_est, kp)),
+                         error = function(e) { message("NCF9! all-pair flow cells not applied this cycle: ", conditionMessage(e)); NULL })
+      if (!is.null(cf_new)) {
+        st$htv_ov <- cf_new$ov
+        if (!is.null(hc)) { hc$labor_above <- cf_new$la; hc$greens_above <- cf_new$ga }
+        st$fm$conditional <- cf_new$cond; st$fm$superset <- cf_new$sup
+        message(sprintf("NCF1  all-pair flows counted this election (%s, kappa %.0f, %d rows across %d pairs): %s",
+                        if (opv_mode) "OPV" else "CPV", kp, nrow(cf_est), length(unique(cf_est$pair)),
+                        paste(utils::head(sprintf("%s from %s %.3f (se %.3f; %d booths)", cf_est$pair, cf_est$from, cf_est$share_a, cf_est$se, cf_est$units), 8), collapse = "; ")))
+      }
+    }
+  } else if (identical(.ncf_mode, "1") && use_tcp && nu$n_updated > 0L && nrow(conv$tcp)) {
+    cf_est <- tryCatch(night_class_flow_est(conv$tcp, conv$live, nu$units, opv = opv_mode), error = function(e) { message("NCF9! class flow skipped this cycle: ", conditionMessage(e)); NULL })
     if (!is.null(cf_est) && nrow(cf_est)) {
       kp <- suppressWarnings(as.numeric(Sys.getenv("NIGHT_CLASS_FLOW_KAPPA", as.character(.NCF_KAPPA)))); if (!is.finite(kp) || kp < 0) kp <- .NCF_KAPPA
       cf_cl <- trimws(strsplit(Sys.getenv("NIGHT_CLASS_FLOW_CLASSES", "GRN"), ",", fixed = TRUE)[[1]])

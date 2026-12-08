@@ -36,6 +36,10 @@ on:
         description: "Also build the what-if scenarios on this manual run (daily runs always build them)"
         type: boolean
         default: false
+      include_vic2026_scenarios:
+        description: "Include post-election vic2026 what-if scenarios (retired from daily runs 2026-12-08 to focus CI on nsw2027)"
+        type: boolean
+        default: false
       n_sims:
         description: "Simulations for the Victorian forecast and its what-if scenarios (default 100000, Pete 25 Nov 2026; was 20000)"
         type: string
@@ -978,9 +982,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # New South Wales joins only while its forecast is published
-        # (AUSPOL_PUBLISH_NSW2027): its outputs are in scenario-inputs then.
-        target: ${{ fromJSON(vars.AUSPOL_PUBLISH_NSW2027 == '1' && '["vic2026","nsw2027"]' || '["vic2026"]') }}
+        # Post-vic2026 (2026-12-08): daily scenarios run nsw2027 only (cutting ~55% of daily CI runner minutes);
+        # pass include_vic2026_scenarios=true on manual workflow_dispatch to rebuild vic2026 scenarios.
+        target: ${{ fromJSON((inputs.include_vic2026_scenarios && vars.AUSPOL_PUBLISH_NSW2027 == '1') && '["vic2026","nsw2027"]' || (vars.AUSPOL_PUBLISH_NSW2027 == '1' && '["nsw2027"]' || '["vic2026"]')) }}
         party: [ONP, ALP, LNP, GRN]
         mode: [exact, polled]
     steps:
@@ -1096,8 +1100,8 @@ jobs:
         shell: bash
         run: |
           set -e
-          python3 -I scripts/combine_scenarios.py --target=vic2026
-          if [ "${{ vars.AUSPOL_PUBLISH_NSW2027 }}" = "1" ]; then python3 -I scripts/combine_scenarios.py --target=nsw2027; fi
+          if ls output/seat-probs-vic-2026-scn-* >/dev/null 2>&1; then python3 -I scripts/combine_scenarios.py --target=vic2026; fi
+          if [ "${{ vars.AUSPOL_PUBLISH_NSW2027 }}" = "1" ] && ls output/seat-probs-nsw-2027-scn-* >/dev/null 2>&1; then python3 -I scripts/combine_scenarios.py --target=nsw2027; fi
       - name: Publish to the forecast-latest release and R2
         shell: bash
         env:
@@ -1106,8 +1110,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -e
-          files=output/scenario-vic2026.json
+          files=""
+          [ -s output/scenario-vic2026.json ] && files="$files output/scenario-vic2026.json"
           [ -s output/scenario-nsw2027.json ] && files="$files output/scenario-nsw2027.json"
+          test -n "$files" || { echo "::error::no scenario JSON built"; exit 1; }
           gh release upload forecast-latest $files --clobber
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning::R2 secrets not set -- $files on the release only"
