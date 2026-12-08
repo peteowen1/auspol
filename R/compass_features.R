@@ -303,12 +303,15 @@ compass_primary_features <- function(keys, tab = NULL, ind_tab = NULL, cand_dt =
   ref_e <- ifelse(is.na(ri), 0, cls_ref$ref_e[ri])
   ref_s <- ifelse(is.na(ri), 0, cls_ref$ref_s[ri])
 
-  # Blinded IND quality: top-1 and top-2 qual_score per (pair, k, party = "IND")
+  # Blinded IND quality: top-1 and top-2 qual_score per (pair, k, party = "IND").
+  # Exclude tier0_bare rows (zero pre-election dossier coverage: no council, no C200,
+  # no prior candidacy, no bio) so unprofiled emergences (e.g. NT Johnston) receive NA
+  # natively rather than a 0.089 "confirmed paper candidate" score.
   q_max <- rep(NA_real_, nrow(out))
   q_2nd <- rep(NA_real_, nrow(out))
   if (is.null(ind_tab)) {
     ind_f <- out_path("ind-compass.csv")
-    itab <- if (file.exists(ind_f)) data.table::fread(ind_f, select = c("election", "seat", "party", "qual_score"), showProgress = FALSE) else NULL
+    itab <- if (file.exists(ind_f)) data.table::fread(ind_f, select = c("election", "seat", "party", "dossier_tier", "qual_score"), showProgress = FALSE) else NULL
   } else if (isFALSE(ind_tab)) {
     itab <- NULL
   } else {
@@ -316,6 +319,9 @@ compass_primary_features <- function(keys, tab = NULL, ind_tab = NULL, cand_dt =
   }
   if (!is.null(itab) && nrow(itab) && "qual_score" %in% names(itab)) {
     iq <- itab[is.finite(qual_score)]
+    if ("dossier_tier" %in% names(iq)) {
+      iq <- iq[dossier_tier != "tier0_bare"]
+    }
     if (nrow(iq)) {
       iq[, `.k` := normalise_seat(seat)]
       q_agg <- iq[, {

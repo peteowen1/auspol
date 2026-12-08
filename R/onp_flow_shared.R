@@ -166,7 +166,7 @@ onp_anchor_args <- function(pair, args) {
   if (!onp_flow_senate_on()) stop("AUSPOL_ONP_FLOW_SENATE_SHARED needs AUSPOL_ONP_FLOW_SENATE=1", call. = FALSE)
   args <- seat_state_named_args(args)
   s <- onp_anchor_setup(pair)
-  args$matrix <- onp_anchor_matrix(args$matrix, pair, colnames(as.matrix(args$shares)), s = s)
+  if (!is.null(args$matrix)) args$matrix <- onp_anchor_matrix(args$matrix, pair, colnames(as.matrix(args$shares)), s = s)
   if (!is.null(args$conditional_override)) args$conditional_override <- onp_anchor_ov(args$conditional_override, s, pair)
   args
 }
