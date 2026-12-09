@@ -182,7 +182,7 @@ and `shares` are different objects that never touch until `simulate_seat_contest
 |---|---|---|
 | 1 | flow table from the previous election's transfers | `:265` |
 | 2 | baseline per-seat primaries (`mat22`), normalised; by-election winners take the sitting level (`byelection_prior`) | `:335`, `:1023` |
-| 3 | statewide level: trend, anchored to the projection (`LL1`, `:583`), then pulled toward a 20-day-half-life average of recent polls plus federal polls' state breakdowns at weight 0.15 (`level_recent_apply`, `R/level_recent.R`, call at `:627`) | `:373-640` |
+| 3 | statewide level: trend, anchored to the projection (the `LL1` block in `fit_seats_full.R`), then pulled toward a 10-day-half-life average (`AUSPOL_LEVEL_RECENT_HALFLIFE`, default 10 since 2026-12-08) of recent polls plus federal polls' state breakdowns at weight 0.15 (`level_recent_apply()` in `R/level_recent.R`, called from the `LR2` block of `fit_seats_full.R`) | `:373-640` |
 | 4 | statewide projection → `sw_draws`, one vector per draw, independent across parties (`AUSPOL_PARTY_COR = "off"`) with sd `sqrt(trend_sd^2 + 2.419^2)` | `:1481-1620` (sd at `:572`, draws `:1559-1569`) |
 | 5 | apply the swing per seat via the dev slopes | `:1186-1267` |
 | 6 | One Nation written over the swung value from a concentration ratio (CV 0.365) | `:814-823`, `:1308-1325` |
