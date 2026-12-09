@@ -720,7 +720,7 @@ Existing rows for `AUSPOL_SEAT_POLL_PRIOR` (0.75), `_PRIOR_SD` (0.25), the half-
 | `AUSPOL_LEVEL_FED_GAP_HL` | `.lr_fed_part()` in `R/level_recent.R` | 90 days | **CHOSEN**, fixed not fitted (180 reported as sensitivity). Gap shrunk to 0 by n/(n+1). |
 | thin-cycle noise and walk | `R/thin_cycle.R:110` (`default_sigmas("points")`), header `:26`; the values are set in `default_sigmas()` in `R/trend.R` (`sigma_obs = 1.7, sigma_rw = 0.10`) | 1.7 points noise, 0.10 points a day walk | **INHERITED** from the trend model; `tau` (change between consecutive elections) is **ESTIMATED** time-forward and shrunk by precision. |
 | `AUSPOL_TRAIN_DECAY_H` | `scripts/fit_xgb_primary_asat.R:104` (published "8") | 8 years | **CHOSEN** (P4, Pete override 2026-10-13); half-life of a training row's weight by age. |
-| `AUSPOL_FLOW_RATE_HL` | `R/xgb_flow_override.R:295` (published "2") | 2 years | **CHOSEN** (tf2); must equal the half-life the tagged models trained at (`validate_flow_arm()`). |
+| `AUSPOL_FLOW_RATE_HL` | `xgb_flow_conditional_override_for()` in `R/xgb_flow_override.R` (published "2") | 2 years | **CHOSEN** (tf2); must equal the half-life the tagged models trained at (`validate_flow_arm()`). |
 | `AUSPOL_CONSERVE_SHRINK_K` | `R/candidate_returns.R` (`.conserve_shrink_k()`) | 3 | Already listed under jurisdiction pooling; line added. |
 | `AUSPOL_DEFECT_BY_LEVEL` | `fit_defector_discount()` in `R/candidate_returns.R` | "2" | Switch, shipped 2026-10-05. |
 | `IND_MIX_PRIOR_SD` | `R/ind_mixture.R:16` (arm `AUSPOL_IND_MIXTURE`, OFF) | 1.5 | **CHOSEN** prior sd of the surge-chance coefficients; inert at the published "0". |
