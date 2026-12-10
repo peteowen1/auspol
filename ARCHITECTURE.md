@@ -69,7 +69,7 @@ publishes a licence. So this path **runs locally and not in CI**, and
 functions take a plain transfers table and are fully tested without it.
 
 `scripts/run_all.R` runs that whole chain in one command. The stages are *not*
-independent: `fit_projection.R` writes the mix table both `fit_seats.R` and
+independent: `fit_projection.R` writes the mix table both `fit_seats_full.R` and
 `build_page.R` read, so out-of-order runs silently use last time's numbers.
 
 ### How one party's seat share actually gets projected
@@ -407,7 +407,7 @@ was caught only against a number someone already knew.
   | `fit_federal.R` | `A1`–`A4` (plus `A2b`, `A3b`), `FF1`, `FL1`–`FL3`, `FL3a`, `FL4a`–`FL4c`, `FO1` |
   | `fit_nsw.R` | `N1`–`N3`, `NF1`, `NL2`, `NL3`†, `NL3a`, `NL4a`–`NL4c` |
   | `fit_projection.R` | `P1`–`P4`, `B1` |
-  | `fit_seats.R` | `S1`–`S4`, `R1`–`R3` |
+  | `fit_seats.R` (retired, not a `run_all.R` stage) | `S1`–`S4`, `R1`–`R3` |
   | `fit_seats_full.R` | `S5`, `S7`‡ |
   | `fit_scorecard.R` | `C1`–`C3`, `PLC1` |
 
