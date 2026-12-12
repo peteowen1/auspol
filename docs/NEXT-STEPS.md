@@ -519,6 +519,8 @@ Trigger: the post-election review after 28 Nov, unless an item names its own.
   (Parramatta, Heathcote): walk examples with Pete before any rule.
 
 ## Harness and pipeline hygiene
+
+- **DONE 12 Dec: two dead files and one table function removed on `dev`** ([auspol#313](https://github.com/peteowen1/auspol/pull/313), merge `ce65943b`; Pete's pick, no caller in any repo): `R/concentration_order.R`, `R/seat_shrink.R`, `fundamentals_tf_table()`, 4 exports. Full suite on the branch: 6,935 passed, 0 failed, 55 skipped (the 55 need data files the worktree lacked). `NAMESPACE` edited by hand. **On the first run after pulling, the `ind_person` cache rebuilds once** (its key hashes every function in the package), so pull between live cycles, not during one. Kept by Pete: the four election-night functions. Not on `main`.
 - OPEN, AFTER 28 Nov: `scripts/compare_bookmaker_odds.R` and `scripts/value_odds_vic2026.R` read the newest Sportsbet
   event file, so a `--derive` of 27 Nov fails (VB18!/VB19!, VBK3! "Sworn in Government"): extra Sportsbet events saved
   that day are newer. Give both the seat-market check `snapshot_benchmarks.R` got on 27 Nov. Their 27 Nov outputs are fine.
