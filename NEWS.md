@@ -2,6 +2,8 @@
 
 Live election-night model: preference flows learned from the counted booths (3 Dec 2026). Off by default; nothing live changes until the switch is set.
 
+- **Removed four exported functions nothing called**: `education_order()` and `concentration_allocate()` (R/concentration_order.R), `seat_shrink_vector()` (R/seat_shrink.R, its header said nothing calls it) and `fundamentals_tf_table()`. Each had no caller and no test in this repo or its sister repos. `NAMESPACE` and `man/` edited by hand (`devtools::document()` does not run here).
+
 - **Election night: `NIGHT_CLASS_FLOW=1`** estimates each excluded class's flow from every counted booth (a pooled regression per final pair), shrinks it toward the cell's own pre-election split by votes (`NIGHT_CLASS_FLOW_KAPPA` = 20,000) and writes it into the flow cells before the simulation. Greens only by default (`NIGHT_CLASS_FLOW_CLASSES=GRN`): at Melton the Greens' share to Labor in the three-way cell goes from 68% to 83% and One Nation's chance from 20% to 62%. The major parties' flows are built but off (their booth estimates look extreme). Skipped when `flow_shift` is on.
 
 # auspol 0.4.215
