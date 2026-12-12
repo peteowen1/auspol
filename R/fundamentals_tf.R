@@ -71,20 +71,6 @@ fundamentals_tf <- function(region, year) {
   .fund_tf_cache$disk_dir
 }
 
-#' Time-forward fundamentals table in the shape harnesses expect
-#'
-#' @param keys Optional `region` + `year` labels to fill (default: every
-#'   election with a two-party row).
-#' @return data.table `year`, `region`, `fund`.
-#' @export
-fundamentals_tf_table <- function(keys = NULL) {
-  d <- build_fundamentals_data()
-  d <- d[d$party == "@TPP", ]
-  if (!is.null(keys)) d <- d[paste0(d$region, d$year) %in% keys, ]
-  data.table::data.table(year = d$year, region = d$region,
-                         fund = mapply(fundamentals_tf, d$region, d$year))
-}
-
 #' Time-forward trend/fundamentals mix for one target
 #'
 #' Refits [fit_projection_mix()] on `output/projection-data.csv` rows of
