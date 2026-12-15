@@ -5,7 +5,7 @@
 #   "numpy",
 # ]
 # ///
-"""Score strictly blinded pre-election IND candidate dossiers using gemini-decision-1,
+"""Score strictly blinded pre-election IND candidate dossiers using gemini-decision-2,
 aligned to the exact 13-anchor Australian political compass scale of party-compass.csv.
 
 Implements pre-registration Section 2.2 (50-pair blinded-vs-unblinded leakage audit),
@@ -78,7 +78,7 @@ QUAL_RUBRIC = [
 def score_rubric(dossier_text: str) -> dict:
     client = genai.Client(http_options={"api_version": "v1beta"})
     res = client.decisions.create(
-        model="gemini-decision-1",
+        model="gemini-decision-2",
         input=[{"type": "text", "text": f"Australian electoral candidate pre-election dossier:\n{dossier_text}"}],
         questions={
             "econ_lr": {
@@ -166,7 +166,7 @@ def score_pairwise_anchors(dossier_text: str, econ_est: float, soc_est: float) -
         }
 
     res = client.decisions.create(
-        model="gemini-decision-1",
+        model="gemini-decision-2",
         input=[{"type": "text", "text": f"Australian electoral candidate pre-election dossier:\n{dossier_text}"}],
         questions=questions,
     )
