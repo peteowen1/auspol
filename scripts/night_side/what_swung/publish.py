@@ -31,7 +31,8 @@ lf = os.environ.get("WS_LABELS_FILE", ""); extra = json.load(open(lf, encoding="
 for oc in out_cols:
     if oc["name"] in extra: oc["label"], oc["unit"] = extra[oc["name"]]
 stamp = os.environ.get("WS_STAMP", "")
-doc = {"election": "vic2026", "kind": kind, "built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "counted_as_at": stamp, "provisional": True,
+is_final = os.environ.get("WS_FINAL", "") == "1"
+doc = {"election": "vic2026", "kind": kind, "built_at": time.strftime("%Y-%m-%dT%H:%M:%S+1100"), "counted_as_at": stamp, "provisional": (not is_final),
        "note": note, "n_rows": len(rows), "columns": out_cols, "rows": rows}
 js = os.path.splitext(src)[0] + ".json"; json.dump(doc, open(js, "w", encoding="utf-8"), separators=(",", ":"))
 for f, ct in ((js, "application/json"), (src, "text/csv")):
