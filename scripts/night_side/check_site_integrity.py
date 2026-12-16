@@ -25,21 +25,32 @@ def norm_seat(name: str) -> str:
     return re.sub(r"[^a-z]", "", str(name or "").lower())
 
 
-def parse_stamp(stamp: str | None) -> dt.datetime | None:
+def parse_stamp(stamp: str | None, *, default_tz: dt.tzinfo | None = None) -> dt.datetime | None:
     if not stamp:
         return None
     s = str(stamp).strip()
     m = re.match(r"^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})$", s)
     if m:
-        return dt.datetime(*[int(x) for x in m.groups()])
+        naive = dt.datetime(*[int(x) for x in m.groups()])
+        return naive.replace(tzinfo=default_tz) if default_tz else naive
     try:
-        return dt.datetime.fromisoformat(re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", s)).replace(tzinfo=None)
+        parsed = dt.datetime.fromisoformat(re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", s))
+        if parsed.tzinfo is not None and default_tz is not None:
+            return parsed.astimezone(default_tz)
+        if parsed.tzinfo is None and default_tz is not None:
+            return parsed.replace(tzinfo=default_tz)
+        return parsed.replace(tzinfo=None)
     except Exception:
         return None
 
 
 def fetch_json(url: str, timeout: int = 20) -> dict[str, Any]:
-    req = urllib.request.Request(url, headers={"User-Agent": "auspol-integrity-gate/1.0"})
+    sep = "&" if "?" in url else "?"
+    bust_url = f"{url}{sep}t={int(dt.datetime.now(dt.timezone.utc).timestamp())}"
+    req = urllib.request.Request(
+        bust_url,
+        headers={"User-Agent": "auspol-integrity-gate/1.0", "Cache-Control": "no-cache"},
+    )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -59,7 +70,16 @@ def check_bundle(
     night_meta = main.get("night") or {}
     is_final = bool(night_meta.get("final") is True or night_meta.get("status") == "final")
     main_stamp = str(night_meta.get("snapshot_stamp") or night_meta.get("snapshot") or "")
-    main_dt = parse_stamp(main_stamp) or parse_stamp(main.get("built_at"))
+    # Infer election timezone from main.built_at when tz-aware (e.g. +1100 AEDT).
+    main_built_raw = str(main.get("built_at") or "")
+    tz_m = re.search(r"([+-])(\d\d):?(\d\d)$", main_built_raw)
+    if tz_m:
+        sign = 1 if tz_m.group(1) == "+" else -1
+        default_tz: dt.tzinfo = dt.timezone(sign * dt.timedelta(hours=int(tz_m.group(2)), minutes=int(tz_m.group(3))))
+    else:
+        default_tz = dt.timezone.utc
+
+    main_dt = parse_stamp(main_stamp, default_tz=default_tz) or parse_stamp(main.get("built_at"), default_tz=default_tz)
 
     # 1. Stamp coherence across all present sidecars
     stamp_keys = [
@@ -77,12 +97,27 @@ def check_bundle(
         if not d:
             continue
         st = getter(d)
-        sdt = parse_stamp(st)
+        sdt = parse_stamp(st, default_tz=default_tz)
         if main_dt and sdt:
             lag_h = (main_dt - sdt).total_seconds() / 3600.0
             if lag_h > max_lag_hours:
                 errors.append(
                     f"STALE sidecar '{key}': stamp={st!r} lags main={main_stamp!r} by {lag_h:.1f}h (> {max_lag_hours}h)"
+                )
+
+    # 1b. Upper-house live forecast freshness vs raw upper-house count (while not yet final)
+    raw_uh = docs.get("raw_upper")
+    uh_live = docs.get("upper_live")
+    if raw_uh and uh_live and raw_uh.get("final") is not True:
+        uh_raw_st = raw_uh.get("snapshot_stamp") or raw_uh.get("built_at")
+        uh_live_st = uh_live.get("built_at")
+        uh_raw_dt = parse_stamp(uh_raw_st, default_tz=default_tz)
+        uh_live_dt = parse_stamp(uh_live_st, default_tz=default_tz)
+        if uh_raw_dt and uh_live_dt:
+            uh_lag_h = (uh_raw_dt - uh_live_dt).total_seconds() / 3600.0
+            if uh_lag_h > max_lag_hours:
+                errors.append(
+                    f"STALE sidecar 'upper_live': built_at={uh_live_st!r} lags raw_upper={uh_raw_st!r} by {uh_lag_h:.1f}h (> {max_lag_hours}h)"
                 )
 
     # 2. Final-state consistency checks
@@ -168,6 +203,8 @@ def load_live_bundle(election: str, base_url: str) -> dict[str, dict[str, Any]]:
         "tcp_totals": f"auspol/night/tcp-totals-{election}.json",
         "booths": f"auspol/night/booths-{election}.json",
         "final_three": f"auspol/night/final-three-{election}.json",
+        "raw_upper": f"auspol/night/raw-upper-house-{election}.json",
+        "upper_live": f"auspol/night/upper-house-forecast-live-{election}.json",
         "ws_seats": f"auspol/what-swung/{election}-seats.json",
         "ws_story": f"auspol/what-swung/{election}-story.json",
         "ws_video": "auspol/what-swung/video/video.json",

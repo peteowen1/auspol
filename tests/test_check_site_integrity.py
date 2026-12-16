@@ -77,3 +77,20 @@ def test_catches_live_night_final_three_contradiction():
     }
     errs = mod.check_bundle(b)
     assert any("CONTRADICTION in Broadmeadows" in e for e in errs)
+
+
+def test_catches_stale_upper_live_forecast_vs_raw_upper():
+    b = _clean_final_bundle()
+    b["raw_upper"] = {"snapshot_stamp": "20261216_173430", "final": False}
+    b["upper_live"] = {"built_at": "2026-12-08T23:56:24+0000"}
+    errs = mod.check_bundle(b)
+    assert any("STALE sidecar 'upper_live'" in e for e in errs)
+
+    # Fresh UTC built_at on 16 Dec (08:55Z = 19:55+11) passes cleanly.
+    b["upper_live"] = {"built_at": "2026-12-16T08:55:00+0000"}
+    assert mod.check_bundle(b) == []
+
+    # Once raw_upper sets final=True, stale upper_live is ignored (UI hides it).
+    b["raw_upper"]["final"] = True
+    b["upper_live"] = {"built_at": "2026-12-08T23:56:24+0000"}
+    assert mod.check_bundle(b) == []
