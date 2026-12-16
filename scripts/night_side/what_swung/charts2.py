@@ -58,17 +58,17 @@ rh = (H - 50) / len(ch)
 svg = f'<svg width="{W}" height="{H}">'
 for g in (50, 55, 60, 65, 70):
     svg += f'<line x1="{xs(g)}" x2="{xs(g)}" y1="26" y2="{H - 26}" stroke="{"#1c1917" if g == 50 else "#e3d6c3"}" stroke-width="{2 if g == 50 else 1}"/><text x="{xs(g)}" y="{H - 6}" text-anchor="middle" class="mono mut" font-size="13">{g}%</text>'
-svg += f'<text x="{xs(60)}" y="14" text-anchor="middle" class="mono mut" font-size="13">share of the final two-candidate vote in 2022</text><text x="{xs(70) + 28}" y="14" class="mono mut" font-size="13">ahead now</text>'
+svg += f'<text x="{xs(60)}" y="14" text-anchor="middle" class="mono mut" font-size="13">share of the final two-candidate vote in 2022</text><text x="{xs(70) + 28}" y="14" class="mono mut" font-size="13">{"won in 2026" if K._IS_FINAL else "ahead now"}</text>'
 for i, s in enumerate(ch):
     y = 30 + i * rh + rh / 2
     v = f(s["tcp_winner_pct_2022"])
     svg += f'<text x="{x0 - 14}" y="{y + 5}" text-anchor="end" font-size="16" font-weight="600">{s["district"]}</text>'
     svg += f'<rect x="{xs(50)}" y="{y - 11}" width="{xs(v) - xs(50)}" height="22" fill="{K.COL[NAME[s["winner_2022"]]]}" rx="3"/><text x="{xs(v) + 8}" y="{y + 5}" class="mono" font-size="15">{v:.1f}</text>'
     nw = NAME[s["model_favourite"]]
-    svg += f'<circle cx="{xs(70) + 36}" cy="{y}" r="9" fill="{K.COL[nw]}"/><text x="{xs(70) + 54}" y="{y + 5}" font-size="15">{nw} <tspan class="mono mut">{pc(f(s["model_favourite_prob"]))} chance</tspan></text>'
+    svg += f'<circle cx="{xs(70) + 36}" cy="{y}" r="9" fill="{K.COL[nw]}"/><text x="{xs(70) + 54}" y="{y + 5}" font-size="15">{nw} <tspan class="mono mut">{"final result" if K._IS_FINAL else pc(f(s["model_favourite_prob"])) + " chance"}</tspan></text>'
 svg += "</svg>"
-K.page("G-safest-seats-lost", "No seat was safe", "The ten safest seats that have changed hands, by how comfortably they were won in 2022. All ten were Labor’s.", svg,
-       "Provisional: “ahead now” and the chance are our model’s, on " + K.VOTES + " votes counted.")
+K.page("G-safest-seats-lost", "No seat was safe", "The ten safest seats that changed hands, by how comfortably they were won in 2022. All ten were Labor’s.", svg,
+       ("Final VEC preference distributions across all 88 districts." if K._IS_FINAL else "Provisional: “ahead now” and the chance are our model’s, on " + K.VOTES + " votes counted."))
 print("G:", [(s["district"], s["winner_2022"], s["tcp_winner_pct_2022"], s["model_favourite"]) for s in ch])
 
 # H. booth map: One Nation's vote, statewide with a Melbourne inset
@@ -116,5 +116,5 @@ for i, lab in enumerate(("0-10%", "10-20", "20-30", "30-40", "40-50", "50%+")):
     svg += f'<rect x="{lx + i * 62}" y="{ly}" width="60" height="14" fill="{RAMP[i]}"/><text x="{lx + i * 62 + 30}" y="{ly + 30}" text-anchor="middle" class="mono mut" font-size="12">{lab}</text>'
 svg += "</svg>"
 K.page("H-onp-booth-map", "Where One Nation’s vote was", f"Each dot is one of {len(B):,} voting centres with 100 or more votes counted, sized by votes. One Nation stood in 4 seats in 2022 and all 88 this time.", svg,
-       "Provisional: votes counted on the day at voting centres; early and postal votes are not on the map.")
+       ("Final VEC count: votes counted on election day at voting centres; early and postal votes are not on the map." if K._IS_FINAL else "Provisional: votes counted on the day at voting centres; early and postal votes are not on the map."))
 print("H:", len(B), "booths; in Melbourne box", sum(1 for b in B if mel[0] <= f(b["lon"]) <= mel[1] and mel[2] <= f(b["lat"]) <= mel[3]))

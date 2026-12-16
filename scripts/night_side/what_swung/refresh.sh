@@ -19,7 +19,11 @@ python -I $D/rival_primaries.py "$FZ" | grep "^rows"
 STAMP=$(python -I -c "import re;print(re.search(r'snapshot (\\d+_\\d+)', open('$OUT/facts.log',encoding='utf-8',errors='replace').read()+' snapshot 0_0').group(1))" 2>/dev/null)
 STAMP=$(ls C:/night28/web | tail -1 | tr -d '/')
 V=$(python -I -c "import csv;r=list(csv.DictReader(open('$OUT/what-swung-seats-vic2026.csv',encoding='utf-8')));v=sum(int(float(x['formal_votes_2026'])) for x in r);e=sum(int(float(x['enrolment'])) for x in r);print('{:,} votes counted ({:.1f}% of enrolment)'.format(v,100*v/e))")
-N="PROVISIONAL: $V; absent, provisional and late postal votes are still out and early-vote counts are incomplete in many seats."
+if [ "${WS_FINAL:-0}" = "1" ]; then
+  N="FINAL VEC COUNT: $V; all 88 districts' official preference distributions and late votes are included."
+else
+  N="PROVISIONAL: $V; absent, provisional and late postal votes are still out and early-vote counts are incomplete in many seats."
+fi
 pub() { WS_STAMP=$STAMP WS_LABELS_FILE=$D/labels-$1.json python -I $P "$OUT/what-swung-$1-vic2026.csv" "$2" "vic2026-$1" "$3" "${4:-}" | grep -E "json|unlabelled columns: \[.+\]" | cut -c1-110; }
 pub seats seats "One row per seat. winner_2022 is the declared 2022 result (Labor 56, Coalition 28, Greens 4). $N Use the mswing_ columns (same booths and vote types in both years) for swings. Party classes are the model's. One Nation stood in 4 seats in 2022 and all 88 in 2026. Census columns are 2021 Census." external/reference/benchmarks/vic2026-night/cuts/census-wide-dictionary.csv
 pub cuts cuts "Swing by group, ready to chart: Statewide first, then upper-house region, seat type, 2022 margin band, party that held the seat, Melbourne v country, and quarters of 12 Census measures. Swings are like-for-like, the average of the seats' swings weighted by matched 2026 votes. $N"
