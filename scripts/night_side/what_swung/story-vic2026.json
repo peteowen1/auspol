@@ -2,7 +2,7 @@
  "election": "vic2026",
  "kind": "story",
  "counted_as_at": "20261216_110614",
- "provisional": true,
+ "provisional": false,
  "note": "Reasoning and fun facts for the 'What swung the election' page. PROVISIONAL: 3,899,189 votes counted (82.5% of enrolment); absent, provisional and late postal votes are still out and early-vote counts are incomplete in many seats. Swings are like-for-like (the same booths and vote types in 2022 and 2026) unless stated. 'Ahead' and 'favourite' are our model's current calls, not declared results. Each item names the file and rows it comes from so it can be checked. The numbers in 'what decided it', 'our forecast' and the first twelve fun facts are rebuilt with every refresh; later fun facts say in their source when they were checked.",
  "what_decided_it": [
   {
