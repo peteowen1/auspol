@@ -1042,7 +1042,7 @@ function init(d){
   (function(){var acc={};B.forEach(function(b){if(b.t!=="day")return;var a=acc[b.d]||(acc[b.d]={x:0,y:0,w:0});a.x+=b.x*b.tot;a.y+=b.y*b.tot;a.w+=b.tot;});
     DCENT=Object.keys(acc).map(function(k){return {name:k,x:acc[k].x/acc[k].w,y:acc[k].y/acc[k].w,w:acc[k].w};}).sort(function(a,b){return b.w-a.w;});})();
   ring.lat=GPO[0];ring.lon=GPO[1];
-  document.getElementById("asat").textContent="Counted as at "+stamp(d.counted_as_at)+". Provisional: the numbers change as counting continues.";
+  document.getElementById("asat").textContent="Counted as at "+stamp(d.counted_as_at)+". "+(d.provisional===false?"Final count.":"Provisional: the numbers change as counting continues.");
   document.getElementById("legend").innerHTML=PARTIES.map(function(n,i){return '<span><span class="sw" style="background:var(--p'+i+')"></span>'+esc(n)+"</span>";}).join("");
   setColour(colourBy==="tcp"?"tcp":"first");
   var share=d.election_day_votes/d.all_votes_counted*100;

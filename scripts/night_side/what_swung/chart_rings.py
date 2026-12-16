@@ -44,7 +44,7 @@ assert out[0]["first"] == "Greens" and out[-1]["first"] in ("Coalition", "One Na
 json.dump(dict(election="vic2026", kind="rings_round", counted_as_at=st, built_at=time.strftime("%Y-%m-%dT%H:%M:%S+1100"), provisional=True, cuts_km=CUTS, gpo=list(GPO),
                note="Election-day voting centres only (%.0f%% of all votes counted so far); early and postal votes have no location. Rings are cut at round distances from the Melbourne GPO chosen to hold about a tenth of those votes each; 'first' is first on first-preference votes in the ring, not a seat result; first_2022 is on the same voting centres where they existed in 2022." % (100 * day / ALL),
                rings=out), open("C:/night28/swung/what-swung-rings-round-vic2026.json", "w", encoding="utf-8"), indent=1)
-h = int(st[9:11]); ASAT = "%d:%s%s %d Nov" % ((h - 1) % 12 + 1, st[11:13], "am" if h < 12 else "pm", int(st[6:8]))
+h = int(st[9:11]); _mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][int(st[4:6]) - 1]; ASAT = "%d:%s%s %d %s" % ((h - 1) % 12 + 1, st[11:13], "am" if h < 12 else "pm", int(st[6:8]), _mon)
 CSS = """html,body{margin:0}body{width:1200px;height:675px;background:#fdf0e0;color:#1c1917;font-family:"Libre Franklin",system-ui,sans-serif;position:relative;overflow:hidden}
 .top{position:absolute;inset:0 0 auto 0;height:10px;background:#1c1917}.wrap{padding:34px 56px 0 56px}
 .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#7a6f63}
@@ -78,9 +78,9 @@ for p in ORDER:
     svg += f'<rect x="{lx}" y="{ly - 12}" width="14" height="14" fill="{COL[p]}"/><text x="{lx + 20}" y="{ly}" font-size="15">{p}</text>'; lx += 20 + 9 * len(p) + 22
 svg += "</svg>"
 sub = "Election-day voting centres by distance from the centre of Melbourne, in ten rings of roughly equal votes. The outlined party is first."
-foot = "Provisional. Election-day voting centres only (%.0f%% of votes counted). *The same centres in 2022." % (100 * day / ALL)
+foot = "Final VEC count. Election-day voting centres only (%.0f%% of all votes). *The same centres in 2022." % (100 * day / ALL)
 html = ('<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Libre+Franklin:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"><style>'
-        + CSS + '</style></head><body><div class="top"></div><div class="wrap"><div class="eyebrow">Victoria 2026 · count as at ' + ASAT + '</div>'
+        + CSS + '</style></head><body><div class="top"></div><div class="wrap"><div class="eyebrow">Victoria 2026 · final count ' + ASAT + '</div>'
         + f'<h1>Ten rings around Melbourne</h1><p class="sub">{sub}</p>{svg}</div>'
         + f'<div class="foot"><span>{foot}</span><span class="brand">In The Game<b>.</b> &nbsp;inthegame.blog</span></div></body></html>')
 # RINGS_DARK=1: the same card in dark mode (Pete, 30 Nov: "without GPO ... and in dark mode"), written beside the light one
