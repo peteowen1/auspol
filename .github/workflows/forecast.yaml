@@ -308,6 +308,20 @@ jobs:
               [ -s "output/$m" ] || { echo "::error::ensemble member $m missing after download"; exit 1; }
             done
           fi
+          # Primary Simplex-MSE companion ensemble (AUSPOL_PRIMARY_SIMPLEX_W > 0, Waves 1-3):
+          if gh release view shipped-models --json assets --jq '.assets[].name' | grep -qx 'xgb-primary-v6-final-simplex.json'; then
+            gh release download shipped-models -p xgb-primary-v6-final-simplex.json -D output --clobber
+            for m in $(python3 -c "import json;d=json.load(open('output/xgb-primary-v6-final-simplex.json'));print(' '.join(d.get('members',[])))"); do
+              gh release download shipped-models -p "$m" -D output --clobber
+              [ -s "output/$m" ] || { echo "::error::simplex member $m missing after download"; exit 1; }
+            done
+          fi
+          # Strictly time-forward as-at predictions (Wave 4: AUSPOL_SEAT_PARTY_COR + AUSPOL_PARTY_SD_CAL) & blinded IND compass (AUSPOL_XGB_COMPASS):
+          for optf in xgb-primary-asat-predictions.csv ind-compass.csv; do
+            gh release download shipped-models -p "$optf" -D output --clobber || echo "::warning::shipped-models has no $optf"
+          done
+          mkdir -p external/elections
+          gh release download shipped-models -p vec-2026-vic-transfers.csv -D external/elections --clobber || echo "::warning::shipped-models has no vec-2026-vic-transfers.csv"
           # The seat-swing port's table (v48). Tolerant: a release published
           # before v48 lacks it, and fit_seats_full.R then runs unported and
           # prints SP2!! rather than failing the whole forecast.
@@ -440,6 +454,17 @@ jobs:
             for f in "xgb-flows-v1-$FTF_TAG-asat-vic2026.model" "xgb-flows-v1-$FTF_TAG-asat-nsw2027.model" "xgb-flows-$FTF_TAG-asat-manifest.csv"; do
               gh release download shipped-models -p "$f" -D output --clobber || { echo "::error::shipped-models has no $f -- publish a rebuild (stages 4c and 9) before this runs"; exit 1; }
               [ -s "output/$f" ] || { echo "::error::output/$f is missing or empty after download"; exit 1; }
+            done
+            # Flow Event-Simplex CE + Plackett-Luce e1 companion models (AUSPOL_FLOW_SIMPLEX_W > 0, Waves 1-3):
+            for el in vic2026 nsw2027; do
+              sf="xgb-flows-v1-$FTF_TAG-simplex-asat-$el.json"
+              if gh release view shipped-models --json assets --jq '.assets[].name' | grep -qx "$sf"; then
+                gh release download shipped-models -p "$sf" -D output --clobber
+                for m in $(python3 -c "import json;d=json.load(open('output/$sf'));print(' '.join(d.get('members',[])))"); do
+                  gh release download shipped-models -p "$m" -D output --clobber
+                  [ -s "output/$m" ] || { echo "::error::flow simplex member $m missing after download"; exit 1; }
+                done
+              fi
             done
           fi
           if [ "$(pflag AUSPOL_UPSET_FLOOR)" != "0" ]; then
