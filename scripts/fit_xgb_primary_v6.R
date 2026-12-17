@@ -655,6 +655,13 @@ if (identical(Sys.getenv("AUSPOL_XGB_SEAT_CTX", "0"), "1")) {
   cat(sprintf("XSC1 cross-party seat-context features ON (%d cols): seat_onp_base > 0 on %.1f%% of %d rows\n",
               length(SEAT_CTX_COLS), 100 * mean(ALL$seat_onp_base > 0, na.rm = TRUE), nrow(ALL)))
 }
+.xgb_cz_mode <- Sys.getenv("AUSPOL_XGB_CENSUS_Z", "0")
+if (.xgb_cz_mode %in% c("top3", "all")) {
+  ALL <- add_census_z_features(ALL, group_col = "pair", mode = .xgb_cz_mode)
+  .cz_cols <- if (identical(.xgb_cz_mode, "all")) CENSUS_Z_ALL_COLS else CENSUS_Z_TOP3_COLS
+  cat(sprintf("XCZ1 within-pair z-scored vintage Census ON (%s, %d cols): z_yr12 finite on %.1f%% of %d rows\n",
+              .xgb_cz_mode, length(.cz_cols), 100 * mean(is.finite(ALL$z_yr12)), nrow(ALL)))
+}
 
 cat(sprintf("\nbuilt %d rows across %d pairs, %d cols\n", nrow(ALL), length(unique(ALL$pair)), ncol(ALL)))
 
@@ -835,6 +842,8 @@ feat_cols <- c("base_pred", "seat_prev_pcv", "seat_outperf", "level_prev",
                if (identical(Sys.getenv("AUSPOL_XGB_COMPASS", "0"), "qual")) c("compass_qual_max", "compass_qual_2nd")
                else if (identical(Sys.getenv("AUSPOL_XGB_COMPASS", "0"), "1")) COMPASS_PRIMARY_COLS,
                if (identical(Sys.getenv("AUSPOL_XGB_SEAT_CTX", "0"), "1")) SEAT_CTX_COLS,
+               if (identical(Sys.getenv("AUSPOL_XGB_CENSUS_Z", "0"), "top3")) CENSUS_Z_TOP3_COLS
+               else if (identical(Sys.getenv("AUSPOL_XGB_CENSUS_Z", "0"), "all")) CENSUS_Z_ALL_COLS,
                # "dev": the geography only, no raw Senate level (Victorian Labor runs far
                # ahead of its Senate vote at state elections; the level misled arm "1")
                if (identical(Sys.getenv("AUSPOL_XGB_SENATE", "0"), "dev")) "senate_dev",

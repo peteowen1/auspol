@@ -21,6 +21,7 @@ Output (gitignored under external/):
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import re
@@ -100,6 +101,11 @@ def blind_free_text(text: str, name: str, surname: str, given: str, seat: str) -
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only-election", default="", help="Only emit dossiers for one election (e.g. nsw2027) into --output")
+    parser.add_argument("--output", type=Path, default=OUT_PATH, help="Output CSV path")
+    args = parser.parse_args()
+
     el_dates = load_election_dates()
     if not el_dates:
         raise SystemExit("Could not parse election_dates() from R/")
@@ -131,9 +137,10 @@ def main() -> None:
             for r in csv.DictReader(fh):
                 ident_party[(r["party"], r["party_raw"])] = float(r.get("identifiable_p", 0.0))
 
-    # Load Climate 200 endorsements
+    # Load Climate 200 endorsements (exact election + strictly prior endorsement history)
     c200_map: dict[tuple[str, str, str], str] = {}
     c200_seat_map: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
+    c200_person_hist: dict[str, list[tuple[str, str]]] = defaultdict(list)
     with C200_PATH.open("r", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             if r["candidate"] == "none" or not r["seat"]:
@@ -142,6 +149,9 @@ def main() -> None:
             k = (r["election"], norm_seat(r["seat"]), pk)
             c200_map[k] = r["support_type"]
             c200_seat_map[(r["election"], norm_seat(r["seat"]))].append((pk, r["support_type"]))
+            ed_c = el_dates.get(r["election"], "")
+            if pk and ed_c:
+                c200_person_hist[pk].append((ed_c, r["support_type"]))
 
     # Load pre-election defector exit reasons (assert < polling_day)
     defect_map: dict[tuple[str, str, str], dict] = {}
@@ -165,37 +175,83 @@ def main() -> None:
 
     # Load pre-election ABC guide bios (strictly assert capture_ts < polling_day)
     abc_map: dict[tuple[str, str, str], str] = {}
-    with ABC_BIOS_PATH.open("r", encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            if str(r.get("found", "")).lower() != "true" or not (r.get("bio_text") or "").strip():
-                continue
-            pd_ = el_dates.get(r["election"], "")
-            cts = (r.get("capture_ts") or "").strip()
-            if pd_ and cts and len(cts) >= 8 and cts[:8] >= pd_.replace("-", ""):
-                raise SystemExit(f"LEAK in abc-guide-bios.csv: {r['election']} {r['seat']} capture_ts={cts} >= {pd_}")
-            pk = norm_person(r["candidate"])
-            abc_map[(r["election"], norm_seat(r["seat"]), pk)] = r["bio_text"].strip()
+    if ABC_BIOS_PATH.exists():
+        with ABC_BIOS_PATH.open("r", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if str(r.get("found", "")).lower() != "true" or not (r.get("bio_text") or "").strip():
+                    continue
+                pd_ = el_dates.get(r["election"], "")
+                cts = (r.get("capture_ts") or "").strip()
+                if pd_ and cts and len(cts) >= 8 and cts[:8] >= pd_.replace("-", ""):
+                    raise SystemExit(f"LEAK in abc-guide-bios.csv: {r['election']} {r['seat']} capture_ts={cts} >= {pd_}")
+                pk = norm_person(r["candidate"])
+                abc_map[(r["election"], norm_seat(r["seat"]), pk)] = r["bio_text"].strip()
 
     # Load pre-election Wikipedia text
     wiki_map: dict[tuple[str, str, str], str] = {}
-    with WIKI_TEXT_PATH.open("r", encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            txt = " | ".join(
-                (r.get(c) or "").strip()
-                for c in ("candidate_text", "seat_text", "list_text")
-                if (r.get(c) or "").strip()
-            )
-            if txt:
-                pk = norm_person(r["candidate"])
-                wiki_map[(r["election"], norm_seat(r["seat"]), pk)] = txt
+    if WIKI_TEXT_PATH.exists():
+        with WIKI_TEXT_PATH.open("r", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                txt = " | ".join(
+                    (r.get(c) or "").strip()
+                    for c in ("candidate_text", "seat_text", "list_text")
+                    if (r.get(c) or "").strip()
+                )
+                if txt:
+                    pk = norm_person(r["candidate"])
+                    wiki_map[(r["election"], norm_seat(r["seat"]), pk)] = txt
+
+    # Include pre-nomination IND rosters from council-history.csv for upcoming elections
+    # not yet in output/candidacies.csv (e.g. nsw2027), enriched with pre-election
+    # sitting flags from external/reference/wikipedia/<election>-candidates.csv.
+    cand_elections = {r["election"] for r in all_cands}
+    wiki_sitting: dict[tuple[str, str, str], bool] = {}
+    wiki_dir = ROOT / "external" / "reference" / "wikipedia"
+    if wiki_dir.exists():
+        for wp in wiki_dir.glob("*-candidates.csv"):
+            wel = wp.name.replace("-candidates.csv", "")
+            with wp.open("r", encoding="utf-8") as fh:
+                for wr in csv.DictReader(fh):
+                    if str(wr.get("sitting", "")).upper() == "TRUE":
+                        wiki_sitting[(wel, norm_seat(wr["seat"]), norm_person(wr["name"]))] = True
+
+    prenom_rows: list[dict] = []
+    seen_prenom: set[tuple[str, str, str]] = set()
+    for (el, sk, pk), cr in council_map.items():
+        if el in cand_elections:
+            continue
+        if (el, sk, pk) in seen_prenom:
+            continue
+        seen_prenom.add((el, sk, pk))
+        reg = re.sub(r"\d+$", "", el)
+        yr = re.sub(r"^[a-z]+", "", el)
+        prenom_rows.append({
+            "election": el,
+            "year": yr,
+            "region": reg,
+            "state": reg.upper(),
+            "seat": cr["seat"],
+            "name": cr["name"],
+            "surname": "",
+            "given": "",
+            "party": "IND",
+            "party_raw": "Independent",
+            "pcv": "",
+            "elected": "",
+            "_sitting_prenom": wiki_sitting.get((el, sk, pk), False),
+        })
+    if prenom_rows:
+        print(f"Appending {len(prenom_rows)} pre-nomination IND roster rows from council-history.csv ({sorted({r['election'] for r in prenom_rows})})")
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     out_rows = []
     tier_counts = defaultdict(int)
     ideo_counts = defaultdict(int)
 
-    for r in all_cands:
+    for r in all_cands + prenom_rows:
         if r["party"] != "IND":
+            continue
+        if args.only_election and r["election"] != args.only_election:
             continue
         el = r["election"]
         ed = el_dates.get(el, f"{r['year']}-01-01")
@@ -208,11 +264,14 @@ def main() -> None:
         st = (r.get("state") or r.get("region") or "").upper()
         party_raw = (r.get("party_raw") or "").strip()
 
-        # Strictly earlier candidacies (< polling_day)
-        priors = [
-            h for h in person_history.get((pk, st), [])
-            if h["date"] < ed
-        ]
+        # Strictly earlier candidacies (< polling_day) — match both "given surname" and "surname given"
+        # because state candidacy tables (e.g. nsw2023 "GREENWICH Alex") omit the comma that Wikipedia rosters include.
+        pk_parts = pk.split()
+        pk_rev = f"{pk_parts[-1]} {pk_parts[0]}" if len(pk_parts) == 2 else ""
+        hist_pool = list(person_history.get((pk, st), []))
+        if pk_rev and pk_rev != pk:
+            hist_pool.extend(person_history.get((pk_rev, st), []))
+        priors = [h for h in hist_pool if h["date"] < ed]
         priors.sort(key=lambda x: x["date"], reverse=True)
 
         c200 = c200_map.get((el, sk, pk), "")
@@ -223,6 +282,11 @@ def main() -> None:
                 if sur_tok and c_pk.endswith(" " + sur_tok):
                     c200 = sup
                     break
+        if not c200 and pk in c200_person_hist:
+            # Strictly prior Climate 200 endorsement (< polling_day) carries forward ideologically
+            prior_c200 = [sup for ed_c, sup in c200_person_hist[pk] if ed_c < ed]
+            if prior_c200:
+                c200 = f"prior {prior_c200[0]}"
 
         defc = defect_map.get((el, sk, pk))
         cncl = council_map.get((el, sk, pk))
@@ -266,12 +330,13 @@ def main() -> None:
             has_rich = True
             has_bio = True
 
-        # Strictly prior candidacies (< polling_day)
-        if priors:
+        # Strictly prior candidacies (< polling_day) + confirmed sitting by-election MP status
+        sitting_now = bool(r.get("_sitting_prenom", False))
+        if priors or sitting_now:
             has_rich = True
             prior_parties = []
-            ever_mp = any(p["elected"] for p in priors)
-            same_seat_mp = any(p["elected"] and p["seat"] == sk for p in priors)
+            ever_mp = sitting_now or any(p["elected"] for p in priors)
+            same_seat_mp = sitting_now or any(p["elected"] and p["seat"] == sk for p in priors)
             best_pcv = max((p["pcv"] for p in priors if p["pcv"] is not None), default=None)
             for p in priors[:4]:
                 lbl = p["party_raw"] or p["party"]
@@ -281,9 +346,14 @@ def main() -> None:
                     has_ideo = True
             mp_str = "Incumbent sitting MP in this electorate" if same_seat_mp else ("Former MP" if ever_mp else "Prior parliamentary candidate")
             pcv_str = f" (best prior first-preference vote: {best_pcv:.1f}%)" if best_pcv is not None else ""
-            bullets_blind.append(
-                f"Prior parliamentary candidacy history (< polling day): {mp_str}, stood {len(priors)} time(s) previously under: {', '.join(prior_parties)}{pcv_str}."
-            )
+            if priors:
+                bullets_blind.append(
+                    f"Prior parliamentary candidacy history (< polling day): {mp_str}, stood {len(priors)} time(s) previously under: {', '.join(prior_parties)}{pcv_str}."
+                )
+            else:
+                bullets_blind.append(
+                    f"Prior parliamentary status (< polling day): {mp_str}."
+                )
 
         # Prior council history (< polling_day)
         if cncl and str(cncl.get("council_any", "")).lower() == "true":
@@ -349,12 +419,13 @@ def main() -> None:
         })
 
     fields = list(out_rows[0].keys())
-    with OUT_PATH.open("w", newline="", encoding="utf-8") as fh:
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
         w.writerows(out_rows)
 
-    print(f"Wrote {len(out_rows)} IND dossiers to {OUT_PATH}")
+    print(f"Wrote {len(out_rows)} IND dossiers to {args.output}")
     print("Tiers:", dict(tier_counts))
     print("Has ideology signal:", dict(ideo_counts))
     print("Rich/Bio subset:", sum(1 for r in out_rows if r["dossier_tier"] != "tier0_bare"))

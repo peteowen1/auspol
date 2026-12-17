@@ -632,6 +632,12 @@ xgb_primary_predict_live <- function(shares, mat22, a22, state_mean, returns,
   if (any(SEAT_CTX_COLS %in% feat_cols)) {
     rows <- add_seat_context_features(rows, group_col = NULL)
   }
+  # Within-pair z-scored vintage Census demographics (AUSPOL_XGB_CENSUS_Z=top3|all):
+  # strictly pre-election vintage census (output/census-features.csv), z-scored within target_election.
+  if (any(CENSUS_Z_ALL_COLS %in% feat_cols)) {
+    .cz_mode <- if (any(setdiff(CENSUS_Z_ALL_COLS, CENSUS_Z_TOP3_COLS) %in% feat_cols)) "all" else "top3"
+    rows <- add_census_z_features(rows, group_col = NULL, target_pair = target_election, mode = .cz_mode)
+  }
   miss <- setdiff(feat_cols, names(rows))
   if (length(miss)) stop("xgb_primary_predict_live(): model expects columns not built here: ",
                           paste(miss, collapse = ", "))
@@ -888,5 +894,103 @@ add_seat_context_features <- function(dt, group_col = "pair") {
   data.table::set(dt, j = "seat_alp_base",   value = alp_base)
   data.table::set(dt, j = "state_alp_swing", value = alp_sw)
   data.table::set(dt, j = "state_lnp_swing", value = lnp_sw)
+  dt
+}
+
+#' Within-pair z-scored vintage Census demographic feature names
+#' @export
+CENSUS_Z_TOP3_COLS <- c("z_yr12", "z_over55", "z_born_aus")
+
+#' @rdname CENSUS_Z_TOP3_COLS
+#' @export
+CENSUS_Z_ALL_COLS <- c(
+  "z_yr12", "z_over55", "z_born_aus",
+  "z_indig", "z_under35", "z_lang_other", "z_edu_25plus"
+)
+
+#' Add within-pair z-scored vintage Census demographic features
+#'
+#' Joins strictly pre-election vintage Census demographics from
+#' [census_features_path()] (`output/census-features.csv`) onto `dt` and
+#' z-scores each feature strictly WITHIN each election pair (`mean = 0, SD = 1`
+#' across seats of that election) so cross-year/state drift cannot act as a
+#' year/jurisdiction label while trees can interact seat demographics with
+#' statewide swings and surges (`z_census x state_onp_surge`).
+#'
+#' @param dt A `data.table` with `seat` (and `group_col` when spanning multiple
+#'   elections).
+#' @param group_col Election-group column name (default `"pair"`), or `NULL`
+#'   when `dt` holds a single election identified by `target_pair`.
+#' @param target_pair Single election label (e.g. `"nsw2027"`) used when
+#'   `group_col` is `NULL`.
+#' @param mode `"top3"` (`z_yr12`, `z_over55`, `z_born_aus` — shipped winner)
+#'   or `"all"` (all 7 vintage Census columns).
+#' @param census_path Path to `census-features.csv` (defaults to
+#'   [census_features_path()]).
+#' @return `dt`, modified in place with the requested `z_*` columns and
+#'   returned. Rows whose seat/pair is absent from `census_path` receive
+#'   `NA_real_` (routed natively by XGBoost).
+#' @export
+add_census_z_features <- function(dt,
+                                  group_col = "pair",
+                                  target_pair = NULL,
+                                  mode = c("top3", "all"),
+                                  census_path = census_features_path()) {
+  stopifnot(data.table::is.data.table(dt))
+  mode <- match.arg(mode)
+  raw_map <- c(
+    z_yr12       = "yr12_pct",
+    z_over55     = "over55_pct",
+    z_born_aus   = "born_aus_pct",
+    z_indig      = "indig_pct",
+    z_under35    = "under35_pct",
+    z_lang_other = "lang_other_pct",
+    z_edu_25plus = "edu_25plus_pct"
+  )
+  cols <- if (mode == "top3") CENSUS_Z_TOP3_COLS else CENSUS_Z_ALL_COLS
+  dt <- data.table::setalloccol(dt, n = ncol(dt) + length(cols) + 8L)
+  if (!file.exists(census_path)) {
+    for (cc in cols) data.table::set(dt, j = cc, value = rep(NA_real_, nrow(dt)))
+    return(dt)
+  }
+
+  grp <- if (!is.null(group_col) && group_col %in% names(dt)) {
+    as.character(dt[[group_col]])
+  } else if (!is.null(target_pair) && nzchar(target_pair)) {
+    rep(as.character(target_pair)[1L], nrow(dt))
+  } else {
+    stop("add_census_z_features: supply group_col or target_pair", call. = FALSE)
+  }
+
+  C <- data.table::fread(census_path, showProgress = FALSE)
+  C <- C[C$pair %in% unique(grp)]
+  if (!nrow(C)) {
+    for (cc in cols) data.table::set(dt, j = cc, value = rep(NA_real_, nrow(dt)))
+    return(dt)
+  }
+
+  C[, .s_norm := normalise_seat(seat)]
+  # Deduplicate within (pair, .s_norm) cleanly before computing within-pair z-scores
+  C <- C[!duplicated(paste(pair, .s_norm, sep = "\r"))]
+  c_key <- paste(C$pair, C$.s_norm, sep = "\r")
+  d_key <- paste(grp, normalise_seat(dt$seat), sep = "\r")
+  m_idx <- match(d_key, c_key)
+
+  for (cc in cols) {
+    rc <- unname(raw_map[[cc]])
+    if (!rc %in% names(C)) {
+      data.table::set(dt, j = cc, value = rep(NA_real_, nrow(dt)))
+      next
+    }
+    raw_v <- suppressWarnings(as.numeric(C[[rc]]))
+    z_v <- stats::ave(raw_v, C$pair, FUN = function(x) {
+      mu <- mean(x, na.rm = TRUE)
+      sdx <- stats::sd(x, na.rm = TRUE)
+      if (!is.finite(sdx) || sdx <= 1e-9) return(rep(NA_real_, length(x)))
+      (x - mu) / sdx
+    })
+    out_v <- ifelse(is.na(m_idx), NA_real_, z_v[m_idx])
+    data.table::set(dt, j = cc, value = as.numeric(out_v))
+  }
   dt
 }
