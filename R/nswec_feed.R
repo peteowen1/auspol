@@ -31,11 +31,119 @@
   `Enrolment/Provisional` = "provisional"
 )
 
+.nswec_parse_tcp_node <- function(tcp_node) {
+  if (inherits(tcp_node, "xml_missing")) return(NULL)
+  mav <- tolower(trimws(as.character(xml2::xml_attr(tcp_node, "Maverick"))))
+  if (mav %in% c("true", "yes", "1")) return(NULL)
+  upd <- xml2::xml_attr(tcp_node, "Updated")
+  if (!is.na(upd) && !nzchar(trimws(upd))) return(NULL)
+  tc_cands <- xml2::xml_find_all(tcp_node, "*[local-name()='Candidate']")
+  if (length(tc_cands) != 2L) return(NULL)
+  cids <- as.character(xml2::xml_attr(xml2::xml_find_first(tc_cands, "*[local-name()='CandidateIdentifier']"), "Id"))
+  votes <- suppressWarnings(as.numeric(xml2::xml_text(xml2::xml_find_first(tc_cands, "*[local-name()='Votes']"))))
+  if (anyNA(cids) || any(!nzchar(cids)) || anyNA(votes)) return(NULL)
+  exh_node <- xml2::xml_find_first(tcp_node, "*[local-name()='Exhausted']/*[local-name()='Votes']")
+  if (inherits(exh_node, "xml_missing")) exh_node <- xml2::xml_find_first(tcp_node, "*[local-name()='Exhausted']")
+  exh <- if (inherits(exh_node, "xml_missing")) NA_real_ else suppressWarnings(as.numeric(xml2::xml_text(exh_node)))
+  list(
+    rows = data.table::data.table(candidate_id = cids, votes = votes),
+    exhausted = exh
+  )
+}
+
+.nswec_parse_dop_final <- function(cn) {
+  dop_node <- xml2::xml_find_first(cn, "*[local-name()='DistributionOfPreferences' or local-name()='PreferenceDistribution']")
+  if (inherits(dop_node, "xml_missing")) return(NULL)
+  counts <- xml2::xml_find_all(dop_node, ".//*[local-name()='Count']")
+  if (!length(counts)) return(NULL)
+  cnums <- suppressWarnings(as.integer(xml2::xml_attr(counts, "Number")))
+  if (all(is.na(cnums))) cnums <- suppressWarnings(as.integer(xml2::xml_attr(counts, "CountNumber")))
+  last_idx <- if (any(is.finite(cnums))) which.max(cnums) else length(counts)
+  last_cnt <- counts[[last_idx]]
+  cands <- xml2::xml_find_all(last_cnt, "*[local-name()='Candidate']")
+  if (!length(cands)) return(NULL)
+  cids <- as.character(xml2::xml_attr(xml2::xml_find_first(cands, "*[local-name()='CandidateIdentifier']"), "Id"))
+  v_txt <- xml2::xml_text(xml2::xml_find_first(cands, "*[local-name()='ProgressiveTotal' or local-name()='TotalVotes' or local-name()='Votes']"))
+  votes <- suppressWarnings(as.numeric(v_txt))
+  keep <- !is.na(cids) & nzchar(cids) & is.finite(votes) & votes > 0
+  if (sum(keep) != 2L) return(NULL)
+  exh_node <- xml2::xml_find_first(last_cnt, "*[local-name()='Exhausted']/*[local-name()='ProgressiveTotal' or local-name()='Votes']")
+  if (inherits(exh_node, "xml_missing")) exh_node <- xml2::xml_find_first(last_cnt, "*[local-name()='Exhausted']")
+  exh <- if (inherits(exh_node, "xml_missing")) NA_real_ else suppressWarnings(as.numeric(xml2::xml_text(exh_node)))
+  list(
+    rows = data.table::data.table(candidate_id = cids[keep], votes = votes[keep]),
+    exhausted = exh
+  )
+}
+
+#' Newest NSWEC LA snapshot in a folder of media-feed XML/ZIP files
+#'
+#' Selects the highest sequence-numbered (`000042-SG2701-LA.xml.zip`) or newest
+#' timestamped (`*_YYYYMMDD_HHMMSS.xml(.zip)`) snapshot in `dir`.
+#'
+#' @param dir Folder holding NSWEC media-feed XML or ZIP snapshots.
+#' @param event Optional event code filter (e.g. `"SG2701"`).
+#' @return Path to the newest snapshot, or `NA_character_` if none found.
+#' @export
+nswec_feed_latest <- function(dir, event = NULL) {
+  if (!dir.exists(dir)) return(NA_character_)
+  f <- list.files(dir, pattern = "\\.(xml|xml\\.zip|zip)$", full.names = TRUE,
+                  recursive = TRUE, ignore.case = TRUE)
+  if (!length(f)) return(NA_character_)
+  bn <- basename(f)
+  if (!is.null(event) && nzchar(event)) {
+    f <- f[grepl(event, bn, ignore.case = TRUE)]
+    bn <- basename(f)
+  }
+  if (!length(f)) return(NA_character_)
+  # Prefer explicit YYYYMMDD_HHMMSS stamps if present, else leading sequence numbers, else lexical basename.
+  has_ts <- grepl("[0-9]{8}_[0-9]{6}", bn)
+  if (all(has_ts)) {
+    key <- sub(".*([0-9]{8}_[0-9]{6}).*", "\\1", bn)
+    return(f[order(key, bn, decreasing = TRUE)][1L])
+  }
+  has_seq <- grepl("^[0-9]+[-_]", bn)
+  if (any(has_seq)) {
+    seq_n <- suppressWarnings(as.numeric(sub("^([0-9]+)[-_].*", "\\1", bn)))
+    seq_n[!has_seq] <- -Inf
+    return(f[order(seq_n, bn, decreasing = TRUE)][1L])
+  }
+  f[order(bn, decreasing = TRUE)][1L]
+}
+
+#' Classify a parsed NSWEC LA feed into the site's canonical lifecycle status
+#'
+#' Returns `"final"` only when all `expected_seats` districts are present and
+#' officially declared (`Declared == true`); prevents premature final banners or
+#' stale `"PAUSED"` alarms during counting week.
+#'
+#' @param feed Output of [nswec_feed_read_la()].
+#' @param expected_seats Total Legislative Assembly districts (93 for NSW).
+#' @return One of `"pre"`, `"live"`, `"counting_week"`, `"final"`.
+#' @export
+nswec_feed_status <- function(feed, expected_seats = 93L) {
+  ct <- feed$contests
+  if (is.null(ct) || !nrow(ct)) return("pre")
+  phase <- tolower(trimws(as.character(feed$meta$phase %||% "")))
+  n_decl <- sum(isTRUE_vec <- !is.na(ct$declared) & ct$declared)
+  if (nrow(ct) >= as.integer(expected_seats) && n_decl >= as.integer(expected_seats)) {
+    return("final")
+  }
+  if (phase %in% c("checkcount", "distribution", "postelection", "countingweek", "final")) {
+    return("counting_week")
+  }
+  tot_votes <- sum(feed$candidates$votes, na.rm = TRUE)
+  if (tot_votes <= 0 && n_decl == 0L) return("pre")
+  if (n_decl > 0L) return("counting_week")
+  "live"
+}
+
 #' Read a NSWEC SGE Legislative Assembly media-feed XML (or .xml.zip) snapshot
 #'
 #' Parses the official NSWEC Media Feed v6.3 Legislative Assembly XML structure:
 #' `MediaFeed/Election/House/Contests/Contest` with `PollingDistrictIdentifier`,
-#' `Enrolment`, `FirstPreferences`, `TwoCandidatePreferred`, and `PollingPlaces`.
+#' `Enrolment`, `FirstPreferences`, `TwoCandidatePreferred` (and final-declared
+#' `DistributionOfPreferences` / `PreferenceDistribution` fallback), and `PollingPlaces`.
 #'
 #' @param path Path to a `.xml` or `.xml.zip` NSWEC LA media-feed file.
 #' @return List matching the live-night feed contract: `meta`, `contests`,
@@ -81,14 +189,38 @@ nswec_feed_read_la <- function(path) {
     if (is.na(dname) || !nzchar(dname)) dname <- xml2::xml_text(xml2::xml_find_first(cid_node, "*[local-name()='ContestName']"))
     dname <- trimws(dname)
     enr <- suppressWarnings(as.numeric(xml2::xml_text(xml2::xml_find_first(cn, "*[local-name()='Enrolment']"))))
-    decl <- tolower(trimws(xml2::xml_text(xml2::xml_find_first(cn, "*[local-name()='Declared']")))) == "true"
+    decl <- tolower(trimws(xml2::xml_text(xml2::xml_find_first(cn, "*[local-name()='Declared']")))) %in% c("true", "yes", "1")
 
     fp_node <- xml2::xml_find_first(cn, "*[local-name()='FirstPreferences']")
     pp_ret <- suppressWarnings(as.integer(xml2::xml_attr(fp_node, "PollingPlacesReturned")))
     pp_exp <- suppressWarnings(as.integer(xml2::xml_attr(fp_node, "PollingPlacesExpected")))
+    formal_v <- suppressWarnings(as.numeric(xml2::xml_text(xml2::xml_find_first(fp_node, "*[local-name()='Formal']/*[local-name()='Votes']"))))
+    informal_v <- suppressWarnings(as.numeric(xml2::xml_text(xml2::xml_find_first(fp_node, "*[local-name()='Informal']/*[local-name()='Votes']"))))
+
+    # District-level 2CP: prefer TwoCandidatePreferred, falling back to final Count of
+    # DistributionOfPreferences / PreferenceDistribution when declared XML drops 2CP.
+    tcp_parsed <- .nswec_parse_tcp_node(xml2::xml_find_first(cn, "*[local-name()='TwoCandidatePreferred']"))
+    tcp_source <- "none"
+    if (!is.null(tcp_parsed)) {
+      tcp_source <- "two_candidate_preferred"
+    } else {
+      tcp_parsed <- .nswec_parse_dop_final(cn)
+      if (!is.null(tcp_parsed)) tcp_source <- "distribution_of_preferences"
+    }
+    if (!is.null(tcp_parsed)) {
+      dtcp_list[[length(dtcp_list) + 1L]] <- data.table::data.table(
+        district_id = as.character(did),
+        candidate_id = tcp_parsed$rows$candidate_id,
+        votes = tcp_parsed$rows$votes,
+        exhausted = tcp_parsed$exhausted,
+        source = tcp_source
+      )
+    }
+
     con_list[[length(con_list) + 1L]] <- data.table::data.table(
       district_id = as.character(did), district = dname, enrolment = enr,
-      declared = decl, pp_returned = pp_ret, pp_expected = pp_exp
+      declared = decl, pp_returned = pp_ret, pp_expected = pp_exp,
+      formal = formal_v, informal = informal_v, tcp_source = tcp_source
     )
 
     # Candidates + VotesByType
@@ -98,6 +230,7 @@ nswec_feed_read_la <- function(path) {
       ca_id <- as.character(xml2::xml_attr(ca_id_node, "Id"))
       ca_name <- trimws(xml2::xml_text(xml2::xml_find_first(ca_id_node, "*[local-name()='CandidateName']")))
       ind <- tolower(trimws(as.character(xml2::xml_attr(ca, "Independent")))) %in% c("true", "yes", "1")
+      elec <- tolower(trimws(xml2::xml_text(xml2::xml_find_first(ca, "*[local-name()='Elected']")))) %in% c("true", "yes", "1")
       aff_id_node <- xml2::xml_find_first(ca, "*[local-name()='Affiliation']/*[local-name()='AffiliationIdentifier']")
       aff_id <- if (inherits(aff_id_node, "xml_missing")) NA_character_ else as.character(xml2::xml_attr(aff_id_node, "Id"))
       aff_code <- if (inherits(aff_id_node, "xml_missing")) NA_character_ else as.character(xml2::xml_attr(aff_id_node, "ShortCode"))
@@ -106,7 +239,7 @@ nswec_feed_read_la <- function(path) {
       tot_v <- suppressWarnings(as.numeric(xml2::xml_text(xml2::xml_find_first(ca, "*[local-name()='Votes']"))))
       cand_list[[length(cand_list) + 1L]] <- data.table::data.table(
         district_id = as.character(did), candidate_id = ca_id, name = ca_name,
-        independent = ind, affiliation_id = aff_id, party_name = aff_name, votes = tot_v
+        independent = ind, elected = elec, affiliation_id = aff_id, party_name = aff_name, votes = tot_v
       )
       vbts <- xml2::xml_find_all(ca, "*[local-name()='VotesByType']/*[local-name()='Votes']")
       if (length(vbts)) {
@@ -114,19 +247,6 @@ nswec_feed_read_la <- function(path) {
           district_id = as.character(did), candidate_id = ca_id,
           vote_type = as.character(xml2::xml_attr(vbts, "Type")),
           votes = suppressWarnings(as.numeric(xml2::xml_text(vbts)))
-        )
-      }
-    }
-
-    # District-level 2CP
-    tcp_node <- xml2::xml_find_first(cn, "*[local-name()='TwoCandidatePreferred']")
-    if (!inherits(tcp_node, "xml_missing")) {
-      tc_cands <- xml2::xml_find_all(tcp_node, "*[local-name()='Candidate']")
-      if (length(tc_cands)) {
-        dtcp_list[[length(dtcp_list) + 1L]] <- data.table::data.table(
-          district_id = as.character(did),
-          candidate_id = as.character(xml2::xml_attr(xml2::xml_find_first(tc_cands, "*[local-name()='CandidateIdentifier']"), "Id")),
-          votes = suppressWarnings(as.numeric(xml2::xml_text(xml2::xml_find_first(tc_cands, "*[local-name()='Votes']"))))
         )
       }
     }
@@ -148,23 +268,23 @@ nswec_feed_read_la <- function(path) {
         )
       }
 
-      ptcp <- xml2::xml_find_all(pp, "*[local-name()='TwoCandidatePreferred']/*[local-name()='Candidate']")
-      if (length(ptcp)) {
+      ptcp <- .nswec_parse_tcp_node(xml2::xml_find_first(pp, "*[local-name()='TwoCandidatePreferred']"))
+      if (!is.null(ptcp)) {
         btcp_list[[length(btcp_list) + 1L]] <- data.table::data.table(
           district_id = as.character(did), booth_id = pp_id, booth = pp_name, vote_type = pp_type,
-          candidate_id = as.character(xml2::xml_attr(xml2::xml_find_first(ptcp, "*[local-name()='CandidateIdentifier']"), "Id")),
-          votes = suppressWarnings(as.numeric(xml2::xml_text(xml2::xml_find_first(ptcp, "*[local-name()='Votes']"))))
+          candidate_id = ptcp$rows$candidate_id,
+          votes = ptcp$rows$votes
         )
       }
     }
   }
 
-  empty_con <- data.table::data.table(district_id = character(), district = character(), enrolment = numeric(), declared = logical(), pp_returned = integer(), pp_expected = integer())
-  empty_cand <- data.table::data.table(district_id = character(), candidate_id = character(), name = character(), independent = logical(), affiliation_id = character(), party_name = character(), votes = numeric())
+  empty_con <- data.table::data.table(district_id = character(), district = character(), enrolment = numeric(), declared = logical(), pp_returned = integer(), pp_expected = integer(), formal = numeric(), informal = numeric(), tcp_source = character())
+  empty_cand <- data.table::data.table(district_id = character(), candidate_id = character(), name = character(), independent = logical(), elected = logical(), affiliation_id = character(), party_name = character(), votes = numeric())
   empty_bt <- data.table::data.table(district_id = character(), candidate_id = character(), vote_type = character(), votes = numeric())
   empty_b <- data.table::data.table(district_id = character(), booth_id = character(), booth = character(), booth_type = character(), candidate_id = character(), votes = numeric())
   empty_btcp <- data.table::data.table(district_id = character(), booth_id = character(), booth = character(), vote_type = character(), candidate_id = character(), votes = numeric())
-  empty_dtcp <- data.table::data.table(district_id = character(), candidate_id = character(), votes = numeric())
+  empty_dtcp <- data.table::data.table(district_id = character(), candidate_id = character(), votes = numeric(), exhausted = numeric(), source = character())
 
   list(
     meta = meta,
