@@ -81,6 +81,10 @@ feat_cols <- setdiff(names(ALL), id_cols)
 # feat_cols). These models are production frozen at a date, so they follow
 # production's list, not the leave-one-out arm's.
 feat_cols <- setdiff(feat_cols, "x_notional_adj")
+if (identical(Sys.getenv("AUSPOL_XGB_SEAT_CTX", "0"), "1")) {
+  if (!all(SEAT_CTX_COLS %in% names(ALL))) ALL <- add_seat_context_features(ALL, group_col = "pair")
+  feat_cols <- unique(c(feat_cols, SEAT_CTX_COLS))
+}
 stopifnot("base_pred" %in% feat_cols)   # base_margin needs it; mode "1" drops it
 cat(sprintf("XA0  %d features: %s\n", length(feat_cols), paste(feat_cols, collapse = " ")))
 .base_margin_mode <- Sys.getenv("AUSPOL_XGB_BASE_MARGIN", "2")
@@ -214,8 +218,16 @@ for (tg in targets) {
   }
   p <- pmax(0, .raw)
   if (.simplex_w > 0) {
-    sm_fit <- fit_primary_simplex_xgb(TR, TE, feat_cols, seed = .seed0)
-    p <- (1 - .simplex_w) * p + .simplex_w * sm_fit$pred
+    sm_fit <- fit_primary_simplex_xgb(
+      X = Xtr, y = TR$actual_share, base_pred = TR$base_pred,
+      seat_key = paste(TR$pair, TR$seat, sep = "|"),
+      weights = if (is.finite(.decay_h) || .compl_on) .wtr else NULL,
+      loss = "simplex_mse",
+      seeds = .seed0 + seq_len(max(3L, .K)) - 1L
+    )
+    save_primary_simplex_xgb(sm_fit, file.path(MDIR, paste0(tg, "-simplex")))
+    sm_pred <- predict_primary_simplex_xgb(sm_fit, Xte, TE$base_pred, paste(TE$pair, TE$seat, sep = "|"))
+    p <- (1 - .simplex_w) * p + .simplex_w * sm_pred
   }
   rb <- sqrt(mean((TE$base_pred - TE$actual_share)^2))
   ra <- sqrt(mean((p - TE$actual_share)^2))

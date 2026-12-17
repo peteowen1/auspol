@@ -99,6 +99,9 @@ feat_cols <- readLines(.asat_cols_f)
 if (!"base_pred" %in% feat_cols) stop("F0! the as-at list has no base_pred (AUSPOL_XGB_BASE_MARGIN=1?) -- production ships mode 2")
 for (.p in party_levels) if (!paste0("party_", .p) %in% names(ALL)) ALL[[paste0("party_", .p)]] <- as.integer(ALL$party == .p)
 for (.r in region_levels) if (!paste0("region_", .r) %in% names(ALL)) ALL[[paste0("region_", .r)]] <- as.integer(ALL$region == .r)
+if (any(SEAT_CTX_COLS %in% feat_cols) && !all(SEAT_CTX_COLS %in% names(ALL))) {
+  ALL <- add_seat_context_features(ALL, group_col = "pair")
+}
 .miss <- setdiff(feat_cols, names(ALL))
 if (length(.miss)) stop("F0! the as-at feature list has columns this script does not build: ", paste(.miss, collapse = ", "))
 cat(sprintf("FXP1  production features = the as-at list: %d columns
@@ -177,8 +180,21 @@ for (.k in seq_len(.K)[-1]) {
   xgb.save(.mk, .fk); .members <- c(.members, basename(.fk))
 }
 writeLines(jsonlite::toJSON(.members), file.path(OUT, "xgb-primary-v6-final-ensemble.json"))
-cat(sprintf("ensemble: %d member(s): %s
-", length(.members), paste(.members, collapse = ", ")))
+cat(sprintf("ensemble: %d member(s): %s\n", length(.members), paste(.members, collapse = ", ")))
+.simplex_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_SIMPLEX_W", "0")))
+if (is.finite(.simplex_w) && .simplex_w > 0) {
+  .seed0 <- as.integer(Sys.getenv("AUSPOL_XGB_SEED", "42"))
+  sm_final <- fit_primary_simplex_xgb(
+    X = X, y = ALL$actual_share, base_pred = ALL$base_pred,
+    seat_key = paste(ALL$pair, ALL$seat, sep = "|"),
+    weights = if (is.finite(.decay_h) || .compl_on) .wfin else NULL,
+    loss = "simplex_mse",
+    seeds = .seed0 + seq_len(max(3L, .K)) - 1L
+  )
+  .sm_pref <- file.path(OUT, "xgb-primary-v6-final-simplex")
+  save_primary_simplex_xgb(sm_final, .sm_pref)
+  cat(sprintf("simplex final model (w=%.2f, %d member(s)) -> %s.json\n", .simplex_w, length(sm_final$models), .sm_pref))
+}
 cols_file <- file.path(OUT, "xgb-primary-v6-final-cols.json")
 writeLines(jsonlite::toJSON(feat_cols), cols_file)
 
