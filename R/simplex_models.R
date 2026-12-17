@@ -258,6 +258,73 @@ compute_eb_flow_prior <- function(cond_rate, cond_n, pool_rate, pool_n,
   pmax(eb_raw, 1e-6) / s[gid]
 }
 
+#' Compute Strictly-Causal Plackett-Luce Preference-Flow Prior (`e1`)
+#'
+#' Evaluates the strictly time-forward 3-group Plackett-Luce mixture
+#' ([flow_ranking_for()], setting `"e1"`, jointly fitted on prior House
+#' exclusions + prior Senate four-order ballots) for each row of `dt`.
+#' Falls back cleanly to `fallback_prior` whenever no prior exclusions exist
+#' or a class is outside `.FR_CLASSES`, then renormalises per `event_id`.
+#'
+#' @param dt A `data.table` or `data.frame` with `from`, `surv`, `to` (and
+#'   `election` when `target_election` is `NULL`).
+#' @param fallback_prior Numeric fallback vector (typically from
+#'   [compute_eb_flow_prior()]) used when Plackett-Luce is unavailable.
+#' @param event_id Character/factor exclusion event identifier.
+#' @param target_election Single election label for live/as-at serving, or
+#'   `NULL` to compute strictly causal `flow_ranking_for(el)` separately for
+#'   each `el` in `unique(dt$election)`.
+#' @param setting Plackett-Luce setting name in `.FR_SETS` (default `"e1"`).
+#' @return Numeric vector of prior flow probabilities summing to `1` per `event_id`.
+#' @export
+compute_pl_flow_prior <- function(dt, fallback_prior, event_id,
+                                  target_election = NULL, setting = "e1") {
+  n <- nrow(dt)
+  out <- as.numeric(fallback_prior)
+  if (!n) return(out)
+  cfg <- c(.FR_SHIPPED, .FR_SETS[[setting]], list(name = setting))
+
+  fill_one <- function(idx, el) {
+    fit <- tryCatch(flow_ranking_for(el, cfg = cfg), error = function(e) NULL)
+    if (is.null(fit) || !isTRUE(fit$n_events > 0L)) return(invisible(NULL))
+    fr_v <- as.character(dt$from[idx])
+    sv_v <- as.character(dt$surv[idx])
+    to_v <- as.character(dt$to[idx])
+    k_v  <- paste0(fr_v, "|", sv_v)
+    uk   <- unique(k_v)
+    pmap <- new.env(hash = TRUE, parent = emptyenv())
+    for (kk in uk) {
+      sp <- strsplit(kk, "|", fixed = TRUE)[[1L]]
+      fr <- sp[1L]
+      sv <- strsplit(sp[2L], "+", fixed = TRUE)[[1L]]
+      if (.fr_class(fr) %in% .FR_CLASSES && all(.fr_class(sv) %in% .FR_CLASSES) && length(sv) >= 2L) {
+        pp <- tryCatch(flow_ranking_predict(fit, fr, sv), error = function(e) NULL)
+        if (!is.null(pp) && all(is.finite(pp))) pmap[[kk]] <- pp
+      }
+    }
+    vals <- vapply(seq_along(idx), function(i) {
+      pp <- pmap[[k_v[i]]]
+      if (is.null(pp)) return(NA_real_)
+      v <- pp[[to_v[i]]]
+      if (is.null(v) || !is.finite(v)) NA_real_ else as.numeric(v)
+    }, numeric(1L))
+    ok <- is.finite(vals)
+    if (any(ok)) out[idx[ok]] <<- vals[ok]
+  }
+
+  if (!is.null(target_election) && nzchar(target_election)) {
+    fill_one(seq_len(n), as.character(target_election)[1L])
+  } else {
+    if (!"election" %in% names(dt)) stop("compute_pl_flow_prior: need target_election or dt$election", call. = FALSE)
+    for (el in unique(as.character(dt$election))) {
+      fill_one(which(dt$election == el), el)
+    }
+  }
+  gid <- as.integer(factor(event_id))
+  s <- rowsum(pmax(out, 1e-6), gid, reorder = TRUE)[, 1L]
+  pmax(out, 1e-6) / s[gid]
+}
+
 #' Fit Event-Level Simplex Cross-Entropy Preference-Flow XGBoost
 #'
 #' Trains an ensemble of `hist` XGBoost models with exact event-grouped softmax
@@ -292,7 +359,8 @@ fit_flow_simplex_xgb <- function(X,
                                  min_child_weight = 15,
                                  lambda = 6.0,
                                  alpha = 0.5,
-                                 nthread = 4L) {
+                                 nthread = 4L,
+                                 pl_prior_w = 0.0) {
   Xm <- as.matrix(X); storage.mode(Xm) <- "double"
   yv <- as.numeric(y)
   gid <- as.integer(factor(event_id))
@@ -323,7 +391,7 @@ fit_flow_simplex_xgb <- function(X,
   })
 
   structure(
-    list(models = models, feat_cols = colnames(Xm)),
+    list(models = models, feat_cols = colnames(Xm), pl_prior_w = as.numeric(pl_prior_w)[1L]),
     class = "auspol_flow_simplex"
   )
 }
@@ -368,7 +436,11 @@ save_flow_simplex_xgb <- function(object, path_prefix) {
   }
   meta_f <- paste0(path_prefix, ".json")
   jsonlite::write_json(
-    list(members = members, feat_cols = object$feat_cols),
+    list(
+      members = members,
+      feat_cols = object$feat_cols,
+      pl_prior_w = if (is.null(object$pl_prior_w)) 0.0 else as.numeric(object$pl_prior_w)[1L]
+    ),
     meta_f,
     auto_unbox = TRUE, pretty = TRUE
   )
@@ -388,7 +460,11 @@ load_flow_simplex_xgb <- function(path_prefix) {
     xgboost::xgb.load(fp)
   })
   structure(
-    list(models = models, feat_cols = as.character(meta$feat_cols)),
+    list(
+      models = models,
+      feat_cols = as.character(meta$feat_cols),
+      pl_prior_w = if (is.null(meta$pl_prior_w)) 0.0 else as.numeric(meta$pl_prior_w)[1L]
+    ),
     class = "auspol_flow_simplex"
   )
 }

@@ -450,10 +450,18 @@ xgb_flow_conditional_override_for <- function(shares, target_election, prev_elec
       .gid <- as.integer(factor(.ev_id))
       .ps <- rowsum(pred, .gid, reorder = TRUE)[, 1L]
       .p_norm <- ifelse(.ps[.gid] > 0, pred / .ps[.gid], .eb_p)
-      .sm_p <- predict_flow_simplex_xgb(.fs_obj, X, .eb_p, .ev_id)
+      .sm_prior <- .eb_p
+      .X_sm <- X
+      .fs_plw <- if (!is.null(.fs_obj$pl_prior_w) && is.finite(.fs_obj$pl_prior_w)) .fs_obj$pl_prior_w else 0.0
+      if (.fs_plw > 0 || "pl_prior" %in% .fs_obj$feat_cols) {
+        .pl_sm <- compute_pl_flow_prior(ALLR, .eb_p, .ev_id, target_election = target_election, setting = "e1")
+        if (.fs_plw > 0) .sm_prior <- (1 - .fs_plw) * .eb_p + .fs_plw * .pl_sm
+        if ("pl_prior" %in% .fs_obj$feat_cols) .X_sm <- cbind(.X_sm, pl_prior = .pl_sm)
+      }
+      .sm_p <- predict_flow_simplex_xgb(.fs_obj, .X_sm, .sm_prior, .ev_id)
       pred <- (1 - .fsw) * .p_norm + .fsw * .sm_p
-      cat(sprintf("XF9s  Event-Simplex CE flow blend ON for %s (w=%.2f, %d member(s))\n",
-                  target_election, .fsw, length(.fs_obj$models)))
+      cat(sprintf("XF9s  Event-Simplex CE flow blend ON for %s (w=%.2f, pl_prior_w=%.2f, %d member(s))\n",
+                  target_election, .fsw, .fs_plw, length(.fs_obj$models)))
     } else {
       cat(sprintf("XF9s! AUSPOL_FLOW_SIMPLEX_W=%.2f but %s.json missing -- run scripts/fit_xgb_flows_tf.R; using standard flow xgb only\n",
                   .fsw, .fs_pref))
