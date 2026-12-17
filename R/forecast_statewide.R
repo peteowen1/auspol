@@ -67,17 +67,25 @@ forecast_statewide_for <- function(region, year, election_date, parties, st_a,
   # locals do.
   year_arg <- year; region_arg <- region
   fr <- fund_loo[fund_loo$year == year_arg & fund_loo$region == region_arg, ]$fund
-  if (length(fr) != 1L || !is.finite(fr)) {
+  recipe <- Sys.getenv("AUSPOL_LEVEL_RECIPE", "live")
+  unanchored_recipe <- recipe %in% c("live", "unanchored")
+  if ((length(fr) != 1L || !is.finite(fr)) && !unanchored_recipe) {
     stop("No leave-one-out fundamentals prediction for ", region, year,
          ". Anchoring to a projection built on this election's own result ",
          "would be the same leak as using its polls.", call. = FALSE)
   }
   # One day out. project_result() blends trend and fundamentals BY HORIZON, so
   # the horizon has to be the real one rather than a convenient default.
-  tpp_fn <- function(trend_tpp) {
-    pj <- project_result(trend_tpp, fr, mix, horizon = 1L)
-    list(mean = pj$mean, sd = pj$sd)
-  }
+  # Under AUSPOL_LEVEL_RECIPE = "live" / "unanchored", statewide_draws_as_at()
+  # drops tpp_target anyway, so an election not yet in eventual-results.csv
+  # (such as vic2026) still fits the full poll trend instead of falling back to
+  # thin_cycle_statewide().
+  tpp_fn <- if (length(fr) == 1L && is.finite(fr)) {
+    function(trend_tpp) {
+      pj <- project_result(trend_tpp, fr, mix, horizon = 1L)
+      list(mean = pj$mean, sd = pj$sd)
+    }
+  } else NULL
   FC <- statewide_draws_as_at(region, year, as_at = ed - 1, election_date = ed,
                               parties = parties, n_sims = n_sims, seed = seed,
                               tpp_target = tpp_fn, fp_extra_sd = fp_extra_sd_env())

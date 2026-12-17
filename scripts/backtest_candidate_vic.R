@@ -268,7 +268,9 @@ PAIRS <- list(
   list(from = 2006, to = 2010),
   list(from = 2010, to = 2014),
   list(from = 2014, to = 2018),
-  list(from = 2018, to = 2022))
+  list(from = 2018, to = 2022),
+  if (file.exists(file.path(P, "vec-2026-vic-firstprefs.csv"))) list(from = 2022, to = 2026) else NULL)
+PAIRS <- Filter(Negate(is.null), PAIRS)
 
 # RESTRICT TO ONE OR MORE PAIRS, AUSPOL_VIC_PAIR (default "" = all three).
 # Comma-separated target years, e.g. "2022" or "2018,2022". Added
@@ -293,7 +295,7 @@ if (nzchar(.vic_pair_sel)) {
 # `if (K$to == 2018L) ... else ...`, which silently gave any third pair the
 # 2022 date -- a leakage bug the moment a pair was added, and one that nothing
 # downstream would have reported.
-VIC_DATE <- c("2010" = "2010-11-27", "2014" = "2014-11-29", "2018" = "2018-11-24", "2022" = "2022-11-26")
+VIC_DATE <- c("2010" = "2010-11-27", "2014" = "2014-11-29", "2018" = "2018-11-24", "2022" = "2022-11-26", "2026" = "2026-11-28")
 
 share_of <- function(f) {
   d <- fread(file.path(P, f), showProgress = FALSE)

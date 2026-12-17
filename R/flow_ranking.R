@@ -75,8 +75,9 @@ flow_ranking_events <- function(tx) {
 #' @return [flow_ranking_events()] output.
 #' @keywords internal
 flow_ranking_events_all <- function() {
-  files <- election_data_path(.FC_FILES)
-  if (!all(file.exists(files))) stop("FRK9! missing transfer file(s): ", paste(basename(files[!file.exists(files)]), collapse = ", "), call. = FALSE)
+  req_files <- election_data_path(.FC_FILES)
+  if (!all(file.exists(req_files))) stop("FRK9! missing transfer file(s): ", paste(basename(req_files[!file.exists(req_files)]), collapse = ", "), call. = FALSE)
+  files <- .fc_transfer_paths()
   stamp <- paste(files, file.size(files), as.numeric(file.mtime(files)), collapse = "|")
   if (!identical(.fr_cache$ev_stamp, stamp)) {
     tx <- data.table::rbindlist(lapply(files, function(f) data.table::fread(f, showProgress = FALSE,
