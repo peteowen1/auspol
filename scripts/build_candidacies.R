@@ -1473,6 +1473,37 @@ if (file.exists(.wiki)) {
                 elected = NA, historic_elected = NA,
                 breakout = NA, swing = NA_real_,
                 ballot_position = if (vec_final) ballot_position else NA_integer_, tot = NA_real_)]
+  # Official post-election VEC 2026 results (scripts/fetch_preferences_vic2026.R):
+  # when external/elections/vec-2026-vic-candidates.csv exists, populate final votes,
+  # pcv, elected, tot, and breakout on the VEC final candidacy rows (88/88 seats).
+  .vec26_res <- file.path(election_data_path(), "vec-2026-vic-candidates.csv")
+  if (file.exists(.vec26_res)) {
+    R26 <- fread(.vec26_res, showProgress = FALSE)
+    stopifnot(all(c("seat", "cand", "party", "fp_votes", "pcv", "elected") %in% names(R26)), nrow(R26) > 0L)
+    .rn26 <- function(s, nm) paste(normalise_seat(s), toupper(gsub("[^A-Za-z]", "", nm)), sep = "\r")
+    R26[, .rk := .rn26(seat, cand)]
+    R26[, .tot := sum(fp_votes), by = seat]
+    V[, .rk := .rn26(seat, name)]
+    m26 <- match(V$.rk, R26$.rk)
+    # Fallback surname + first initial match for any minor punctuation/middle-name difference
+    miss26 <- which(is.na(m26))
+    if (length(miss26)) {
+      .fk <- function(s, nm) paste(normalise_seat(s), gsub("[^a-z]", "", tolower(sub(",.*$", "", nm))),
+                                   substr(gsub("[^a-z]", "", tolower(sub("^[^,]*,", "", nm))), 1, 1), sep = "\r")
+      m26[miss26] <- match(.fk(V$seat[miss26], V$name[miss26]), .fk(R26$seat, R26$cand))
+    }
+    hit26 <- which(!is.na(m26))
+    V[hit26, `:=`(
+      votes = as.numeric(R26$fp_votes[m26[hit26]]),
+      pcv = as.numeric(R26$pcv[m26[hit26]]),
+      elected = as.logical(R26$elected[m26[hit26]]),
+      tot = as.numeric(R26$.tot[m26[hit26]])
+    )]
+    V[, breakout := !party %in% c("ALP", "LNP", "NAT") & is.finite(pcv) & pcv >= 20]
+    V[, .rk := NULL]
+    cat(sprintf("BC10r vic2026 FINAL results attached from %s: %d/%d candidacies with votes, %d elected winners\n",
+                basename(.vec26_res), sum(is.finite(V$votes)), nrow(V), sum(V$elected %in% TRUE)))
+  }
   if (vec_final) cat(sprintf("BC10 vic2026: %d candidacies across %d seats from the VEC FINAL list (the provisional union below was compared, not used)\n",
                              nrow(V), uniqueN(V$seat)))
   else cat(sprintf("BC10 vic2026: %d candidacies across %d seats = Wikipedia %d + ABC %d - %d people in both (%d wiki, %d abc, %d both; %d with conflicting class resolved to ONE row each)\n",

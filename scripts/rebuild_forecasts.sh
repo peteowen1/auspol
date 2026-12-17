@@ -282,7 +282,7 @@ if at_least 1; then
   # candidacies.csv, fit_minor_candidates.R stops with MC0! "already has votes": set MC_LIVE_EL to "" (or the next
   # election) then. Only the class-shares file is promoted; the -live oof file stays suffixed (its reader,
   # AUSPOL_CLASS_SPLIT, is off).
-  MC_LIVE_EL="vic2026"
+  MC_LIVE_EL="nsw2027"
   if [ -z "$mc_why" ] && [ -n "$MC_LIVE_EL" ] && ! grep -q "^$MC_LIVE_EL," "$MC_OUT"; then
     mc_why="no $MC_LIVE_EL row in $MC_OUT"
   fi

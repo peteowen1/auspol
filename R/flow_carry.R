@@ -29,6 +29,13 @@
                "nswec-2011-nsw-transfers.csv", "nswec-nsw-transfers.csv", "ntec-nt-transfers.csv", "vec-2006-vic-transfers.csv",
                "vec-2010-vic-transfers.csv", "vec-2014-vic-transfers.csv", "vec-2018-vic-transfers.csv", "vec-2022-vic-transfers.csv",
                "waec-wa-transfers.csv")
+.FC_OPT_FILES <- c("vec-2026-vic-transfers.csv")
+
+.fc_transfer_paths <- function(dir = election_data_path()) {
+  req <- file.path(dir, .FC_FILES)
+  opt <- file.path(dir, .FC_OPT_FILES)
+  c(req, opt[file.exists(opt)])
+}
 .fc_cache <- new.env(parent = emptyenv())
 
 # Polling day per label: election_dates(), fed2001 added (missing there; 10 Nov 2001), else 1 July of the label's year.
@@ -156,9 +163,10 @@ flow_carry_fit <- function(X, prior_sd = 0.5) {
 
 .fc_history_cached <- function(hl) {
   D <- election_data_path()
-  paths <- file.path(D, .FC_FILES)
-  miss <- paths[!file.exists(paths)]
+  req_paths <- file.path(D, .FC_FILES)
+  miss <- req_paths[!file.exists(req_paths)]
   if (length(miss)) stop("FCA9! AUSPOL_FLOW_CARRY: transfer file(s) missing: ", paste(basename(miss), collapse = ", "))
+  paths <- .fc_transfer_paths(D)
   key <- paste(hl, paste(file.size(paths), collapse = ","), paste(as.numeric(file.mtime(paths)), collapse = ","))
   if (!is.null(.fc_cache[[key]])) return(.fc_cache[[key]])
   tx <- data.table::rbindlist(lapply(paths, function(f) data.table::fread(f, select = c("election", "seat", "round", "from", "to", "votes"),
