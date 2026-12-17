@@ -338,5 +338,6 @@ cycle_polls <- function(polls, year, cycles = NULL) {
   data.table::setattr(out, "cycle_year", year)
   data.table::setattr(out, "cycle_start", cyc$start)
   data.table::setattr(out, "cycle_end", cyc$end)
+  data.table::setattr(out, "election_date", cyc$end)
   out
 }

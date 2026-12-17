@@ -102,6 +102,11 @@ for (.r in region_levels) if (!paste0("region_", .r) %in% names(ALL)) ALL[[paste
 if (any(SEAT_CTX_COLS %in% feat_cols) && !all(SEAT_CTX_COLS %in% names(ALL))) {
   ALL <- add_seat_context_features(ALL, group_col = "pair")
 }
+if (any(CENSUS_Z_ALL_COLS %in% feat_cols)) {
+  .cz_mode <- if (any(setdiff(CENSUS_Z_ALL_COLS, CENSUS_Z_TOP3_COLS) %in% feat_cols)) "all" else "top3"
+  .cz_cols <- if (identical(.cz_mode, "all")) CENSUS_Z_ALL_COLS else CENSUS_Z_TOP3_COLS
+  if (!all(.cz_cols %in% names(ALL))) ALL <- add_census_z_features(ALL, group_col = "pair", mode = .cz_mode)
+}
 .miss <- setdiff(feat_cols, names(ALL))
 if (length(.miss)) stop("F0! the as-at feature list has columns this script does not build: ", paste(.miss, collapse = ", "))
 cat(sprintf("FXP1  production features = the as-at list: %d columns

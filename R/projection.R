@@ -98,8 +98,11 @@ trend_as_at <- function(polls, year, cycles, as_at, priors, flows,
   cp <- cycle_polls(polls, year, cycles)
   keep <- cp$date <= as_at
   cp2 <- cp[which(keep), ]
-  for (a in c("parties", "region", "cycle_year", "cycle_start")) {
+  for (a in c("parties", "region", "cycle_year", "cycle_start", "election_date")) {
     data.table::setattr(cp2, a, attr(cp, a))
+  }
+  if (is.null(attr(cp2, "election_date"))) {
+    data.table::setattr(cp2, "election_date", attr(cp, "cycle_end"))
   }
   # The cycle is truncated at the cutoff, so the trend ends there rather than
   # running on to election day with nothing to inform it.

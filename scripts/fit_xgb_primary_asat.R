@@ -85,6 +85,12 @@ if (identical(Sys.getenv("AUSPOL_XGB_SEAT_CTX", "0"), "1")) {
   if (!all(SEAT_CTX_COLS %in% names(ALL))) ALL <- add_seat_context_features(ALL, group_col = "pair")
   feat_cols <- unique(c(feat_cols, SEAT_CTX_COLS))
 }
+.cz_mode <- Sys.getenv("AUSPOL_XGB_CENSUS_Z", "0")
+if (.cz_mode %in% c("top3", "all")) {
+  .cz_cols <- if (identical(.cz_mode, "all")) CENSUS_Z_ALL_COLS else CENSUS_Z_TOP3_COLS
+  if (!all(.cz_cols %in% names(ALL))) ALL <- add_census_z_features(ALL, group_col = "pair", mode = .cz_mode)
+  feat_cols <- unique(c(feat_cols, .cz_cols))
+}
 stopifnot("base_pred" %in% feat_cols)   # base_margin needs it; mode "1" drops it
 cat(sprintf("XA0  %d features: %s\n", length(feat_cols), paste(feat_cols, collapse = " ")))
 .base_margin_mode <- Sys.getenv("AUSPOL_XGB_BASE_MARGIN", "2")

@@ -16,6 +16,7 @@ with raw caching under external/reference/compass/raw/ind_compass_cache.json.
 
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import csv
 import json
@@ -347,12 +348,21 @@ def run_50_pair_leakage_audit(rows: list[dict]) -> None:
 
 
 def main() -> None:
-    with DOSSIERS_PATH.open("r", encoding="utf-8") as fh:
-        rows = list(csv.DictReader(fh))
-    print(f"Loaded {len(rows)} IND dossiers from {DOSSIERS_PATH}")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--skip-audit", action="store_true", help="Skip Section 4 & 50-pair audit when doing incremental live scoring")
+    parser.add_argument("--dossiers", type=Path, default=DOSSIERS_PATH, help="Input dossiers CSV path")
+    parser.add_argument("--merge-election", default="", help="Preserve existing output/ind-compass.csv rows for all other elections and replace/append only this election")
+    args = parser.parse_args()
 
-    run_section4_archetypes()
-    run_50_pair_leakage_audit(rows)
+    with args.dossiers.open("r", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    if args.merge_election:
+        rows = [r for r in rows if r["election"] == args.merge_election]
+    print(f"Loaded {len(rows)} IND dossiers from {args.dossiers}")
+
+    if not args.skip_audit:
+        run_section4_archetypes()
+        run_50_pair_leakage_audit(rows)
 
     # Deduplicate by dossier_sha256 so identical bare/template dossiers are scored once
     cache: dict[str, dict] = {}
@@ -425,11 +435,17 @@ def main() -> None:
         })
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    final_rows = out_rows
+    if args.merge_election and OUT_PATH.exists():
+        with OUT_PATH.open("r", encoding="utf-8") as fh:
+            existing = [r for r in csv.DictReader(fh) if r["election"] != args.merge_election]
+        final_rows = existing + out_rows
+        print(f"Preserved {len(existing)} existing rows + merged {len(out_rows)} rows for {args.merge_election}")
     with OUT_PATH.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(out_rows[0].keys()))
+        w = csv.DictWriter(fh, fieldnames=list(final_rows[0].keys()))
         w.writeheader()
-        w.writerows(out_rows)
-    print(f"Wrote {len(out_rows)} IND rows to {OUT_PATH} ({n_with_ideo} with blinded 2D compass coords, {len(out_rows) - n_with_ideo} NA)")
+        w.writerows(final_rows)
+    print(f"Wrote {len(final_rows)} IND rows to {OUT_PATH} ({n_with_ideo} newly scored with blinded 2D compass coords)")
 
 
 if __name__ == "__main__":
