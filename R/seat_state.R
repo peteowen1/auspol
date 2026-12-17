@@ -64,6 +64,34 @@ seat_state_sim <- function(pair, ...) {
       stop("AUSPOL_FLOW_COR_RHO must be in [0, 1), not ", .fc_rho, call. = FALSE)
     if (.fc_v > 0) args$flow_cor_rho <- .fc_v
   }
+  # Strictly time-forward Gaussian copula, cross-party correlation & per-party SD calibration
+  # (R/sim_copula.R): honoured whenever set (e.g. via apply_published_flags()); unset ("") leaves
+  # isolated unit calls byte-identical.
+  .sc_flag <- Sys.getenv("AUSPOL_SIM_COPULA", "")
+  .spc_flag <- Sys.getenv("AUSPOL_SEAT_PARTY_COR", "")
+  .psd_flag <- Sys.getenv("AUSPOL_PARTY_SD_CAL", "")
+  if (nzchar(.sc_flag) || nzchar(.spc_flag) || nzchar(.psd_flag)) {
+    args <- seat_state_named_args(args)
+    .sh_m <- as.matrix(args$shares)
+    .ptys <- colnames(.sh_m)
+    if (nzchar(.sc_flag) && !"sim_copula" %in% names(args)) {
+      if (!.sc_flag %in% c("0", "1")) stop("AUSPOL_SIM_COPULA must be \"0\" or \"1\", not ", .sc_flag, call. = FALSE)
+      if (identical(.sc_flag, "1")) args$sim_copula <- TRUE
+    }
+    if (nzchar(.spc_flag) && !"seat_party_cor" %in% names(args)) {
+      if (!.spc_flag %in% c("0", "1")) stop("AUSPOL_SEAT_PARTY_COR must be \"0\" or \"1\", not ", .spc_flag, call. = FALSE)
+      if (identical(.spc_flag, "1") && !is.null(.ptys)) {
+        .spc_m <- seat_party_cor_for(pair, .ptys, quiet = TRUE)
+        if (!is.null(.spc_m)) args$seat_party_cor <- .spc_m
+      }
+    }
+    if (nzchar(.psd_flag) && !identical(.psd_flag, "0") && !is.null(args$level_sd) && !is.null(.ptys)) {
+      .psd_v <- party_sd_cal_for(pair, .ptys, mode = .psd_flag, quiet = TRUE)
+      if (!is.null(.psd_v)) {
+        args$sd_override <- apply_party_sd_cal(args$sd_override, .sh_m, args$level_sd, args$level_mult, .psd_v)
+      }
+    }
+  }
   path <- Sys.getenv("AUSPOL_SEAT_STATE_DUMP", "")
   if (nzchar(path) && !grepl("[.]rds$", path)) stop("SKQ9! AUSPOL_SEAT_STATE_DUMP must end in .rds (the pair label is inserted before it), not ", path)
   sim <- do.call(simulate_seat_contests, args)
@@ -107,7 +135,8 @@ seat_state_named_args <- function(args) {
                               "breakout_q", "level_sd", "party_sd", "seat_sd", "flow_sd", "fallback_flow_sd",
                               "n_sims", "seed", "smooth", "fallback_smooth", "shrink_k", "exhaust", "engine",
                               "keep_fp", "surge_parties", "surge_floor", "surge_from_zero", "zero_absent",
-                              "surge_level", "level_mult", "cluster_rho", "standing_floor", "override_smooth", "flow_cor_rho")
+                              "surge_level", "level_mult", "cluster_rho", "standing_floor", "override_smooth", "flow_cor_rho",
+                              "sim_copula", "seat_party_cor")
 
 #' Restrict a saved argument list to some seats
 #'

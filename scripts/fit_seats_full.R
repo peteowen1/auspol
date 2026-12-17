@@ -2003,6 +2003,9 @@ if (!is.finite(STANDING_FLOOR) || STANDING_FLOOR < 0) STANDING_FLOOR <- 0
 OVERRIDE_SMOOTH <- if (nzchar(.ov_sm_env)) as.numeric(.ov_sm_env) else NULL
 FLOW_COR_RHO <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_COR_RHO", "0")))
 if (!is.finite(FLOW_COR_RHO) || FLOW_COR_RHO < 0) FLOW_COR_RHO <- 0
+SIM_COPULA <- identical(Sys.getenv("AUSPOL_SIM_COPULA", "1"), "1")
+SEAT_PARTY_COR_ON <- identical(Sys.getenv("AUSPOL_SEAT_PARTY_COR", "1"), "1")
+PARTY_SD_CAL_MODE <- Sys.getenv("AUSPOL_PARTY_SD_CAL", "damp")
 if (STANDING_FLOOR > 0) {
   cat(sprintf("CAL  standing-candidate floor %.4f applied (replaces final-2 shrink)\n", STANDING_FLOOR))
 } else if (SHRINK > 0) {
@@ -2108,6 +2111,11 @@ if (!.sw_net_live %in% c("0", "1")) stop("AUSPOL_SW_NET_LIVE must be \"0\" or \"
 .sd_ov <- size_sd_apply(NULL, shares, TGT, .level_sd, .lm(shares), prev = PREV)
 if (identical(.sw_net_live, "1"))
   .sd_ov <- harness_sw_net_sd(.sd_ov, sw_draws, shares, .level_sd, .lm(shares), 1.5, TGT, "SWL", force = TRUE)
+.party_sd_cal <- party_sd_cal_for(TGT, colnames(shares), mode = PARTY_SD_CAL_MODE, quiet = FALSE)
+if (!is.null(.party_sd_cal))
+  .sd_ov <- apply_party_sd_cal(.sd_ov, shares, .level_sd, .lm(shares), .party_sd_cal)
+.seat_party_cor <- if (SEAT_PARTY_COR_ON) seat_party_cor_for(TGT, colnames(shares), quiet = FALSE) else NULL
+if (SIM_COPULA) cat("CAL  Gaussian copula error_q marginal preservation ON (AUSPOL_SIM_COPULA=1)\n")
 # NIGHT STATE (map #148): everything the simulation below takes, saved BEFORE it runs, so the election-night runner
 # (scripts/night_runner.R --state=) starts from exactly this forecast. Written on every run, next to the other outputs and
 # under the same suffix rule, so the daily workflow publishes polling day's copy with the forecast it belongs to. Same fields
@@ -2136,6 +2144,7 @@ if (identical(.sw_net_live, "1"))
                fb_smooth = FB_SMOOTH, shrink_k = SHRINK_K, flow_sd = FLOW_SD, surge_h = surge_arg, surge_party = surge_party_arg,
                surge_from_zero = identical(Sys.getenv("AUSPOL_SURGE_FROM_ZERO", "0"), "1"), surge_mu = surge_mu_arg, surge_sd = surge_sd_arg,
                seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, exhaust = .exhaust_arg,
+               sim_copula = SIM_COPULA, seat_party_cor = .seat_party_cor,
                saved_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z")), .dmp)
   cat(sprintf("NS1  night state for %s saved to %s (%d seats, %d sims%s)\n", TGT, .dmp, nrow(shares), .ns_k,
               if (.ns_k < N_SIMS) sprintf("; the forecast itself runs %d", N_SIMS) else ""))
@@ -2149,7 +2158,8 @@ if (identical(.sw_net_live, "1"))
                               surge_h = surge_arg, surge_party = surge_party_arg,
                               surge_from_zero = identical(Sys.getenv("AUSPOL_SURGE_FROM_ZERO", "0"), "1"), surge_mu = surge_mu_arg, surge_sd = surge_sd_arg,
                               keep_fp = TRUE, exhaust = .exhaust_arg,
-                              standing_floor = STANDING_FLOOR, override_smooth = OVERRIDE_SMOOTH, flow_cor_rho = FLOW_COR_RHO)   # per-seat ranges for the page; draws no random number
+                              standing_floor = STANDING_FLOOR, override_smooth = OVERRIDE_SMOOTH, flow_cor_rho = FLOW_COR_RHO,
+                              sim_copula = SIM_COPULA, seat_party_cor = .seat_party_cor)   # per-seat ranges for the page; draws no random number
 sim <- if (is.finite(.card_p)) htv_mix_sims(.run_sim(.htv_lab), .run_sim(.htv_grn), .card_p) else .run_sim(.htv_ov)
 cat(sprintf("S6e  engine %s | surge recipient fell back: %d class(es) absent, %d seat-draws at zero share\n", sim$engine, sim$surge_recipient_fallback, sim$surge_recipient_fallback_draws))
 cat(sprintf("\nsimulated %d seats x %d runs in %.0fs | pooled fallback %.1f%%\n",
