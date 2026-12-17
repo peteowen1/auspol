@@ -173,6 +173,61 @@ predict_primary_simplex_xgb <- function(object, X, base_pred, seat_key) {
   100.0 * .auspol_group_softmax(z_acc, gid)
 }
 
+#' Save and load a portable `auspol_primary_simplex` ensemble
+#'
+#' Writes each XGBoost booster member to `<path_prefix>-m<i>.ubj` plus metadata
+#' to `<path_prefix>.json` so models survive across R / xgboost sessions cleanly.
+#'
+#' @param object Fitted `"auspol_primary_simplex"` object.
+#' @param path_prefix File path prefix (without `.json` / `-m<i>.ubj` suffix).
+#' @return Invisibly, the manifest JSON path (for `save_*`) or a loaded
+#'   `"auspol_primary_simplex"` object (for `load_*`).
+#' @export
+save_primary_simplex_xgb <- function(object, path_prefix) {
+  stopifnot(inherits(object, "auspol_primary_simplex"))
+  members <- character(length(object$models))
+  for (i in seq_along(object$models)) {
+    mf <- sprintf("%s-m%d.ubj", path_prefix, i)
+    xgboost::xgb.save(object$models[[i]], mf)
+    members[i] <- basename(mf)
+  }
+  meta_f <- paste0(path_prefix, ".json")
+  jsonlite::write_json(
+    list(
+      members = members,
+      feat_cols = object$feat_cols,
+      loss = object$loss,
+      floor_share = object$floor_share
+    ),
+    meta_f,
+    auto_unbox = TRUE, pretty = TRUE
+  )
+  invisible(meta_f)
+}
+
+#' @rdname save_primary_simplex_xgb
+#' @export
+load_primary_simplex_xgb <- function(path_prefix) {
+  meta_f <- paste0(path_prefix, ".json")
+  if (!file.exists(meta_f)) stop("load_primary_simplex_xgb: missing ", meta_f, call. = FALSE)
+  meta <- jsonlite::read_json(meta_f, simplifyVector = TRUE)
+  dir_p <- dirname(meta_f)
+  models <- lapply(meta$members, function(bn) {
+    fp <- file.path(dir_p, bn)
+    if (!file.exists(fp)) stop("load_primary_simplex_xgb: missing member ", fp, call. = FALSE)
+    xgboost::xgb.load(fp)
+  })
+  structure(
+    list(
+      models = models,
+      feat_cols = as.character(meta$feat_cols),
+      loss = as.character(meta$loss)[1L],
+      floor_share = as.numeric(meta$floor_share)[1L]
+    ),
+    class = "auspol_primary_simplex"
+  )
+}
+
 #' Compute Strictly-Causal Empirical-Bayes Preference-Flow Prior
 #'
 #' Shrinks conditional historical flow rates (`cond_rate`, sample size `cond_n`)
@@ -291,6 +346,51 @@ predict_flow_simplex_xgb <- function(object, X, eb_prior, event_id) {
     z_acc <- z_acc + stats::predict(m, dte) / length(object$models)
   }
   .auspol_group_softmax(z_acc, gid)
+}
+
+#' Save and load a portable `auspol_flow_simplex` ensemble
+#'
+#' Writes each XGBoost booster member to `<path_prefix>-m<i>.ubj` plus metadata
+#' to `<path_prefix>.json`.
+#'
+#' @param object Fitted `"auspol_flow_simplex"` object.
+#' @param path_prefix File path prefix (without `.json` / `-m<i>.ubj` suffix).
+#' @return Invisibly, the manifest JSON path (for `save_*`) or a loaded
+#'   `"auspol_flow_simplex"` object (for `load_*`).
+#' @export
+save_flow_simplex_xgb <- function(object, path_prefix) {
+  stopifnot(inherits(object, "auspol_flow_simplex"))
+  members <- character(length(object$models))
+  for (i in seq_along(object$models)) {
+    mf <- sprintf("%s-m%d.ubj", path_prefix, i)
+    xgboost::xgb.save(object$models[[i]], mf)
+    members[i] <- basename(mf)
+  }
+  meta_f <- paste0(path_prefix, ".json")
+  jsonlite::write_json(
+    list(members = members, feat_cols = object$feat_cols),
+    meta_f,
+    auto_unbox = TRUE, pretty = TRUE
+  )
+  invisible(meta_f)
+}
+
+#' @rdname save_flow_simplex_xgb
+#' @export
+load_flow_simplex_xgb <- function(path_prefix) {
+  meta_f <- paste0(path_prefix, ".json")
+  if (!file.exists(meta_f)) stop("load_flow_simplex_xgb: missing ", meta_f, call. = FALSE)
+  meta <- jsonlite::read_json(meta_f, simplifyVector = TRUE)
+  dir_p <- dirname(meta_f)
+  models <- lapply(meta$members, function(bn) {
+    fp <- file.path(dir_p, bn)
+    if (!file.exists(fp)) stop("load_flow_simplex_xgb: missing member ", fp, call. = FALSE)
+    xgboost::xgb.load(fp)
+  })
+  structure(
+    list(models = models, feat_cols = as.character(meta$feat_cols)),
+    class = "auspol_flow_simplex"
+  )
 }
 
 #' Apply Standing-Candidate Emergence Tail Floor to Seat Win Probabilities

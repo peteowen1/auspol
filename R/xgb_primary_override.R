@@ -627,6 +627,11 @@ xgb_primary_predict_live <- function(shares, mat22, a22, state_mean, returns,
     .cp <- compass_primary_features(data.table::data.table(pair = .lp, seat = rows$seat, party = rows$party))
     for (.cc in COMPASS_PRIMARY_COLS) rows[, (.cc) := .cp[[.cc]]]
   }
+  # Cross-party seat-composition & statewide-swing context (AUSPOL_XGB_SEAT_CTX=1):
+  # strictly pre-election, derived only from base_pred, level_prev, level_pred.
+  if (any(SEAT_CTX_COLS %in% feat_cols)) {
+    rows <- add_seat_context_features(rows, group_col = NULL)
+  }
   miss <- setdiff(feat_cols, names(rows))
   if (length(miss)) stop("xgb_primary_predict_live(): model expects columns not built here: ",
                           paste(miss, collapse = ", "))
@@ -722,6 +727,20 @@ xgb_primary_predict_live <- function(shares, mat22, a22, state_mean, returns,
     }
   }, error = function(e) cat(sprintf("TRS2!! tree-contribution trace failed (%s); the prediction is unaffected\n", conditionMessage(e))))
   rows[, xgb_pred := pmax(0, pred)]
+  # Compositional Simplex-MSE primary blend (AUSPOL_PRIMARY_SIMPLEX_W > 0):
+  # loads the matching final simplex ensemble built by fit_xgb_primary_v6_final.R.
+  .sm_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_SIMPLEX_W", "0")))
+  if (is.finite(.sm_w) && .sm_w > 0) {
+    .sm_pref <- out_path("xgb-primary-v6-final-simplex")
+    if (file.exists(paste0(.sm_pref, ".json"))) {
+      .sm_obj <- load_primary_simplex_xgb(.sm_pref)
+      .sm_p <- predict_primary_simplex_xgb(.sm_obj, X, rows$base_pred, rows$seat)
+      rows[, xgb_pred := (1 - .sm_w) * xgb_pred + .sm_w * .sm_p]
+      cat(sprintf("XG4s  live primary Simplex-MSE blend ON (w=%.2f, %d member(s))\n", .sm_w, length(.sm_obj$models)))
+    } else {
+      cat(sprintf("XG4s! AUSPOL_PRIMARY_SIMPLEX_W=%.2f but %s.json missing -- run scripts/fit_xgb_primary_v6_final.R; using standard xgb only\n", .sm_w, .sm_pref))
+    }
+  }
   # The finished pre-election feature rows, kept for the breakout classifier
   # (AUSPOL_BREAKOUT_MIX, R/breakout_mix.R). Changes nothing returned here.
   .bo_stash_live(target_election, rows)
@@ -806,4 +825,68 @@ fit_contest_base_weight <- function(gap, resid, pair, target_election) {
   se <- sqrt(k / (k - 1) * sum(u^2)) / sum(g^2)
   w <- if (isTRUE(b^2 + se^2 > 0)) b * b^2 / (b^2 + se^2) else 0
   data.frame(w = min(1, max(0, w)), raw = b, se = se, k = k, n = length(g))
+}
+
+#' Cross-party seat-composition and statewide-swing context feature names
+#' @export
+SEAT_CTX_COLS <- c(
+  "seat_onp_base", "seat_onp_dev", "state_onp_surge",
+  "seat_grn_base", "seat_alp_base", "state_alp_swing", "state_lnp_swing"
+)
+
+#' Add zero-leakage cross-party seat-composition and statewide-swing features
+#'
+#' Gives each `(seat, party)` primary row visibility into the seat's baseline
+#' One Nation, Greens, and Labor strength and the election's statewide One
+#' Nation surge and major-party swings — computed strictly from `base_pred`,
+#' `level_prev`, and `level_pred` without reordering rows.
+#'
+#' @param dt A `data.table` with `seat`, `party`, `base_pred`, `level_prev`,
+#'   and `level_pred` (plus `group_col` when spanning multiple elections).
+#' @param group_col Election-group column name (default `"pair"`), or `NULL`
+#'   when `dt` holds a single election.
+#' @return `dt`, modified in place (and returned invisibly) with [SEAT_CTX_COLS].
+#' @export
+add_seat_context_features <- function(dt, group_col = "pair") {
+  stopifnot(data.table::is.data.table(dt))
+  need <- c("seat", "party", "base_pred", "level_prev", "level_pred")
+  miss <- setdiff(need, names(dt))
+  if (length(miss)) stop("add_seat_context_features: missing ", paste(miss, collapse = ", "), call. = FALSE)
+  grp <- if (!is.null(group_col) && group_col %in% names(dt)) as.character(dt[[group_col]]) else rep("single", nrow(dt))
+  sk <- paste(grp, dt$seat, sep = "\r")
+
+  lookup_seat <- function(pty, col_vals) {
+    i <- which(dt$party == pty)
+    if (!length(i)) return(rep(0, nrow(dt)))
+    v <- col_vals[i]
+    v[!is.finite(v)] <- 0
+    m <- match(sk, sk[i])
+    ifelse(is.na(m), 0, v[m])
+  }
+  lookup_grp <- function(pty, col_vals) {
+    i <- which(dt$party == pty)
+    if (!length(i)) return(rep(0, nrow(dt)))
+    v <- col_vals[i]
+    v[!is.finite(v)] <- 0
+    m <- match(grp, grp[i])
+    ifelse(is.na(m), 0, v[m])
+  }
+
+  onp_base <- lookup_seat("ONP", dt$base_pred)
+  onp_pred <- lookup_grp("ONP", dt$level_pred)
+  onp_prev <- lookup_grp("ONP", dt$level_prev)
+  grn_base <- lookup_seat("GRN", dt$base_pred)
+  alp_base <- lookup_seat("ALP", dt$base_pred)
+  alp_sw   <- lookup_grp("ALP", dt$level_pred - dt$level_prev)
+  lnp_sw   <- lookup_grp("LNP", dt$level_pred - dt$level_prev)
+
+  dt <- data.table::setalloccol(dt, n = ncol(dt) + 16L)
+  data.table::set(dt, j = "seat_onp_base",   value = onp_base)
+  data.table::set(dt, j = "seat_onp_dev",    value = onp_base - onp_pred)
+  data.table::set(dt, j = "state_onp_surge", value = onp_pred - onp_prev)
+  data.table::set(dt, j = "seat_grn_base",   value = grn_base)
+  data.table::set(dt, j = "seat_alp_base",   value = alp_base)
+  data.table::set(dt, j = "state_alp_swing", value = alp_sw)
+  data.table::set(dt, j = "state_lnp_swing", value = lnp_sw)
+  dt
 }

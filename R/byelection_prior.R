@@ -65,6 +65,37 @@ byelections_between <- function(election_from, election_to, table = NULL) {
   s[]
 }
 
+#' Is the by-election absent-major fill on?
+#'
+#' Reads `AUSPOL_BYELECTION_FILL`: `"0"` (off), `"1"` (all skipped-major
+#' by-elections), or `"flip"` (only skipped-major by-elections where the seat
+#' changed party class in `byelection-winners.csv`, leaving safe holds
+#' untouched). Anything else stops.
+#' @return Character scalar: `"0"`, `"1"`, or `"flip"`.
+#' @export
+byelection_fill_mode <- function() {
+  v <- Sys.getenv("AUSPOL_BYELECTION_FILL", "0"); if (!nzchar(v)) v <- "0"
+  if (!v %in% c("0", "1", "flip")) stop("AUSPOL_BYELECTION_FILL must be \"0\", \"1\" or \"flip\", not \"", v, "\"", call. = FALSE)
+  v
+}
+
+.byelection_flip_seats <- function(election_from, election_to, winners = NULL) {
+  wf <- file.path("external", "reference", "byelections", "byelection-winners.csv")
+  win <- if (!is.null(winners)) data.table::as.data.table(winners) else if (file.exists(wf)) data.table::fread(wf, showProgress = FALSE) else NULL
+  if (is.null(win) || !nrow(win)) return(character(0))
+  if (!all(c("region", "seat", "date", "winner_party_raw", "prev_party_raw") %in% names(win))) return(character(0))
+  win <- data.table::copy(win)
+  if (!inherits(win$date, "Date")) win[, date := as.Date(date)]
+  dates <- election_dates(); d0 <- dates[[election_from]]; d1 <- dates[[election_to]]
+  reg <- sub("[0-9]{4}$", "", election_to)
+  w <- win[win$region == reg & win$date > d0 & win$date < d1]
+  if (!nrow(w)) return(character(0))
+  w <- w[order(-date), .SD[1L], by = seat]
+  w[, win_cls := classify_party(winner_party_raw)]
+  w[, prev_cls := classify_party(prev_party_raw)]
+  normalise_seat(w[!is.na(win_cls) & !is.na(prev_cls) & win_cls != prev_cls]$seat)
+}
+
 #' Replace prior rows in the class-share matrix with by-election shares
 #'
 #' For every seat in [byelections_between()] with both majors standing and
@@ -77,10 +108,11 @@ byelections_between <- function(election_from, election_to, table = NULL) {
 #' @param weight Share of the by-election in the replaced row: 1 replaces it
 #'   outright, 0.5 blends half and half with the general-election prior
 #'   (`AUSPOL_BYELECTION_PRIOR=blend`).
-#' @param fill When a major skipped the by-election, use it anyway: the
-#'   absent major gets its row's share moved by the statewide swing to the
-#'   by-election date, taken proportionally from every non-major class
-#'   (`AUSPOL_BYELECTION_FILL=1`; plans/prereg-byelection-fill-2026-09-30.md).
+#' @param fill When a major skipped the by-election, whether to fill the absent
+#'   major back in (`"0"` / `FALSE` = never; `"1"` / `TRUE` = all skipped-major
+#'   by-elections; `"flip"` = only skipped-major by-elections where the seat
+#'   changed party class in `byelection-winners.csv`). Default from
+#'   [byelection_fill_mode()].
 #' @param swing Optional named override of that swing (party -> points).
 #' @param deswing Before blending, subtract from each class that stood at the
 #'   by-election the statewide swing from `election_from` to the by-election
@@ -88,22 +120,42 @@ byelections_between <- function(election_from, election_to, table = NULL) {
 #'   change to the target (`AUSPOL_BYELECTION_DESWING=1`;
 #'   plans/prereg-byelection-deswing-2026-11-19.md). Default from
 #'   [byelection_deswing_on()].
+#' @param winners Optional injectable `byelection-winners.csv` data frame (used
+#'   when `fill = "flip"`).
 #' @return `mat` with attribute `byelection` = list(applied, skipped, filled,
 #'   deswung, cases).
 #' @export
 byelection_prior <- function(mat, election_from, election_to, table = NULL, weight = 1,
-                             fill = identical(Sys.getenv("AUSPOL_BYELECTION_FILL", "0"), "1"), swing = NULL,
-                             deswing = byelection_deswing_on()) {
+                             fill = byelection_fill_mode(), swing = NULL,
+                             deswing = byelection_deswing_on(), winners = NULL) {
+  fill_mode <- if (is.logical(fill) && length(fill) == 1L && !is.na(fill)) {
+    if (fill) "1" else "0"
+  } else if (is.character(fill) && length(fill) == 1L && fill %in% c("0", "1", "flip")) {
+    fill
+  } else {
+    stop("fill must be FALSE/TRUE or \"0\"/\"1\"/\"flip\"", call. = FALSE)
+  }
   s <- byelections_between(election_from, election_to, table = table)
   applied <- character(0); skipped <- character(0); deswung <- character(0)
   if (identical(attr(s, "reason"), "no-table")) {
     attr(mat, "byelection") <- list(applied = applied, skipped = "NO TABLE -- nothing could apply", cases = s)
     return(mat)
   }
+  flip_seats <- if (identical(fill_mode, "flip")) .byelection_flip_seats(election_from, election_to, winners = winners) else character(0)
+  # Cache polls & prior results once per election call instead of reloading per seat
+  .swing_cache <- new.env(parent = emptyenv())
+  .swing_cache$loaded <- FALSE
   filled <- character(0)
   if (nrow(s)) for (st in unique(s$seat)) {
     rows <- s[s$seat == st]
-    if (!isTRUE(rows$both_majors[1]) && !fill) { skipped <- c(skipped, sprintf("%s (a major did not stand)", st)); next }
+    if (!isTRUE(rows$both_majors[1])) {
+      do_fill <- identical(fill_mode, "1") || (identical(fill_mode, "flip") && normalise_seat(st) %in% flip_seats)
+      if (!do_fill) {
+        skipped <- c(skipped, sprintf("%s (a major did not stand%s)", st,
+                                      if (identical(fill_mode, "flip")) "; hold" else ""))
+        next
+      }
+    }
     if (!st %in% rownames(mat)) { skipped <- c(skipped, sprintf("%s (no such seat in the prior)", st)); next }
     new <- stats::setNames(rep(0, ncol(mat)), colnames(mat))
     known <- rows$party %in% names(new)
@@ -116,13 +168,14 @@ byelection_prior <- function(mat, election_from, election_to, table = NULL, weig
       # from everyone who is not a major (they picked its vote up).
       absent <- intersect(setdiff(c("ALP", "LNP"), rows$party), colnames(mat))
       if (!length(absent)) { skipped <- c(skipped, sprintf("%s (absent major not a class of the prior)", st)); next }
-      put <- stats::setNames(pmax(0, mat[st, absent] + .byelection_swing(election_from, election_to, rows$date[1], absent, mat, swing)), absent)
+      put <- stats::setNames(pmax(0, mat[st, absent] + .byelection_swing(election_from, election_to, rows$date[1], absent, mat, swing, cache = .swing_cache)), absent)
       minors <- setdiff(names(new), c("ALP", "LNP"))
       pool <- sum(new[minors])
       if (sum(put) > 0 && sum(put) >= pool) put <- put * pool / sum(put)   # cannot take more than the minors hold
       if (pool > 0) new[minors] <- new[minors] * (pool - sum(put)) / pool
       new[absent] <- put
-      filled <- c(filled, sprintf("%s (%s)", st, paste(sprintf("%s %.1f", absent, put), collapse = ", ")))
+      filled <- c(filled, sprintf("%s (%s%s)", st, paste(sprintf("%s %.1f", absent, put), collapse = ", "),
+                                  if (identical(fill_mode, "flip")) ", flip" else ""))
     }
     if (deswing) {
       # The row is later swung by the FULL statewide change from election_from to
@@ -131,7 +184,7 @@ byelection_prior <- function(mat, election_from, election_to, table = NULL, weig
       # election_from terms like the general-election row it is blended with.
       # Only classes that stood (share > 0) move; a class with no polls moves 0.
       cls <- intersect(c("ALP", "LNP", "GRN", "ONP"), names(new)[new > 0])   # the polled classes
-      sw <- .byelection_swing(election_from, election_to, rows$date[1], cls, mat, swing, use = "by-election left un-de-swung")
+      sw <- .byelection_swing(election_from, election_to, rows$date[1], cls, mat, swing, use = "by-election left un-de-swung", cache = .swing_cache)
       sw[!is.finite(sw)] <- 0
       new[cls] <- pmax(0, new[cls] - sw[cls])
       new <- 100 * new / sum(new)
@@ -158,15 +211,20 @@ byelection_prior <- function(mat, election_from, election_to, table = NULL, weig
 #' @param use What a zero swing means for the caller, for the log line.
 #' @return Named numeric, points, one per party.
 #' @keywords internal
-.byelection_swing <- function(election_from, election_to, date, parties, mat, swing = NULL, use = "absent major filled") {
+.byelection_swing <- function(election_from, election_to, date, parties, mat, swing = NULL, use = "absent major filled", cache = NULL) {
   if (!is.null(swing)) return(stats::setNames(unname(swing[parties]), parties))
   reg <- sub("[0-9]{4}$", "", election_to)
-  pol <- tryCatch(suppressMessages(load_polls(reg)), error = function(e) NULL)
+  if (!is.null(cache) && isTRUE(cache$loaded)) {
+    pol <- cache$pol; pr <- cache$pr
+  } else {
+    pol <- tryCatch(suppressMessages(load_polls(reg)), error = function(e) NULL)
+    pr <- tryCatch(load_prior_results(), error = function(e) NULL)
+    if (!is.null(cache)) { cache$pol <- pol; cache$pr <- pr; cache$loaded <- TRUE }
+  }
   out <- stats::setNames(rep(0, length(parties)), parties)
   if (is.null(pol)) { cat(sprintf("BYF1! %s: no polls readable -- %s at ZERO swing\n", election_to, use)); return(out) }
   d0 <- as.Date(date)
   win <- pol[which(pol$date <= d0 & pol$date > d0 - 90), ]
-  pr <- tryCatch(load_prior_results(), error = function(e) NULL)
   yr_to <- as.integer(sub("^[a-z]+", "", election_to))
   for (p in parties) {
     now <- if (p %in% names(win)) mean(win[[p]], na.rm = TRUE) else NA_real_
