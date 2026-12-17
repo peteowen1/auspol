@@ -173,7 +173,7 @@ for (e in elections) {
 # ---- 3. live targets: elections not yet held, trained on every corpus row ------
 # Every corpus election precedes them, so the all-rows model IS as-at for them.
 # Named on the command line (default vic2026,nsw2027), never inferred from the date list.
-LIVE <- if (length(a) >= 3) strsplit(a[3], ",")[[1]] else c("vic2026", "nsw2027")
+LIVE <- if (length(a) >= 3) strsplit(a[3], ",")[[1]] else setdiff(c("vic2026", "nsw2027"), unique(TF$election))
 for (e in LIVE) {
   if (!e %in% names(dates)) stop("live target ", e, " has no election date")
   if (!all(TF$election %in% names(dates)[dates < dates[[e]]]))

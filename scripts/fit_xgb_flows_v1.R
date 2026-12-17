@@ -169,7 +169,8 @@ PAIRS <- list(
   list(election="nsw2023",prev="nsw2019"), list(election="qld2020",prev="qld2017"),
   list(election="qld2024",prev="qld2020"), list(election="sa2026", prev="sa2022"),
   list(election="vic2014",prev="vic2010"), list(election="vic2018",prev="vic2014"),
-  list(election="vic2022",prev="vic2018"), list(election="wa2005", prev="wa2001"),
+  list(election="vic2022",prev="vic2018"), list(election="vic2026",prev="vic2022"),
+  list(election="wa2005", prev="wa2001"),
   list(election="wa2008", prev="wa2005"),  list(election="wa2013",prev="wa2008"),
   list(election="wa2017", prev="wa2013"),  list(election="wa2021",prev="wa2017"),
   list(election="wa2025", prev="wa2021"))

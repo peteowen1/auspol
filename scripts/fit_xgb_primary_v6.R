@@ -76,6 +76,7 @@ PAIRS <- list(
   list(election = "vic2014", prev = "vic2010", region = "vic"),
   list(election = "vic2018", prev = "vic2014", region = "vic"),
   list(election = "vic2022", prev = "vic2018", region = "vic"),
+  list(election = "vic2026", prev = "vic2022", region = "vic"),
   list(election = "wa2001",  prev = "wa1996",  region = "wa"),
   list(election = "wa2005",  prev = "wa2001",  region = "wa"),
   list(election = "wa2008",  prev = "wa2005",  region = "wa"),
@@ -123,6 +124,7 @@ SURGE_CANON <- list(
   list(election = "fed2019", prev = "fed2016", region = "fed"),
   list(election = "fed2022", prev = "fed2019", region = "fed"),
   list(election = "vic2022", prev = "vic2018", region = "vic"),
+  list(election = "vic2026", prev = "vic2022", region = "vic"),
   list(election = "nsw2023", prev = "nsw2019", region = "nsw"),
   list(election = "sa2026",  prev = "sa2022",  region = "sa"),
   list(election = "wa2008",  prev = "wa2005",  region = "wa")
