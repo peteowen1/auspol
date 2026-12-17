@@ -73,3 +73,37 @@ test_that("AUSPOL_BYELECTION_DESWING defaults on (shipped 2026-11-19) and reject
   withr::with_envvar(c(AUSPOL_BYELECTION_DESWING = "0"), expect_false(byelection_deswing_on()))
   withr::with_envvar(c(AUSPOL_BYELECTION_DESWING = "yes"), expect_error(byelection_deswing_on(), "must be"))
 })
+
+test_that("AUSPOL_BYELECTION_FILL=flip fills skipped-major flips while leaving safe holds untouched", {
+  withr::with_envvar(c(AUSPOL_BYELECTION_FILL = NA), expect_equal(byelection_fill_mode(), "0"))
+  withr::with_envvar(c(AUSPOL_BYELECTION_FILL = "flip"), expect_equal(byelection_fill_mode(), "flip"))
+  withr::with_envvar(c(AUSPOL_BYELECTION_FILL = "1"), expect_equal(byelection_fill_mode(), "1"))
+  withr::with_envvar(c(AUSPOL_BYELECTION_FILL = "bad"), expect_error(byelection_fill_mode(), "must be"))
+
+  tab2 <- data.frame(
+    region = "vic",
+    seat = c(rep("Prahran", 2), rep("Warrandyte", 2)),
+    date = as.Date(c(rep("2025-02-08", 2), rep("2023-08-26", 2))),
+    candidate = "x",
+    party_raw = c("Liberal", "Greens", "Liberal", "Greens"),
+    votes = 1, pct = c(50, 50, 60, 40), source = "test", stringsAsFactors = FALSE
+  )
+  win2 <- data.frame(
+    region = "vic",
+    seat = c("Prahran", "Warrandyte"),
+    date = as.Date(c("2025-02-08", "2023-08-26")),
+    winner_party_raw = c("Liberal", "Liberal"),
+    prev_party_raw = c("Greens", "Liberal"),
+    source = "test", stringsAsFactors = FALSE
+  )
+  m2 <- matrix(c(30, 30, 40, 50, 30, 20), 2, byrow = TRUE,
+               dimnames = list(c("Prahran", "Warrandyte"), c("LNP", "ALP", "GRN")))
+  r <- byelection_prior(m2, "vic2022", "vic2026", table = tab2, winners = win2,
+                        fill = "flip", swing = c(ALP = -10), deswing = FALSE)
+  a <- attr(r, "byelection")
+  # Prahran flipped (Greens -> Liberal) so it is filled; Warrandyte held (Liberal -> Liberal) so it stays untouched
+  expect_equal(a$applied, "Prahran")
+  expect_match(a$skipped, "Warrandyte.*hold")
+  expect_equal(unname(r["Prahran", ]), c(50, 20, 30))
+  expect_equal(unname(r["Warrandyte", ]), c(50, 30, 20))
+})

@@ -24,11 +24,11 @@ options(auspol.root = normalizePath("."))
 suppressMessages(devtools::load_all(quiet = TRUE))
 suppressMessages(library(data.table))
 suppressMessages(library(xgboost))
+source("scripts/published_flags.R"); apply_published_flags()
 a <- commandArgs(TRUE)
 # No arguments (rebuild stage 4c): the tag and half-life the forecast ships with,
 # so the rebuild cannot train one variant while published_flags.R reads another.
 if (!length(a)) {
-  source("scripts/published_flags.R")
   a <- c(PUBLISHED_FLAGS[["AUSPOL_FLOW_MODEL_TAG"]], PUBLISHED_FLAGS[["AUSPOL_FLOW_RATE_HL"]])
   if (!identical(PUBLISHED_FLAGS[["AUSPOL_FLOW_TF"]], "1")) { cat("XFT0  AUSPOL_FLOW_TF is not shipped -- nothing to train\n"); quit(status = 0) }
 }
@@ -133,9 +133,21 @@ for (e in elections) {
   te <- TF$election == e
   pe <- pmax(0, predict(m, X[te, , drop = FALSE]))
   if (FLOW_SIMPLEX_W > 0) {
-    sf <- fit_flow_simplex_xgb(TF[keep], TF[te], feat_cols, seed = as.integer(Sys.getenv("AUSPOL_XGB_SEED", "42")))
-    xgb.save(sf$model, file.path(OUT_W, sprintf("xgb-flows-v1-%s-simplex-asat-%s.model", TAG, e)))
-    pe <- (1 - FLOW_SIMPLEX_W) * pe + FLOW_SIMPLEX_W * sf$pred
+    ev_tr <- paste(TF$election[keep], TF$seat[keep], TF$from[keep], TF$surv[keep], sep = "|")
+    eb_tr <- compute_eb_flow_prior(TF$cond_rate[keep], TF$cond_n[keep], TF$pool_rate[keep], TF$pool_n[keep], TF$n_survivors[keep], ev_tr)
+    ev_te <- paste(TF$election[te], TF$seat[te], TF$from[te], TF$surv[te], sep = "|")
+    eb_te <- compute_eb_flow_prior(TF$cond_rate[te], TF$cond_n[te], TF$pool_rate[te], TF$pool_n[te], TF$n_survivors[te], ev_te)
+    .s0 <- as.integer(Sys.getenv("AUSPOL_XGB_SEED", "42"))
+    sf <- fit_flow_simplex_xgb(
+      X = X[keep, , drop = FALSE], y = y[keep], eb_prior = eb_tr, event_id = ev_tr,
+      weights = .onp_w(keep, dates[[e]]), seeds = c(.s0, .s0 + 59L, .s0 + 735L)
+    )
+    save_flow_simplex_xgb(sf, file.path(OUT_W, sprintf("xgb-flows-v1-%s-simplex-asat-%s", TAG, e)))
+    # Renormalise standard xgb prediction per event before blending with simplex prediction
+    .gid_te <- as.integer(factor(ev_te))
+    .ps_te <- rowsum(pe, .gid_te, reorder = TRUE)[, 1L]
+    pe_norm <- ifelse(.ps_te[.gid_te] > 0, pe / .ps_te[.gid_te], eb_te)
+    pe <- (1 - FLOW_SIMPLEX_W) * pe_norm + FLOW_SIMPLEX_W * predict_flow_simplex_xgb(sf, X[te, , drop = FALSE], eb_te, ev_te)
   }
   cat(sprintf("XFT3  %-8s %2d prior elections, %5d rows; RMSE on this election %.4f\n",
               e, length(prior), sum(keep), sqrt(mean((pe - y[te])^2))))
@@ -155,6 +167,16 @@ for (e in LIVE) {
                  nrounds = NROUNDS, verbose = 0)
   f <- file.path(OUT_W, sprintf("xgb-flows-v1-%s-asat-%s.model", TAG, e))
   xgb.save(m, f)
+  if (FLOW_SIMPLEX_W > 0) {
+    ev_all <- paste(TF$election, TF$seat, TF$from, TF$surv, sep = "|")
+    eb_all <- compute_eb_flow_prior(TF$cond_rate, TF$cond_n, TF$pool_rate, TF$pool_n, TF$n_survivors, ev_all)
+    .s0 <- as.integer(Sys.getenv("AUSPOL_XGB_SEED", "42"))
+    sf <- fit_flow_simplex_xgb(
+      X = X, y = y, eb_prior = eb_all, event_id = ev_all,
+      weights = .onp_w(rep(TRUE, nrow(TF)), dates[[e]]), seeds = c(.s0, .s0 + 59L, .s0 + 735L)
+    )
+    save_flow_simplex_xgb(sf, file.path(OUT_W, sprintf("xgb-flows-v1-%s-simplex-asat-%s", TAG, e)))
+  }
   cat(sprintf("XFT5  %-8s LIVE: all %d corpus elections, %d rows -> %s\n", e, uniqueN(TF$election), nrow(TF), basename(f)))
   man[[e]] <- data.table(election = e, n_prior = uniqueN(TF$election), n_train = nrow(TF), nrounds = NROUNDS,
                          half_life = HL, rmse = NA_real_, file = basename(f))

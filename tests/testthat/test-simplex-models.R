@@ -81,3 +81,71 @@ test_that("draw_correlated_flow_shocks matches target marginal SD and cross-seat
   off_diag <- cm[upper.tri(cm)]
   expect_equal(mean(off_diag), 0.50, tolerance = 0.04)
 })
+
+test_that("save/load helpers preserve exact predictions for primary and flow simplex models", {
+  skip_if_not_installed("xgboost")
+  td <- tempfile("simplex_io_")
+  dir.create(td)
+  on.exit(unlink(td, recursive = TRUE), add = TRUE)
+
+  # Primary round-trip
+  set.seed(11)
+  n_s <- 25L; pts <- c("ALP", "LNP", "GRN", "ONP")
+  sk <- rep(sprintf("s%02d", seq_len(n_s)), each = 4L)
+  bp <- pmax(1, rep(c(35, 35, 15, 15), times = n_s) + rnorm(n_s * 4L, 0, 2))
+  Xp <- cbind(base_pred = bp, x1 = rnorm(length(bp)))
+  gid <- as.integer(factor(sk))
+  yp <- 100 * auspol:::.auspol_group_softmax(log(bp) + 0.15 * Xp[, "x1"], gid)
+  fp <- fit_primary_simplex_xgb(Xp, yp, bp, sk, seeds = c(1L, 2L), nrounds = 15L, nthread = 2L)
+  p1 <- predict_primary_simplex_xgb(fp, Xp, bp, sk)
+  pref_p <- file.path(td, "prim_sm")
+  save_primary_simplex_xgb(fp, pref_p)
+  fp2 <- load_primary_simplex_xgb(pref_p)
+  p2 <- predict_primary_simplex_xgb(fp2, Xp, bp, sk)
+  expect_equal(p1, p2, tolerance = 1e-6)
+
+  # Flow round-trip
+  n_ev <- 30L
+  ev <- rep(sprintf("e%02d", seq_len(n_ev)), each = 3L)
+  eb <- compute_eb_flow_prior(rep(c(0.5, 0.3, 0.2), n_ev), rep(10, 3L * n_ev),
+                              rep(c(0.5, 0.3, 0.2), n_ev), rep(40, 3L * n_ev), 3L, ev)
+  Xf <- cbind(eb = eb, x1 = rnorm(length(eb)))
+  yf <- auspol:::.auspol_group_softmax(log(eb) + 0.2 * Xf[, "x1"], as.integer(factor(ev)))
+  ff <- fit_flow_simplex_xgb(Xf, yf, eb, ev, seeds = c(3L, 4L), nrounds = 15L, min_child_weight = 1, nthread = 2L)
+  q1 <- predict_flow_simplex_xgb(ff, Xf, eb, ev)
+  pref_f <- file.path(td, "flow_sm")
+  save_flow_simplex_xgb(ff, pref_f)
+  ff2 <- load_flow_simplex_xgb(pref_f)
+  q2 <- predict_flow_simplex_xgb(ff2, Xf, eb, ev)
+  expect_equal(q1, q2, tolerance = 1e-6)
+})
+
+test_that("add_seat_context_features builds exact cross-party seat context without reordering", {
+  dt <- data.table::data.table(
+    pair = c(rep("vic2026", 8L)),
+    seat = c(rep("Inner", 4L), rep("Outer", 4L)),
+    party = rep(c("ALP", "LNP", "GRN", "ONP"), 2L),
+    base_pred = c(25, 35, 32, 8, 22, 34, 10, 34),
+    level_prev = rep(c(37, 35, 11, 1), 2L),
+    level_pred = rep(c(20, 36, 15, 20), 2L)
+  )
+  orig_order <- paste(dt$seat, dt$party)
+  dt <- add_seat_context_features(dt, group_col = "pair")
+  expect_true(all(SEAT_CTX_COLS %in% names(dt)))
+  expect_identical(paste(dt$seat, dt$party), orig_order)
+  # Inner seat: ONP base = 8, state ONP pred = 20 => dev = -12; GRN base = 32; ALP swing = -17
+  expect_equal(dt$seat_onp_base[1:4], rep(8, 4L))
+  expect_equal(dt$seat_onp_dev[1:4], rep(-12, 4L))
+  expect_equal(dt$state_onp_surge[1:4], rep(19, 4L))
+  expect_equal(dt$seat_grn_base[1:4], rep(32, 4L))
+  expect_equal(dt$seat_alp_base[1:4], rep(25, 4L))
+  expect_equal(dt$state_alp_swing[1:4], rep(-17, 4L))
+  expect_equal(dt$state_lnp_swing[1:4], rep(1, 4L))
+  # Outer seat: ONP base = 34, dev = +14
+  expect_equal(dt$seat_onp_base[5:8], rep(34, 4L))
+  expect_equal(dt$seat_onp_dev[5:8], rep(14, 4L))
+  # Single-election mode (group_col = NULL) matches identical values
+  dt2 <- data.table::copy(dt[, .(seat, party, base_pred, level_prev, level_pred)])
+  dt2 <- add_seat_context_features(dt2, group_col = NULL)
+  for (cc in SEAT_CTX_COLS) expect_equal(dt2[[cc]], dt[[cc]])
+})

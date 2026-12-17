@@ -437,7 +437,29 @@ xgb_flow_conditional_override_for <- function(shares, target_election, prev_elec
   }
   X <- as.matrix(ALLR[, ..feat_cols])
   pred <- pmax(0, predict(model, X))
-  ALLR[, pred := pred]
+  # Event-Simplex CE flow blend (AUSPOL_FLOW_SIMPLEX_W > 0):
+  # loads the matching as-at simplex ensemble saved by fit_xgb_flows_tf.R.
+  .fsw <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_SIMPLEX_W", "0")))
+  if (is.finite(.fsw) && .fsw > 0) {
+    .fs_pref <- out_path(sprintf("xgb-flows-v1%s-simplex-asat-%s", .flow_model_tag(), target_election))
+    if (file.exists(paste0(.fs_pref, ".json"))) {
+      .fs_obj <- load_flow_simplex_xgb(.fs_pref)
+      .ev_id <- paste(ALLR$seat_i, ALLR$from, ALLR$surv, sep = "|")
+      .eb_p <- compute_eb_flow_prior(ALLR$cond_rate, ALLR$cond_n, ALLR$pool_rate, ALLR$pool_n, ALLR$n_survivors, .ev_id)
+      # Renormalise standard xgb prediction per event before blending with simplex prediction
+      .gid <- as.integer(factor(.ev_id))
+      .ps <- rowsum(pred, .gid, reorder = TRUE)[, 1L]
+      .p_norm <- ifelse(.ps[.gid] > 0, pred / .ps[.gid], .eb_p)
+      .sm_p <- predict_flow_simplex_xgb(.fs_obj, X, .eb_p, .ev_id)
+      pred <- (1 - .fsw) * .p_norm + .fsw * .sm_p
+      cat(sprintf("XF9s  Event-Simplex CE flow blend ON for %s (w=%.2f, %d member(s))\n",
+                  target_election, .fsw, length(.fs_obj$models)))
+    } else {
+      cat(sprintf("XF9s! AUSPOL_FLOW_SIMPLEX_W=%.2f but %s.json missing -- run scripts/fit_xgb_flows_tf.R; using standard flow xgb only\n",
+                  .fsw, .fs_pref))
+    }
+  }
+  data.table::set(ALLR, j = "pred", value = pred)
 
   # ONE NATION KEYS FROM THE HISTORY RATE (AUSPOL_ONP_FLOW_KEYS, default "0" =
   # unchanged). The trees have 6-14 training rows per One Nation key and lean
