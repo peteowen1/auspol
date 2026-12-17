@@ -149,3 +149,34 @@ test_that("add_seat_context_features builds exact cross-party seat context witho
   dt2 <- add_seat_context_features(dt2, group_col = NULL)
   for (cc in SEAT_CTX_COLS) expect_equal(dt2[[cc]], dt[[cc]])
 })
+
+test_that("add_census_z_features z-scores strictly within pair without reordering", {
+  cf <- tempfile(fileext = ".csv")
+  on.exit(unlink(cf), add = TRUE)
+  utils::write.csv(data.frame(
+    pair = c("p1", "p1", "p1", "p2", "p2", "p2"),
+    seat = c("Seat A", "Seat B", "Seat C", "Seat A", "Seat B", "Seat C"),
+    yr12_pct = c(40, 50, 60, 70, 80, 90),
+    over55_pct = c(20, 30, 40, 25, 35, 45),
+    born_aus_pct = c(60, 70, 80, 50, 60, 70)
+  ), cf, row.names = FALSE)
+
+  dt <- data.table::data.table(
+    pair = c("p1", "p1", "p1", "p2", "p2", "p2", "p1"),
+    seat = c("Seat C", "Seat A", "Seat B", "Seat A", "Seat B", "Seat C", "Unknown Seat"),
+    party = c("ALP", "ALP", "LNP", "ALP", "LNP", "GRN", "IND")
+  )
+  orig_order <- paste(dt$pair, dt$seat, dt$party)
+  dt <- add_census_z_features(dt, group_col = "pair", mode = "top3", census_path = cf)
+  expect_true(all(CENSUS_Z_TOP3_COLS %in% names(dt)))
+  expect_identical(paste(dt$pair, dt$seat, dt$party), orig_order)
+  # Exact z-scores: (-1, 0, +1) for (40, 50, 60) and IDENTICAL for shifted (70, 80, 90) -> zero drift!
+  expect_equal(dt$z_yr12[1:3], c(1, -1, 0), tolerance = 1e-8)
+  expect_equal(dt$z_yr12[4:6], c(-1, 0, 1), tolerance = 1e-8)
+  expect_true(is.na(dt$z_yr12[7]))
+
+  # Single-election serving mode (group_col = NULL, target_pair = "p2")
+  dt_live <- data.table::data.table(seat = c("Seat A", "Seat B", "Seat C"), party = c("ALP", "LNP", "GRN"))
+  dt_live <- add_census_z_features(dt_live, group_col = NULL, target_pair = "p2", mode = "top3", census_path = cf)
+  expect_equal(dt_live$z_yr12, c(-1, 0, 1), tolerance = 1e-8)
+})

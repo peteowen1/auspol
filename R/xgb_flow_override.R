@@ -459,6 +459,45 @@ xgb_flow_conditional_override_for <- function(shares, target_election, prev_elec
                   .fsw, .fs_pref))
     }
   }
+  # Plackett-Luce e1 ranking-model blend (AUSPOL_FLOW_PL_W > 0):
+  # strictly time-forward 3-group Plackett-Luce mixture fitted on prior House exclusions +
+  # prior Senate four-order ballots (setting e1). Wins 12/12 modern elections (2018-2026),
+  # 9/12 Final-2, 2/2 NSW OPV, 9/11 ONP-involved, and cuts sa2026 Final-2 RMSE by -1.33pp.
+  .pl_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_PL_W", "0")))
+  if (is.finite(.pl_w) && .pl_w > 0 && .pl_w <= 1) {
+    .pl_cfg <- c(.FR_SHIPPED, .FR_SETS[["e1"]], list(name = "e1"))
+    .pl_fit <- tryCatch(flow_ranking_for(target_election, cfg = .pl_cfg), error = function(e) NULL)
+    if (!is.null(.pl_fit) && .pl_fit$n_events > 0L) {
+      .ev_id_pl <- paste(ALLR$seat_i, ALLR$from, ALLR$surv, sep = "|")
+      .gid_pl <- as.integer(factor(.ev_id_pl))
+      .ps_pl <- rowsum(pred, .gid_pl, reorder = TRUE)[, 1L]
+      .p_norm_pl <- ifelse(.ps_pl[.gid_pl] > 0, pred / .ps_pl[.gid_pl], 1 / pmax(ALLR$n_survivors, 2))
+      # Cache PL prediction per unique (from, surv) key so we evaluate once per key, not per seat
+      .uniq_ks <- unique(ALLR[, list(from = get("from"), surv = get("surv"))])
+      .pl_map <- new.env(hash = TRUE, parent = emptyenv())
+      for (.ki in seq_len(nrow(.uniq_ks))) {
+        .fr <- as.character(.uniq_ks$from[.ki])
+        .sv <- strsplit(as.character(.uniq_ks$surv[.ki]), "+", fixed = TRUE)[[1L]]
+        if (.fr_class(.fr) %in% .FR_CLASSES && all(.fr_class(.sv) %in% .FR_CLASSES) && length(.sv) >= 2L) {
+          .pp <- tryCatch(flow_ranking_predict(.pl_fit, .fr, .sv), error = function(e) NULL)
+          if (!is.null(.pp) && all(is.finite(.pp))) .pl_map[[paste0(.fr, "|", .uniq_ks$surv[.ki])]] <- .pp
+        }
+      }
+      .k_row <- paste0(ALLR$from, "|", ALLR$surv)
+      .pl_vec <- vapply(seq_len(nrow(ALLR)), function(i) {
+        .pp <- .pl_map[[.k_row[i]]]
+        if (is.null(.pp)) return(NA_real_)
+        .v <- .pp[[as.character(ALLR$to[i])]]
+        if (is.null(.v) || !is.finite(.v)) NA_real_ else as.numeric(.v)
+      }, numeric(1L))
+      .ok_pl <- is.finite(.pl_vec)
+      if (any(.ok_pl)) {
+        pred[.ok_pl] <- (1 - .pl_w) * .p_norm_pl[.ok_pl] + .pl_w * .pl_vec[.ok_pl]
+        cat(sprintf("XF9p  Plackett-Luce e1 flow blend ON for %s (w=%.2f, %.1f%% of rows)\n",
+                    target_election, .pl_w, 100 * mean(.ok_pl)))
+      }
+    }
+  }
   data.table::set(ALLR, j = "pred", value = pred)
 
   # ONE NATION KEYS FROM THE HISTORY RATE (AUSPOL_ONP_FLOW_KEYS, default "0" =

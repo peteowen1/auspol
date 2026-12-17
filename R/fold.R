@@ -177,7 +177,7 @@ unfold_others <- function(polls, fits, parties = NULL, oth = "OTH",
       discount = disc, oth_after = after
     )
   }
-  for (a in c("parties", "region", "cycle_year", "cycle_start", "cycle_end")) {
+  for (a in c("parties", "region", "cycle_year", "cycle_start", "cycle_end", "election_date")) {
     data.table::setattr(out, a, attr(polls, a))
   }
   data.table::setattr(out, "folded", data.table::rbindlist(log))
@@ -319,7 +319,7 @@ refold_unfitted <- function(polls, fits, parties = NULL, oth = "OTH") {
 
   data.table::setattr(out, "refolded",
                       if (length(log)) data.table::rbindlist(log) else NULL)
-  for (a in c("parties", "region", "cycle_year", "cycle_start", "cycle_end")) {
+  for (a in c("parties", "region", "cycle_year", "cycle_start", "cycle_end", "election_date")) {
     data.table::setattr(out, a, attr(polls, a))
   }
   out
