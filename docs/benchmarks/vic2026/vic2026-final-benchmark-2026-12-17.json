@@ -1,0 +1,574 @@
+{
+  "snapshot_stamp": "20261216_110614",
+  "actual_counts": {
+    "ALP": 3,
+    "GRN": 9,
+    "LNP": 74,
+    "ONP": 2
+  },
+  "freeze_2026_11_27": [
+    {
+      "calls_right": 71,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.4964,
+      "logloss_1e4": 0.4964,
+      "brier": 0.1568,
+      "called_counts": {
+        "ALP": 13,
+        "GRN": 6,
+        "LNP": 66,
+        "ONP": 3
+      },
+      "key": "poliwave",
+      "label": "Poliwave",
+      "paired_diff_vs_ours": -0.2582,
+      "paired_se": 0.0664
+    },
+    {
+      "calls_right": 68,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.5873,
+      "logloss_1e4": 0.5873,
+      "brier": 0.1926,
+      "called_counts": {
+        "ALP": 18,
+        "GRN": 6,
+        "LNP": 63,
+        "ONP": 1
+      },
+      "key": "aeforecasts",
+      "label": "AE Forecasts",
+      "paired_diff_vs_ours": -0.1673,
+      "paired_se": 0.0568
+    },
+    {
+      "calls_right": 60,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.5994,
+      "logloss_1e4": 0.5994,
+      "brier": 0.2055,
+      "called_counts": {
+        "ALP": 22,
+        "GRN": 6,
+        "LNP": 51,
+        "ONP": 9
+      },
+      "key": "sportsbet",
+      "label": "Sportsbet",
+      "paired_diff_vs_ours": -0.1553,
+      "paired_se": 0.0507
+    },
+    {
+      "calls_right": 7,
+      "calls_n": 9,
+      "ties": 1,
+      "prob_n": 10,
+      "logloss": 0.6036,
+      "logloss_1e4": 0.6036,
+      "brier": 0.217,
+      "called_counts": {
+        "GRN": 2,
+        "LNP": 6,
+        "ONP": 1
+      },
+      "key": "betfair",
+      "label": "Betfair",
+      "paired_diff_vs_ours": -0.6142,
+      "paired_se": 0.2772
+    },
+    {
+      "calls_right": 62,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.6254,
+      "logloss_1e4": 0.6254,
+      "brier": 0.2089,
+      "called_counts": {
+        "ALP": 21,
+        "GRN": 7,
+        "LNP": 52,
+        "ONP": 8
+      },
+      "key": "tab",
+      "label": "TAB",
+      "paired_diff_vs_ours": -0.1293,
+      "paired_se": 0.055
+    },
+    {
+      "calls_right": 52,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.7547,
+      "logloss_1e4": 0.7547,
+      "brier": 0.2633,
+      "called_counts": {
+        "ALP": 25,
+        "GRN": 5,
+        "LNP": 44,
+        "ONP": 14
+      },
+      "key": "ours",
+      "label": "In The Game (published)",
+      "paired_diff_vs_ours": null,
+      "paired_se": null
+    },
+    {
+      "calls_right": 57,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.7858,
+      "logloss_1e4": 0.7858,
+      "brier": 0.2664,
+      "called_counts": {
+        "ALP": 25,
+        "GRN": 7,
+        "IND": 1,
+        "LNP": 49,
+        "ONP": 6
+      },
+      "key": "firstpreference",
+      "label": "First Preference",
+      "paired_diff_vs_ours": 0.0311,
+      "paired_se": 0.0684
+    },
+    {
+      "calls_right": 58,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.844,
+      "logloss_1e4": 0.844,
+      "brier": 0.2877,
+      "called_counts": {
+        "ALP": 24,
+        "GRN": 6,
+        "LNP": 50,
+        "ONP": 8
+      },
+      "key": "theswingison",
+      "label": "The Swing Is On",
+      "paired_diff_vs_ours": 0.0893,
+      "paired_se": 0.0621
+    },
+    {
+      "calls_right": 69,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 0,
+      "logloss": null,
+      "logloss_1e4": null,
+      "brier": null,
+      "called_counts": {
+        "ALP": 5,
+        "GRN": 8,
+        "IND": 1,
+        "LNP": 64,
+        "ONP": 10
+      },
+      "key": "ges",
+      "label": "Global Election Sim",
+      "paired_diff_vs_ours": null,
+      "paired_se": null
+    },
+    {
+      "calls_right": 59,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 0,
+      "logloss": null,
+      "logloss_1e4": null,
+      "brier": null,
+      "called_counts": {
+        "ALP": 29,
+        "GRN": 6,
+        "LNP": 52,
+        "ONP": 1
+      },
+      "key": "jago-ours",
+      "label": "Jago-Ours",
+      "paired_diff_vs_ours": null,
+      "paired_se": null
+    }
+  ],
+  "freeze_2026_11_28": [
+    {
+      "calls_right": 68,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.4945,
+      "logloss_1e4": 0.4945,
+      "brier": 0.1606,
+      "called_counts": {
+        "ALP": 14,
+        "GRN": 7,
+        "LNP": 57,
+        "ONP": 10
+      },
+      "key": "sportsbet",
+      "label": "Sportsbet",
+      "paired_diff_vs_ours": -0.2522,
+      "paired_se": 0.0548
+    },
+    {
+      "calls_right": 71,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.4964,
+      "logloss_1e4": 0.4964,
+      "brier": 0.1568,
+      "called_counts": {
+        "ALP": 13,
+        "GRN": 6,
+        "LNP": 66,
+        "ONP": 3
+      },
+      "key": "poliwave",
+      "label": "Poliwave",
+      "paired_diff_vs_ours": -0.2503,
+      "paired_se": 0.0657
+    },
+    {
+      "calls_right": 70,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.5108,
+      "logloss_1e4": 0.5108,
+      "brier": 0.1635,
+      "called_counts": {
+        "ALP": 13,
+        "GRN": 7,
+        "LNP": 59,
+        "ONP": 9
+      },
+      "key": "tab",
+      "label": "TAB",
+      "paired_diff_vs_ours": -0.2359,
+      "paired_se": 0.0556
+    },
+    {
+      "calls_right": 71,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.5575,
+      "logloss_1e4": 0.5575,
+      "brier": 0.1761,
+      "called_counts": {
+        "ALP": 15,
+        "GRN": 6,
+        "LNP": 66,
+        "ONP": 1
+      },
+      "key": "aeforecasts",
+      "label": "AE Forecasts",
+      "paired_diff_vs_ours": -0.1892,
+      "paired_se": 0.0596
+    },
+    {
+      "calls_right": 62,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.6426,
+      "logloss_1e4": 0.6426,
+      "brier": 0.2178,
+      "called_counts": {
+        "ALP": 23,
+        "GRN": 5,
+        "LNP": 58,
+        "ONP": 2
+      },
+      "key": "ours-rerun",
+      "label": "In The Game (2025 Senate ONP flow rerun)",
+      "paired_diff_vs_ours": -0.1042,
+      "paired_se": 0.0191
+    },
+    {
+      "calls_right": 53,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.7467,
+      "logloss_1e4": 0.7467,
+      "brier": 0.2607,
+      "called_counts": {
+        "ALP": 24,
+        "GRN": 5,
+        "LNP": 45,
+        "ONP": 14
+      },
+      "key": "ours",
+      "label": "In The Game (published)",
+      "paired_diff_vs_ours": null,
+      "paired_se": null
+    },
+    {
+      "calls_right": 57,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.7858,
+      "logloss_1e4": 0.7858,
+      "brier": 0.2664,
+      "called_counts": {
+        "ALP": 25,
+        "GRN": 7,
+        "IND": 1,
+        "LNP": 49,
+        "ONP": 6
+      },
+      "key": "firstpreference",
+      "label": "First Preference",
+      "paired_diff_vs_ours": 0.039,
+      "paired_se": 0.0682
+    },
+    {
+      "calls_right": 57,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 88,
+      "logloss": 0.8541,
+      "logloss_1e4": 0.8541,
+      "brier": 0.2904,
+      "called_counts": {
+        "ALP": 24,
+        "GRN": 6,
+        "LNP": 49,
+        "ONP": 9
+      },
+      "key": "theswingison",
+      "label": "The Swing Is On",
+      "paired_diff_vs_ours": 0.1074,
+      "paired_se": 0.063
+    },
+    {
+      "calls_right": 14,
+      "calls_n": 20,
+      "ties": 0,
+      "prob_n": 20,
+      "logloss": 1.1074,
+      "logloss_1e4": 0.8772,
+      "brier": 0.1886,
+      "called_counts": {
+        "ALP": 3,
+        "GRN": 1,
+        "LNP": 14,
+        "ONP": 2
+      },
+      "key": "betfair",
+      "label": "Betfair",
+      "paired_diff_vs_ours": 0.338,
+      "paired_se": 0.6636
+    },
+    {
+      "calls_right": 73,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 0,
+      "logloss": null,
+      "logloss_1e4": null,
+      "brier": null,
+      "called_counts": {
+        "ALP": 6,
+        "GRN": 9,
+        "LNP": 67,
+        "ONP": 6
+      },
+      "key": "ges",
+      "label": "Global Election Sim",
+      "paired_diff_vs_ours": null,
+      "paired_se": null
+    },
+    {
+      "calls_right": 60,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 0,
+      "logloss": null,
+      "logloss_1e4": null,
+      "brier": null,
+      "called_counts": {
+        "ALP": 22,
+        "GRN": 3,
+        "LNP": 52,
+        "ONP": 11
+      },
+      "key": "bludgertrack",
+      "label": "BludgerTrack (Poll Bludger)",
+      "paired_diff_vs_ours": null,
+      "paired_se": null
+    },
+    {
+      "calls_right": 59,
+      "calls_n": 88,
+      "ties": 0,
+      "prob_n": 0,
+      "logloss": null,
+      "logloss_1e4": null,
+      "brier": null,
+      "called_counts": {
+        "ALP": 29,
+        "GRN": 6,
+        "LNP": 52,
+        "ONP": 1
+      },
+      "key": "jago-ours",
+      "label": "Jago-Ours",
+      "paired_diff_vs_ours": null,
+      "paired_se": null
+    }
+  ],
+  "diagnostics": {
+    "total_formal_votes_2026": 3899189,
+    "statewide_fp": {
+      "ALP": {
+        "fp_2026": 18.03,
+        "fp_2022": 37.01,
+        "swing": -18.98
+      },
+      "LNP": {
+        "fp_2026": 35.66,
+        "fp_2022": 34.59,
+        "swing": 1.07
+      },
+      "GRN": {
+        "fp_2026": 14.75,
+        "fp_2022": 11.43,
+        "swing": 3.31
+      },
+      "ONP": {
+        "fp_2026": 20.38,
+        "fp_2022": 0.22,
+        "swing": 20.15
+      },
+      "IND": {
+        "fp_2026": 3.42,
+        "fp_2022": 5.46,
+        "swing": -2.04
+      },
+      "OTH_RIGHT": {
+        "fp_2026": 2.06,
+        "fp_2022": 6.53,
+        "swing": -4.46
+      },
+      "OTH": {
+        "fp_2026": 5.71,
+        "fp_2022": 4.76,
+        "swing": 0.95
+      }
+    },
+    "seat_flips_vs_2022": {
+      "ALP -> LNP": 45,
+      "ALP -> GRN": 6,
+      "ALP -> ONP": 2,
+      "GRN -> LNP": 1
+    },
+    "total_flips": 54,
+    "ours_28nov_miss_breakdown": {
+      "pred ALP / actual LNP": 15,
+      "pred ONP / actual LNP": 13,
+      "pred ALP / actual GRN": 5,
+      "pred ALP / actual ONP": 1,
+      "pred GRN / actual LNP": 1
+    },
+    "ours_28nov_top10_misses": [
+      {
+        "district": "Broadmeadows",
+        "predicted": "ALP",
+        "pred_prob": 0.767,
+        "actual": "GRN",
+        "actual_prob": 0.012,
+        "logloss": 4.386
+      },
+      {
+        "district": "Narre Warren North",
+        "predicted": "ONP",
+        "pred_prob": 0.526,
+        "actual": "LNP",
+        "actual_prob": 0.018,
+        "logloss": 3.993
+      },
+      {
+        "district": "Oakleigh",
+        "predicted": "ALP",
+        "pred_prob": 0.886,
+        "actual": "LNP",
+        "actual_prob": 0.087,
+        "logloss": 2.438
+      },
+      {
+        "district": "Prahran",
+        "predicted": "GRN",
+        "pred_prob": 0.895,
+        "actual": "LNP",
+        "actual_prob": 0.089,
+        "logloss": 2.425
+      },
+      {
+        "district": "Williamstown",
+        "predicted": "ALP",
+        "pred_prob": 0.725,
+        "actual": "GRN",
+        "actual_prob": 0.099,
+        "logloss": 2.315
+      },
+      {
+        "district": "Kalkallo",
+        "predicted": "ALP",
+        "pred_prob": 0.553,
+        "actual": "LNP",
+        "actual_prob": 0.149,
+        "logloss": 1.904
+      },
+      {
+        "district": "Ivanhoe",
+        "predicted": "ALP",
+        "pred_prob": 0.794,
+        "actual": "LNP",
+        "actual_prob": 0.161,
+        "logloss": 1.823
+      },
+      {
+        "district": "Preston",
+        "predicted": "ALP",
+        "pred_prob": 0.773,
+        "actual": "GRN",
+        "actual_prob": 0.194,
+        "logloss": 1.64
+      },
+      {
+        "district": "Albert Park",
+        "predicted": "ALP",
+        "pred_prob": 0.478,
+        "actual": "LNP",
+        "actual_prob": 0.195,
+        "logloss": 1.634
+      },
+      {
+        "district": "Bundoora",
+        "predicted": "ALP",
+        "pred_prob": 0.752,
+        "actual": "LNP",
+        "actual_prob": 0.203,
+        "logloss": 1.597
+      }
+    ],
+    "rerun_tcp_stats": {
+      "n": 88,
+      "tcp_mae": 5.46,
+      "tcp_rmse_margin": 12.48
+    }
+  }
+}
