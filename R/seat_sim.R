@@ -396,6 +396,16 @@
 #'   combined with seat-level noise via `sqrt(rho) * z_elec + sqrt(1 - rho) * z_seat`
 #'   so marginal shock variance is preserved while multi-seat flow misses move
 #'   together across seats. Byte-identical across R and C++ engines.
+#' @param sim_copula Logical (default `FALSE`, off). When `TRUE`, combines cluster
+#'   and own-seat shocks on the unit-variance Gaussian scale (`Z_tot = Z_clu + Z_own`)
+#'   before applying `error_q` via `Q_k(pnorm(Z_tot))`, eliminating CLT tail-dilution
+#'   of heavy-tailed empirical error quantiles under `seat_cluster`. Byte-identical
+#'   across R and C++ engines.
+#' @param seat_party_cor Optional `K x K` positive-definite correlation matrix
+#'   named by share columns (default `NULL`, independent parties within seat).
+#'   Applies the Cholesky factor to both cluster and seat-own Gaussian latent
+#'   draws to reflect zero-sum cross-party vote trade-offs within seats.
+#'   Byte-identical across R and C++ engines.
 #' @return List: `win_prob` (data.frame, one row per seat and party with a
 #'   probability), `totals` (matrix of seats won per party per simulation),
 #'   `tcp_winner`, `tcp_runnerup` (n_sims x nseat character matrices naming
@@ -437,8 +447,13 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
                                    seat_cluster = NULL, cluster_rho = NULL,
                                    standing_floor = 0,
                                    override_smooth = NULL,
-                                   flow_cor_rho = 0) {
+                                   flow_cor_rho = 0,
+                                   sim_copula = FALSE,
+                                   seat_party_cor = NULL) {
   engine <- match.arg(engine)
+  if (!is.logical(sim_copula) || length(sim_copula) != 1L || is.na(sim_copula)) {
+    stop("sim_copula must be TRUE or FALSE; got ", paste(format(sim_copula), collapse = ", "))
+  }
   if (!is.numeric(standing_floor) || length(standing_floor) != 1L ||
       !is.finite(standing_floor) || standing_floor < 0 || standing_floor >= 1) {
     stop("standing_floor must be a single finite number in [0, 1); got ",
@@ -1320,14 +1335,140 @@ simulate_seat_contests <- function(shares, matrix, party_sd, seat_sd = 3.5,
   # exhaust_by). The two engines are byte-identical with exhaustion on
   # (tests/testthat/test-seat-sim.R and test-coalition-split.R), so it no longer forces "r".
   has_exhaust <- any(as.numeric(exhaust) != 0)
-  # SEAT CLUSTER FACTOR (AUSPOL_SEAT_CLUSTER_COR, R/seat_cluster.R). Resolved here, after every
-  # change to sd_cell_pre (sd_override included), so the split acts on the width actually drawn.
+  # SEAT CLUSTER FACTOR (AUSPOL_SEAT_CLUSTER_COR, R/seat_cluster.R) AND OPTIONAL
+  # GAUSSIAN COPULA + WITHIN-SEAT CROSS-PARTY CORRELATION (AUSPOL_SIM_COPULA, AUSPOL_SEAT_PARTY_COR).
+  # Resolved here, after every change to sd_cell_pre (sd_override included), so the split acts on the
+  # width actually drawn. Precomputed in R and consumed identically by both R and C++ engines.
   has_clu <- FALSE; clu_z <- base::matrix(0, 0L, 0L); clu_col <- integer(0); clu_load <- base::matrix(0, 0L, 0L)
   if (!is.null(seat_cluster) || !is.null(cluster_rho)) {
     if (is.null(seat_cluster) || is.null(cluster_rho))
       stop("seat_cluster and cluster_rho go together; pass both or neither")
   }
-  if ((is.matrix(seat_cluster) || is.list(cluster_rho)) && !is.null(seat_cluster)) {
+  use_copula_path <- isTRUE(sim_copula) || !is.null(seat_party_cor)
+  if (use_copula_path) {
+    if (!is.null(party_draws))
+      stop("sim_copula / seat_party_cor requires no party_draws (the per-cell sd must be fixed per seat)")
+    L_seat <- NULL
+    if (!is.null(seat_party_cor)) {
+      if (!is.matrix(seat_party_cor) || is.null(rownames(seat_party_cor)) || is.null(colnames(seat_party_cor)))
+        stop("seat_party_cor must be a matrix with party row and column names")
+      miss_spc <- setdiff(parties, intersect(rownames(seat_party_cor), colnames(seat_party_cor)))
+      if (length(miss_spc))
+        stop("seat_party_cor is missing party column(s): ", paste(miss_spc, collapse = ", "))
+      spc_m <- seat_party_cor[parties, parties, drop = FALSE]
+      storage.mode(spc_m) <- "double"
+      if (anyNA(spc_m) || !all(is.finite(spc_m)))
+        stop("seat_party_cor must contain only finite values")
+      if (max(abs(spc_m - t(spc_m))) > 1e-6)
+        stop("seat_party_cor must be symmetric")
+      if (max(abs(diag(spc_m) - 1)) > 1e-6)
+        stop("seat_party_cor must have unit diagonal")
+      spc_m <- 0.5 * (spc_m + t(spc_m)); diag(spc_m) <- 1
+      L_seat <- tryCatch(t(chol(spc_m)), error = function(e) stop("seat_party_cor must be positive definite: ", conditionMessage(e), call. = FALSE))
+    }
+    # Parse 0, 1, or multi-factor seat_cluster into parallel lists (clu_ids, clu_rhos)
+    clu_ids <- list(); clu_rhos <- list()
+    if (!is.null(seat_cluster)) {
+      if (is.matrix(seat_cluster) || is.list(cluster_rho)) {
+        if (!is.matrix(seat_cluster) || !is.list(cluster_rho) || ncol(seat_cluster) != length(cluster_rho))
+          stop("a multi-factor seat_cluster is a matrix with one column per factor, and cluster_rho a list of the same length")
+        if (nrow(seat_cluster) != nseat)
+          stop("seat_cluster must have one entry per seat (", nseat, "); got ", nrow(seat_cluster))
+        nf <- ncol(seat_cluster)
+        rho_m <- base::matrix(0, nf, K, dimnames = list(NULL, parties))
+        for (f in seq_len(nf)) {
+          r <- cluster_rho[[f]]
+          if (is.null(names(r)) || !all(names(r) %in% parties))
+            stop("cluster_rho must be named by share columns; not a column: ", paste(setdiff(names(r), parties), collapse = ", "))
+          if (anyNA(r) || any(r < 0) || any(r >= 1)) stop("cluster_rho must be in [0, 1)")
+          rho_m[f, names(r)] <- r
+        }
+        if (any(colSums(rho_m) >= 1)) stop("cluster_rho summed over factors must be in [0, 1)")
+        scm <- base::matrix(as.integer(seat_cluster), nseat, nf)
+        for (f in seq_len(nf)) {
+          if (any(rho_m[f, ] > 0) && any(!is.na(scm[, f]))) {
+            clu_ids[[length(clu_ids) + 1L]] <- scm[, f]
+            clu_rhos[[length(clu_rhos) + 1L]] <- unname(rho_m[f, ])
+          }
+        }
+      } else {
+        if (length(seat_cluster) != nseat)
+          stop("seat_cluster must have one entry per seat (", nseat, "); got ", length(seat_cluster))
+        if (is.null(names(cluster_rho)) || !all(names(cluster_rho) %in% parties))
+          stop("cluster_rho must be named by share columns; not a column: ",
+               paste(setdiff(names(cluster_rho), parties), collapse = ", "))
+        if (anyNA(cluster_rho) || any(cluster_rho < 0) || any(cluster_rho >= 1))
+          stop("cluster_rho must be in [0, 1)")
+        rho_vec <- stats::setNames(numeric(K), parties); rho_vec[names(cluster_rho)] <- cluster_rho
+        sc <- as.integer(seat_cluster)
+        if (any(rho_vec > 0) && any(!is.na(sc))) {
+          clu_ids[[1L]] <- sc; clu_rhos[[1L]] <- unname(rho_vec)
+        }
+      }
+    }
+    Rsh <- base::matrix(0, nseat, K)
+    for (fi in seq_along(clu_ids)) {
+      ok_f <- which(!is.na(clu_ids[[fi]]))
+      if (length(ok_f)) Rsh[ok_f, ] <- Rsh[ok_f, , drop = FALSE] +
+        matrix(clu_rhos[[fi]], length(ok_f), K, byrow = TRUE)
+    }
+    if (any(Rsh >= 1)) stop("cluster_rho summed over active factors must be < 1 for every seat")
+    sd_full <- if (!is.null(sd_cell_pre)) sd_cell_pre + 0 else base::matrix(seat_sd_vec, nseat, K, byrow = TRUE)
+    # Deterministic separate RNG stream (same idiom as seat_cluster)
+    .had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+    .old <- if (.had) get(".Random.seed", envir = globalenv(), inherits = FALSE) else NULL
+    .s4 <- if (!is.null(seed)) as.integer((as.numeric(seed) * 7919 + 15485863) %% .Machine$integer.max)
+           else if (.had) as.integer(abs(.old[length(.old) - 1L]) %% .Machine$integer.max) else 15485863L
+    set.seed(.s4)
+    Z_tot <- base::matrix(0, n_sims, nseat * K)
+    for (fi in seq_along(clu_ids)) {
+      cid <- clu_ids[[fi]]; rh <- clu_rhos[[fi]]
+      ids <- sort(unique(cid[!is.na(cid)])); ci <- match(cid, ids); G <- length(ids)
+      ld <- matrix(sqrt(rh), n_sims, K, byrow = TRUE)
+      for (g in seq_len(G)) {
+        zg <- base::matrix(stats::rnorm(n_sims * K), n_sims, K)
+        if (!is.null(L_seat)) zg <- zg %*% t(L_seat)
+        zg_ld <- ld * zg
+        for (i in which(ci == g)) {
+          cols_i <- (i - 1L) * K + seq_len(K)
+          Z_tot[, cols_i] <- Z_tot[, cols_i] + zg_ld
+        }
+      }
+    }
+    for (i in seq_len(nseat)) {
+      zi <- base::matrix(stats::rnorm(n_sims * K), n_sims, K)
+      if (!is.null(L_seat)) zi <- zi %*% t(L_seat)
+      cols_i <- (i - 1L) * K + seq_len(K)
+      Z_tot[, cols_i] <- Z_tot[, cols_i] + zi * matrix(sqrt(1 - Rsh[i, ]), n_sims, K, byrow = TRUE)
+    }
+    if (.had) assign(".Random.seed", .old, envir = globalenv())
+    else rm(".Random.seed", envir = globalenv())
+    # Exact Gaussian copula marginal transform through empirical error_q when supplied
+    if (has_eq) {
+      Q_eq <- ncol(eq)
+      for (k in seq_len(K)) {
+        cols_k <- seq(k, nseat * K, by = K)
+        u <- stats::pnorm(Z_tot[, cols_k, drop = FALSE])
+        pos <- u * (Q_eq - 1) + 1
+        i0 <- pmin(pmax(floor(pos), 1L), Q_eq)
+        i1 <- pmin(i0 + 1L, Q_eq)
+        fr <- pos - i0
+        qv <- eq[k, ]
+        Z_tot[, cols_k] <- qv[i0] + fr * (qv[i1] - qv[i0])
+      }
+      has_eq <- FALSE
+    }
+    clu_z <- Z_tot
+    clu_load <- sd_full
+    storage.mode(clu_load) <- "double"; dimnames(clu_load) <- NULL
+    clu_col <- as.integer((seq_len(nseat) - 1L) * K)
+    if (!is.null(sd_cell_pre)) {
+      sd_cell_pre <- base::matrix(0, nseat, K)
+    } else {
+      seat_sd_vec <- numeric(K)
+    }
+    has_clu <- TRUE
+  } else if ((is.matrix(seat_cluster) || is.list(cluster_rho)) && !is.null(seat_cluster)) {
     # SEVERAL FACTORS (AUSPOL_SEAT_CLUSTER_COR=both; plans/prereg-seat-type-cor-2026-11-25.md):
     # seat_cluster is a matrix, one column per factor, cluster_rho a list of named vectors in the
     # same order. noise = sd * (sum_f sqrt(rho_f) z_f[cluster_f(i)] + sqrt(1 - sum_f rho_f) z_own).

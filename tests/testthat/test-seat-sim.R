@@ -731,3 +731,97 @@ test_that("standing_floor, override_smooth, and flow_cor_rho are byte-identical 
   expect_equal(go_ov("r", 0), 0.53)
   expect_equal(go_ov("cpp", NULL), 0.526)
 })
+
+test_that("sim_copula and seat_party_cor are byte-identical across R and C++ engines and preserve exact error_q tails + correlations", {
+  P <- c("ALP", "LNP", "GRN", "IND")
+  sh <- matrix(c(
+    42, 38, 12,  8,
+    40, 40, 12,  8,
+    36, 44, 12,  8,
+    35, 35, 15, 15
+  ), nrow = 4, byrow = TRUE, dimnames = list(c("s1", "s2", "s3", "s4"), P))
+  fm <- build_flow_matrix(data.table::data.table(
+    election = "x", seat = rep(c("a", "b"), each = 2), round = 1L,
+    from = "GRN", to = c("ALP", "LNP", "ALP", "LNP"),
+    votes = c(850, 150, 800, 200)), min_n = 1L)
+  # Heavy-tailed empirical error quantiles (Student-t df=3, RMS-normalised to 1)
+  pr <- seq(0.005, 0.995, length.out = 201L)
+  q_ht <- stats::qt(pr, df = 3); q_ht <- q_ht / sqrt(mean(q_ht^2))
+  eq <- matrix(rep(q_ht, each = length(P)), nrow = length(P), ncol = 201L, dimnames = list(P, NULL))
+  # Multi-factor seat cluster (region + type)
+  sc_mat <- cbind(c(1L, 1L, 2L, 2L), c(1L, 2L, 1L, 2L))
+  rho_list <- list(c(ALP = 0.25, LNP = 0.25, GRN = 0.20, IND = 0.10),
+                   c(ALP = 0.15, LNP = 0.15, GRN = 0.10, IND = 0.05))
+  spc <- matrix(c(
+     1.00, -0.45, -0.15, -0.30,
+    -0.45,  1.00, -0.10, -0.30,
+    -0.15, -0.10,  1.00, -0.20,
+    -0.30, -0.30, -0.20,  1.00
+  ), nrow = 4, byrow = TRUE, dimnames = list(P, P))
+  # 1. Exact R-vs-C++ byte identity with sim_copula + seat_party_cor + multi-factor cluster + error_q
+  args <- list(
+    shares = sh, matrix = fm,
+    party_sd = stats::setNames(c(2, 2, 1.5, 1.5), P),
+    level_sd = c(1.10, 8.67), n_sims = 600, smooth = 0.15, seed = 99,
+    error_q = eq, seat_cluster = sc_mat, cluster_rho = rho_list,
+    standing_floor = 0.002, zero_absent = TRUE, keep_fp = TRUE,
+    sim_copula = TRUE, seat_party_cor = spc
+  )
+  r_eng <- do.call(simulate_seat_contests, c(args, list(engine = "r")))
+  c_eng <- do.call(simulate_seat_contests, c(args, list(engine = "cpp")))
+  for (nm in c("win_prob", "totals", "tcp_winner", "tcp_runnerup", "tcp_share", "fp_draws")) {
+    expect_identical(c_eng[[nm]], r_eng[[nm]])
+  }
+  expect_identical(c_eng$engine, "cpp")
+
+  # 2. Verify statistical properties with zero statewide shift: within-seat ALP-LNP anti-correlation
+  #    and between-seat cluster correlation are both preserved!
+  sim_stat <- simulate_seat_contests(
+    shares = sh, matrix = fm, party_sd = stats::setNames(rep(0, 4), P),
+    level_sd = c(1.10, 8.67), n_sims = 4000, seed = 123,
+    error_q = eq, seat_cluster = c(1L, 1L, 2L, 2L),
+    cluster_rho = c(ALP = 0.40, LNP = 0.40, GRN = 0.30, IND = 0.20),
+    keep_fp = TRUE, sim_copula = TRUE, seat_party_cor = spc, engine = "cpp"
+  )
+  # s1 & s2 share cluster 1 -> positive ALP correlation across seats
+  c_same <- stats::cor(sim_stat$fp_draws[, 1, 1], sim_stat$fp_draws[, 2, 1])
+  c_diff <- stats::cor(sim_stat$fp_draws[, 1, 1], sim_stat$fp_draws[, 3, 1])
+  expect_gt(c_same, 0.25)
+  expect_lt(abs(c_diff), 0.08)
+  # Within seat s1, ALP and LNP must be strongly negatively correlated
+  c_within <- stats::cor(sim_stat$fp_draws[, 1, 1], sim_stat$fp_draws[, 1, 2])
+  expect_lt(c_within, -0.50)
+
+  # 3. Strictly time-forward guard on seat_party_cor_for() & party_sd_cal_for()
+  tmp_csv <- tempfile(fileext = ".csv")
+  on.exit(unlink(tmp_csv), add = TRUE)
+  set.seed(7)
+  mk_pair <- function(pr_nm, alp_lnp_sign = -1, sd_mult = 1) {
+    n <- 40L
+    z1 <- stats::rnorm(n, 0, 3 * sd_mult)
+    z2 <- alp_lnp_sign * 0.6 * z1 + stats::rnorm(n, 0, 2.5 * sd_mult)
+    data.table::rbindlist(list(
+      data.table::data.table(pair = pr_nm, seat = paste0("st", seq_len(n)), party = "ALP", xgb_pred = 40, actual_share = 40 + z1),
+      data.table::data.table(pair = pr_nm, seat = paste0("st", seq_len(n)), party = "LNP", xgb_pred = 40, actual_share = 40 + z2)
+    ))
+  }
+  # 4 earlier pairs with negative ALP-LNP cor; target fed2025 + future sa2026 poisoned with huge +cor & 10x SD
+  dt_syn <- data.table::rbindlist(list(
+    mk_pair("fed2010", -1, 1), mk_pair("fed2013", -1, 1),
+    mk_pair("fed2016", -1, 1), mk_pair("fed2019", -1, 1),
+    mk_pair("fed2025", +1, 10), mk_pair("sa2026", +1, 10)
+  ))
+  data.table::fwrite(dt_syn, tmp_csv)
+  C_tf <- seat_party_cor_for("fed2025", c("ALP", "LNP"), pred_path = tmp_csv)
+  expect_true(is.matrix(C_tf))
+  expect_equal(attr(C_tf, "n_elections"), 4L)
+  expect_lt(C_tf["ALP", "LNP"], -0.20)   # must NOT be poisoned by fed2025/sa2026
+  sd_tf <- party_sd_cal_for("fed2025", c("ALP", "LNP"), mode = "damp", pred_path = tmp_csv)
+  expect_equal(attr(sd_tf, "n_elections"), 4L)
+  expect_lt(sd_tf[["ALP"]], 1.05)        # must NOT be inflated by 10x future noise
+  # apply_party_sd_cal scales level_sd matrix accurately
+  ov_scaled <- apply_party_sd_cal(NULL, sh, c(1.10, 8.67), NULL, c(ALP = 0.90, LNP = 0.95, GRN = 0.80, IND = 1.15))
+  expect_equal(dim(ov_scaled), dim(sh))
+  base_alp1 <- 1.10 + 8.67 * sqrt(0.42 * 0.58)
+  expect_equal(unname(ov_scaled["s1", "ALP"]), base_alp1 * 0.90, tolerance = 1e-10)
+})
