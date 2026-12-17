@@ -180,3 +180,20 @@ test_that("add_census_z_features z-scores strictly within pair without reorderin
   dt_live <- add_census_z_features(dt_live, group_col = NULL, target_pair = "p2", mode = "top3", census_path = cf)
   expect_equal(dt_live$z_yr12, c(-1, 0, 1), tolerance = 1e-8)
 })
+
+test_that("save/load_flow_simplex_xgb preserves pl_prior_w and pl_prior feature cleanly", {
+  set.seed(11)
+  n_ev <- 30L
+  ev <- rep(paste0("ev", seq_len(n_ev)), each = 2L)
+  X <- cbind(x1 = stats::rnorm(2L * n_ev), pl_prior = rep(c(0.7, 0.3), n_ev))
+  eb <- rep(c(0.6, 0.4), n_ev)
+  pr <- 0.5 * eb + 0.5 * X[, "pl_prior"]
+  y <- rep(c(0.72, 0.28), n_ev)
+  m <- fit_flow_simplex_xgb(X, y, pr, ev, seeds = 42L, nrounds = 15L, nthread = 1L, pl_prior_w = 0.50)
+  pref <- tempfile("flow_sm_pl_")
+  save_flow_simplex_xgb(m, pref)
+  m2 <- load_flow_simplex_xgb(pref)
+  expect_equal(m2$pl_prior_w, 0.50)
+  expect_true("pl_prior" %in% m2$feat_cols)
+  expect_equal(predict_flow_simplex_xgb(m, X, pr, ev), predict_flow_simplex_xgb(m2, X, pr, ev), tolerance = 1e-6)
+})
