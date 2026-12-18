@@ -72,9 +72,11 @@ extra <- c(file.path(SHIP, c("MANIFEST.json", "pooled-backtest.csv", "pooled-sha
            file.path("external", "reference", "polls", "pollbludger", "pb_llm_polls.csv"),
            # Immutable transposed federal-to-state booth profile (AEC returns HTTP 403 to GitHub Actions runners)
            file.path("external", "elections", "federal-transposed-to-state.csv"),
-           # Full historical transfer CSV archive (AUSPOL_FLOW_CARRY=2 & Plackett-Luce e1 on CI) + Labor early-share shift
+           # Full historical transfer CSV archive (AUSPOL_FLOW_CARRY=2 & Plackett-Luce e1 on CI) + Labor early-share shift + compass
            file.path(OUT, "historical-transfers.zip"),
            file.path(OUT, "prev-early-share.csv"),
+           file.path(OUT, "party-compass.csv"),
+           file.path(OUT, "ind-compass.csv"),
            # Wave 7 LNP-only L2 Ridge residual blend companion artifact (AUSPOL_PRIMARY_LNP_RIDGE_W > 0)
            file.path(OUT, "xgb-primary-v6-final-lnp-ridge.json"))
 loo <- grep("xgb-flows-v1-loo-.*[.]model$", models, value = TRUE)
