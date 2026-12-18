@@ -338,8 +338,8 @@ jobs:
             [ -s output/xgb-primary-v6-final-lnp-ridge.json ] || { echo "::error::xgb-primary-v6-final-lnp-ridge.json missing after download"; exit 1; }
           fi
           # Strictly time-forward as-at predictions (Wave 4: AUSPOL_SEAT_PARTY_COR + AUSPOL_PARTY_SD_CAL),
-          # blinded IND compass (AUSPOL_XGB_COMPASS), and Labor early-share shift (AUSPOL_DEMO_RESID_EARLY):
-          for optf in xgb-primary-asat-predictions.csv ind-compass.csv prev-early-share.csv; do
+          # blinded IND & party compass (AUSPOL_XGB_COMPASS + compass-nsw2027.json), and Labor early-share shift:
+          for optf in xgb-primary-asat-predictions.csv ind-compass.csv party-compass.csv prev-early-share.csv; do
             gh release download shipped-models -p "$optf" -D output --clobber || echo "::warning::shipped-models has no $optf"
           done
           mkdir -p external/elections
