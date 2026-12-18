@@ -22,7 +22,7 @@ suppressMessages(devtools::load_all(quiet = TRUE))
 suppressMessages(library(data.table)); suppressMessages(library(jsonlite))
 
 RAW <- file.path("external", "reference", "aef")
-CODES <- c("2022vic","2022fed","2022sa","2023nsw","2024qld","2025wa","2025fed","2026sa")
+CODES <- c("2022vic","2022fed","2022sa","2023nsw","2024qld","2025wa","2025fed","2026sa","2026vic")
 EPS <- 1e-6
 
 # Their party indices are integers, and NEGATIVE ones are generic candidates of
@@ -39,22 +39,45 @@ PP <- list()   # every party's AEF win probability per seat (2026-10-18: the led
 score_one <- function(code) {
   fs <- file.path(RAW, sprintf("%s-summary.json", code))
   fr <- file.path(RAW, sprintf("%s-results.json", code))
-  if (!file.exists(fs) || !file.exists(fr)) return(NULL)
+  if (!file.exists(fs)) return(NULL)
   j <- fromJSON(fs, simplifyVector = FALSE)$report
-  R <- fromJSON(fr, simplifyVector = FALSE)$results
+  R <- if (file.exists(fr)) tryCatch(fromJSON(fr, simplifyVector = FALSE)$results, error = function(e) NULL) else NULL
+  vec_win <- NULL
+  if ((is.null(R) || is.null(R$seats) || !length(R$seats)) && identical(code, "2026vic")) {
+    wf_vec <- file.path("external", "elections", "vec-2026-vic-winners.csv")
+    if (file.exists(wf_vec)) {
+      vw <- fread(wf_vec, showProgress = FALSE)
+      vec_win <- stats::setNames(vw$winner, vw$seat)
+    }
+  }
+  if ((is.null(R) || is.null(R$seats) || !length(R$seats)) && is.null(vec_win)) return(NULL)
 
-  # partyAbbr arrives as flat [index, abbrev] pairs
+  # partyAbbr arrives as flat [index, abbrev] pairs; when scoring against
+  # official class-level winners (vec-2026-vic-winners.csv), classify via
+  # classify_party() so NAT folds into LNP identically to our model.
   pa <- j$partyAbbr
-  lookup <- aef_party(pa)
+  if (!is.null(vec_win)) {
+    idx_v <- vapply(pa, function(p) as.character(p[[1]]), character(1))
+    ab_v  <- vapply(pa, function(p) as.character(p[[2]]), character(1))
+    nm_v  <- vapply(j$partyName, function(p) as.character(p[[2]]), character(1))
+    lookup <- stats::setNames(classify_party(name = nm_v, code = ab_v), idx_v)
+  } else {
+    lookup <- aef_party(pa)
+  }
   seats <- unlist(j$seatNames)
   wf <- j$seatPartyWinFrequencies
 
   rows <- list()
   for (i in seq_along(seats)) {
     nm <- seats[i]
-    truth <- R$seats[[nm]]
-    if (is.null(truth) || is.null(truth$tcp) || length(truth$tcp) < 1) next
-    actual <- names(truth$tcp)[which.max(unlist(truth$tcp))]
+    if (!is.null(vec_win)) {
+      if (!(nm %in% names(vec_win))) next
+      actual <- unname(vec_win[[nm]])
+    } else {
+      truth <- R$seats[[nm]]
+      if (is.null(truth) || is.null(truth$tcp) || length(truth$tcp) < 1) next
+      actual <- names(truth$tcp)[which.max(unlist(truth$tcp))]
+    }
     p <- wf[[i]]
     if (!length(p)) next
     idx <- vapply(p, function(x) as.character(x[[1]]), character(1))

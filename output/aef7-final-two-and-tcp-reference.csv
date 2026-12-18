@@ -611,6 +611,94 @@ pair,seat,f1,f2,f2cp,fsrc,aef_tcp_f1,aef_tcp_f2,aef_tcp_pct,aef_tcp_scenario_fre
 "vic2022","Werribee","ALP","LNP",60.5,"vec-official","ALP","LNP",61,0.507,50.1,70.6
 "vic2022","Williamstown","ALP","LNP",62.6,"vec-official","ALP","LNP",67,0.79,56.9,75.5
 "vic2022","Yan Yean","ALP","LNP",54.5,"vec-official","ALP","LNP",57.6,1,44.7,69.1
+"vic2026","Albert Park","LNP","GRN",52.1,"official","LNP","GRN",51.6,0.5128,36.7,65.5
+"vic2026","Ashwood","LNP","GRN",60.6,"official","ALP","LNP",44.4,0.6785,31,60.3
+"vic2026","Bass","LNP","ONP",62.5,"official","LNP","ONP",58,0.5623,36.4,73.3
+"vic2026","Bayswater","LNP","ALP",62.7,"official","ALP","LNP",40.9,0.7787,28.6,55.3
+"vic2026","Bellarine","LNP","ALP",59.2,"official","ALP","LNP",47.7,0.7901,36.3,60
+"vic2026","Benambra","LNP","IND",50.1,"official","LNP","ONP",61.3,0.4868,39.1,75.8
+"vic2026","Bendigo East","LNP","ALP",66.7,"official","ALP","LNP",45.6,0.6071,34,58.6
+"vic2026","Bendigo West","LNP","GRN",54.5,"official","ALP","LNP",50,0.7384,37.7,62.6
+"vic2026","Bentleigh","LNP","ALP",61.9,"official","ALP","LNP",45.4,0.8625,32.9,59.2
+"vic2026","Berwick","LNP","ALP",71.5,"official","ALP","LNP",35,0.4689,24.5,49.2
+"vic2026","Box Hill","LNP","GRN",57.5,"official","ALP","LNP",45.5,0.7187,33.3,59.1
+"vic2026","Brighton","LNP","GRN",68.3,"official","LNP","GRN",65.8,0.6962,48.1,76.7
+"vic2026","Broadmeadows","GRN","LNP",55.5,"official","ALP","LNP",52.9,0.6285,35.5,69
+"vic2026","Brunswick","GRN","OTH",65.6,"official","ALP","GRN",42.6,0.6974,27.5,61.9
+"vic2026","Bulleen","LNP","GRN",70.4,"official","ALP","LNP",32.7,0.5392,23.4,44.5
+"vic2026","Bundoora","LNP","ALP",55.5,"official","ALP","LNP",48.8,0.6278,38,60.3
+"vic2026","Carrum","LNP","ALP",60.6,"official","ALP","LNP",45.9,0.6013,34,59.2
+"vic2026","Caulfield","LNP","GRN",64.6,"official","LNP","GRN",63.2,0.6746,47.1,74.5
+"vic2026","Clarinda","LNP","ALP",53.4,"official","ALP","LNP",49.4,0.7093,36.6,62.2
+"vic2026","Cranbourne","LNP","ALP",59.6,"official","ALP","LNP",46.8,0.5084,34.7,59.9
+"vic2026","Croydon","LNP","GRN",64.4,"official","ALP","LNP",39,0.6166,28.4,52
+"vic2026","Dandenong","ALP","LNP",53.2,"official","ALP","ONP",56.7,0.5325,37.1,71.9
+"vic2026","Eildon","LNP","ONP",63.5,"official","LNP","ONP",59.2,0.5773,37.7,73.9
+"vic2026","Eltham","LNP","GRN",58.1,"official","ALP","LNP",46.1,0.7223,34.2,59.2
+"vic2026","Essendon","LNP","GRN",51.8,"official","ALP","LNP",48.8,0.5106,37.9,60.6
+"vic2026","Eureka","ONP","GRN",57.2,"official","ALP","LNP",45.1,0.4644,33.5,57.9
+"vic2026","Euroa","LNP","ONP",62.6,"official","ONP","LNP",42,0.6902,25.7,64.7
+"vic2026","Evelyn","LNP","ONP",69.7,"official","LNP","ONP",63.2,0.4327,41.1,76.6
+"vic2026","Footscray","GRN","LNP",65.6,"official","ALP","GRN",51.4,0.3792,35.4,66.6
+"vic2026","Frankston","LNP","GRN",55.6,"official","ALP","LNP",45.5,0.4884,34.5,57.8
+"vic2026","Geelong","LNP","GRN",54.6,"official","ALP","ONP",52.9,0.4766,33.8,68.3
+"vic2026","Gippsland East","LNP","ONP",59,"official","ONP","LNP",31.1,0.9208,16.6,56.8
+"vic2026","Gippsland South","LNP","ONP",61.7,"official","ONP","LNP",39,0.8437,23,63.6
+"vic2026","Glen Waverley","LNP","ALP",63.5,"official","ALP","LNP",41.5,0.848,26.7,60.2
+"vic2026","Greenvale","LNP","ALP",56.2,"official","ALP","LNP",46.3,0.7895,28.7,65.3
+"vic2026","Hastings","LNP","ONP",64.9,"official","ALP","LNP",41.6,0.5301,30.8,54.6
+"vic2026","Hawthorn","LNP","IND",57.3,"official","LNP","GRN",68.8,0.4873,54.6,78.7
+"vic2026","Ivanhoe","LNP","GRN",51.2,"official","ALP","LNP",50.5,0.4967,39,62.7
+"vic2026","Kalkallo","LNP","ALP",61.5,"official","ALP","LNP",53.8,0.6962,39.8,66.8
+"vic2026","Kew","LNP","IND",63.7,"official","LNP","GRN",69.4,0.3335,52.6,79.2
+"vic2026","Kororoit","LNP","ALP",55.9,"official","ALP","LNP",52.2,0.7315,36.1,67.8
+"vic2026","Lara","ONP","ALP",53,"official","ALP","ONP",54.1,0.7781,33,68.8
+"vic2026","Laverton","ALP","LNP",53.3,"official","ALP","LNP",57.3,0.674,43.1,69.7
+"vic2026","Lowan","LNP","ONP",61.5,"official","ONP","LNP",37,0.8819,21.2,62.3
+"vic2026","Macedon","LNP","GRN",58.6,"official","ALP","LNP",46.2,0.6937,34.8,58.8
+"vic2026","Malvern","LNP","GRN",69.5,"official","LNP","GRN",67.4,0.67,51.7,78.1
+"vic2026","Melbourne","GRN","LNP",67.6,"official","LNP","GRN",38.9,0.5055,25.8,53.2
+"vic2026","Melton","LNP","ONP",60.7,"official","ALP","LNP",43.5,0.5161,30.2,58.1
+"vic2026","Mildura","LNP","ONP",57,"official","ONP","LNP",37.8,0.8804,22.3,63.8
+"vic2026","Mill Park","LNP","ALP",60.4,"official","ALP","LNP",45.9,0.572,30.7,62.9
+"vic2026","Monbulk","LNP","GRN",53.9,"official","ALP","LNP",46.7,0.4791,35.8,58.9
+"vic2026","Mordialloc","LNP","ALP",61.7,"official","ALP","LNP",45.7,0.7314,33.8,58.9
+"vic2026","Mornington","LNP","GRN",71.4,"official","LNP","ONP",66.7,0.4567,44.7,79.3
+"vic2026","Morwell","LNP","ONP",55.1,"official","ONP","LNP",47.5,0.643,28.5,70.2
+"vic2026","Mulgrave","LNP","ALP",56.7,"official","ALP","LNP",45.4,0.6829,32.6,59
+"vic2026","Murray Plains","LNP","ONP",52.5,"official","ONP","LNP",37.2,0.9731,19.7,63.5
+"vic2026","Narracan","LNP","ONP",55.8,"official","LNP","ONP",64.1,0.8657,38.6,78.7
+"vic2026","Narre Warren North","LNP","ALP",58,"official","ALP","LNP",47,0.496,34.5,60.3
+"vic2026","Narre Warren South","LNP","ALP",52.4,"official","ALP","LNP",45.5,0.5937,32.7,59.3
+"vic2026","Nepean","LNP","GRN",67.2,"official","LNP","ONP",63.1,0.4703,40.9,76.8
+"vic2026","Niddrie","LNP","ALP",63.7,"official","ALP","LNP",44.3,0.5322,33.5,56.6
+"vic2026","Northcote","GRN","ALP",60.4,"official","ALP","GRN",48.1,0.5327,30.4,65.8
+"vic2026","Oakleigh","LNP","ALP",52.2,"official","ALP","LNP",50.3,0.6263,38.8,62.1
+"vic2026","Ovens Valley","LNP","ONP",63.7,"official","ONP","LNP",36.8,0.8288,22.1,61.8
+"vic2026","Pakenham","LNP","ONP",61.9,"official","LNP","ONP",55.9,0.6385,35.7,71.5
+"vic2026","Pascoe Vale","GRN","LNP",65.1,"official","LNP","GRN",45,0.418,31,59.6
+"vic2026","Point Cook","LNP","ALP",55.5,"official","ALP","LNP",46.9,0.6178,34.3,60.3
+"vic2026","Polwarth","LNP","GRN",63.4,"official","LNP","GRN",60,0.5139,42.7,72.6
+"vic2026","Prahran","LNP","GRN",50.9,"official","LNP","GRN",45.8,0.9314,26,62.8
+"vic2026","Preston","GRN","LNP",61.3,"official","LNP","GRN",46.3,0.3187,32.9,60.2
+"vic2026","Richmond","GRN","LNP",66.6,"official","LNP","GRN",39.4,0.4512,26.5,53.1
+"vic2026","Ringwood","LNP","GRN",59,"official","ALP","LNP",46.3,0.5934,33.3,60.9
+"vic2026","Ripon","LNP","ONP",57.6,"official","ALP","ONP",43.6,0.3394,26.9,58.5
+"vic2026","Rowville","LNP","ALP",72.3,"official","ALP","LNP",38.5,0.7763,27.4,52
+"vic2026","Sandringham","LNP","GRN",66.6,"official","LNP","GRN",67.2,0.662,50.6,78.1
+"vic2026","Shepparton","LNP","ONP",64.4,"official","ONP","LNP",36.4,0.898,20.9,63.5
+"vic2026","South Barwon","LNP","GRN",57.9,"official","ALP","LNP",46.3,0.6543,33.3,60.4
+"vic2026","South-West Coast","LNP","ONP",66.4,"official","ALP","LNP",32.2,0.4761,22.6,44.8
+"vic2026","St Albans","ALP","LNP",51,"official","ALP","LNP",45.7,0.6081,30.6,63
+"vic2026","Sunbury","LNP","ONP",61.4,"official","ALP","LNP",42.3,0.4169,29.6,57.6
+"vic2026","Sydenham","LNP","ALP",62.4,"official","ALP","LNP",45.1,0.6059,31.6,60
+"vic2026","Tarneit","LNP","ALP",54.6,"official","ALP","LNP",51.2,0.6215,38.7,63.3
+"vic2026","Thomastown","LNP","ALP",54.1,"official","ALP","LNP",52,0.6776,33.2,69.6
+"vic2026","Warrandyte","LNP","GRN",71.1,"official","ALP","LNP",34.5,0.5365,24.7,47.9
+"vic2026","Wendouree","LNP","ALP",55,"official","ALP","LNP",50,0.6507,37.2,63.5
+"vic2026","Werribee","LNP","ALP",57.5,"official","ALP","LNP",46,0.4733,32.8,60.4
+"vic2026","Williamstown","GRN","LNP",57,"official","ALP","LNP",52.9,0.4704,40.6,65
+"vic2026","Yan Yean","LNP","ONP",63.6,"official","ALP","LNP",42.4,0.7054,27.9,59.5
 "wa2025","Albany","LNP","ALP",56.3,"official","ALP","LNP",47.2,0.678,35.9,58.4
 "wa2025","Armadale","ALP","LNP",68.8,"official","ALP","LNP",73,0.979,64.1,80
 "wa2025","Balcatta","ALP","LNP",64.5,"official","ALP","LNP",61.8,0.929,51.4,70.6

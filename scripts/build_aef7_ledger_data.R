@@ -34,9 +34,9 @@ OUT <- "output"
 eps <- 1e-6
 
 MAP <- data.table(
-  pair = c("fed2022","nsw2023","vic2022","qld2024","fed2025","wa2025","sa2026"),
-  aef_code = c("2022fed","2023nsw","2022vic","2024qld","2025fed","2025wa","2026sa"))
-JURIS_PREFIX <- c(sa2026 = "sa", wa2025 = "wa", vic2022 = "vic")
+  pair = c("fed2022","nsw2023","vic2022","qld2024","fed2025","wa2025","sa2026","vic2026"),
+  aef_code = c("2022fed","2023nsw","2022vic","2024qld","2025fed","2025wa","2026sa","2026vic"))
+JURIS_PREFIX <- c(sa2026 = "sa", wa2025 = "wa", vic2022 = "vic", vic2026 = "vic")
 
 comp <- fread(file.path(OUT, "aef-comparison-full.csv"), showProgress = FALSE)
 comp <- comp[pair %in% MAP$pair]
