@@ -31,9 +31,17 @@ source("scripts/published_flags.R")
 # Seed-ensemble members ship with the main model when the manifest lists any.
 .ens <- if (file.exists(file.path("output", "xgb-primary-v6-final-ensemble.json")))
   jsonlite::fromJSON(readLines(file.path("output", "xgb-primary-v6-final-ensemble.json"), warn = FALSE)) else character(0)
-trained <- c("xgb-primary-v6-final.model", "xgb-primary-v6-final-cols.json",
-             "xgb-primary-v6-final-ensemble.json"[length(.ens) > 0], setdiff(.ens, "xgb-primary-v6-final.model"),
-             "xgb-flows-v1-final.model", "xgb-flows-v1-final-cols.json", "xgb-flows-v1-features.csv")
+.simp_f <- file.path("output", "xgb-primary-v6-final-simplex.json")
+.simp <- if (file.exists(.simp_f)) {
+  .sm <- tryCatch(jsonlite::fromJSON(.simp_f)$members, error = function(e) character(0))
+  c("xgb-primary-v6-final-simplex.json", as.character(.sm))
+} else character(0)
+.lnpr <- if (file.exists(file.path("output", "xgb-primary-v6-final-lnp-ridge.json")))
+  "xgb-primary-v6-final-lnp-ridge.json" else character(0)
+trained <- unique(c("xgb-primary-v6-final.model", "xgb-primary-v6-final-cols.json",
+                    "xgb-primary-v6-final-ensemble.json"[length(.ens) > 0], setdiff(.ens, "xgb-primary-v6-final.model"),
+                    .simp, .lnpr,
+                    "xgb-flows-v1-final.model", "xgb-flows-v1-final-cols.json", "xgb-flows-v1-features.csv"))
 # Time-forward flow trees (AUSPOL_FLOW_TF, shipped 2026-10-12): the live forecast
 # reads the tagged vic2026 model, and validate_flow_arm() refuses to start without
 # the manifest, so both ship with the models (rebuild stage 4c writes them).
