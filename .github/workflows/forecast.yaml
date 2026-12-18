@@ -805,7 +805,17 @@ jobs:
           for f in nswec-2023-nsw-firstprefs.csv nswec-nsw-transfers.csv; do
             gh release download shipped-models -p "$f" -D external/elections --clobber
           done
+          # When include_vic2026=false skips run_all.R, build the fast shared
+          # tables (projection-mix.csv, statewide-cov.rds) that fit_seats_full.R reads.
+          if [ ! -s output/projection-mix.csv ]; then
+            Rscript scripts/backtest_flows.R || true
+            Rscript scripts/fit_projection.R
+          fi
+          if [ ! -s output/statewide-cov.rds ]; then
+            Rscript scripts/estimate_statewide_cov.R
+          fi
           gh release download forecast-latest -p forecast-history-nsw2027.csv -D output --clobber 2>/dev/null || echo "no forecast-history-nsw2027.csv yet (first run)"
+          set -o pipefail
           AUSPOL_TARGET=nsw2027 Rscript scripts/fit_seats_full.R 2>&1 | tee run-nsw2027.log
           AUSPOL_FORECAST_ELECTION=nsw2027 Rscript scripts/build_forecast_json.R
           # The poll-trend chart is optional on the page: a failure here must not hold back the seat forecast.
