@@ -115,8 +115,9 @@ params <- list(objective = "reg:squarederror", eta = 0.05, max_depth = 4,
 .compl_on <- identical(Sys.getenv("AUSPOL_TRAIN_COMPLETENESS", "0"), "1")
 .demean_on <- identical(Sys.getenv("AUSPOL_TRAIN_DEMEAN", "0"), "1")
 .simplex_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_SIMPLEX_W", "0"))); if (!is.finite(.simplex_w) || .simplex_w < 0) .simplex_w <- 0
-cat(sprintf("XA0w training weights: decay half-life %s years, completeness %s, per-election demean %s, simplex_w %.2f\n",
-            format(.decay_h), if (.compl_on) "ON" else "off", if (.demean_on) "ON" else "off", .simplex_w))
+.lnp_ridge_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_LNP_RIDGE_W", "0"))); if (!is.finite(.lnp_ridge_w) || .lnp_ridge_w < 0) .lnp_ridge_w <- 0
+cat(sprintf("XA0w training weights: decay half-life %s years, completeness %s, per-election demean %s, simplex_w %.2f, lnp_ridge_w %.2f\n",
+            format(.decay_h), if (.compl_on) "ON" else "off", if (.demean_on) "ON" else "off", .simplex_w, .lnp_ridge_w))
 train_w <- function(D, cutoff) {
   age <- as.numeric(as.Date(cutoff) - as.Date(D$.date)) / 365.25
   w <- if (is.finite(.decay_h)) 0.5^(age / .decay_h) else rep(1, nrow(D))
@@ -179,7 +180,7 @@ for (tg in targets) {
   # AUSPOL_XGB_SEED silently reused the previous seed's models (2026-10-02,
   # the noise-floor measurement's seed-99 run returned seed 7's predictions).
   key <- digest::digest(list(params, feat_cols, .base_margin_mode, Sys.getenv("AUSPOL_XGB_SEED", "42"),
-                             Sys.getenv("AUSPOL_XGB_ENSEMBLE", "1"), .decay_h, .compl_on, .demean_on, .simplex_w,
+                             Sys.getenv("AUSPOL_XGB_ENSEMBLE", "1"), .decay_h, .compl_on, .demean_on, .simplex_w, .lnp_ridge_w,
                              as.data.frame(TR[, c(id_cols, feat_cols), with = FALSE]),
                              as.data.frame(TE[, c(id_cols, feat_cols), with = FALSE])))
   mf <- file.path(MDIR, paste0(tg, ".ubj"))
@@ -234,6 +235,19 @@ for (tg in targets) {
     save_primary_simplex_xgb(sm_fit, file.path(MDIR, paste0(tg, "-simplex")))
     sm_pred <- predict_primary_simplex_xgb(sm_fit, Xte, TE$base_pred, paste(TE$pair, TE$seat, sep = "|"))
     p <- (1 - .simplex_w) * p + .simplex_w * sm_pred
+  }
+  if (.lnp_ridge_w > 0) {
+    .idx_lnp <- which(TE$party == "LNP")
+    if (length(.idx_lnp)) {
+      lr_fit <- fit_primary_lnp_ridge(
+        X = Xtr, y = ytr, base_pred = TR$base_pred, party = TR$party,
+        weights = if (is.finite(.decay_h) || .compl_on) .wtr else NULL,
+        lambda = 250.0
+      )
+      save_primary_lnp_ridge(lr_fit, file.path(MDIR, paste0(tg, "-lnp-ridge.json")))
+      lr_pred <- predict_primary_lnp_ridge(lr_fit, Xte[.idx_lnp, , drop = FALSE], TE$base_pred[.idx_lnp])
+      p[.idx_lnp] <- (1 - .lnp_ridge_w) * p[.idx_lnp] + .lnp_ridge_w * lr_pred
+    }
   }
   rb <- sqrt(mean((TE$base_pred - TE$actual_share)^2))
   ra <- sqrt(mean((p - TE$actual_share)^2))
