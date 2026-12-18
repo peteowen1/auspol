@@ -236,6 +236,11 @@ night_web_read <- function(snap) {
   tcp <- data.table::rbindlist(lapply(seq_len(nrow(m)), function(i) {
     f <- file.path(snap, m$tcp[i])
     if (file.size(f) < 200 && any(grepl("2CP page not published", readLines(f, n = 2L, warn = FALSE), fixed = TRUE))) return(NULL)
+    # A 2CP page whose table the VEC has EMPTIED (8 Dec 2026 6:14pm, Eureka, during the recheck: the page is whole and
+    # its one table has no rows, so no candidates either). Read as "no 2CP count for this seat in this snapshot", the
+    # same as the unpublished page above; before this it stopped every seat's cycle on "subscript out of bounds" for
+    # 15 hours. Said every cycle (VWB10), and a truncated page still goes to vec_web_parse() to stop on VWB1.
+    if (.vw_table_no_rows(f)) { message("VWB10 ", m$district[i], " ", basename(f), ": the two-candidate table has no rows; no 2CP count for this seat in this snapshot"); return(NULL) }
     vec_web_parse(f, m$district[i]) }))
   # VEC PAGE BUG, election night 28 Nov 2026: the first-preference page splits a hyphenated surname at the hyphen and
   # prints the rest where the party goes ("MATTHEWS" over "WARD, Kathleen" for MATTHEWS-WARD, Kathleen, Labor), so the
@@ -267,6 +272,15 @@ night_web_read <- function(snap) {
 # Is `name` a candidate for `district` on the VEC candidate list (external/reference/vec/2026/vec-candidates-2026.csv)?
 # Read once per session. FALSE when the list is missing, so a page parses exactly as before.
 .vw_cand_cache <- new.env(parent = emptyenv())
+# TRUE for a complete page (closing tag present) holding exactly one table with no rows at all: the VEC's emptied
+# two-candidate page. A truncated page, a page with no table or several, or a table with a header row is FALSE.
+.vw_table_no_rows <- function(path) {
+  h <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  if (!grepl("</html>", h, fixed = TRUE)) return(FALSE)
+  tbls <- regmatches(h, gregexpr("(?s)<table.*?</table>", h, perl = TRUE))[[1]]
+  length(tbls) == 1L && !grepl("<tr", tbls, fixed = TRUE)
+}
+
 .vw_is_candidate <- function(district, name) {
   if (is.null(.vw_cand_cache$keys)) {
     cl <- file.path(getOption("auspol.root", "."), "external", "reference", "vec", "2026", "vec-candidates-2026.csv")
