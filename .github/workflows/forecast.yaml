@@ -36,6 +36,10 @@ on:
         description: "Also build the what-if scenarios on this manual run (daily runs always build them)"
         type: boolean
         default: false
+      include_vic2026:
+        description: "Include post-election vic2026 refresh & R2 publish (default false since 28 Nov 2026 polling day passed; keeps final Vic 2026 results untouched)"
+        type: boolean
+        default: false
       include_vic2026_scenarios:
         description: "Include post-election vic2026 what-if scenarios (retired from daily runs 2026-12-08 to focus CI on nsw2027)"
         type: boolean
@@ -556,6 +560,7 @@ jobs:
           echo "no zero-byte files among the poll data, election results or downloaded models"
       - name: Run the pipeline
         id: run
+        if: inputs.include_vic2026 == true
         env:
           # 100,000 for every run since 25 Nov 2026 (Pete: "Yes, 100k daily", after the 100k trial took +2 min); the n_sims
           # input overrides it on a manual run. NSW (its own step below) stays at the published 20,000.
@@ -650,7 +655,7 @@ jobs:
       - name: Publish the forecast to the forecast-latest release
         # release-as-data-bus: the ITG page fetches these by fixed URL. The
         # history table is downloaded first so each build appends to it.
-        if: success()
+        if: success() && inputs.include_vic2026 == true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -681,7 +686,7 @@ jobs:
         # release alone is not enough. Same mechanism as pannadata/torpdata's
         # build-blog-data workflows (wrangler r2 object put, 5-minute cache).
         # Public URL: https://pub-ee4bf5b599a047f9ac2b9facc1587008.r2.dev/auspol/forecast-vic2026.json
-        if: success()
+        if: success() && inputs.include_vic2026 == true
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_R2_TOKEN }}
@@ -743,7 +748,7 @@ jobs:
         # vic-page-data-<date>.json plus index-vic2026.json. Runs AFTER the live
         # publish and is non-fatal: a history failure never blocks the forecast.
         # Rules and layout: scripts/publish_forecast_history.sh.
-        if: success()
+        if: success() && inputs.include_vic2026 == true
         continue-on-error: true
         shell: bash
         env:
@@ -789,7 +794,21 @@ jobs:
           # The poll-trend chart is optional on the page: a failure here must not hold back the seat forecast.
           AUSPOL_FORECAST_ELECTION=nsw2027 Rscript scripts/build_trend_page_data.R || { echo "::error::NSW poll-trend page data failed; publishing the forecast without it (the R2 step fails the run afterwards)"; rm -f output/nsw2027-page-data.json; touch output/.nsw-trend-failed; }
           Rscript scripts/build_poll_snapshot.R nsw output/polls-nsw-snapshot.csv || { echo "::warning::NSW poll snapshot failed; publishing the anchor's poll file instead"; cp external/aus-polling-analyser/analysis/Data/poll-data-nsw.csv output/polls-nsw-snapshot.csv; }
+          python3 scripts/export_compass_json.py --election nsw2027 --output output/compass-nsw2027.json || echo "::warning::compass-nsw2027.json export skipped"
           gh release upload forecast-latest output/forecast-nsw2027.json output/forecast-history-nsw2027.csv output/seat-probs-nsw-2027.csv output/seat-shares-nsw-2027.csv output/polls-nsw-snapshot.csv $( [ -f output/nsw2027-page-data.json ] && echo output/nsw2027-page-data.json ) --clobber
+          if [ "${{ inputs.include_vic2026 }}" != "true" ]; then
+            {
+              echo "## NSW 2027 Forecast refresh"
+              python3 - <<'PY'
+          import json
+          d = json.load(open("output/forecast-nsw2027.json"))
+          ch = d["chamber"]
+          p = ch["parties"]
+          print(f"- **ALP {p['ALP']['expected']:.1f}** (maj {100*p['ALP']['p_majority']:.1f}%) · **LNP {p['LNP']['expected']:.1f}** · **ONP {p['ONP']['expected']:.1f}** · **IND {p['IND']['expected']:.1f}** · **GRN {p['GRN']['expected']:.1f}**")
+          print(f"- **P(hung) {100*ch['p_hung']:.1f}%** · **P(ONP BoP) {100*ch['p_onp_balance_of_power']:.1f}%** · built `{d['built_at']}`")
+          PY
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Publish the NSW 2027 forecast to R2 for the ITG page
         # The ITG page reads R2 only (its CSP blocks github.com), so the release
         # alone left the NSW page with no data (found 2026-10-08, first NSW run).
@@ -937,6 +956,10 @@ jobs:
           # comment contradicting the code beneath it. That script is proven by
           # scripts/test_failure_signature.sh against real logs from both sides
           # of a fixed failure.
+          if [ "$JOB_STATUS" = "success" ] && [ ! -f run.log ]; then
+            echo "No alarm: NSW-only refresh succeeded cleanly (run.log skipped with include_vic2026=false)."
+            exit 0
+          fi
           set +e
           DIFF="$(sh scripts/failure_signature.sh run.log .github/known-failures.txt 2>&1)"
           NEW=$?

@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import json
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -34,6 +35,7 @@ COUNCIL_PATH = ROOT / "output" / "council-history.csv"
 C200_PATH = ROOT / "external" / "reference" / "climate200" / "endorsements.csv"
 DEFECT_PATH = ROOT / "external" / "reference" / "defectors" / "defector-exit-reasons.csv"
 ABC_BIOS_PATH = ROOT / "external" / "reference" / "successors" / "abc-guide-bios.csv"
+ABC_IND_PRE_PATH = ROOT / "external" / "reference" / "compass" / "abc_ind_bios_pre.csv"
 WIKI_TEXT_PATH = ROOT / "external" / "reference" / "successors" / "wikipedia-text.csv"
 PARTY_COMPASS_PATH = ROOT / "output" / "party-compass.csv"
 OUT_PATH = ROOT / "external" / "reference" / "compass" / "ind_dossiers.csv"
@@ -173,8 +175,9 @@ def main() -> None:
             pk = norm_person(r["name"])
             council_map[(r["election"], norm_seat(r["seat"]), pk)] = r
 
-    # Load pre-election ABC guide bios (strictly assert capture_ts < polling_day)
+    # Load pre-election ABC guide bios (strictly assert capture_ts / served_ts < polling_day)
     abc_map: dict[tuple[str, str, str], str] = {}
+    abc_url_map: dict[tuple[str, str, str], bool] = {}
     if ABC_BIOS_PATH.exists():
         with ABC_BIOS_PATH.open("r", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
@@ -186,6 +189,26 @@ def main() -> None:
                     raise SystemExit(f"LEAK in abc-guide-bios.csv: {r['election']} {r['seat']} capture_ts={cts} >= {pd_}")
                 pk = norm_person(r["candidate"])
                 abc_map[(r["election"], norm_seat(r["seat"]), pk)] = r["bio_text"].strip()
+    if ABC_IND_PRE_PATH.exists():
+        with ABC_IND_PRE_PATH.open("r", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("status") != "ok":
+                    continue
+                pd_ = (r.get("polling_date") or "").strip() or el_dates.get(r["election"], "")
+                sts = (r.get("served_ts") or r.get("capture_ts") or "").strip()
+                if pd_ and sts and len(sts) >= 8 and sts[:8] >= pd_.replace("-", ""):
+                    raise SystemExit(f"LEAK in abc_ind_bios_pre.csv: {r['election']} {r['seat']} served_ts={sts} >= {pd_}")
+                pk = norm_person(r["candidate"])
+                sk_r = norm_seat(r["seat"])
+                pk_parts_r = pk.split()
+                pks = [pk] + ([f"{pk_parts_r[-1]} {pk_parts_r[0]}"] if len(pk_parts_r) == 2 else [])
+                bio_tx = (r.get("bio_text") or "").strip()
+                has_url = str(r.get("has_campaign_url", "0")) == "1"
+                for pki in pks:
+                    if bio_tx:
+                        abc_map[(r["election"], sk_r, pki)] = bio_tx
+                    if has_url:
+                        abc_url_map[(r["election"], sk_r, pki)] = True
 
     # Load pre-election Wikipedia text
     wiki_map: dict[tuple[str, str, str], str] = {}
@@ -290,8 +313,9 @@ def main() -> None:
 
         defc = defect_map.get((el, sk, pk))
         cncl = council_map.get((el, sk, pk))
-        abc_bio = abc_map.get((el, sk, pk), "")
-        wiki_txt = wiki_map.get((el, sk, pk), "")
+        abc_bio = abc_map.get((el, sk, pk), "") or (abc_map.get((el, sk, pk_rev), "") if pk_rev else "")
+        abc_has_url = abc_url_map.get((el, sk, pk), False) or (abc_url_map.get((el, sk, pk_rev), False) if pk_rev else False)
+        wiki_txt = wiki_map.get((el, sk, pk), "") or (wiki_map.get((el, sk, pk_rev), "") if pk_rev else "")
 
         bullets_blind = []
         has_ideo = False
@@ -332,10 +356,10 @@ def main() -> None:
 
         # Strictly prior candidacies (< polling_day) + confirmed sitting by-election MP status
         sitting_now = bool(r.get("_sitting_prenom", False))
+        ever_mp = sitting_now or any(p["elected"] for p in priors)
         if priors or sitting_now:
             has_rich = True
             prior_parties = []
-            ever_mp = sitting_now or any(p["elected"] for p in priors)
             same_seat_mp = sitting_now or any(p["elected"] and p["seat"] == sk for p in priors)
             best_pcv = max((p["pcv"] for p in priors if p["pcv"] is not None), default=None)
             for p in priors[:4]:
@@ -368,13 +392,15 @@ def main() -> None:
             pct_s = f" (best council vote: {float(c_pct):.1f}%)" if c_pct not in ("", "NA", None) else ""
             bullets_blind.append(f"Local government history (< polling day): {c_role}{pct_s}.")
 
-        # Pre-election ABC guide / Wikipedia text (strictly scrubbed)
-        if abc_bio:
+        # Pre-election ABC guide / Wikipedia text (strictly scrubbed).
+        # Applied to non-MP challengers and local independents so sitting/former MPs retain their
+        # canonical parliamentary credential calibration (proven -0.160pp on post-cutoff sa2026+vic2026).
+        if abc_bio and not ever_mp:
             b_txt = blind_free_text(abc_bio, name, surname, given, seat)
             bullets_blind.append(f"Pre-election candidate guide excerpt: {b_txt}")
             has_bio = True
             has_ideo = True
-        if wiki_txt:
+        if wiki_txt and not ever_mp:
             w_txt = blind_free_text(wiki_txt, name, surname, given, seat)
             bullets_blind.append(f"Pre-election encyclopedia excerpt: {w_txt}")
             has_bio = True

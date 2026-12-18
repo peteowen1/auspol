@@ -75,6 +75,14 @@ QUAL_RUBRIC = [
     "Established MP-grade contender: incumbent sitting MP, prominent former MP, or proven 25%+ local parliamentary figure (1.0)",
 ]
 
+LOCAL_ROOTS_RUBRIC = [
+    "No visible local standing: no public bio, no local office, no prior civic or community profile in the electorate (0.0)",
+    "Modest local presence: local resident or minor prior candidacy with low vote or unsuccessful council run (0.25)",
+    "Credible local civic figure: elected local councillor, prominent local professional (doctor/teacher/business/charity leader), or notable local activist (0.50)",
+    "High local political standing: elected Mayor/Deputy Mayor, long-serving electorate officer or hand-picked successor to popular local MP, former major-party candidate, or strong prior runner-up (0.75)",
+    "Established parliamentary figure: sitting MP or former MP representing this area (1.0)",
+]
+
 
 def score_rubric(dossier_text: str) -> dict:
     client = genai.Client(http_options={"api_version": "v1beta"})
@@ -97,6 +105,11 @@ def score_rubric(dossier_text: str) -> dict:
                 "instructions": "Rate this candidate's PRE-ELECTION campaign viability and local political standing based strictly on the dossier.",
                 "criteria": QUAL_RUBRIC,
             },
+            "local_roots": {
+                "type": "score",
+                "instructions": "Rate this candidate's PRE-ELECTION local community, civic, council, or parliamentary standing (separate from national endorsement networks) based strictly on the dossier.",
+                "criteria": LOCAL_ROOTS_RUBRIC,
+            },
             "identifiable_ideo": {
                 "type": "noul",
                 "instructions": (
@@ -111,11 +124,13 @@ def score_rubric(dossier_text: str) -> dict:
     econ_r = (float(res.answers["econ_lr"].score) - 2.0) / 2.0
     soc_r = (float(res.answers["soc_pc"].score) - 2.0) / 2.0
     qual_r = float(res.answers["qual_score"].score) / 4.0
+    roots_r = float(res.answers["local_roots"].score) / 4.0
     yes_p = float(res.answers["identifiable_ideo"].noul)
     return {
         "econ_rubric": round(econ_r, 5),
         "soc_rubric": round(soc_r, 5),
         "qual_score": round(qual_r, 5),
+        "local_roots": round(roots_r, 5),
         "identifiable_p": round(yes_p, 5),
         "in_tok": int(usage.get("total_input_tokens", 0)),
         "out_tok": int(usage.get("total_output_tokens", 0)),
@@ -380,11 +395,19 @@ def main() -> None:
                 "dossier_tier": r["dossier_tier"],
             }
 
-    todo_p1 = [v for k, v in unique_dossiers.items() if k not in cache]
+    todo_p1 = [v for k, v in unique_dossiers.items() if k not in cache or "local_roots" not in cache[k]]
     print(f"\n=== Scoring {len(unique_dossiers)} unique blinded IND dossiers ({len(todo_p1)} to call, {len(unique_dossiers) - len(todo_p1)} cached) ===")
     t0 = time.time()
     if todo_p1:
         def _do_one(item: dict) -> tuple[str, dict]:
+            prev = cache.get(item["sha"])
+            if prev is not None and "local_roots" not in prev:
+                # Only score the new local_roots rubric without re-paying Pass 2 anchor calls
+                r1 = score_rubric(item["dossier_blinded"])
+                out = dict(prev)
+                out["local_roots"] = r1["local_roots"]
+                out["in_tok"] = out.get("in_tok", 0) + r1["in_tok"]
+                return item["sha"], out
             r1 = score_rubric(item["dossier_blinded"])
             out = dict(r1)
             if item["has_ideology_signal"] or r1["identifiable_p"] >= 0.25:
@@ -429,6 +452,7 @@ def main() -> None:
             "soc_pc": "" if sc["soc_pc"] is None else sc["soc_pc"],
             "soc_se": "" if sc["soc_se"] is None else sc["soc_se"],
             "qual_score": sc["qual_score"],
+            "local_roots": sc.get("local_roots", ""),
             "identifiable_p": sc["identifiable_p"],
             "prompt_ver": PROMPT_VER,
             "blinded": "TRUE",
