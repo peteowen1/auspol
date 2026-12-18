@@ -140,6 +140,7 @@ export(fit_major_departed_slope)
 export(fit_minor_defector_conserve)
 export(fit_minor_defector_discount)
 export(fit_pairs_for)
+export(fit_primary_lnp_ridge)
 export(fit_primary_simplex_xgb)
 export(fit_projection_error)
 export(fit_projection_mix)
@@ -265,6 +266,7 @@ export(load_incumbency)
 export(load_polled_elections)
 export(load_polls)
 export(load_preference_flows)
+export(load_primary_lnp_ridge)
 export(load_primary_simplex_xgb)
 export(load_prior_results)
 export(load_seats)
@@ -428,6 +430,7 @@ export(post_xgb_switches)
 export(postxgb_net_port)
 export(predict_flow_simplex_xgb)
 export(predict_fundamentals)
+export(predict_primary_lnp_ridge)
 export(predict_primary_simplex_xgb)
 export(prev_seat_swing)
 export(price_seat_combo)
@@ -464,6 +467,7 @@ export(salience_screen)
 export(salience_sd_matrix)
 export(same_person)
 export(save_flow_simplex_xgb)
+export(save_primary_lnp_ridge)
 export(save_primary_simplex_xgb)
 export(scale_breaches)
 export(screened_slopes)
@@ -579,18 +583,22 @@ export(zero_unnominated_at)
 export(zero_unnominated_live)
 export(zero_unnominated_live_pre_xgb)
 importFrom(Rcpp,evalCpp)
-importFrom(data.table,":=")
-importFrom(data.table,.N)
-importFrom(data.table,as.data.table)
-importFrom(data.table,data.table)
-importFrom(data.table,fread)
-importFrom(data.table,fwrite)
-importFrom(data.table,rbindlist)
-importFrom(data.table,setattr)
-importFrom(data.table,setnames)
-importFrom(data.table,uniqueN)
-importFrom(stats,optim)
-importFrom(stats,predict)
-importFrom(stats,setNames)
+importFrom(data.table,
+  ":=",
+  .N,
+  as.data.table,
+  data.table,
+  fread,
+  fwrite,
+  rbindlist,
+  setattr,
+  setnames,
+  uniqueN
+)
+importFrom(stats,
+  optim,
+  predict,
+  setNames
+)
 importFrom(utils,globalVariables)
 useDynLib(auspol, .registration = TRUE)

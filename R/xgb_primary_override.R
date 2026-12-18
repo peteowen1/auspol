@@ -747,6 +747,24 @@ xgb_primary_predict_live <- function(shares, mat22, a22, state_mean, returns,
       cat(sprintf("XG4s! AUSPOL_PRIMARY_SIMPLEX_W=%.2f but %s.json missing -- run scripts/fit_xgb_primary_v6_final.R; using standard xgb only\n", .sm_w, .sm_pref))
     }
   }
+  # LNP-only L2 Ridge residual blend (AUSPOL_PRIMARY_LNP_RIDGE_W > 0):
+  # loads the matching final LNP ridge artifact built by fit_xgb_primary_v6_final.R.
+  .lr_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_LNP_RIDGE_W", "0")))
+  if (is.finite(.lr_w) && .lr_w > 0) {
+    .lr_path <- out_path("xgb-primary-v6-final-lnp-ridge.json")
+    if (file.exists(.lr_path)) {
+      .lr_obj <- load_primary_lnp_ridge(.lr_path)
+      .idx_lnp <- which(rows$party == "LNP")
+      if (length(.idx_lnp)) {
+        .lr_p <- predict_primary_lnp_ridge(.lr_obj, X[.idx_lnp, , drop = FALSE], rows$base_pred[.idx_lnp])
+        rows[.idx_lnp, xgb_pred := (1 - .lr_w) * xgb_pred + .lr_w * .lr_p]
+        cat(sprintf("XG4r  live primary LNP Ridge blend ON (w=%.2f, n_lnp=%d, lam=%.0f)\n",
+                    .lr_w, length(.idx_lnp), .lr_obj$lambda))
+      }
+    } else {
+      cat(sprintf("XG4r! AUSPOL_PRIMARY_LNP_RIDGE_W=%.2f but %s missing -- run scripts/fit_xgb_primary_v6_final.R; LNP unchanged\n", .lr_w, .lr_path))
+    }
+  }
   # The finished pre-election feature rows, kept for the breakout classifier
   # (AUSPOL_BREAKOUT_MIX, R/breakout_mix.R). Changes nothing returned here.
   .bo_stash_live(target_election, rows)
@@ -837,18 +855,22 @@ fit_contest_base_weight <- function(gap, resid, pair, target_election) {
 #' @export
 SEAT_CTX_COLS <- c(
   "seat_onp_base", "seat_onp_dev", "state_onp_surge",
-  "seat_grn_base", "seat_alp_base", "state_alp_swing", "state_lnp_swing"
+  "seat_grn_base", "seat_alp_base", "state_alp_swing", "state_lnp_swing",
+  "seat_ind_prev", "seat_lnp_prev"
 )
 
 #' Add zero-leakage cross-party seat-composition and statewide-swing features
 #'
 #' Gives each `(seat, party)` primary row visibility into the seat's baseline
-#' One Nation, Greens, and Labor strength and the election's statewide One
-#' Nation surge and major-party swings — computed strictly from `base_pred`,
-#' `level_prev`, and `level_pred` without reordering rows.
+#' One Nation, Greens, and Labor strength, the seat's prior Independent and
+#' Coalition primary shares (`seat_ind_prev`, `seat_lnp_prev`), and the
+#' election's statewide One Nation surge and major-party swings — computed
+#' strictly from `base_pred`, `seat_prev_pcv`, `level_prev`, and `level_pred`
+#' without reordering rows.
 #'
 #' @param dt A `data.table` with `seat`, `party`, `base_pred`, `level_prev`,
-#'   and `level_pred` (plus `group_col` when spanning multiple elections).
+#'   and `level_pred` (plus `seat_prev_pcv` and `group_col` when spanning
+#'   multiple elections).
 #' @param group_col Election-group column name (default `"pair"`), or `NULL`
 #'   when `dt` holds a single election.
 #' @return `dt`, modified in place (and returned invisibly) with [SEAT_CTX_COLS].
@@ -878,6 +900,7 @@ add_seat_context_features <- function(dt, group_col = "pair") {
     ifelse(is.na(m), 0, v[m])
   }
 
+  prev_pcv <- if ("seat_prev_pcv" %in% names(dt)) as.numeric(dt$seat_prev_pcv) else rep(0, nrow(dt))
   onp_base <- lookup_seat("ONP", dt$base_pred)
   onp_pred <- lookup_grp("ONP", dt$level_pred)
   onp_prev <- lookup_grp("ONP", dt$level_prev)
@@ -885,6 +908,8 @@ add_seat_context_features <- function(dt, group_col = "pair") {
   alp_base <- lookup_seat("ALP", dt$base_pred)
   alp_sw   <- lookup_grp("ALP", dt$level_pred - dt$level_prev)
   lnp_sw   <- lookup_grp("LNP", dt$level_pred - dt$level_prev)
+  ind_prev <- lookup_seat("IND", prev_pcv)
+  lnp_prev <- lookup_seat("LNP", prev_pcv)
 
   dt <- data.table::setalloccol(dt, n = ncol(dt) + 16L)
   data.table::set(dt, j = "seat_onp_base",   value = onp_base)
@@ -894,7 +919,112 @@ add_seat_context_features <- function(dt, group_col = "pair") {
   data.table::set(dt, j = "seat_alp_base",   value = alp_base)
   data.table::set(dt, j = "state_alp_swing", value = alp_sw)
   data.table::set(dt, j = "state_lnp_swing", value = lnp_sw)
+  data.table::set(dt, j = "seat_ind_prev",   value = ind_prev)
+  data.table::set(dt, j = "seat_lnp_prev",   value = lnp_prev)
   dt
+}
+
+#' Fit a weighted L2-regularised Ridge residual model strictly on Coalition (`LNP`) rows
+#'
+#' Models `actual_share - base_pred` linearly on standardised features with L2
+#' penalty `lambda` on slopes (intercept unpenalised). Strictly time-forward
+#' across All-32 / AEF-8 when blended (`w = 0.25`) with the primary XGBoost +
+#' Simplex-MSE ensemble, cutting LNP RMSE without overfitting noisy tree splits.
+#'
+#' @param X Numeric feature matrix with column names.
+#' @param y Numeric actual share vector.
+#' @param base_pred Numeric baseline primary prediction vector.
+#' @param party Character party vector (only `party == "LNP"` rows are used).
+#' @param weights Optional non-negative sample weights (`NULL` = uniform).
+#' @param lambda L2 ridge penalty on standardised feature slopes (default `250`).
+#' @return A list (`cols`, `mu`, `sd`, `beta`, `lambda`, `n_train`) suitable for
+#'   [predict_primary_lnp_ridge()] and [save_primary_lnp_ridge()].
+#' @export
+fit_primary_lnp_ridge <- function(X, y, base_pred, party, weights = NULL, lambda = 250.0) {
+  X <- as.matrix(X)
+  storage.mode(X) <- "double"
+  cols <- colnames(X)
+  if (is.null(cols) || !length(cols)) stop("fit_primary_lnp_ridge: X must have column names", call. = FALSE)
+  keep <- which(party == "LNP" & is.finite(y) & is.finite(base_pred))
+  if (length(keep) < 50L) {
+    return(list(cols = cols, mu = rep(0, length(cols)), sd = rep(1, length(cols)),
+                beta = rep(0, length(cols) + 1L), lambda = as.numeric(lambda),
+                n_train = length(keep)))
+  }
+  Xk <- X[keep, , drop = FALSE]
+  yk <- as.numeric(y[keep])
+  bk <- as.numeric(base_pred[keep])
+  wk <- if (is.null(weights)) rep(1, length(keep)) else pmax(0, as.numeric(weights[keep]))
+  wk[!is.finite(wk)] <- 0
+  if (sum(wk) <= 0) wk <- rep(1, length(keep))
+
+  p <- ncol(Xk)
+  mu <- numeric(p)
+  sdv <- numeric(p)
+  for (j in seq_len(p)) {
+    v <- Xk[, j]
+    fin <- is.finite(v)
+    m <- if (any(fin)) mean(v[fin]) else 0
+    s <- if (sum(fin) > 1L) stats::sd(v[fin]) else 1
+    if (!is.finite(s) || s <= 1e-6) s <- 1
+    mu[j] <- m
+    sdv[j] <- s
+    v[!fin] <- m
+    Xk[, j] <- (v - m) / s
+  }
+  sw <- sqrt(wk)
+  Xa <- cbind(1, Xk) * sw
+  ya <- (yk - bk) * sw
+  P <- diag(c(0, rep(as.numeric(lambda), p)))
+  beta <- as.numeric(solve(crossprod(Xa) + P, crossprod(Xa, ya)))
+  list(cols = cols, mu = mu, sd = sdv, beta = beta,
+       lambda = as.numeric(lambda), n_train = length(keep))
+}
+
+#' Predict Coalition (`LNP`) primary shares from a fitted LNP Ridge residual model
+#'
+#' @param obj Model object returned by [fit_primary_lnp_ridge()] or [load_primary_lnp_ridge()].
+#' @param X Numeric feature matrix containing `obj$cols`.
+#' @param base_pred Numeric baseline primary prediction vector aligned with rows of `X`.
+#' @return Non-negative numeric vector of predicted primary shares.
+#' @export
+predict_primary_lnp_ridge <- function(obj, X, base_pred) {
+  X <- as.matrix(X)
+  storage.mode(X) <- "double"
+  miss <- setdiff(obj$cols, colnames(X))
+  if (length(miss)) stop("predict_primary_lnp_ridge: missing columns: ", paste(miss, collapse = ", "), call. = FALSE)
+  Z <- X[, obj$cols, drop = FALSE]
+  p <- ncol(Z)
+  for (j in seq_len(p)) {
+    v <- Z[, j]
+    v[!is.finite(v)] <- obj$mu[j]
+    Z[, j] <- (v - obj$mu[j]) / obj$sd[j]
+  }
+  pmax(as.numeric(base_pred) + as.numeric(cbind(1, Z) %*% obj$beta), 0)
+}
+
+#' Save and load a Coalition (`LNP`) Ridge residual model as JSON
+#' @param obj Model object returned by [fit_primary_lnp_ridge()].
+#' @param path File path to write/read JSON.
+#' @export
+save_primary_lnp_ridge <- function(obj, path) {
+  dir.create(dirname(path), showWarnings = FALSE, recursive = TRUE)
+  jsonlite::write_json(obj, path, auto_unbox = TRUE, digits = 10, pretty = TRUE)
+  invisible(path)
+}
+
+#' @rdname save_primary_lnp_ridge
+#' @export
+load_primary_lnp_ridge <- function(path) {
+  d <- jsonlite::fromJSON(path, simplifyVector = TRUE)
+  list(
+    cols = as.character(d$cols),
+    mu = as.numeric(d$mu),
+    sd = as.numeric(d$sd),
+    beta = as.numeric(d$beta),
+    lambda = as.numeric(d$lambda),
+    n_train = as.integer(d$n_train)
+  )
 }
 
 #' Within-pair z-scored vintage Census demographic feature names

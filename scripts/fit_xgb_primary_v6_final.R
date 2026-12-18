@@ -200,6 +200,18 @@ if (is.finite(.simplex_w) && .simplex_w > 0) {
   save_primary_simplex_xgb(sm_final, .sm_pref)
   cat(sprintf("simplex final model (w=%.2f, %d member(s)) -> %s.json\n", .simplex_w, length(sm_final$models), .sm_pref))
 }
+.lnp_ridge_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_LNP_RIDGE_W", "0")))
+if (is.finite(.lnp_ridge_w) && .lnp_ridge_w > 0) {
+  lr_final <- fit_primary_lnp_ridge(
+    X = X, y = y, base_pred = ALL$base_pred, party = ALL$party,
+    weights = if (is.finite(.decay_h) || .compl_on) .wfin else NULL,
+    lambda = 250.0
+  )
+  .lr_path <- file.path(OUT, "xgb-primary-v6-final-lnp-ridge.json")
+  save_primary_lnp_ridge(lr_final, .lr_path)
+  cat(sprintf("lnp-ridge final model (w=%.2f, n_lnp=%d, lam=%.0f) -> %s\n",
+              .lnp_ridge_w, lr_final$n_train, lr_final$lambda, .lr_path))
+}
 cols_file <- file.path(OUT, "xgb-primary-v6-final-cols.json")
 writeLines(jsonlite::toJSON(feat_cols), cols_file)
 

@@ -122,32 +122,61 @@ test_that("save/load helpers preserve exact predictions for primary and flow sim
 
 test_that("add_seat_context_features builds exact cross-party seat context without reordering", {
   dt <- data.table::data.table(
-    pair = c(rep("vic2026", 8L)),
-    seat = c(rep("Inner", 4L), rep("Outer", 4L)),
-    party = rep(c("ALP", "LNP", "GRN", "ONP"), 2L),
-    base_pred = c(25, 35, 32, 8, 22, 34, 10, 34),
-    level_prev = rep(c(37, 35, 11, 1), 2L),
-    level_pred = rep(c(20, 36, 15, 20), 2L)
+    pair = c(rep("vic2026", 10L)),
+    seat = c(rep("Inner", 5L), rep("Outer", 5L)),
+    party = rep(c("ALP", "LNP", "GRN", "ONP", "IND"), 2L),
+    base_pred = c(25, 35, 32, 8, 0, 22, 34, 10, 34, 0),
+    seat_prev_pcv = c(30, 38, 22, 2, 8, 28, 42, 6, 12, 12),
+    level_prev = rep(c(37, 35, 11, 1, 5), 2L),
+    level_pred = rep(c(20, 36, 15, 20, 5), 2L)
   )
   orig_order <- paste(dt$seat, dt$party)
   dt <- add_seat_context_features(dt, group_col = "pair")
   expect_true(all(SEAT_CTX_COLS %in% names(dt)))
   expect_identical(paste(dt$seat, dt$party), orig_order)
-  # Inner seat: ONP base = 8, state ONP pred = 20 => dev = -12; GRN base = 32; ALP swing = -17
-  expect_equal(dt$seat_onp_base[1:4], rep(8, 4L))
-  expect_equal(dt$seat_onp_dev[1:4], rep(-12, 4L))
-  expect_equal(dt$state_onp_surge[1:4], rep(19, 4L))
-  expect_equal(dt$seat_grn_base[1:4], rep(32, 4L))
-  expect_equal(dt$seat_alp_base[1:4], rep(25, 4L))
-  expect_equal(dt$state_alp_swing[1:4], rep(-17, 4L))
-  expect_equal(dt$state_lnp_swing[1:4], rep(1, 4L))
-  # Outer seat: ONP base = 34, dev = +14
-  expect_equal(dt$seat_onp_base[5:8], rep(34, 4L))
-  expect_equal(dt$seat_onp_dev[5:8], rep(14, 4L))
+  # Inner seat: ONP base = 8, state ONP pred = 20 => dev = -12; GRN base = 32; ALP swing = -17; IND prev = 8; LNP prev = 38
+  expect_equal(dt$seat_onp_base[1:5], rep(8, 5L))
+  expect_equal(dt$seat_onp_dev[1:5], rep(-12, 5L))
+  expect_equal(dt$state_onp_surge[1:5], rep(19, 5L))
+  expect_equal(dt$seat_grn_base[1:5], rep(32, 5L))
+  expect_equal(dt$seat_alp_base[1:5], rep(25, 5L))
+  expect_equal(dt$state_alp_swing[1:5], rep(-17, 5L))
+  expect_equal(dt$state_lnp_swing[1:5], rep(1, 5L))
+  expect_equal(dt$seat_ind_prev[1:5], rep(8, 5L))
+  expect_equal(dt$seat_lnp_prev[1:5], rep(38, 5L))
+  # Outer seat: ONP base = 34, dev = +14, IND prev = 12, LNP prev = 42
+  expect_equal(dt$seat_onp_base[6:10], rep(34, 5L))
+  expect_equal(dt$seat_onp_dev[6:10], rep(14, 5L))
+  expect_equal(dt$seat_ind_prev[6:10], rep(12, 5L))
+  expect_equal(dt$seat_lnp_prev[6:10], rep(42, 5L))
   # Single-election mode (group_col = NULL) matches identical values
-  dt2 <- data.table::copy(dt[, .(seat, party, base_pred, level_prev, level_pred)])
+  dt2 <- data.table::copy(dt[, .(seat, party, base_pred, seat_prev_pcv, level_prev, level_pred)])
   dt2 <- add_seat_context_features(dt2, group_col = NULL)
   for (cc in SEAT_CTX_COLS) expect_equal(dt2[[cc]], dt[[cc]])
+})
+
+test_that("fit_primary_lnp_ridge trains strictly on LNP rows and round-trips through JSON", {
+  set.seed(123)
+  n <- 160L
+  X <- cbind(f1 = rnorm(n), f2 = rnorm(n), f3 = rnorm(n))
+  X[c(3, 15), 2] <- NA_real_
+  party <- rep(c("LNP", "ALP"), each = n / 2L)
+  base_pred <- rep(35, n)
+  # True LNP residual depends positively on f1 and negatively on f2; ALP has opposite sign (must be ignored!)
+  y <- base_pred + ifelse(party == "LNP", 2.5 * X[, "f1"] - 1.5 * ifelse(is.na(X[, "f2"]), 0, X[, "f2"]), -5 * X[, "f1"]) + rnorm(n, sd = 0.2)
+  fit <- fit_primary_lnp_ridge(X, y, base_pred, party, weights = rep(1, n), lambda = 10)
+  expect_equal(fit$n_train, n / 2L)
+  expect_true(fit$beta[2] > 1.5)
+  expect_true(fit$beta[3] < -0.5)
+  p1 <- predict_primary_lnp_ridge(fit, X[1:20, ], base_pred[1:20])
+  expect_true(all(is.finite(p1)) && all(p1 >= 0))
+  # JSON save/load exact parity (including column reordering)
+  jf <- tempfile(fileext = ".json")
+  on.exit(unlink(jf), add = TRUE)
+  save_primary_lnp_ridge(fit, jf)
+  fit2 <- load_primary_lnp_ridge(jf)
+  p2 <- predict_primary_lnp_ridge(fit2, X[1:20, c("f3", "f1", "f2")], base_pred[1:20])
+  expect_equal(p1, p2, tolerance = 1e-8)
 })
 
 test_that("add_census_z_features z-scores strictly within pair without reordering", {

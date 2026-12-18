@@ -220,6 +220,8 @@ jobs:
       - name: Fetch election results
         id: fetch-elections
         if: steps.elections-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           Rscript scripts/fetch_preferences_sa.R
           Rscript scripts/fetch_preferences_vic.R
@@ -246,7 +248,17 @@ jobs:
           # Leaving them in made things WORSE than leaving them out: the fetch
           # step failed, so the cache never saved, and every run refetched
           # everything from cold and still failed.
-          Rscript scripts/transpose_federal_to_state.R
+          #
+          # results.aec.gov.au also returns HTTP 403 Forbidden to GitHub Actions
+          # Azure runners (confirmed 2026-12-18 run 50217927345), so prefer the
+          # immutable federal-transposed-to-state.csv asset on shipped-models
+          # and fall back to transpose_federal_to_state.R only if absent.
+          mkdir -p external/elections
+          if gh release download shipped-models -p federal-transposed-to-state.csv -D external/elections --clobber && [ -s external/elections/federal-transposed-to-state.csv ]; then
+            echo "Restored immutable federal-transposed-to-state.csv from shipped-models"
+          else
+            Rscript scripts/transpose_federal_to_state.R
+          fi
           cat external/elections/MANIFEST.csv
 
       - name: Cache election results
@@ -319,6 +331,11 @@ jobs:
               gh release download shipped-models -p "$m" -D output --clobber
               [ -s "output/$m" ] || { echo "::error::simplex member $m missing after download"; exit 1; }
             done
+          fi
+          # Primary LNP-only L2 Ridge residual companion artifact (AUSPOL_PRIMARY_LNP_RIDGE_W > 0, Wave 7):
+          if gh release view shipped-models --json assets --jq '.assets[].name' | grep -qx 'xgb-primary-v6-final-lnp-ridge.json'; then
+            gh release download shipped-models -p xgb-primary-v6-final-lnp-ridge.json -D output --clobber
+            [ -s output/xgb-primary-v6-final-lnp-ridge.json ] || { echo "::error::xgb-primary-v6-final-lnp-ridge.json missing after download"; exit 1; }
           fi
           # Strictly time-forward as-at predictions (Wave 4: AUSPOL_SEAT_PARTY_COR + AUSPOL_PARTY_SD_CAL) & blinded IND compass (AUSPOL_XGB_COMPASS):
           for optf in xgb-primary-asat-predictions.csv ind-compass.csv; do
