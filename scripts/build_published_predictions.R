@@ -22,7 +22,7 @@
 options(auspol.root = normalizePath("."))
 suppressMessages(library(data.table))
 OUT <- "output"
-AEF7 <- c("fed2022", "fed2025", "nsw2023", "qld2024", "sa2026", "vic2022", "wa2025")
+AEF7 <- c("fed2022", "fed2025", "nsw2023", "qld2024", "sa2026", "vic2022", "vic2026", "wa2025")
 source("scripts/ledger_inputs.R")   # .PB, run_table()
 pairs <- .PB$pair
 

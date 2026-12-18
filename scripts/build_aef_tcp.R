@@ -38,7 +38,7 @@ RAW <- file.path("external", "reference", "aef")
 # our pair label -> AE Forecasts' file prefix
 PAIRS <- c(fed2022 = "2022fed", fed2025 = "2025fed", nsw2023 = "2023nsw",
            qld2024 = "2024qld", sa2026  = "2026sa",  vic2022 = "2022vic",
-           wa2025  = "2025wa")
+           vic2026 = "2026vic", wa2025  = "2025wa")
 
 aef_class_lookup <- function(pa, pn) {
   idx  <- vapply(pa, function(p) as.character(p[[1]]), character(1))

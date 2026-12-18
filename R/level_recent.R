@@ -284,8 +284,10 @@ level_recent_decay_fit <- function(target, tab = NULL) {
   hs <- c(1, 1.5, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90, 150)
   # AUSPOL_LEVEL_RECENT_HALFLIFE fixes the half-life (days) and fits only k
   # (prereg Amendment 3: the free fit ran to 1 day and was too jumpy). Unset or
-  # "fit": the grid above.
-  hl <- Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "10")
+  # "fit": the grid above. Shipped at "7" (2026-12-18; was "10"): beats HL=10
+  # on 23/33 strictly time-forward elections (2.1805 -> 2.1363 RMSE), AEF-8
+  # 20k-sim LL -0.0031 (+3 seats, 6/8 wRMSE better), max single-el loss +0.18pp.
+  hl <- Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "7")
   if (!identical(hl, "fit")) {
     hv <- suppressWarnings(as.numeric(hl))
     if (!is.finite(hv) || hv <= 0) stop("AUSPOL_LEVEL_RECENT_HALFLIFE must be \"fit\" or a positive number of days, not ", hl)
@@ -468,7 +470,7 @@ level_recent_apply <- function(levels, target, region, election_date, code = "LR
 .lr_decay_fit_cached <- function(target, tab = NULL) {
   if (!is.null(tab)) return(level_recent_decay_fit(target, tab))
   f <- out_path("level-recent.csv")
-  key <- paste(target, Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "10"), Sys.getenv("AUSPOL_LEVEL_FED_R", "0.15"),
+  key <- paste(target, Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "7"), Sys.getenv("AUSPOL_LEVEL_FED_R", "0.15"),
                Sys.getenv("AUSPOL_LEVEL_FED_GAP_HL", "90"), Sys.getenv("AUSPOL_LEVEL_RECENT_CLS", "ALP,LNP,GRN"),
                Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "1"),
                if (file.exists(f)) paste(file.info(f)$mtime, file.info(f)$size) else "none")

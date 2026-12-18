@@ -30,7 +30,7 @@ RAW <- file.path("external", "reference", "aef")
 OUT <- "output"
 AEF_CODE <- c(fed2022 = "2022fed", fed2025 = "2025fed", nsw2023 = "2023nsw",
               qld2024 = "2024qld", sa2026  = "2026sa",  vic2022 = "2022vic",
-              wa2025  = "2025wa")
+              vic2026 = "2026vic", wa2025  = "2025wa")
 
 aef_class_lookup <- function(pa, pn) {
   idx  <- vapply(pa, function(p) as.character(p[[1]]), character(1))
@@ -79,6 +79,12 @@ print(all[, .N, by = pair][order(pair)])
 
 fwrite(all, file.path(OUT, "aef7-fptrend.csv"))
 cat(sprintf("AFT2 wrote %s (%d rows)\n", file.path(OUT, "aef7-fptrend.csv"), nrow(all)))
+
+# Also keep output/aef-primary-all.csv (read by build_aef_comparison.R) in sync across all AEF-8 elections.
+prim_all <- all[, .(seat, party, aef_pcv = aef_fp_pred, election = unname(AEF_CODE[pair]))]
+fwrite(prim_all, file.path(OUT, "aef-primary-all.csv"))
+cat(sprintf("AFT2b wrote %s (%d rows across %d elections)\n",
+            file.path(OUT, "aef-primary-all.csv"), nrow(prim_all), uniqueN(prim_all$election)))
 
 # Quick sanity check against the real result, same shape as fit-time checks
 # elsewhere in this repo -- printed, not asserted, since AEF's own numbers

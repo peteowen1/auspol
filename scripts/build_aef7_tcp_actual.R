@@ -101,7 +101,7 @@ cat(sprintf("AT7  our side: %d of %d seats had the real pairing somewhere in the
 # ---- AEF side: search every scenario (not just their #1) in the raw cache ----
 AEF_CODE <- c(fed2022 = "2022fed", fed2025 = "2025fed", nsw2023 = "2023nsw",
               qld2024 = "2024qld", sa2026  = "2026sa",  vic2022 = "2022vic",
-              wa2025  = "2025wa")
+              vic2026 = "2026vic", wa2025  = "2025wa")
 aef_class_lookup <- function(pa, pn) {
   idx  <- vapply(pa, function(p) as.character(p[[1]]), character(1))
   abbr <- vapply(pa, function(p) as.character(p[[2]]), character(1))
