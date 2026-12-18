@@ -149,6 +149,9 @@ test_that("add_seat_context_features builds exact cross-party seat context witho
   expect_equal(dt$seat_onp_dev[6:10], rep(14, 5L))
   expect_equal(dt$seat_ind_prev[6:10], rep(12, 5L))
   expect_equal(dt$seat_lnp_prev[6:10], rep(42, 5L))
+  # prop_base_diff: Inner ALP = 30 * (20/37) - 25; ONP has level_prev = 1 -> safe 0 fallback
+  expect_equal(dt$prop_base_diff[1], 30 * (20 / 37) - 25, tolerance = 1e-8)
+  expect_equal(dt$prop_base_diff[4], 0)
   # Single-election mode (group_col = NULL) matches identical values
   dt2 <- data.table::copy(dt[, .(seat, party, base_pred, seat_prev_pcv, level_prev, level_pred)])
   dt2 <- add_seat_context_features(dt2, group_col = NULL)
