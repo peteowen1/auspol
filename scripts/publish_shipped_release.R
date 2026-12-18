@@ -77,8 +77,9 @@ extra <- c(file.path(SHIP, c("MANIFEST.json", "pooled-backtest.csv", "pooled-sha
            file.path(OUT, "prev-early-share.csv"),
            file.path(OUT, "party-compass.csv"),
            file.path(OUT, "ind-compass.csv"),
-           # Wave 7 LNP-only L2 Ridge residual blend companion artifact (AUSPOL_PRIMARY_LNP_RIDGE_W > 0)
-           file.path(OUT, "xgb-primary-v6-final-lnp-ridge.json"))
+           # Wave 7 LNP-only L2 Ridge residual blend companion artifact + strictly time-forward as-at predictions (Wave 4)
+           file.path(OUT, "xgb-primary-v6-final-lnp-ridge.json"),
+           file.path(OUT, "xgb-primary-asat-predictions.csv"))
 loo <- grep("xgb-flows-v1-loo-.*[.]model$", models, value = TRUE)
 rest <- setdiff(models, loo)
 
@@ -90,7 +91,7 @@ if (length(loo)) {
   utils::zip(zipf, loo, flags = "-qj")
   if (!file.exists(zipf)) stop("could not build ", zipf)
 }
-payload <- c(extra, rest, if (length(loo)) zipf)
+payload <- unique(c(extra, rest, if (length(loo)) zipf))
 gone <- payload[!file.exists(payload)]
 if (length(gone)) cat(sprintf("PSR2! missing asset(s), NOT uploaded: %s
 ", paste(basename(gone), collapse = ", ")))

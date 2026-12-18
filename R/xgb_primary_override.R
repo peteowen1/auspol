@@ -856,7 +856,7 @@ fit_contest_base_weight <- function(gap, resid, pair, target_election) {
 SEAT_CTX_COLS <- c(
   "seat_onp_base", "seat_onp_dev", "state_onp_surge",
   "seat_grn_base", "seat_alp_base", "state_alp_swing", "state_lnp_swing",
-  "seat_ind_prev", "seat_lnp_prev"
+  "seat_ind_prev", "seat_lnp_prev", "prop_base_diff"
 )
 
 #' Add zero-leakage cross-party seat-composition and statewide-swing features
@@ -910,6 +910,13 @@ add_seat_context_features <- function(dt, group_col = "pair") {
   lnp_sw   <- lookup_grp("LNP", dt$level_pred - dt$level_prev)
   ind_prev <- lookup_seat("IND", prev_pcv)
   lnp_prev <- lookup_seat("LNP", prev_pcv)
+  # Proportional-vs-additive swing gap: in large statewide realignments
+  # (e.g. vic2026 ALP -18.7pp, qld2024 ALP collapse, wa2025 ALP retreat),
+  # high-prior seats move proportionally more than uniform swing predicts.
+  # Zero leakage: uses strictly seat_prev_pcv, level_pred, level_prev, base_pred.
+  ok_prop <- is.finite(prev_pcv) & is.finite(dt$level_prev) & dt$level_prev > 1 &
+    is.finite(dt$level_pred) & is.finite(dt$base_pred)
+  prop_diff <- ifelse(ok_prop, prev_pcv * (dt$level_pred / dt$level_prev) - dt$base_pred, 0)
 
   dt <- data.table::setalloccol(dt, n = ncol(dt) + 16L)
   data.table::set(dt, j = "seat_onp_base",   value = onp_base)
@@ -921,6 +928,7 @@ add_seat_context_features <- function(dt, group_col = "pair") {
   data.table::set(dt, j = "state_lnp_swing", value = lnp_sw)
   data.table::set(dt, j = "seat_ind_prev",   value = ind_prev)
   data.table::set(dt, j = "seat_lnp_prev",   value = lnp_prev)
+  data.table::set(dt, j = "prop_base_diff",  value = prop_diff)
   dt
 }
 
