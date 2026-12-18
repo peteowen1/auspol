@@ -13,8 +13,8 @@ aef_primary <- fread(file.path(OUT, "aef-primary-all.csv"), showProgress = FALSE
 aef_scores  <- fread(file.path(OUT, "aef-seat-scores.csv"), showProgress = FALSE)
 
 MAP <- data.table(
-  pair = c("fed2022","nsw2023","vic2022","qld2024","fed2025","wa2025","sa2026"),
-  aef_code = c("2022fed","2023nsw","2022vic","2024qld","2025fed","2025wa","2026sa")
+  pair = c("fed2022","nsw2023","vic2022","qld2024","fed2025","wa2025","sa2026","vic2026"),
+  aef_code = c("2022fed","2023nsw","2022vic","2024qld","2025fed","2025wa","2026sa","2026vic")
 )
 
 # WHICH ARM'S FILES? "Newest per pair" was fine when one arm existed at a time.
@@ -30,7 +30,7 @@ MAP <- data.table(
 # most model changes do. Unset = the old newest-per-pair behaviour, which is
 # still right when only one arm is in play.
 RUNDIR <- Sys.getenv("AUSPOL_AEF_RUNDIR", "")
-JURIS_PREFIX <- c(sa2026 = "sa", wa2025 = "wa", vic2022 = "vic")
+JURIS_PREFIX <- c(sa2026 = "sa", wa2025 = "wa", vic2022 = "vic", vic2026 = "vic")
 
 arm_files <- function(rundir_glob) {
   dirs <- Sys.glob(rundir_glob)
@@ -286,7 +286,9 @@ print(.sc[, .(seats = .N, our_prim_err = round(mean(our_pe), 2), aef_prim_err = 
 # weeks, because our harnesses dropped any district without a same-name prior.
 # Every AEF-7 seat AE Forecasts forecast must be in the comparison, or be named
 # here with the reason. A seat missing and not listed stops the build.
-AEF_ONLY_OK <- character(0)   # "pair:seat" entries we knowingly cannot score
+# Narracan 2026: Narracan's 2022 contest was a deferred supplementary election
+# (Jan 2023, no Nov 2022 general-election baseline in vic2022 firstprefs).
+AEF_ONLY_OK <- c("vic2026:Narracan")   # "pair:seat" entries we knowingly cannot score
 .aef_seats <- unique(aef_primary[, .(pair = sub("^([0-9]{4})([a-z]+)$", "\\2\\1", election), seat)])
 .ours <- unique(ALL[, .(pair, seat)])
 .cov <- merge(.aef_seats[, .(aef = .N), by = pair], .ours[, .(ours = .N), by = pair], by = "pair", all = TRUE)

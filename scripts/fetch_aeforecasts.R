@@ -58,7 +58,10 @@ RAW  <- file.path("external", "reference", "aef")
 dir.create(RAW, showWarnings = FALSE, recursive = TRUE)
 
 CODES <- c("2022vic", "2022fed", "2022sa", "2023nsw",
-           "2024qld", "2025wa", "2025fed", "2026sa")
+           "2024qld", "2025wa", "2025fed", "2026sa", "2026vic")
+# Codes where AE Forecasts published the pre-election summary but not yet the
+# official results JSON (we score these from official electoral commission CSVs).
+OPTIONAL_RESULTS <- c("2026vic")
 
 # One entry per endpoint kind. `path` is a sprintf() template taking the code;
 # `key` is the top-level JSON key that must be present for the file to count
@@ -136,7 +139,7 @@ for (code in CODES) {
 # key -- named individually, because "some of 16 files failed" is not
 # actionable and this repo's recurring failure mode is exactly this kind of
 # silent partial success.
-bad <- Filter(function(r) !r$ok, rows)
+bad <- Filter(function(r) !r$ok && !(r$kind == "results" && r$code %in% OPTIONAL_RESULTS), rows)
 if (length(bad)) {
   stop("AF2 FAILED. ", length(bad), " of ", length(rows),
        " file(s) never validated as JSON with the expected top-level key:\n  ",
@@ -147,12 +150,11 @@ if (length(bad)) {
        "Nothing downstream should trust these files until this is fixed.")
 }
 
-# AF4: every one of the 8 codes must yield BOTH files. This is a second,
-# independent pass over the filesystem rather than a re-read of `rows`, so it
-# would still catch a code silently dropped from CODES or an endpoint typo
-# that made fetch_one() never get called for it.
-want <- as.vector(outer(CODES, names(ENDPOINTS),
-                         function(c, k) sprintf("%s-%s.json", c, k)))
+# AF4: every code must yield its summary file, and non-optional codes must yield results too.
+want <- unlist(lapply(CODES, function(c) {
+  ks <- if (c %in% OPTIONAL_RESULTS) "summary" else names(ENDPOINTS)
+  sprintf("%s-%s.json", c, ks)
+}))
 missing <- want[!file.exists(file.path(RAW, want))]
 if (length(missing)) {
   stop("AF4 FAILED. Missing from ", RAW, " after this run: ",
