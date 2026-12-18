@@ -10,6 +10,7 @@ Writes sibling JSON artifacts (gitignored under output/, ready for R2 upload):
 
 from __future__ import annotations
 
+import argparse
 import csv
 import datetime
 import json
@@ -17,7 +18,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-ROOT = Path(r"C:\dev\auspol")
+ROOT = Path(__file__).resolve().parents[1]
 CAND_CSV = ROOT / "output" / "candidacies.csv"
 PARTY_COMPASS_CSV = ROOT / "output" / "party-compass.csv"
 IND_COMPASS_CSV = ROOT / "output" / "ind-compass.csv"
@@ -138,7 +139,7 @@ def export_election_from_candidacies(election: str, exact_party, by_raw_party, i
     return out_f
 
 
-def export_nsw2027(by_raw_party) -> Path:
+def export_nsw2027(by_raw_party, out_path: Path | None = None) -> Path:
     seats: dict[str, list[dict]] = defaultdict(list)
     if NSW2027_CSV.exists():
         with NSW2027_CSV.open("r", encoding="utf-8") as fh:
@@ -176,18 +177,33 @@ def export_nsw2027(by_raw_party) -> Path:
         "n_positioned": sum(1 for v in seats.values() for c in v if c["econ"] is not None),
         "seats": dict(sorted(seats.items())),
     }
-    out_f = OUT_DIR / "compass-nsw2027.json"
+    out_f = out_path if out_path is not None else (OUT_DIR / "compass-nsw2027.json")
+    out_f.parent.mkdir(parents=True, exist_ok=True)
     out_f.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote {out_f}: {payload['n_seats']} seats, {payload['n_positioned']}/{payload['n_candidates']} positioned")
     return out_f
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Export 2D political compass JSON artifacts.")
+    ap.add_argument("--election", choices=["fed2025", "vic2026", "nsw2027", "all"], default="all")
+    ap.add_argument("--output", type=Path, default=None, help="Optional output path when --election is a single election")
+    args = ap.parse_args()
+
     exact_party, by_raw_party = load_party_maps()
+    if args.election == "nsw2027":
+        export_nsw2027(by_raw_party, out_path=args.output)
+        return
     ind_map = load_ind_map()
-    export_election_from_candidacies("fed2025", exact_party, by_raw_party, ind_map)
-    export_election_from_candidacies("vic2026", exact_party, by_raw_party, ind_map)
-    export_nsw2027(by_raw_party)
+    if args.election == "all":
+        export_election_from_candidacies("fed2025", exact_party, by_raw_party, ind_map)
+        export_election_from_candidacies("vic2026", exact_party, by_raw_party, ind_map)
+        export_nsw2027(by_raw_party)
+    else:
+        out_f = export_election_from_candidacies(args.election, exact_party, by_raw_party, ind_map)
+        if args.output is not None and args.output.resolve() != out_f.resolve():
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(out_f.read_text(encoding="utf-8"), encoding="utf-8")
 
 
 if __name__ == "__main__":
