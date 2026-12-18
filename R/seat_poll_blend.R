@@ -1351,10 +1351,12 @@ seat_poll_weights_split <- function(target_election) {
 #' @keywords internal
 .read_seat_polls_file_impl <- function(f) {
   s <- .seat_poll_coalition_dedup(.seat_poll_apply_corrections(data.table::fread(f, showProgress = FALSE), f))
+  if ("date_raw" %in% names(s)) s[, date_raw := as.character(date_raw)]
   # arm MRP_PATTERN: MRP releases no scrape carries (scripts/parse_yougov_mrp_seats.R), same columns; gitignored
   xf <- file.path(dirname(f), "mrp_extra.csv")
   if (.seat_poll_mrp_pattern_on() && file.exists(xf)) {
     x <- data.table::fread(xf, showProgress = FALSE)
+    if ("date_raw" %in% names(x)) x[, date_raw := as.character(date_raw)]
     if (length(setdiff(names(s), names(x))) || anyDuplicated(paste(x$election, x$seat_name, x$pollster, x$fieldwork_end, x$party)))
       stop(xf, ": columns differ from ", basename(f), " or a poll repeats a party")
     cat(sprintf("SPM2 MRP releases appended from %s: %d rows (%s)\n", basename(xf), nrow(x),
@@ -1371,6 +1373,7 @@ seat_poll_weights_split <- function(target_election) {
   hf <- file.path(dirname(f), "hand_keyed_primaries.csv")
   if (!file.exists(hf)) stop("AUSPOL_SEAT_POLL_HANDKEYED=1 but ", hf, " is missing")
   h <- data.table::fread(hf, showProgress = FALSE)
+  if ("date_raw" %in% names(h)) h[, date_raw := as.character(date_raw)]
   if (!nrow(h) || anyNA(h$source) || any(!nzchar(h$source))) stop(hf, " must have rows, each with a source")
   # A hand-keyed poll the scraped file now carries too (stage 9 refreshes the live Wikipedia page since 12 Nov 2026)
   # would count twice: same election and seat, fieldwork ending within 3 days, pollster names sharing their first
