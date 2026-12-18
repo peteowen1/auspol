@@ -337,12 +337,20 @@ jobs:
             gh release download shipped-models -p xgb-primary-v6-final-lnp-ridge.json -D output --clobber
             [ -s output/xgb-primary-v6-final-lnp-ridge.json ] || { echo "::error::xgb-primary-v6-final-lnp-ridge.json missing after download"; exit 1; }
           fi
-          # Strictly time-forward as-at predictions (Wave 4: AUSPOL_SEAT_PARTY_COR + AUSPOL_PARTY_SD_CAL) & blinded IND compass (AUSPOL_XGB_COMPASS):
-          for optf in xgb-primary-asat-predictions.csv ind-compass.csv; do
+          # Strictly time-forward as-at predictions (Wave 4: AUSPOL_SEAT_PARTY_COR + AUSPOL_PARTY_SD_CAL),
+          # blinded IND compass (AUSPOL_XGB_COMPASS), and Labor early-share shift (AUSPOL_DEMO_RESID_EARLY):
+          for optf in xgb-primary-asat-predictions.csv ind-compass.csv prev-early-share.csv; do
             gh release download shipped-models -p "$optf" -D output --clobber || echo "::warning::shipped-models has no $optf"
           done
           mkdir -p external/elections
-          gh release download shipped-models -p vec-2026-vic-transfers.csv -D external/elections --clobber || echo "::warning::shipped-models has no vec-2026-vic-transfers.csv"
+          # Full immutable historical transfer archive (needed by AUSPOL_FLOW_CARRY=2 & AUSPOL_FLOW_RANKING Plackett-Luce e1):
+          if gh release download shipped-models -p historical-transfers.zip -D external/elections --clobber && [ -s external/elections/historical-transfers.zip ]; then
+            unzip -oq external/elections/historical-transfers.zip -d external/elections
+            rm -f external/elections/historical-transfers.zip
+            echo "Restored historical transfer CSVs from shipped-models/historical-transfers.zip"
+          else
+            gh release download shipped-models -p vec-2026-vic-transfers.csv -D external/elections --clobber || echo "::warning::shipped-models has no vec-2026-vic-transfers.csv"
+          fi
           # The seat-swing port's table (v48). Tolerant: a release published
           # before v48 lacks it, and fit_seats_full.R then runs unported and
           # prints SP2!! rather than failing the whole forecast.
