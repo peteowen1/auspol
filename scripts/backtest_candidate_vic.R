@@ -1083,8 +1083,9 @@ for (K in PAIRS) {
       error = function(e) { cat(sprintf("HTV9! how-to-vote override FAILED, flow rows unchanged: %s\n", conditionMessage(e))); .xgb_flow_ov }) else .xgb_flow_ov
     .imx <- ind_mixture_surge(sprintf("vic%d", K$to), rownames(shares), surge_arg, surge_mu_arg, surge_sd_arg, surge_party_arg, code = "BV1N")
     surge_arg <- .imx$surge_h; surge_mu_arg <- .imx$surge_mu; surge_sd_arg <- .imx$surge_sd; surge_party_arg <- .imx$surge_party
+    .lsd <- level_sd_for(sprintf("vic%d", K$to), .level_sd)
     .swd <- harness_sw_draws(SWD, colnames(shares), N_SIMS, sprintf("vic%d", K$to), "BVW")
-    .sdo <- harness_sw_net_sd(size_sd_apply(SD_OVR, shares, .eb, .level_sd, .lm(shares)), .swd, shares, .level_sd, .lm(shares), psd, sprintf("vic%d", K$to), "BVW")
+    .sdo <- harness_sw_net_sd(size_sd_apply(SD_OVR, shares, .eb, .lsd, .lm(shares)), .swd, shares, .lsd, .lm(shares), psd, sprintf("vic%d", K$to), "BVW")
     # ELECTION-NIGHT REPLAY (AUSPOL_NIGHT_REPLAY_FRAC, R/night_update.R, issue #153): the afternoon forecast above is
     # the prior; booths counted by that fraction of the night update each seat's primaries and spread, and the
     # statewide draws shrink by the share of uncertainty resolved. Unset: nothing here runs.
@@ -1095,7 +1096,7 @@ for (K in PAIRS) {
     if (nzchar(.dmp)) {
       if (!grepl("[.]rds$", .dmp)) stop("NX9! AUSPOL_NIGHT_DUMP must end in .rds (the pair label is inserted before it), not ", .dmp)
       .dpath <- sub("[.]rds$", sprintf("-vic%d.rds", K$to), .dmp)
-      saveRDS(list(pair = sprintf("vic%d", K$to), from = K$from, to = K$to, shares = shares, level_sd = .level_sd,
+      saveRDS(list(pair = sprintf("vic%d", K$to), from = K$from, to = K$to, shares = shares, level_sd = .lsd,
                    level_mult = .lm(shares), fm = fm, psd = psd, swd = .swd, sdo = .sdo,
                    seat_sd = sp$sd_within * SEAT_SD_MULT, n_sims = N_SIMS, bo = .bo,
                    coalition_split = coalition_split_args(.eb, rownames(shares)), error_q = error_dist_args(.eb, colnames(shares)),
@@ -1109,7 +1110,7 @@ for (K in PAIRS) {
     if (!is.na(.nf)) {
       .bl <- file.path("output", sprintf("booths-vic%d.csv", K$to)); .br <- file.path("output", sprintf("booths-vic%d.csv", K$from))
       if (!file.exists(.bl) || !file.exists(.br)) stop(sprintf("NX1! night replay needs %s and %s (scripts/fetch_booths_vic2022.R)", .bl, .br))
-      .nu <- night_booth_update(shares, night_prior_sd(shares, .level_sd, .lm(shares), .sdo), .nf,
+      .nu <- night_booth_update(shares, night_prior_sd(shares, .lsd, .lm(shares), .sdo), .nf,
                                 data.table::fread(.bl, showProgress = FALSE), data.table::fread(.br, showProgress = FALSE))
       if (.nf > 0 && .nu$n_updated == 0L) stop("NX2! night replay at ", .nf, " updated no seat: booth districts do not match the harness's seats")
       cat(sprintf("NX3  night replay vic%d at %.2f of the night vote: %d of %d seats updated, median counted %.1f%% of all votes, %.0f%% of cell spread resolved; statewide draws kept at %.2f\n",
@@ -1118,7 +1119,7 @@ for (K in PAIRS) {
     }
     .scc <- seat_cluster_setup(sprintf("vic%d", K$to), shares, tag = "BV5k")
     # seat_state_sim(): this call, plus the exact inputs saved under AUSPOL_SEAT_STATE_DUMP (R/seat_state.R, scripts/seat_quick.R)
-    sim <- seat_state_sim(sprintf("vic%d", K$to), seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, level_sd = .level_sd, sd_override = .sdo, level_mult = .lm(shares), shares, fm, party_sd = psd, statewide_draws = .swd,
+    sim <- seat_state_sim(sprintf("vic%d", K$to), seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, level_sd = .lsd, sd_override = .sdo, level_mult = .lm(shares), shares, fm, party_sd = psd, statewide_draws = .swd,
                                   seat_sd = sp$sd_within * SEAT_SD_MULT, n_sims = N_SIMS,
                                   breakout_p = .bo$p, breakout_q = .bo$q, coalition_split = coalition_split_args(.eb, rownames(shares)), error_q = error_dist_args(.eb, colnames(shares)),
                                   smooth = SMOOTH, seed = SEED, party_cor = PARTY_COR,

@@ -1267,6 +1267,7 @@ if (.exhaust_on) {
 .bo <- breakout_mix_args(TGT, shares)
 .imx <- ind_mixture_surge(TGT, rownames(shares), surge_arg, surge_mu_arg, surge_sd_arg, surge_party_arg, code = "BT1N")
 surge_arg <- .imx$surge_h; surge_mu_arg <- .imx$surge_mu; surge_sd_arg <- .imx$surge_sd; surge_party_arg <- .imx$surge_party
+.lsd <- level_sd_for(TGT, .level_sd)
 .swd <- harness_sw_draws(SWD, colnames(shares), N_SIMS, TGT, "BNW")
 # NIGHT STATE DUMP (AUSPOL_NIGHT_DUMP=<file.rds>): everything the final simulation takes, as in scripts/backtest_candidate_vic.R.
 # One file per pair (the pair label is inserted before .rds). Unset: nothing here runs. Used by scripts/night_replay_json.R.
@@ -1274,8 +1275,8 @@ surge_arg <- .imx$surge_h; surge_mu_arg <- .imx$surge_mu; surge_sd_arg <- .imx$s
 if (nzchar(.dmp)) {
   if (!grepl("[.]rds$", .dmp)) stop("NX9! AUSPOL_NIGHT_DUMP must end in .rds (the pair label is inserted before it), not ", .dmp)
   .dpath <- sub("[.]rds$", sprintf("-nsw%d.rds", TO), .dmp)
-  .sdo <- harness_sw_net_sd(size_sd_apply(SD_OVR, shares, TGT, .level_sd, .lm(shares)), .swd, shares, .level_sd, .lm(shares), psd, TGT, "BNW")
-  saveRDS(list(pair = sprintf("nsw%d", TO), from = FROM, to = TO, shares = shares, level_sd = .level_sd,
+  .sdo <- harness_sw_net_sd(size_sd_apply(SD_OVR, shares, TGT, .lsd, .lm(shares)), .swd, shares, .lsd, .lm(shares), psd, TGT, "BNW")
+  saveRDS(list(pair = sprintf("nsw%d", TO), from = FROM, to = TO, shares = shares, level_sd = .lsd,
                level_mult = .lm(shares), fm = fm, psd = psd, swd = .swd, sdo = .sdo,
                seat_sd = sp$sd_within * SEAT_SD_MULT, n_sims = N_SIMS, bo = .bo,
                coalition_split = coalition_split_args(TGT, rownames(shares)), error_q = error_dist_args(TGT, colnames(shares)),
@@ -1288,7 +1289,7 @@ if (nzchar(.dmp)) {
 }
 .scc <- seat_cluster_setup(TGT, shares, tag = "BN5k")
 # seat_state_sim(): this call, plus the exact inputs saved under AUSPOL_SEAT_STATE_DUMP (R/seat_state.R, scripts/seat_quick.R)
-sim <- seat_state_sim(TGT, seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, level_sd = .level_sd, sd_override = harness_sw_net_sd(size_sd_apply(SD_OVR, shares, TGT, .level_sd, .lm(shares)), .swd, shares, .level_sd, .lm(shares), psd, TGT, "BNW"), level_mult = .lm(shares), shares, fm, party_sd = psd, statewide_draws = .swd, seat_sd = sp$sd_within * SEAT_SD_MULT,
+sim <- seat_state_sim(TGT, seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, level_sd = .lsd, sd_override = harness_sw_net_sd(size_sd_apply(SD_OVR, shares, TGT, .lsd, .lm(shares)), .swd, shares, .lsd, .lm(shares), psd, TGT, "BNW"), level_mult = .lm(shares), shares, fm, party_sd = psd, statewide_draws = .swd, seat_sd = sp$sd_within * SEAT_SD_MULT,
                               breakout_p = .bo$p, breakout_q = .bo$q, coalition_split = coalition_split_args(TGT, rownames(shares)), error_q = error_dist_args(TGT, colnames(shares)),
                               n_sims = N_SIMS, smooth = SMOOTH, seed = SEED, party_cor = PARTY_COR,
                               shrink = SHRINK, conditional_override = .htv_ov, conditional_override_sd = attr(.htv_ov, "sd"),

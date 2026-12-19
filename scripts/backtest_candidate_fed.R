@@ -1945,12 +1945,13 @@ for (X in out_all) {
   # everything the final simulation below takes, so scripts/night_replay_json.R can replay election night from booth
   # tables without refitting this harness. One file per pair (the pair label is in the name). The sd override is the
   # same expression as the simulate_seat_contests() call's own (no RNG in it). Unset: nothing here runs.
+  .lsd <- level_sd_for(sprintf("fed%d", K$to), .level_sd)
   .dmp <- Sys.getenv("AUSPOL_NIGHT_DUMP", "")
   if (nzchar(.dmp)) {
     if (!grepl("[.]rds$", .dmp)) stop("NX9! AUSPOL_NIGHT_DUMP must end in .rds (the pair label is inserted before it), not ", .dmp)
     .dpath <- sub("[.]rds$", sprintf("-fed%d.rds", K$to), .dmp)
-    .sdo_d <- harness_sw_net_sd(size_sd_apply(SD_OVR, X$shares, sprintf("fed%d", K$to), .level_sd, .lm(X$shares)), X$sw_draws, X$shares, .level_sd, .lm(X$shares), psd, sprintf("fed%d", K$to), "BFW", quiet = TRUE)
-    saveRDS(list(pair = sprintf("fed%d", K$to), from = K$from, to = K$to, shares = X$shares, level_sd = .level_sd,
+    .sdo_d <- harness_sw_net_sd(size_sd_apply(SD_OVR, X$shares, sprintf("fed%d", K$to), .lsd, .lm(X$shares)), X$sw_draws, X$shares, .lsd, .lm(X$shares), psd, sprintf("fed%d", K$to), "BFW", quiet = TRUE)
+    saveRDS(list(pair = sprintf("fed%d", K$to), from = K$from, to = K$to, shares = X$shares, level_sd = .lsd,
                  level_mult = .lm(X$shares), fm = X$fm, psd = psd, swd = X$sw_draws, sdo = .sdo_d,
                  seat_sd = sd_w * SEAT_SD_MULT, n_sims = N_SIMS, bo = .bo,
                  coalition_split = coalition_split_args(sprintf("fed%d", K$to), rownames(X$shares)), error_q = error_dist_args(sprintf("fed%d", K$to), colnames(X$shares)),
@@ -1962,7 +1963,7 @@ for (X in out_all) {
   }
   .scc <- seat_cluster_setup(sprintf("fed%d", K$to), X$shares, tag = "BF5k")
   # seat_state_sim(): this call, plus the exact inputs saved under AUSPOL_SEAT_STATE_DUMP (R/seat_state.R, scripts/seat_quick.R)
-  sim <- seat_state_sim(sprintf("fed%d", K$to), seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, level_sd = .level_sd, sd_override = harness_sw_net_sd(size_sd_apply(SD_OVR, X$shares, sprintf("fed%d", K$to), .level_sd, .lm(X$shares)), X$sw_draws, X$shares, .level_sd, .lm(X$shares), psd, sprintf("fed%d", K$to), "BFW"), level_mult = .lm(X$shares), X$shares, X$fm, party_sd = psd, seat_sd = sd_w * SEAT_SD_MULT,
+  sim <- seat_state_sim(sprintf("fed%d", K$to), seat_cluster = .scc$seat_cluster, cluster_rho = .scc$cluster_rho, level_sd = .lsd, sd_override = harness_sw_net_sd(size_sd_apply(SD_OVR, X$shares, sprintf("fed%d", K$to), .lsd, .lm(X$shares)), X$sw_draws, X$shares, .lsd, .lm(X$shares), psd, sprintf("fed%d", K$to), "BFW"), level_mult = .lm(X$shares), X$shares, X$fm, party_sd = psd, seat_sd = sd_w * SEAT_SD_MULT,
                                 n_sims = N_SIMS, smooth = SMOOTH, seed = SEED,
                                 shrink = shrink_arg, surge_h = surge_arg, surge_party = surge_party_arg,
                                 surge_from_zero = identical(Sys.getenv("AUSPOL_SURGE_FROM_ZERO", "0"), "1"),
