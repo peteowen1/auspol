@@ -52,7 +52,17 @@ if (COMP) {
   S <- merge(S, cfv, by = c("pair", "seat"))
 } else S[, comp_f := 1]
 S <- S[S$pred_share >= 2]
-S[, p := pred_share / 100][, z := (actual_share - pred_share) / ((1.10 + 8.67 * sqrt(p * (1 - p))) * size_f * comp_f)]
+# Standardise by strictly time-forward level_sd_for(pair) when AUSPOL_LEVEL_SD_TF=1
+# (defaulting on whenever output/level-sd-tf.csv exists and caller did not set "0").
+if (!nzchar(Sys.getenv("AUSPOL_LEVEL_SD_TF", "")) && file.exists(file.path(OUT, "level-sd-tf.csv"))) {
+  withr::local_envvar(AUSPOL_LEVEL_SD_TF = "1")
+}
+lsd_by_pair <- rbindlist(lapply(unique(S$pair), function(pr) {
+  v <- level_sd_for(pr, c(1.10, 8.67), quiet = TRUE)
+  data.table(pair = pr, lsd_a = v[1L], lsd_b = v[2L])
+}))
+S <- merge(S, lsd_by_pair, by = "pair")
+S[, p := pred_share / 100][, z := (actual_share - pred_share) / ((lsd_a + lsd_b * sqrt(p * (1 - p))) * size_f * comp_f)]
 if (COMP) {
   z0 <- S$z * S$comp_f
   cat(sprintf("ERC1  composition-standardised: %d of %d cells with comp_f > 1 (max %.2f); pooled z RMS %.2f -> %.2f, robust sd %.2f -> %.2f, beyond 4: %.2f%% -> %.2f%%\n",

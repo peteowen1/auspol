@@ -122,6 +122,11 @@ if (identical(.flag("AUSPOL_ERROR_DIST"), "1")) {
   if (!file.exists(file.path(OUT, "error-quantiles.csv"))) stop("AUSPOL_ERROR_DIST=1 but output/error-quantiles.csv is missing -- run scripts/fit_error_distribution.R")
   .arm_tables <- c(.arm_tables, "error-quantiles.csv")
 }
+# And the strictly time-forward level_sd table (AUSPOL_LEVEL_SD_TF=1): level_sd_for() stops without it.
+if (identical(.flag("AUSPOL_LEVEL_SD_TF"), "1")) {
+  if (!file.exists(file.path(OUT, "level-sd-tf.csv"))) stop("AUSPOL_LEVEL_SD_TF=1 but output/level-sd-tf.csv is missing -- run scripts/fit_level_sd_tf.R")
+  .arm_tables <- c(.arm_tables, "level-sd-tf.csv")
+}
 # And the seat-composition spread table (AUSPOL_COMPOSITION_SD=1): size_sd_apply() stops without it.
 if (identical(.flag("AUSPOL_COMPOSITION_SD"), "1")) {
   if (!file.exists(file.path(OUT, "spread-by-composition.csv"))) stop("AUSPOL_COMPOSITION_SD=1 but output/spread-by-composition.csv is missing -- run scripts/fit_spread_by_composition.R")
