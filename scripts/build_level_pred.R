@@ -19,6 +19,7 @@
 # Emits LP* codes.
 options(auspol.root = normalizePath("."))
 suppressMessages(devtools::load_all(quiet = TRUE))
+source("scripts/published_flags.R"); apply_published_flags()
 suppressMessages(library(data.table))
 
 OUT <- "output"
