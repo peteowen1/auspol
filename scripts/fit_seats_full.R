@@ -2108,6 +2108,7 @@ if (!is.null(.fc_est)) {
 # The reference is the flat 1.5, NOT psd (psd is the draws' own sd here, which would net out nothing).
 .sw_net_live <- Sys.getenv("AUSPOL_SW_NET_LIVE", "1")
 if (!.sw_net_live %in% c("0", "1")) stop("AUSPOL_SW_NET_LIVE must be \"0\" or \"1\", not ", .sw_net_live)
+.level_sd <- level_sd_for(TGT, .level_sd)
 .sd_ov <- size_sd_apply(NULL, shares, TGT, .level_sd, .lm(shares), prev = PREV)
 if (identical(.sw_net_live, "1"))
   .sd_ov <- harness_sw_net_sd(.sd_ov, sw_draws, shares, .level_sd, .lm(shares), 1.5, TGT, "SWL", force = TRUE)

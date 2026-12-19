@@ -421,6 +421,8 @@ jobs:
           # missing table fails here and yesterday's forecast stays live.
           gh release download shipped-models -p spread-by-composition.csv -D output --clobber || { echo "::error::shipped-models has no spread-by-composition.csv -- publish the rebuild (stage 9) before this runs"; exit 1; }
           gh release download shipped-models -p error-quantiles.csv -D output --clobber || { echo "::error::shipped-models has no error-quantiles.csv -- publish the rebuild (stage 9) before this runs"; exit 1; }
+          # AUSPOL_LEVEL_SD_TF (published "1", 2026-12-19): strictly time-forward level_sd(target) table.
+          gh release download shipped-models -p level-sd-tf.csv -D output --clobber || { echo "::error::shipped-models has no level-sd-tf.csv -- publish the rebuild before this runs"; exit 1; }
           # AUSPOL_LEVEL_FED_R (published 0.15, 2026-10-12): the blend adds federal polls' state breakdowns from
           # this file and stops without it, so a missing file fails here and yesterday's forecast stays live.
           gh release download shipped-models -p fed-state-breakdowns.csv -D output --clobber || { echo "::error::shipped-models has no fed-state-breakdowns.csv -- publish the rebuild (stage 9) before this runs"; exit 1; }
