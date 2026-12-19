@@ -49,10 +49,26 @@ level_recent_mode <- function() {
   p
 }
 
+#' Weight recent-poll decay average by time-forward poll-method precision? (AUSPOL_LEVEL_RECENT_METHOD_W)
+#'
+#' When `"1"`, multiplies each poll's recency weight in [level_recent_decay_avg()]
+#' by its time-forward poll-method inverse-variance multiplier from
+#' [poll_method_precision_weights()] (5-year era decay x election similarity).
+#' `"0"` (default) keeps equal pollster/method weights (byte-identical).
+#' @return Logical scalar.
+#' @export
+level_recent_method_w <- function() {
+  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "0")
+  if (!v %in% c("0", "1")) stop("AUSPOL_LEVEL_RECENT_METHOD_W must be \"0\" or \"1\", not ", v, call. = FALSE)
+  identical(v, "1")
+}
+
 #' Age-weighted mean of a cycle's polls (no window)
 #'
 #' Every poll fielded after `cycle_start` and before the as-at date counts,
-#' weighted `2^(-age / half_life)`, age in days before the as-at date.
+#' weighted `2^(-age / half_life)`, age in days before the as-at date (optionally
+#' multiplied by time-forward poll-method precision weights when
+#' `AUSPOL_LEVEL_RECENT_METHOD_W="1"`).
 #'
 #' @param region Poll region.
 #' @param election_date Polling day.
@@ -66,6 +82,15 @@ level_recent_decay_avg <- function(region, election_date, half_life, cycle_start
   aa <- min(as.Date(as_at), as.Date(election_date))
   w <- p[p$date < aa & p$date > as.Date(cycle_start)]
   wt <- 2^(-as.numeric(aa - w$date) / half_life)
+  if (nrow(w) && level_recent_method_w()) {
+    mw <- poll_method_precision_weights(region, as_of = aa)
+    if (length(mw)) {
+      mc <- poll_method_class_fine(region, w)
+      mult <- unname(mw[mc])
+      mult[!is.finite(mult)] <- 1.0
+      wt <- wt * mult
+    }
+  }
   fed <- .lr_fed_part(region, aa, half_life, cycle_start, w)
   avg <- vapply(lr_classes(), function(k) {
     if (!nrow(w) || !k %in% names(w)) return(NA_real_)
@@ -473,6 +498,7 @@ level_recent_apply <- function(levels, target, region, election_date, code = "LR
   key <- paste(target, Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "7"), Sys.getenv("AUSPOL_LEVEL_FED_R", "0.15"),
                Sys.getenv("AUSPOL_LEVEL_FED_GAP_HL", "90"), Sys.getenv("AUSPOL_LEVEL_RECENT_CLS", "ALP,LNP,GRN"),
                Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "1"),
+               Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "0"),
                if (file.exists(f)) paste(file.info(f)$mtime, file.info(f)$size) else "none")
   if (is.null(.lr_fit_memo[[key]])) assign(key, level_recent_decay_fit(target, NULL), envir = .lr_fit_memo)
   .lr_fit_memo[[key]]

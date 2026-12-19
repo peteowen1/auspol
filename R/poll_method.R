@@ -89,3 +89,156 @@ poll_method_class <- function(region, polls, eras = poll_method_eras(), alias = 
   lv <- c("ae_label", "wiki_near", "wiki_extended", "known_unchecked", "unknown")
   structure(out, source = setNames(as.integer(table(factor(src, levels = lv))), lv))
 }
+
+.poll_method_prec_cache <- new.env(parent = emptyenv())
+
+#' Fine poll method class separating IVR robopolls and modern online panels
+#'
+#' Wraps [poll_method_class()] (degrading gracefully if `statewide_polls_wiki.csv`
+#' is unavailable) and separates IVR robopolls (`uComms`, `ReachTEL`) from live
+#' phone and modern online panels from unlabelled `"unknown"` rows.
+#' @param region Poll region.
+#' @param polls Data frame/data.table with `firm` and `date`.
+#' @param eras Optional output of [poll_method_eras()].
+#' @param alias Optional output of [poll_wiki_alias()].
+#' @return Character vector of method classes (`mixed`, `online`, `phone`, `ivr`,
+#'   `sms`, `inperson`, `unknown`).
+#' @export
+poll_method_class_fine <- function(region, polls, eras = NULL, alias = NULL) {
+  if (!nrow(polls)) return(character(0))
+  if (is.null(eras)) {
+    if (!exists("eras", envir = .poll_method_prec_cache, inherits = FALSE)) {
+      assign("eras", tryCatch(poll_method_eras(), error = function(e) NULL), envir = .poll_method_prec_cache)
+    }
+    eras <- get("eras", envir = .poll_method_prec_cache, inherits = FALSE)
+  }
+  if (is.null(alias)) {
+    if (!exists("alias", envir = .poll_method_prec_cache, inherits = FALSE)) {
+      assign("alias", tryCatch(poll_wiki_alias(poll_wiki_path()), error = function(e) NULL), envir = .poll_method_prec_cache)
+    }
+    alias <- get("alias", envir = .poll_method_prec_cache, inherits = FALSE)
+  }
+  m <- if (!is.null(eras) && !is.null(alias)) {
+    tryCatch(as.character(poll_method_class(region, polls, eras = eras, alias = alias)),
+             error = function(e) rep("unknown", nrow(polls)))
+  } else {
+    ae <- unname(POLL_METHOD_AE[polls$firm])
+    ifelse(is.na(ae), "unknown", ae)
+  }
+  fl <- tolower(as.character(polls$firm))
+  m[grepl("ucomms|reachtel", fl)] <- "ivr"
+  m[grepl("sms", fl)] <- "sms"
+  m[grepl("multi-mode|multimode", fl)] <- "mixed"
+  m[grepl("f2f", fl)] <- "inperson"
+  m[grepl("newspoll[23]|yougov|essential|resolve|redbridge|freshwater|demos|accent|compass|morning", fl) &
+      m %in% c("unknown", "phone")] <- "online"
+  m
+}
+
+#' Completed-election excess poll errors tagged by fine poll method
+#'
+#' Per completed election and party (`ALP`, `LNP`, `GRN`): computes each poll's
+#' deviation from the actual result minus that election-party's `HL=7` shared miss,
+#' along with `w20 = 2^(-days_out / 20)`. Cached per process.
+#' @param regions Poll regions to scan.
+#' @return data.table with `region`, `year`, `election_date`, `is_fed`, `method`,
+#'   `party`, `rel_err`, `w20`.
+#' @export
+poll_method_precision_table <- function(regions = c("fed", "vic", "nsw", "qld", "wa", "sa")) {
+  key <- paste("tbl", paste(sort(regions), collapse = ","))
+  if (exists(key, envir = .poll_method_prec_cache, inherits = FALSE)) {
+    return(get(key, envir = .poll_method_prec_cache, inherits = FALSE))
+  }
+  cycles <- load_election_cycles()
+  ev <- load_eventual_results()
+  out <- list()
+  for (rg in regions) {
+    if (!file.exists(anchor_data_path(sprintf("poll-data-%s.csv", rg), must_exist = FALSE))) next
+    pl <- tryCatch(suppressMessages(load_polls(rg)), error = function(e) NULL)
+    if (is.null(pl) || !nrow(pl)) next
+    if ("NAT" %in% names(pl)) {
+      both_na <- is.na(pl$LNP) & is.na(pl$NAT)
+      pl$LNP <- rowSums(cbind(pl$LNP, pl$NAT), na.rm = TRUE)
+      pl$LNP[both_na] <- NA_real_
+    }
+    pm <- poll_method_class_fine(rg, pl)
+    cy <- cycles[cycles$region == rg]
+    for (k in seq_len(nrow(cy))) {
+      el_end <- cy$end[k]; el_yr <- cy$year[k]; el_start <- cy$start[k]
+      inn <- which(pl$date > el_start & pl$date < el_end)
+      if (!length(inn)) next
+      days_out <- as.numeric(el_end - pl$date[inn])
+      w7 <- 2^(-days_out / 7)
+      w20 <- 2^(-days_out / 20)
+      for (p in intersect(c("ALP", "LNP", "GRN"), names(pl))) {
+        hit <- which(ev$region == rg & ev$year == el_yr & ev$party == p)
+        if (!length(hit)) next
+        act <- ev$actual[hit[1]]
+        y <- pl[[p]][inn]
+        ok <- is.finite(y)
+        if (sum(ok) < 2L) next
+        e <- y[ok] - act
+        sh <- sum(w7[ok] * e) / sum(w7[ok])
+        out[[length(out) + 1L]] <- data.table::data.table(
+          region = rg, year = el_yr, election_date = as.Date(el_end),
+          is_fed = as.integer(rg == "fed"), method = pm[inn][ok],
+          party = p, rel_err = e - sh, w20 = w20[ok]
+        )
+      }
+    }
+  }
+  tab <- if (length(out)) data.table::rbindlist(out) else data.table::data.table(
+    region = character(), year = integer(), election_date = as.Date(character()),
+    is_fed = integer(), method = character(), party = character(),
+    rel_err = numeric(), w20 = numeric()
+  )
+  assign(key, tab, envir = .poll_method_prec_cache)
+  tab
+}
+
+#' Time-forward poll-method precision weights with era decay and election similarity
+#'
+#' Estimates relative inverse-variance weights per fine poll method strictly from
+#' elections completed BEFORE `as_of`, weighting past observations by recency
+#' (`w20`), era decay (`0.5^(age_years / era_hl)`), and target similarity (`3x`
+#' same region, `2x` same federal/state level, `1x` cross-level), shrunk toward
+#' the pooled variance by `shrink_k` effective polls.
+#' @param region Target poll region (e.g. `"nsw"`, `"vic"`, `"fed"`).
+#' @param as_of Date; only elections strictly before `as_of` are used.
+#' @param era_hl Half-life in years for decaying older elections (default 5).
+#' @param shrink_k Pseudo-poll shrinkage toward pooled variance (default 8).
+#' @param tab Optional pre-built error table (for unit testing).
+#' @return Named numeric vector of precision multipliers by method (clamped to `[0.35, 2.0]`).
+#' @export
+poll_method_precision_weights <- function(region, as_of, era_hl = 5, shrink_k = 8, tab = NULL) {
+  as_of_d <- as.Date(as_of)
+  if (!is.finite(as_of_d)) return(numeric(0))
+  custom_tab <- !is.null(tab)
+  ckey <- if (!custom_tab) paste("w", region, as.character(as_of_d), era_hl, shrink_k) else NULL
+  if (!custom_tab && exists(ckey, envir = .poll_method_prec_cache, inherits = FALSE)) {
+    return(get(ckey, envir = .poll_method_prec_cache, inherits = FALSE))
+  }
+  if (is.null(tab)) tab <- poll_method_precision_table()
+  if (!nrow(tab)) return(numeric(0))
+  used <- tab[tab$election_date < as_of_d]
+  if (nrow(used) < 20L) {
+    res <- numeric(0)
+    if (!custom_tab) assign(ckey, res, envir = .poll_method_prec_cache)
+    return(res)
+  }
+  stopifnot(all(used$election_date < as_of_d))
+  age_yr <- as.numeric(as_of_d - used$election_date) / 365.25
+  era_w <- 0.5^(age_yr / era_hl)
+  tgt_fed <- as.integer(identical(region, "fed"))
+  sim_w <- ifelse(used$region == region, 3.0, ifelse(used$is_fed == tgt_fed, 2.0, 1.0))
+  wt <- used$w20 * era_w * sim_w
+  v0 <- sum(wt * used$rel_err^2) / sum(wt)
+  if (!is.finite(v0) || v0 <= 0) return(numeric(0))
+  tmp <- data.table::data.table(method = used$method, wt = wt, sq = used$rel_err^2)
+  agg <- tmp[, list(n = sum(wt), v = sum(wt * sq) / sum(wt)), by = "method"]
+  v_sh <- (agg$n * agg$v + shrink_k * v0) / (agg$n + shrink_k)
+  w_out <- pmin(2.0, pmax(0.35, v0 / v_sh))
+  res <- stats::setNames(w_out, agg$method)
+  if (!custom_tab) assign(ckey, res, envir = .poll_method_prec_cache)
+  res
+}
