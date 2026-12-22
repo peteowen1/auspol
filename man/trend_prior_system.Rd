@@ -4,7 +4,15 @@
 \alias{trend_prior_system}
 \title{Prior precision matrix P and linear term b0 (everything except the polls)}
 \usage{
-trend_prior_system(prep, sigma_rw, sigma_house, anchor, szc_sd)
+trend_prior_system(
+  prep,
+  sigma_rw,
+  sigma_house,
+  anchor,
+  szc_sd,
+  camp_mult = NULL,
+  camp_days = NULL
+)
 }
 \arguments{
 \item{sigma_rw, sigma_house, szc_sd}{All in model-scale units. \code{szc_sd} is

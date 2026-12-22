@@ -17,7 +17,8 @@ fit_flow_simplex_xgb(
   min_child_weight = 15,
   lambda = 6,
   alpha = 0.5,
-  nthread = 4L
+  nthread = 4L,
+  pl_prior_w = 0
 )
 }
 \arguments{

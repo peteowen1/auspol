@@ -46,7 +46,9 @@ simulate_seat_contests(
   cluster_rho = NULL,
   standing_floor = 0,
   override_smooth = NULL,
-  flow_cor_rho = 0
+  flow_cor_rho = 0,
+  sim_copula = FALSE,
+  seat_party_cor = NULL
 )
 }
 \arguments{
@@ -467,6 +469,18 @@ each preference-flow shock variance that is election-wide (\code{z_elec[from, to
 combined with seat-level noise via \code{sqrt(rho) * z_elec + sqrt(1 - rho) * z_seat}
 so marginal shock variance is preserved while multi-seat flow misses move
 together across seats. Byte-identical across R and C++ engines.}
+
+\item{sim_copula}{Logical (default \code{FALSE}, off). When \code{TRUE}, combines cluster
+and own-seat shocks on the unit-variance Gaussian scale (\code{Z_tot = Z_clu + Z_own})
+before applying \code{error_q} via \code{Q_k(pnorm(Z_tot))}, eliminating CLT tail-dilution
+of heavy-tailed empirical error quantiles under \code{seat_cluster}. Byte-identical
+across R and C++ engines.}
+
+\item{seat_party_cor}{Optional \verb{K x K} positive-definite correlation matrix
+named by share columns (default \code{NULL}, independent parties within seat).
+Applies the Cholesky factor to both cluster and seat-own Gaussian latent
+draws to reflect zero-sum cross-party vote trade-offs within seats.
+Byte-identical across R and C++ engines.}
 }
 \value{
 List: \code{win_prob} (data.frame, one row per seat and party with a

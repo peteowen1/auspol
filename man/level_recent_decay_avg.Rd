@@ -28,5 +28,7 @@ list \code{avg} (named ALP/LNP/GRN) and \code{n_eff} (summed weights).
 }
 \description{
 Every poll fielded after \code{cycle_start} and before the as-at date counts,
-weighted \code{2^(-age / half_life)}, age in days before the as-at date.
+weighted \code{2^(-age / half_life)}, age in days before the as-at date (optionally
+multiplied by time-forward poll-method precision weights when
+\code{AUSPOL_LEVEL_RECENT_METHOD_W="1"}).
 }

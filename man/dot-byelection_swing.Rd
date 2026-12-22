@@ -11,7 +11,8 @@
   parties,
   mat,
   swing = NULL,
-  use = "absent major filled"
+  use = "absent major filled",
+  cache = NULL
 )
 }
 \arguments{
