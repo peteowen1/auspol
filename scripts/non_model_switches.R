@@ -70,6 +70,7 @@ NON_MODEL_SWITCHES <- c(
   AUSPOL_LEADER_KEEP             = "RUN",  # build_leader_ratings.R
   AUSPOL_LEADER_OUT              = "RUN",  # build_leader_ratings.R
   AUSPOL_LEADER_SRC              = "RUN",  # build_leader_ratings.R
+  AUSPOL_LEVEL_SD_TF_HL          = "BUILDER",  # fit_level_sd_tf.R (2026-12-19, Wave 11.2): recency half-life in years when building output/level-sd-tf.csv
   AUSPOL_LIVE_PAGES              = "RUN",  # merge_live_poll_pages.R
   AUSPOL_MAX_NEW                 = "BUILDER",  # fetch_emergence_trends.R
   AUSPOL_MC_ARM                  = "BUILDER",  # fit_minor_candidates.R
