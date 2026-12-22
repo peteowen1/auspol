@@ -47,6 +47,8 @@ fit_flow_simplex_xgb(
 \item{alpha}{L1 regularisation (default \code{0.5}).}
 
 \item{nthread}{XGBoost threads (default \code{4L}).}
+
+\item{pl_prior_w}{Numeric weight in \verb{[0, 1]} for blending the Plackett-Luce flow prior (default \code{0.0}).}
 }
 \value{
 Object of class \code{"auspol_flow_simplex"}.

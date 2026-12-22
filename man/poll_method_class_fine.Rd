@@ -13,7 +13,7 @@ poll_method_class_fine(region, polls, eras = NULL, alias = NULL)
 
 \item{eras}{Optional output of \code{\link[=poll_method_eras]{poll_method_eras()}}.}
 
-\item{alias}{Optional output of \code{\link[=poll_wiki_alias]{poll_wiki_alias()}}.}
+\item{alias}{Optional output of \code{poll_wiki_alias()} (internal helper).}
 }
 \value{
 Character vector of method classes (\code{mixed}, \code{online}, \code{phone}, \code{ivr},
