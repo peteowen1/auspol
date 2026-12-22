@@ -38,16 +38,16 @@ tag's, read `built_at` / `MANIFEST.json` for the data's):
 
 | what | where |
 |---|---|
-| Today's forecast: `forecast-vic2026.json`, `forecast-history.csv`, seat probabilities and shares, the HTML page | [`forecast-latest` release](https://github.com/peteowen1/auspol/releases/tag/forecast-latest), scheduled daily for 04:37 Melbourne time (17:37 UTC; GitHub starts it hours late, 8:27am and 8:52am on 28-29 Oct 2026) by `.github/workflows/forecast.yaml` |
+| Today's forecast: `forecast-vic2026.json`, `forecast-history.csv`, seat probabilities and shares, the HTML page | [`forecast-latest` release](https://github.com/peteowen1/auspol/releases/tag/forecast-latest), dispatched daily at 04:30 Melbourne time (17:30 UTC) by the inthegame-blog worker; the GitHub cron in `.github/workflows/forecast.yaml` (17:37 UTC) is only a late fallback that is skipped when the day's run already went (GitHub started it hours late, 8:27am and 8:52am on 28-29 Oct 2026) |
 | The models the forecast runs on, their scoreboard, and the **AEF-7 ledger** (`aef7-ledger.html`: our model against AE Forecasts on 660 seats across seven elections, seat by seat) | [`shipped-models` release](https://github.com/peteowen1/auspol/releases/tag/shipped-models), promoted by `scripts/rebuild_forecasts.sh` stage 9 |
 | How the pipeline fits together, stage by stage | [`docs/PIPELINE.md`](docs/PIPELINE.md) |
 
 **There is no second seat model.** `fit_seats.R` / `simulate_seats()` (statewide
 draw + regional block + per-seat residual, two-party only) is **retired**: it
 cannot elect a minor party or an independent, and South Australia elected four
-One Nation members in March 2026. It still runs in `run_all.R` only to feed a
-pre-registered sanity check (`S5`) that the candidate-level result stays close
-to it; nothing about it should be tuned or treated as a finding. See
+One Nation members in March 2026. It is no longer a `run_all.R` stage (nothing reads its outputs); the
+pre-registered sanity check `S5` now lives in `fit_seats_full.R` as an
+arithmetic check on the candidate-level result; nothing about it should be tuned or treated as a finding. See
 `CLAUDE.md`, "The seat model is the candidate model."
 
 ## Discipline
@@ -95,13 +95,13 @@ Rscript "scripts/run_all.R" --stale-ok   # proceed on old data (historical runs)
 It checks poll freshness *before* computing anything, runs each stage in its
 own R process, echoes every pre-registered check, and stops on the first
 failure. The stages are not independent — `fit_projection.R` writes the mix
-table that both `fit_seats.R` and `build_page.R` read — so running them by
+table that both `fit_seats_full.R` and `build_page.R` read, so running them by
 hand in the wrong order silently uses whatever was left in `output/` from last
 time.
 
 Individual stages, if you want one: `fit_vic.R`, `fit_federal.R`, `fit_nsw.R`,
-`fit_projection.R`, `fit_seats.R` (retired two-party model, kept only for the
-`S5` cross-check), `fit_seats_full.R` (the published, candidate-level seat
+`fit_projection.R`, `fit_seats.R` (retired two-party model, no longer a `run_all.R` stage),
+`fit_seats_full.R` (the published, candidate-level seat
 model), `fit_scorecard.R`, `build_page.R`.
 
 Outputs land in `output/` (gitignored): trend CSVs and plots per cycle,
