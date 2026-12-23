@@ -6,11 +6,11 @@
 # ]
 # ///
 """Score all unique party_raw labels in C:\\dev\\auspol\\output\\candidacies.csv onto an
-anchor-calibrated 2D Australian Political Compass (econ_lr, soc_pc) using gemini-decision-1.
+anchor-calibrated 2D Australian Political Compass (econ_lr, soc_pc) using gemini-decision-2.
 
 Implements Phase 1 of docs/plans/prereg-candidate-compass-2026-12-07.md:
 1. Pass 1: Fast O(N) rubric score on Economic Left-Right (-1..+1) and Social/Climate
-   Progressive-Conservative (-1..+1) using gemini-decision-1 (0 output tokens).
+   Progressive-Conservative (-1..+1) using gemini-decision-2 (0 output tokens).
 2. Pass 2: Orientation-symmetrized pairwise `noul` comparisons against the K=4 nearest
    bracketing fixed Australian political anchors per axis, then anchor-pinned L2 Ridge /
    Bradley-Terry solve so all historical and live elections live on one drift-free scale.
@@ -109,7 +109,7 @@ def score_rubric_one(party_class: str, party_raw: str) -> dict:
         "Context: Australian federal and state parliamentary elections (2004-2026)."
     )
     res = client.decisions.create(
-        model="gemini-decision-1",
+        model="gemini-decision-2",
         input=[{"type": "text", "text": text}],
         questions={
             "econ_rubric": {
@@ -193,7 +193,7 @@ def score_pairwise_anchors(party_class: str, party_raw: str, econ_prior: float, 
         }
 
     res = client.decisions.create(
-        model="gemini-decision-1",
+        model="gemini-decision-2",
         input=[{"type": "text", "text": input_txt}],
         questions=questions,
     )

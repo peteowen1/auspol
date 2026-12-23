@@ -13,5 +13,10 @@ reproduces the R loop byte for byte; see \code{\link[=simulate_seat_contests]{si
 \author{
 \strong{Maintainer}: Pete O \email{fptpost@gmail.com}
 
+Authors:
+\itemize{
+  \item Pete O \email{fptpost@gmail.com}
+}
+
 }
 \keyword{internal}

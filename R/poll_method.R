@@ -100,7 +100,7 @@ poll_method_class <- function(region, polls, eras = poll_method_eras(), alias = 
 #' @param region Poll region.
 #' @param polls Data frame/data.table with `firm` and `date`.
 #' @param eras Optional output of [poll_method_eras()].
-#' @param alias Optional output of [poll_wiki_alias()].
+#' @param alias Optional output of `poll_wiki_alias()` (internal helper).
 #' @return Character vector of method classes (`mixed`, `online`, `phone`, `ivr`,
 #'   `sms`, `inperson`, `unknown`).
 #' @export

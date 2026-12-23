@@ -345,6 +345,7 @@ compute_pl_flow_prior <- function(dt, fallback_prior, event_id,
 #' @param lambda L2 regularisation (default `6.0`).
 #' @param alpha L1 regularisation (default `0.5`).
 #' @param nthread XGBoost threads (default `4L`).
+#' @param pl_prior_w Numeric weight in `[0, 1]` for blending the Plackett-Luce flow prior (default `0.0`).
 #' @return Object of class `"auspol_flow_simplex"`.
 #' @export
 fit_flow_simplex_xgb <- function(X,

@@ -10,9 +10,10 @@ byelection_prior(
   election_to,
   table = NULL,
   weight = 1,
-  fill = identical(Sys.getenv("AUSPOL_BYELECTION_FILL", "0"), "1"),
+  fill = byelection_fill_mode(),
   swing = NULL,
-  deswing = byelection_deswing_on()
+  deswing = byelection_deswing_on(),
+  winners = NULL
 )
 }
 \arguments{
@@ -24,10 +25,11 @@ byelection_prior(
 outright, 0.5 blends half and half with the general-election prior
 (\code{AUSPOL_BYELECTION_PRIOR=blend}).}
 
-\item{fill}{When a major skipped the by-election, use it anyway: the
-absent major gets its row's share moved by the statewide swing to the
-by-election date, taken proportionally from every non-major class
-(\code{AUSPOL_BYELECTION_FILL=1}; plans/prereg-byelection-fill-2026-09-30.md).}
+\item{fill}{When a major skipped the by-election, whether to fill the absent
+major back in (\code{"0"} / \code{FALSE} = never; \code{"1"} / \code{TRUE} = all skipped-major
+by-elections; \code{"flip"} = only skipped-major by-elections where the seat
+changed party class in \code{byelection-winners.csv}). Default from
+\code{\link[=byelection_fill_mode]{byelection_fill_mode()}}.}
 
 \item{swing}{Optional named override of that swing (party -> points).}
 
@@ -37,6 +39,9 @@ date, so the row is not swung twice when the base later applies the full
 change to the target (\code{AUSPOL_BYELECTION_DESWING=1};
 plans/prereg-byelection-deswing-2026-11-19.md). Default from
 \code{\link[=byelection_deswing_on]{byelection_deswing_on()}}.}
+
+\item{winners}{Optional injectable \code{byelection-winners.csv} data frame (used
+when \code{fill = "flip"}).}
 }
 \value{
 \code{mat} with attribute \code{byelection} = list(applied, skipped, filled,

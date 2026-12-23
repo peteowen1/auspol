@@ -16,5 +16,6 @@ List matching the live-night feed contract: \code{meta}, \code{contests},
 \description{
 Parses the official NSWEC Media Feed v6.3 Legislative Assembly XML structure:
 \code{MediaFeed/Election/House/Contests/Contest} with \code{PollingDistrictIdentifier},
-\code{Enrolment}, \code{FirstPreferences}, \code{TwoCandidatePreferred}, and \code{PollingPlaces}.
+\code{Enrolment}, \code{FirstPreferences}, \code{TwoCandidatePreferred} (and final-declared
+\code{DistributionOfPreferences} / \code{PreferenceDistribution} fallback), and \code{PollingPlaces}.
 }

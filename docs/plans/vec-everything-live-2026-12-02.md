@@ -27,7 +27,7 @@ live model as well, with shrinkage; if its not useful shrinkage will shrink it o
 3. **Per-seat Results by Voting Centre xls**: find out how to fetch it (browser-driven download if curl cannot), diff its content against what the HTML pages give us (informal counts, vote types, booth rows), keep what is extra.
 4. **Candidate information**: cross-check against `output/candidacies.csv` / the candidate rows the loop reads; any disagreement (party label, order, independents) flagged.
 5. **When distributions of preferences publish**: read them as the truth for every exclusion step (`NIGHT_DOP` is built, off): flow cells for NSW 2027 and the ranking model's training data.
-6. Each step: sentinel entry's `read_by` updated in the same commit; site fields added to `night/vic2026.json` and announced to ITG with a spec (`docs/handoff-itg-vec-3cp-2026-12-02.md` is the template).
+6. Each step: sentinel entry's `read_by` updated in the same commit; site fields added to `night/vic2026.json` and announced to ITG with a spec (template: `git show c037a10b:docs/handoff-itg-vec-3cp-2026-12-02.md`).
 
 ## Done means
 Every item in the inventory is fetched raw each cycle (or the cycle logs why not), read by named code with a test, replayed against the night's snapshots with the result recorded here, on the site where it is a count, and the sentinel prints no `SRC1!`/`SRC2!` line.
