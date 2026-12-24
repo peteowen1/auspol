@@ -158,7 +158,7 @@ own bespoke wiring rather than one more coefficient in an existing sum.
 **The actual fix is B2 (compositional/softmax shares)**, already named as the
 next structural priority once B1 (full candidate-level rows) was sized and
 found not to justify its cost
-(`docs/reviews/b1-sizing-2026-08-27.md`). A proper multinomial/softmax model
+(`docs/archive/reviews/b1-sizing-2026-08-27.md`). A proper multinomial/softmax model
 would put every party's seat share on one additive-logit scale, the way
 `surge_hazard_for()` already does for its own probability — at which point
 personal incumbency, defection type and salience are each just a coefficient
@@ -239,7 +239,7 @@ One statewide shift per draw (`:150-165`; the draws from step 4 are passed in as
 ### The naming trap that caused the confusion
 
 **Since 2026-10-31 the surge IS off**: `AUSPOL_SALIENCE_SURGE_V2 = "0"`
-(`plans/prereg-surge-off-2026-10-31.md`), so the flat `AUSPOL_SURGE_H = "0"` is the
+(`docs/archive/plans/prereg-surge-off-2026-10-31.md`), so the flat `AUSPOL_SURGE_H = "0"` is the
 live value and no draw surges. Before that, `AUSPOL_SURGE_H = "0"` looked off but was
 only the FLAT FALLBACK: the per-seat hazard came from `AUSPOL_SALIENCE_SURGE_V2` and
 **overwrote `surge_arg` in `fit_seats_full.R`** (`surge_arg <- unname(v)`, inside the
@@ -355,7 +355,7 @@ because neither is true today.
 **Do NOT attempt this as one rewrite.** Every layer was added for a measured
 reason and a big-bang would lose those without a way to tell which. Subtract one
 layer at a time, measuring each. The pre-registered variance work
-(`docs/plans/prereg-xgb-surge-parameters-2026-09-11.md`) is the first
+(`docs/archive/plans/prereg-xgb-surge-parameters-2026-09-11.md`) is the first
 subtraction, because if it lands then `surge` and `shrink` both become
 removable.
 
@@ -417,7 +417,7 @@ was caught only against a number someone already knew.
   non-zero on either; `fit_nsw.R` also exits non-zero itself, at the very end,
   after its output is written. NSW 2027's One Nation breaches at 5.15 on three
   polls, and two pre-registered experiments aborted on whether that is the fit
-  or the check — see `docs/plans/prereg-poll-tracking-bound-scaling.md`.
+  or the check — see `docs/archive/plans/prereg-poll-tracking-bound-scaling.md`.
   Neither `POLL_TRACKING_BOUND` nor `min_polls` may be moved to clear it.
   Every other check in both scripts still halts where it fires.
 
@@ -610,7 +610,7 @@ model.
   "most of it worked" must never look identical to "all of it worked."**
 
 - **Serving the model a different input from the one it trained on.** The 2026-10-18 audit
-  (`docs/reviews/pipeline-overwrite-audit-2026-10-18.md`) found the live forecast feeding
+  (`docs/archive/reviews/pipeline-overwrite-audit-2026-10-18.md`) found the live forecast feeding
   the xgb layer a statewide level with independents and OTH_RIGHT at zero (training had
   them split), a by-election-edited prior matrix (training saw the raw one) and a frozen
   defector constant (every harness fitted it). Each passed every check because the

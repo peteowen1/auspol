@@ -98,7 +98,7 @@ primary'"*.
   **−0.096**. Nothing downstream revealed it: the column was populated, the
   model trained, the metrics looked plausible, and it surfaced only when Pete
   asked why a specific candidate scored high. Fixed by ranking within the
-  non-zero set (`docs/reviews/salience-percentile-fix-2026-09-12.md`); the
+  non-zero set (`docs/archive/reviews/salience-percentile-fix-2026-09-12.md`); the
   strike rate of independents above the 90th percentile went 19% to 57% on the
   same data. **Before percentile-ranking anything, print three numbers: percent
   exactly zero, count of distinct values, and the size of the largest tied
@@ -114,7 +114,7 @@ noisy pooled fit. Choosing between South Australia's One Nation concentration
 0.063) put the Victorian forecast 5 seats apart; pooling them by precision
 gave 0.365 and a one-seat difference — and corrected a claim that was heading
 the wrong way. See
-[reviews/onp-concentration-validated-2026-09-09.md](docs/reviews/onp-concentration-validated-2026-09-09.md).
+[archive/reviews/onp-concentration-validated-2026-09-09.md](docs/archive/reviews/onp-concentration-validated-2026-09-09.md).
 
 **And the limit that bit on the first application, 2026-09-09: when the
 BETWEEN-group variance is itself barely estimable, shrinkage will
@@ -131,7 +131,7 @@ differ.
 
 **So the corrective for a suspicious shrinkage result is an OUTCOME check —
 does the shrunk value predict better on the target cells? — not a bigger
-significance test.** See `docs/plans/prereg-defector-pooling-2026-09-09.md`,
+significance test.** See `docs/archive/plans/prereg-defector-pooling-2026-09-09.md`,
 where the mechanism was confirmed (target cells improved 1.45 RMSE) and the
 magnitude refused in the same run.
 

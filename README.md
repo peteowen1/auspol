@@ -13,13 +13,17 @@ targets): [`docs/ANCHOR-MODEL.md`](docs/ANCHOR-MODEL.md). Work queue, measured
 findings and negative results: [`docs/NEXT-STEPS.md`](docs/NEXT-STEPS.md).
 Comparison against the other Australian forecast sites and the case for what to
 build: [`docs/plans/product-features.md`](docs/plans/product-features.md).
+Pre-December 2026 plans, reviews, and journals live in
+[`docs/archive/`](docs/archive/README.md).
 
 ## Status
 
 The pipeline runs end to end: **polls → trend → projection → seats**, with
 prediction intervals validated as calibrated.
 
-Current live target is **Victoria, 28 November 2026**.
+Current live target is **NSW, 13 March 2027** (Victoria 2026 completed 28 Nov
+2026; final 88-seat benchmark in
+[`docs/reviews/vic2026-final-benchmark-2026-12-17.md`](docs/reviews/vic2026-final-benchmark-2026-12-17.md)).
 
 | stage | what it does | entry point |
 |---|---|---|
