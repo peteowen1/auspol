@@ -243,9 +243,8 @@ test_that("others' votes by unit come from the first-preference table (candidate
 
 test_that("REAL: the two 2026 booth workbooks read, add up, and give the seat totals the live file shows", {
   d <- testthat::test_path("..", "..", "external", "reference", "vec", "2026", "3cp-booth", "raw")
-  testthat::skip_if_not(dir.exists(d) && requireNamespace("readxl", quietly = TRUE), "2026 booth workbooks not on disk")
-  fs <- list.files(d, pattern = "xlsx$", full.names = TRUE)
-  expect_gte(length(fs), 2L)
+  fs <- if (dir.exists(d)) list.files(d, pattern = "xlsx$", full.names = TRUE) else character(0)
+  testthat::skip_if_not(length(fs) >= 2L && requireNamespace("readxl", quietly = TRUE), "2026 booth workbooks not on disk")
   iv <- night_3cp_booth_read(grep("ivanhoe", fs, value = TRUE))
   expect_equal(iv$seat[1], "Ivanhoe")
   expect_equal(tapply(iv$flow, iv$cand, sum)[["CRAWLEY, Nina"]], 742)    # the VEC's own TOTAL ALL VOTE TYPES, 30 Nov 9pm
