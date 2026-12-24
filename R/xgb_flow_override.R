@@ -439,7 +439,7 @@ xgb_flow_conditional_override_for <- function(shares, target_election, prev_elec
   pred <- pmax(0, predict(model, X))
   # Event-Simplex CE flow blend (AUSPOL_FLOW_SIMPLEX_W > 0):
   # loads the matching as-at simplex ensemble saved by fit_xgb_flows_tf.R.
-  .fsw <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_SIMPLEX_W", "0")))
+  .fsw <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_SIMPLEX_W", "0.35")))
   if (is.finite(.fsw) && .fsw > 0) {
     .fs_pref <- out_path(sprintf("xgb-flows-v1%s-simplex-asat-%s", .flow_model_tag(), target_election))
     if (file.exists(paste0(.fs_pref, ".json"))) {
@@ -471,7 +471,7 @@ xgb_flow_conditional_override_for <- function(shares, target_election, prev_elec
   # strictly time-forward 3-group Plackett-Luce mixture fitted on prior House exclusions +
   # prior Senate four-order ballots (setting e1). Wins 12/12 modern elections (2018-2026),
   # 9/12 Final-2, 2/2 NSW OPV, 9/11 ONP-involved, and cuts sa2026 Final-2 RMSE by -1.33pp.
-  .pl_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_PL_W", "0")))
+  .pl_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_FLOW_PL_W", "0.10")))
   if (is.finite(.pl_w) && .pl_w > 0 && .pl_w <= 1) {
     .pl_cfg <- c(.FR_SHIPPED, .FR_SETS[["e1"]], list(name = "e1"))
     .pl_fit <- tryCatch(flow_ranking_for(target_election, cfg = .pl_cfg), error = function(e) NULL)

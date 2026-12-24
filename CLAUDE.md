@@ -2,7 +2,8 @@
 
 Australian election forecasting in R. Live target: **NSW, 13 March 2027** (Vic 2026 complete; final benchmark: `docs/reviews/vic2026-final-benchmark-2026-12-17.md`).
 
-- **Docs map:** `ARCHITECTURE.md` · `docs/NEXT-STEPS.md` · `docs/DECISIONS.md` · `docs/CONSTANTS.md` · `docs/CI-PIPELINE.md` · `docs/PETE-ASKED-FOR.md` · `docs/reference/working-guide.md` · `docs/reference/claude-md-incident-detail.md` · `docs/archive/README.md`.
+- **Docs map:** `ARCHITECTURE.md` · `docs/THREAT-MODEL.md` · `docs/NEXT-STEPS.md` · `docs/DECISIONS.md` · `docs/CONSTANTS.md` · `docs/CI-PIPELINE.md` · `docs/PETE-ASKED-FOR.md` · `docs/reference/working-guide.md` · `docs/reference/claude-md-incident-detail.md` · `docs/archive/README.md`.
+- **Verification skill:** `.claude/skills/verify/SKILL.md` — run `Rscript "scripts/verify_model.R"` per commit and `Rscript "scripts/check_like_ci.R"` before every PR to `main`.
 
 ## Branch, CI & release discipline
 

@@ -10,8 +10,8 @@ level_recent_method_w()
 Logical scalar.
 }
 \description{
-When \code{"1"}, multiplies each poll's recency weight in \code{\link[=level_recent_decay_avg]{level_recent_decay_avg()}}
+When \code{"1"} (default, shipped Wave 10+), multiplies each poll's recency weight in \code{\link[=level_recent_decay_avg]{level_recent_decay_avg()}}
 by its time-forward poll-method inverse-variance multiplier from
 \code{\link[=poll_method_precision_weights]{poll_method_precision_weights()}} (5-year era decay x election similarity).
-\code{"0"} (default) keeps equal pollster/method weights (byte-identical).
+\code{"0"} keeps equal pollster/method weights.
 }

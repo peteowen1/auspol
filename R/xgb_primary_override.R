@@ -735,7 +735,7 @@ xgb_primary_predict_live <- function(shares, mat22, a22, state_mean, returns,
   rows[, xgb_pred := pmax(0, pred)]
   # Compositional Simplex-MSE primary blend (AUSPOL_PRIMARY_SIMPLEX_W > 0):
   # loads the matching final simplex ensemble built by fit_xgb_primary_v6_final.R.
-  .sm_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_SIMPLEX_W", "0")))
+  .sm_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_SIMPLEX_W", "0.35")))
   if (is.finite(.sm_w) && .sm_w > 0) {
     .sm_pref <- out_path("xgb-primary-v6-final-simplex")
     if (file.exists(paste0(.sm_pref, ".json"))) {
@@ -749,7 +749,7 @@ xgb_primary_predict_live <- function(shares, mat22, a22, state_mean, returns,
   }
   # LNP-only L2 Ridge residual blend (AUSPOL_PRIMARY_LNP_RIDGE_W > 0):
   # loads the matching final LNP ridge artifact built by fit_xgb_primary_v6_final.R.
-  .lr_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_LNP_RIDGE_W", "0")))
+  .lr_w <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_PRIMARY_LNP_RIDGE_W", "0.25")))
   if (is.finite(.lr_w) && .lr_w > 0) {
     .lr_path <- out_path("xgb-primary-v6-final-lnp-ridge.json")
     if (file.exists(.lr_path)) {

@@ -18,7 +18,7 @@
 
 #' @noRd
 level_sd_tf_on <- function() {
-  m <- Sys.getenv("AUSPOL_LEVEL_SD_TF", "0")
+  m <- Sys.getenv("AUSPOL_LEVEL_SD_TF", "1")
   if (!m %in% c("0", "1")) {
     stop("AUSPOL_LEVEL_SD_TF must be \"0\" or \"1\", got \"", m, "\"", call. = FALSE)
   }

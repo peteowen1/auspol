@@ -12,7 +12,7 @@ character vector of class names (possibly empty).
 \description{
 A comma list of classes whose level is dropped from the rake's targets, so
 their cells keep their value and the other classes fill the rest in
-proportion to their levels. Default \code{""} holds none (byte-identical).
-Amendment 1 of \verb{plans/prereg-level-conserve-2026-10-25.md} (IND: the level
-cannot see candidates).
+proportion to their levels. Default \code{"IND"} (shipped Wave 10+; the level
+cannot see candidates). Set \code{"none"} or \code{"0"} to hold no classes.
+Amendment 1 of \verb{plans/prereg-level-conserve-2026-10-25.md}.
 }

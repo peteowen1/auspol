@@ -161,7 +161,7 @@ trend_prior_system <- function(prep, sigma_rw, sigma_house, anchor, szc_sd,
   # widens daily walk variance ONLY in the final `camp_days` before `election_date`, keeping
   # mid-term (h = 90d) byte-identical while cutting late-campaign lag (h = 1d RMSE -0.2323, t = -3.83,
   # 27/32 wins; ONP -0.2855). When camp_mult == 1 (or unset), byte-identical to constant sigma_rw.
-  if (is.null(camp_mult)) camp_mult <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_TREND_CAMP_MULT", "1")))
+  if (is.null(camp_mult)) camp_mult <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_TREND_CAMP_MULT", "3.0")))
   if (!is.finite(camp_mult) || camp_mult <= 0) camp_mult <- 1
   if (is.null(camp_days)) camp_days <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_TREND_CAMP_DAYS", "30")))
   if (!is.finite(camp_days) || camp_days < 0) camp_days <- 30

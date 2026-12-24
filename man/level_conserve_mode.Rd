@@ -7,7 +7,7 @@
 level_conserve_mode()
 }
 \value{
-\code{"0"} (off, default), \code{"base"}, \code{"final"} or \code{"both"}.
+\code{"0"} (off), \code{"base"}, \code{"final"} (default, shipped Wave 10+) or \code{"both"}.
 }
 \description{
 The validated \code{AUSPOL_LEVEL_CONSERVE} switch

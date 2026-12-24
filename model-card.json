@@ -1,14 +1,16 @@
 {
   "verse": "auspol",
   "domain": "Australian Elections",
-  "champion_version": "Sparse-Cholesky Trend + Simplex-MSE Primary Blend (30/70) + Event-Simplex Flow (65/35, override_smooth=0) + Standing Floor (0.2%) + Joint Seat Pricer",
+  "champion_version": "Wave 11.2: 2-Regime Kalman Trend (HL=7d + poll-method precision) + Simplex/LNP-Ridge Primary + Event-Simplex/PL Flow + Standing Floor (0.2%) + Strictly Time-Forward level_sd & error_q",
   "market_free": true,
-  "primary_metric": "35-Election Primary RMSE 4.1150 (-0.0504), Final-2 Flow RMSE 0.1002 (-0.84pp), All-35 Seat LL 0.3042 (-0.0160); Beats Sportsbet Fed25 0.3298 vs 0.4328",
-  "market_benchmark": "35-Election Corpus (2,931 seats) & Federal 2025 Sportsbet (n=150)",
-  "last_validated_date": "2026-12-04",
-  "frozen_holdout": "NSW March 2027 & upcoming state/federal elections",
-  "experiment_log": "docs/research-experiments-log.md",
+  "primary_metric": "AEF-8 Seat LL 0.2649 vs AEF 0.3136 (8/8 sweep); All-36 calibration slope 0.996; 5-way primary wRMSE 4.374 vs AEF 5.546; Vic 2026 live pre-close 53/88 (0.7467 LL; 2025 Senate ONP flow counterfactual 62/88, 0.6426 LL)",
+  "market_benchmark": "AEF-8 (incl. Vic 2026), Modern-14, All-36 Corpus & Vic 2026 VEC Final vs Sportsbet/Poliwave/TAB/AEF",
+  "last_validated_date": "2026-12-24",
+  "frozen_holdout": "NSW State Election (13 March 2027) & upcoming state/federal elections",
+  "experiment_log": "docs/DECISIONS.md",
+  "threat_model": "docs/THREAT-MODEL.md",
   "known_weaknesses": [
-    "Booth-level SA1 demographic crosswalk & Meta Ad Library / AEC donor spend for Teal/IND emergences"
+    "Booth-level SA1 demographic crosswalk & Meta Ad Library / AEC donor spend for Teal/IND emergences",
+    "Vic 2026 live published freeze trailed Sportsbet/Poliwave (53/88 vs 68-71/88) prior to Waves 8-11.2"
   ]
 }

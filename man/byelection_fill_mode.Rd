@@ -11,7 +11,7 @@ Character scalar: \code{"0"}, \code{"1"}, or \code{"flip"}.
 }
 \description{
 Reads \code{AUSPOL_BYELECTION_FILL}: \code{"0"} (off), \code{"1"} (all skipped-major
-by-elections), or \code{"flip"} (only skipped-major by-elections where the seat
-changed party class in \code{byelection-winners.csv}, leaving safe holds
-untouched). Anything else stops.
+by-elections), or \code{"flip"} (default, shipped Wave 9+: only skipped-major
+by-elections where the seat changed party class in \code{byelection-winners.csv},
+leaving safe holds untouched). Anything else stops.
 }

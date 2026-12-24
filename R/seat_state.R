@@ -40,7 +40,7 @@ seat_state_sim <- function(pair, ...) {
   # Live-vs-backtest parity: honour AUSPOL_STANDING_FLOOR, AUSPOL_OVERRIDE_SMOOTH and AUSPOL_FLOW_COR_RHO
   # whenever set (e.g. via apply_published_flags()); default "" leaves direct simulate_seat_contests() calls identical.
   if (!"standing_floor" %in% names(args)) {
-    .sf_str <- Sys.getenv("AUSPOL_STANDING_FLOOR", "")
+    .sf_str <- Sys.getenv("AUSPOL_STANDING_FLOOR", "0.002")
     if (nzchar(.sf_str)) {
       .sf_v <- suppressWarnings(as.numeric(.sf_str))
       if (!is.finite(.sf_v) || .sf_v < 0 || .sf_v >= 0.5)
@@ -49,7 +49,7 @@ seat_state_sim <- function(pair, ...) {
     }
   }
   if (!"override_smooth" %in% names(args)) {
-    .ov_sm <- Sys.getenv("AUSPOL_OVERRIDE_SMOOTH", "")
+    .ov_sm <- Sys.getenv("AUSPOL_OVERRIDE_SMOOTH", "0")
     if (nzchar(.ov_sm)) {
       .ov_v <- suppressWarnings(as.numeric(.ov_sm))
       if (!is.finite(.ov_v) || .ov_v < 0 || .ov_v > 1)
@@ -67,9 +67,9 @@ seat_state_sim <- function(pair, ...) {
   # Strictly time-forward Gaussian copula, cross-party correlation & per-party SD calibration
   # (R/sim_copula.R): honoured whenever set (e.g. via apply_published_flags()); unset ("") leaves
   # isolated unit calls byte-identical.
-  .sc_flag <- Sys.getenv("AUSPOL_SIM_COPULA", "")
-  .spc_flag <- Sys.getenv("AUSPOL_SEAT_PARTY_COR", "")
-  .psd_flag <- Sys.getenv("AUSPOL_PARTY_SD_CAL", "")
+  .sc_flag <- Sys.getenv("AUSPOL_SIM_COPULA", "1")
+  .spc_flag <- Sys.getenv("AUSPOL_SEAT_PARTY_COR", "1")
+  .psd_flag <- Sys.getenv("AUSPOL_PARTY_SD_CAL", "damp")
   if (nzchar(.sc_flag) || nzchar(.spc_flag) || nzchar(.psd_flag)) {
     args <- seat_state_named_args(args)
     .sh_m <- as.matrix(args$shares)
