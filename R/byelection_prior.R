@@ -68,13 +68,13 @@ byelections_between <- function(election_from, election_to, table = NULL) {
 #' Is the by-election absent-major fill on?
 #'
 #' Reads `AUSPOL_BYELECTION_FILL`: `"0"` (off), `"1"` (all skipped-major
-#' by-elections), or `"flip"` (only skipped-major by-elections where the seat
-#' changed party class in `byelection-winners.csv`, leaving safe holds
-#' untouched). Anything else stops.
+#' by-elections), or `"flip"` (default, shipped Wave 9+: only skipped-major
+#' by-elections where the seat changed party class in `byelection-winners.csv`,
+#' leaving safe holds untouched). Anything else stops.
 #' @return Character scalar: `"0"`, `"1"`, or `"flip"`.
 #' @export
 byelection_fill_mode <- function() {
-  v <- Sys.getenv("AUSPOL_BYELECTION_FILL", "0"); if (!nzchar(v)) v <- "0"
+  v <- Sys.getenv("AUSPOL_BYELECTION_FILL", "flip"); if (!nzchar(v)) v <- "flip"
   if (!v %in% c("0", "1", "flip")) stop("AUSPOL_BYELECTION_FILL must be \"0\", \"1\" or \"flip\", not \"", v, "\"", call. = FALSE)
   v
 }

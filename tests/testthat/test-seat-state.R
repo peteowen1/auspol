@@ -17,7 +17,9 @@ ss_shares <- function() {
 test_that("seat_state_sim is the plain call when not dumping, and its dump re-simulates identically", {
   # "x2020" is not a real election, so the One Nation shared-table anchor (shipped 1 Dec 2026) and flow carry (shipped 8 Dec 2026) cannot date it; this
   # test is about the dump, not those hooks
-  withr::local_envvar(AUSPOL_ONP_FLOW_SENATE_SHARED = "0", AUSPOL_FLOW_CARRY = "0")
+  withr::local_envvar(AUSPOL_ONP_FLOW_SENATE_SHARED = "0", AUSPOL_FLOW_CARRY = "0",
+                      AUSPOL_STANDING_FLOOR = "0", AUSPOL_OVERRIDE_SMOOTH = "0",
+                      AUSPOL_SIM_COPULA = "0", AUSPOL_SEAT_PARTY_COR = "0", AUSPOL_PARTY_SD_CAL = "0")
   sh <- ss_shares()
   old <- Sys.getenv("AUSPOL_SEAT_STATE_DUMP", NA)
   on.exit(if (is.na(old)) Sys.unsetenv("AUSPOL_SEAT_STATE_DUMP") else Sys.setenv(AUSPOL_SEAT_STATE_DUMP = old))

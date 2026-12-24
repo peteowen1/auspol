@@ -31,11 +31,11 @@
 
 #' The validated `AUSPOL_LEVEL_CONSERVE` switch
 #'
-#' @return `"0"` (off, default), `"base"`, `"final"` or `"both"`.
+#' @return `"0"` (off), `"base"`, `"final"` (default, shipped Wave 10+) or `"both"`.
 #' @export
 level_conserve_mode <- function() {
-  m <- Sys.getenv("AUSPOL_LEVEL_CONSERVE", "0")
-  if (!nzchar(m)) m <- "0"
+  m <- Sys.getenv("AUSPOL_LEVEL_CONSERVE", "final")
+  if (!nzchar(m)) m <- "final"
   if (!m %in% c("0", "base", "final", "both"))
     stop("AUSPOL_LEVEL_CONSERVE must be \"0\", \"base\", \"final\" or \"both\"; got \"", m, "\"", call. = FALSE)
   m
@@ -43,12 +43,12 @@ level_conserve_mode <- function() {
 
 #' Strength of the conservation, `AUSPOL_LEVEL_CONSERVE_LAMBDA`
 #'
-#' Final shares are `(1 - lambda) * current + lambda * raked`. Primary spec 1;
-#' 0.5 is the pre-registered sensitivity.
+#' Final shares are `(1 - lambda) * current + lambda * raked`. Default `"0.5"`
+#' (shipped Wave 10+).
 #' @return numeric(1) in `[0, 1]`.
 #' @export
 level_conserve_lambda <- function() {
-  v <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_LEVEL_CONSERVE_LAMBDA", "1")))
+  v <- suppressWarnings(as.numeric(Sys.getenv("AUSPOL_LEVEL_CONSERVE_LAMBDA", "0.5")))
   if (length(v) != 1L || !is.finite(v) || v < 0 || v > 1)
     stop("AUSPOL_LEVEL_CONSERVE_LAMBDA must be a number in [0, 1]; got \"",
          Sys.getenv("AUSPOL_LEVEL_CONSERVE_LAMBDA"), "\"", call. = FALSE)
@@ -59,13 +59,15 @@ level_conserve_lambda <- function() {
 #'
 #' A comma list of classes whose level is dropped from the rake's targets, so
 #' their cells keep their value and the other classes fill the rest in
-#' proportion to their levels. Default `""` holds none (byte-identical).
-#' Amendment 1 of `plans/prereg-level-conserve-2026-10-25.md` (IND: the level
-#' cannot see candidates).
+#' proportion to their levels. Default `"IND"` (shipped Wave 10+; the level
+#' cannot see candidates). Set `"none"` or `"0"` to hold no classes.
+#' Amendment 1 of `plans/prereg-level-conserve-2026-10-25.md`.
 #' @return character vector of class names (possibly empty).
 #' @export
 level_conserve_hold <- function() {
-  v <- trimws(strsplit(Sys.getenv("AUSPOL_LEVEL_CONSERVE_HOLD", ""), ",", fixed = TRUE)[[1]])
+  raw <- Sys.getenv("AUSPOL_LEVEL_CONSERVE_HOLD", "IND")
+  if (tolower(trimws(raw)) %in% c("", "none", "0")) return(character(0))
+  v <- trimws(strsplit(raw, ",", fixed = TRUE)[[1]])
   v[nzchar(v)]
 }
 

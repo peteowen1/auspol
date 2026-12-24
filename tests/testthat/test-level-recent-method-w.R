@@ -51,11 +51,11 @@ test_that("poll_method_precision_weights is strictly time-forward and respects p
   expect_true(w_nsw[["online"]] / w_nsw[["ivr"]] > w_fed[["online"]] / w_fed[["ivr"]])
 })
 
-test_that("level_recent_method_w validates env var and defaults off", {
+test_that("level_recent_method_w validates env var and defaults on (shipped Wave 10+)", {
   old <- Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", unset = NA_character_)
   on.exit(if (is.na(old)) Sys.unsetenv("AUSPOL_LEVEL_RECENT_METHOD_W") else Sys.setenv(AUSPOL_LEVEL_RECENT_METHOD_W = old), add = TRUE)
   Sys.unsetenv("AUSPOL_LEVEL_RECENT_METHOD_W")
-  expect_false(level_recent_method_w())
+  expect_true(level_recent_method_w())
   Sys.setenv(AUSPOL_LEVEL_RECENT_METHOD_W = "0")
   expect_false(level_recent_method_w())
   Sys.setenv(AUSPOL_LEVEL_RECENT_METHOD_W = "1")

@@ -52,10 +52,9 @@ if (COMP) {
   S <- merge(S, cfv, by = c("pair", "seat"))
 } else S[, comp_f := 1]
 S <- S[S$pred_share >= 2]
-# Standardise by strictly time-forward level_sd_for(pair) when AUSPOL_LEVEL_SD_TF=1
-# (defaulting on whenever output/level-sd-tf.csv exists and caller did not set "0").
-if (!nzchar(Sys.getenv("AUSPOL_LEVEL_SD_TF", "")) && file.exists(file.path(OUT, "level-sd-tf.csv"))) {
-  withr::local_envvar(AUSPOL_LEVEL_SD_TF = "1")
+# Standardise by strictly time-forward level_sd_for(pair) when AUSPOL_LEVEL_SD_TF=1 (shipped default).
+if (identical(Sys.getenv("AUSPOL_LEVEL_SD_TF", "1"), "1") && !file.exists(file.path(OUT, "level-sd-tf.csv"))) {
+  withr::local_envvar(AUSPOL_LEVEL_SD_TF = "0")
 }
 lsd_by_pair <- rbindlist(lapply(unique(S$pair), function(pr) {
   v <- level_sd_for(pr, c(1.10, 8.67), quiet = TRUE)

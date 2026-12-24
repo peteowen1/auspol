@@ -10,6 +10,6 @@ level_conserve_lambda()
 numeric(1) in \verb{[0, 1]}.
 }
 \description{
-Final shares are \code{(1 - lambda) * current + lambda * raked}. Primary spec 1;
-0.5 is the pre-registered sensitivity.
+Final shares are \code{(1 - lambda) * current + lambda * raked}. Default \code{"0.5"}
+(shipped Wave 10+).
 }

@@ -7,7 +7,7 @@
 level_pred_recent()
 }
 \value{
-\code{TRUE} when \code{"1"}, \code{FALSE} when \code{"0"} (default); anything else is an error.
+\code{TRUE} when \code{"1"} (default, shipped Wave 9+), \code{FALSE} when \code{"0"}; anything else is an error.
 }
 \description{
 Blend the TRAINING level_pred toward recent polls? (AUSPOL_LEVEL_PRED_RECENT)

@@ -74,13 +74,13 @@ test_that("off is byte-identical and the switch is validated", {
   expect_identical(level_conserve_apply(f$shares, f$level, "wa2017", stage = "base"), f$shares)
   withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "yes")
   expect_error(level_conserve_mode(), "must be")
-  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "base")
+  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "base", AUSPOL_LEVEL_CONSERVE_LAMBDA = "1", AUSPOL_LEVEL_CONSERVE_HOLD = "none")
   expect_true("AUSPOL_LEVEL_CONSERVE" %in% names(post_xgb_switches()))
 })
 
 test_that("final mode prints what it applied and lambda blends", {
   f <- lc_fixture()
-  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "final", AUSPOL_LEVEL_CONSERVE_LAMBDA = "1")
+  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "final", AUSPOL_LEVEL_CONSERVE_LAMBDA = "1", AUSPOL_LEVEL_CONSERVE_HOLD = "none")
   txt <- utils::capture.output(out <- level_conserve_apply(f$shares, f$level, "wa2017", stage = "final", weights = f$w))
   expect_match(txt, "^LCV1  level conserve \\(final")
   expect_match(txt, "-> 0\\.000")
@@ -100,7 +100,7 @@ test_that("base mode zeroes unnominated classes, rakes, and adds only the change
                    votes = c(1, 1, 1, 0,  1, 1, 1, 0,  1, 1, 1, 1,  1, 1, 1, 0))
   S <- level_conserve_standing(f$shares, tg)
   expect_identical(unname(S[, "ONP"]), c(FALSE, FALSE, TRUE, FALSE))
-  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "base")
+  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "base", AUSPOL_LEVEL_CONSERVE_LAMBDA = "1", AUSPOL_LEVEL_CONSERVE_HOLD = "none")
   out <- lc_quiet(level_conserve_apply(f$shares, f$level, "wa2017", stage = "base", target = tg, weights = f$w))
   expect_lt(max(abs(rowSums(out) - 100)), 1e-9)
   expect_true(all(out >= 0))
@@ -140,7 +140,7 @@ test_that("corpus weights are a plain vector the rake can use (tapply's 1-d arra
 
 test_that("AUSPOL_LEVEL_CONSERVE_HOLD keeps a class's cells and the others fill the rest by their levels", {
   f <- lc_fixture()
-  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "final", AUSPOL_LEVEL_CONSERVE_HOLD = "ONP")
+  withr::local_envvar(AUSPOL_LEVEL_CONSERVE = "final", AUSPOL_LEVEL_CONSERVE_LAMBDA = "1", AUSPOL_LEVEL_CONSERVE_HOLD = "ONP")
   out <- lc_quiet(level_conserve_apply(f$shares, f$level, "x2020", stage = "final", weights = f$w))
   expect_identical(out[, "ONP"], f$shares[, "ONP"])
   avail <- 100 - lc_implied(f$shares, f$w)[["ONP"]]
@@ -148,7 +148,7 @@ test_that("AUSPOL_LEVEL_CONSERVE_HOLD keeps a class's cells and the others fill 
   expect_lt(max(abs(lc_implied(out, f$w)[names(want)] - want)), 1e-6)
   expect_lt(max(abs(rowSums(out) - 100)), 1e-9)
   # not vacuous: without the hold ONP is moved
-  withr::local_envvar(AUSPOL_LEVEL_CONSERVE_HOLD = "")
+  withr::local_envvar(AUSPOL_LEVEL_CONSERVE_HOLD = "none")
   out0 <- lc_quiet(level_conserve_apply(f$shares, f$level, "x2020", stage = "final", weights = f$w))
   expect_gt(max(abs(out0[, "ONP"] - f$shares[, "ONP"])), 0.1)
 })

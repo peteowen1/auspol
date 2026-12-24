@@ -6,9 +6,9 @@
 blended <- c(ALP = 24.6, LNP = 28.9, GRN = 14.3, ONP = 21.86, OTH = 10.34)
 trend   <- c(ALP = 25.2, LNP = 29.3, GRN = 14.2, ONP = 21.25, OTH = 10.05)   # same total (100.00)
 
-test_that("on is the default (shipped 2026-10-26)", {
+test_that("off is the default (shipped Wave 9+ with AUSPOL_LEVEL_PRED_RECENT=1)", {
   withr::local_envvar(AUSPOL_LIVE_LEVEL_PRED_TREND = NA)
-  expect_true(live_level_pred_trend())
+  expect_false(live_level_pred_trend())
 })
 
 test_that("off serves the blended level untouched, and says so", {
@@ -50,6 +50,8 @@ test_that("both switches take only \"0\" or \"1\"", {
   withr::local_envvar(AUSPOL_LIVE_LEVEL_PRED_TREND = "1", AUSPOL_LEVEL_PRED_RECENT = "1")
   expect_true(live_level_pred_trend()); expect_true(level_pred_recent())
   withr::local_envvar(AUSPOL_LEVEL_PRED_RECENT = NA)
+  expect_true(level_pred_recent())
+  withr::local_envvar(AUSPOL_LEVEL_PRED_RECENT = "0")
   expect_false(level_pred_recent())
 })
 

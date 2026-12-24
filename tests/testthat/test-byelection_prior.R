@@ -75,7 +75,8 @@ test_that("AUSPOL_BYELECTION_DESWING defaults on (shipped 2026-11-19) and reject
 })
 
 test_that("AUSPOL_BYELECTION_FILL=flip fills skipped-major flips while leaving safe holds untouched", {
-  withr::with_envvar(c(AUSPOL_BYELECTION_FILL = NA), expect_equal(byelection_fill_mode(), "0"))
+  withr::with_envvar(c(AUSPOL_BYELECTION_FILL = NA), expect_equal(byelection_fill_mode(), "flip"))
+  withr::with_envvar(c(AUSPOL_BYELECTION_FILL = "0"), expect_equal(byelection_fill_mode(), "0"))
   withr::with_envvar(c(AUSPOL_BYELECTION_FILL = "flip"), expect_equal(byelection_fill_mode(), "flip"))
   withr::with_envvar(c(AUSPOL_BYELECTION_FILL = "1"), expect_equal(byelection_fill_mode(), "1"))
   withr::with_envvar(c(AUSPOL_BYELECTION_FILL = "bad"), expect_error(byelection_fill_mode(), "must be"))
