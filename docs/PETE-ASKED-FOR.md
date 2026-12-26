@@ -33,6 +33,12 @@ moved verbatim 2026-10-24. Every row below still has something open.
 
 ---
 
+## 2026-12-26 (Saturday, Boxing Day — Bonham Vic 2026 Poll Review & NSW 2027 Weights)
+
+| Asked | Status |
+|---|---|
+| Review Amir Daftari (`@AnalyseDis`) / Kevin Bonham's Vic 2026 polling accuracy table in `auspol` + compare our model to the polls + run #1/#2/#3 (Vic 2026 actuals, hierarchical firm-record weighting, ONP in `level_recent`) | **PARTLY SHIPPED (`dev`) / BUILT, OFF:** (1) **SHIPPED on `dev`**: official VEC Vic 2026 declared results (`ALP 17.93 / LNP 35.28 / GRN 15.03 / ONP 20.47 / OTH 11.29 / @TPP 39.05`) appended via `apply_eventual_result_supplement()` in `R/fundamentals.R` (goes silent once upstream anchor CSV adds Vic 2026; NSW 2027 poll weights now learn from Vic 2026). (2) **BUILT, OFF (`AUSPOL_LEVEL_RECENT_METHOD_W="hier"`)**: strictly time-forward hierarchical Method→Firm precision weights (`poll_method_firm_precision_weights()` in `R/poll_method.R`, recovering Bonham's exact modern pollster ranking for NSW 2027: Newspoll `1.52`, YouGov `1.47`, Freshwater `1.29`, Redbridge `1.25`, DemosAU `0.88`, Resolve `0.79`, Synesis `0.73`, SMS Morgan `0.68`). Held OFF by pre-reg discipline because All-29 ALP/LNP/GRN MAE is `-0.0077pp` (`t = -0.46`, AEF-8 `-0.0269pp`, `5/8` wins) even though ONP (`12` elections) improves significantly (`1.298 -> 1.187`, `t = -2.31`, `9/12` wins). (3) **ONP in `level_recent`**: `HL=7` cuts ONP 12-election RMSE `2.345` (`hl60`) / `2.043` (`hl20`) -> `1.650` (`eq`) -> `1.597` (`meth`) -> `1.561` (`hier`); needs `ONP` rows in `output/level-recent.csv` + 20k AEF-8 screen before flipping `AUSPOL_LEVEL_RECENT_CLS="ALP,LNP,GRN,ONP"`. |
+
 ## 2026-12-03 (Thursday, count paused overnight, resumed)
 
 | Asked | Status |

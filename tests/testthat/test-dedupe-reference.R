@@ -67,3 +67,22 @@ test_that("apply_eventual_result_fixes corrects only the known-wrong value", {
   z <- apply_eventual_result_fixes(x)
   expect_equal(z$actual, c(38.98, 36.99))
 })
+
+test_that("apply_eventual_result_supplement appends missing declared rows and guards disagreements", {
+  sp <- data.table::data.table(
+    year = c(2026L, 2026L), region = c("vic", "vic"),
+    party = c("ALP", "LNP"), actual = c(17.93, 35.28),
+    source = c("test", "test")
+  )
+  x <- data.table::data.table(year = 2022L, region = "vic", party = "ALP", actual = 37.0)
+  expect_message(y <- apply_eventual_result_supplement(x, sp), "EVR2 eventual-results.csv: appended 2 official declared row\\(s\\) for vic 2026")
+  expect_equal(nrow(y), 3L)
+  expect_equal(y[year == 2026L & party == "ALP"]$actual, 17.93)
+  # Already present and agreeing within tol: silent no-op
+  expect_silent(y2 <- apply_eventual_result_supplement(y, sp))
+  expect_equal(nrow(y2), 3L)
+  # Upstream disagrees beyond tolerance: hard stop
+  bad <- data.table::copy(y)
+  bad[year == 2026L & party == "ALP", actual := 22.00]
+  expect_error(apply_eventual_result_supplement(bad, sp), "EVR2! .*disagreeing")
+})
