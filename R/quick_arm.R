@@ -427,7 +427,7 @@ quick_key_context <- function(repo, src_output, src_external) {
   sig_files <- list.files(src_output, full.names = TRUE)
   sig_files <- sort(sig_files[!dir.exists(sig_files) & !grepl("^backtest-", basename(sig_files))])
   top_sig <- paste(vapply(sig_files, function(f) if (file.exists(f)) sprintf("%s:%d:%d", basename(f), file.size(f), as.integer(file.mtime(f))) else paste0(basename(f), ":absent"), ""), collapse = "|")
-  SUBDIRS <- c("booths", "cache", "shipped", "xgb-base-ref", "xgb-primary-asat", "xgb-primary-v6-models")
+  SUBDIRS <- c("booths", "cache", "polls-wiki", "shipped", "xgb-base-ref", "xgb-primary-asat", "xgb-primary-v6-models")
   sub_sig <- paste(vapply(SUBDIRS, function(d) paste0(d, "=", if (dir.exists(file.path(src_output, d))) quick_tree_sig(file.path(src_output, d)) else "absent"), ""), collapse = "|")
   input_sig <- quick_md5(paste(top_sig, sub_sig, sep = "##"))
   # CODE: the blob hashes of R/, scripts/, src/, inst/, DESCRIPTION, NAMESPACE at HEAD plus a digest of the
