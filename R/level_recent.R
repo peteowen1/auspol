@@ -49,18 +49,28 @@ level_recent_mode <- function() {
   p
 }
 
+#' Poll-method / firm precision weighting mode (`AUSPOL_LEVEL_RECENT_METHOD_W`)
+#'
+#' `"1"` (default, shipped Wave 10+) applies method-class precision weights from
+#' [poll_method_precision_weights()]; `"hier"` (opt-in arm) applies hierarchical
+#' Method -> Firm precision weights from [poll_method_firm_precision_weights()];
+#' `"0"` keeps equal pollster/method weights.
+#' @return Character scalar: `"0"`, `"1"`, or `"hier"`.
+#' @export
+level_recent_method_w_mode <- function() {
+  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "1")
+  if (!v %in% c("0", "1", "hier")) stop("AUSPOL_LEVEL_RECENT_METHOD_W must be \"0\", \"1\" or \"hier\", not ", v, call. = FALSE)
+  v
+}
+
 #' Weight recent-poll decay average by time-forward poll-method precision? (AUSPOL_LEVEL_RECENT_METHOD_W)
 #'
-#' When `"1"` (default, shipped Wave 10+), multiplies each poll's recency weight in [level_recent_decay_avg()]
-#' by its time-forward poll-method inverse-variance multiplier from
-#' [poll_method_precision_weights()] (5-year era decay x election similarity).
-#' `"0"` keeps equal pollster/method weights.
+#' Returns `TRUE` when `AUSPOL_LEVEL_RECENT_METHOD_W` is `"1"` (default, shipped
+#' Wave 10+) or `"hier"`, and `FALSE` when `"0"`.
 #' @return Logical scalar.
 #' @export
 level_recent_method_w <- function() {
-  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "1")
-  if (!v %in% c("0", "1")) stop("AUSPOL_LEVEL_RECENT_METHOD_W must be \"0\" or \"1\", not ", v, call. = FALSE)
-  identical(v, "1")
+  !identical(level_recent_method_w_mode(), "0")
 }
 
 #' Age-weighted mean of a cycle's polls (no window)
@@ -82,11 +92,22 @@ level_recent_decay_avg <- function(region, election_date, half_life, cycle_start
   aa <- min(as.Date(as_at), as.Date(election_date))
   w <- p[p$date < aa & p$date > as.Date(cycle_start)]
   wt <- 2^(-as.numeric(aa - w$date) / half_life)
-  if (nrow(w) && level_recent_method_w()) {
+  mw_mode <- level_recent_method_w_mode()
+  if (nrow(w) && identical(mw_mode, "1")) {
     mw <- tryCatch(poll_method_precision_weights(region, as_of = aa), error = function(e) NULL)
     if (length(mw)) {
       mc <- poll_method_class_fine(region, w)
       mult <- unname(mw[mc])
+      mult[!is.finite(mult)] <- 1.0
+      wt <- wt * mult
+    }
+  } else if (nrow(w) && identical(mw_mode, "hier")) {
+    hw <- tryCatch(poll_method_firm_precision_weights(region, as_of = aa), error = function(e) NULL)
+    if (!is.null(hw)) {
+      fk <- poll_firm_mode_keys(region, w)
+      mult <- unname(hw$w_f[fk$fm_key])
+      miss <- !is.finite(mult)
+      if (any(miss)) mult[miss] <- unname(hw$w_m[fk$method[miss]])
       mult[!is.finite(mult)] <- 1.0
       wt <- wt * mult
     }

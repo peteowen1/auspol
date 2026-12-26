@@ -74,11 +74,11 @@ test_that("fundamentals coefficients carry the expected political signs", {
 test_that("an election with no result yet can still get a prediction", {
   skip_if_no_anchor()
   live <- build_fundamentals_data(polled_only = FALSE, require_actual = FALSE)
-  row <- live[which(live$region == "vic" & live$year == 2026 &
+  row <- live[which(live$region == "nsw" & live$year == 2027 &
                       live$party == "@TPP"), ]
   expect_equal(nrow(row), 1)
   expect_true(is.na(row$actual))
-  expect_equal(row$prev1, 55.0)          # the 2022 Victorian result
+  expect_equal(row$prev1, 54.27)         # the 2023 NSW result
 
   m <- fit_fundamentals(build_fundamentals_data(), "@TPP")
   p <- predict_fundamentals(m, row)

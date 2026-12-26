@@ -60,6 +60,29 @@ test_that("level_recent_method_w validates env var and defaults on (shipped Wave
   expect_false(level_recent_method_w())
   Sys.setenv(AUSPOL_LEVEL_RECENT_METHOD_W = "1")
   expect_true(level_recent_method_w())
+  expect_identical(level_recent_method_w_mode(), "1")
+  Sys.setenv(AUSPOL_LEVEL_RECENT_METHOD_W = "hier")
+  expect_true(level_recent_method_w())
+  expect_identical(level_recent_method_w_mode(), "hier")
   Sys.setenv(AUSPOL_LEVEL_RECENT_METHOD_W = "bad")
   expect_error(level_recent_method_w(), "AUSPOL_LEVEL_RECENT_METHOD_W")
+})
+
+test_that("poll_method_firm_precision_weights is strictly time-forward and shrinks firms toward their method prior", {
+  tab <- data.table::rbindlist(list(
+    data.table::data.table(region = "vic", year = 2022L, election_date = as.Date("2022-11-26"),
+                           is_fed = 0L, method = "online", fm_key = "yougov::online", party = "ALP",
+                           rel_err = rep(0.5, 15), w20 = rep(1.0, 15)),
+    data.table::data.table(region = "vic", year = 2022L, election_date = as.Date("2022-11-26"),
+                           is_fed = 0L, method = "online", fm_key = "noisy::online", party = "ALP",
+                           rel_err = rep(3.5, 15), w20 = rep(1.0, 15)),
+    data.table::data.table(region = "vic", year = 2026L, election_date = as.Date("2026-11-28"),
+                           is_fed = 0L, method = "online", fm_key = "yougov::online", party = "ALP",
+                           rel_err = rep(9.0, 15), w20 = rep(1.0, 15))
+  ))
+  hw <- poll_method_firm_precision_weights("vic", as_of = as.Date("2026-11-28"), tab = tab)
+  expect_true(hw$w_f[["yougov::online"]] > hw$w_f[["noisy::online"]])
+  expect_true(all(hw$w_f >= 0.35 & hw$w_f <= 2.0))
+  # Same-date cutoff excludes 2022-11-26 completely
+  expect_null(poll_method_firm_precision_weights("vic", as_of = as.Date("2022-11-26"), tab = tab))
 })

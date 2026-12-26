@@ -102,6 +102,58 @@ EVENTUAL_RESULT_FIXES <- data.table::data.table(
   wrong = c(36.99, 38.98), right = c(38.98, 36.99),
   source = "NSWEC 2007 Legislative Assembly first preferences")
 
+# Official declared statewide results not yet present in the third-party anchor
+# eventual-results.csv. Appended ONLY when absent; once upstream adds matching
+# rows, goes silent (and stops with EVR2! if upstream disagrees by > 0.15 pts).
+# Vic 2026: VEC final declared Legislative Assembly results (2026-12-16, 88/88
+# seats, 4,060,110 formal votes in external/elections/vec-2026-vic-firstprefs.csv;
+# ALP 2PP = 39.05 = 100 - 60.95 Coalition 2PP per VEC final Eureka declaration).
+# @noRd
+EVENTUAL_RESULT_SUPPLEMENT <- data.table::data.table(
+  year   = rep(2026L, 6L),
+  region = rep("vic", 6L),
+  party  = c("@TPP", "LNP", "ALP", "GRN", "ONP", "OTH"),
+  actual = c(39.05, 35.28, 17.93, 15.03, 20.47, 11.29),
+  source = rep("VEC 2026 final declared Legislative Assembly results", 6L)
+)
+
+# Append EVENTUAL_RESULT_SUPPLEMENT rows missing from eventual-results.csv.
+# Separate from the loader so it can be tested in CI without the anchor clone.
+# @noRd
+apply_eventual_result_supplement <- function(x, supp = EVENTUAL_RESULT_SUPPLEMENT,
+                                             on = Sys.getenv("AUSPOL_EVENTUAL_FIXES", "1") != "0",
+                                             tol = 0.15) {
+  if (!on || !nrow(supp)) return(x)
+  add_rows <- list()
+  for (i in seq_len(nrow(supp))) {
+    sy <- as.integer(supp$year[i]); sr <- supp$region[i]; sp <- supp$party[i]; sa <- supp$actual[i]
+    hit <- which(as.integer(x$year) == sy & x$region == sr & x$party == sp)
+    if (!length(hit)) {
+      add_rows[[length(add_rows) + 1L]] <- data.table::data.table(
+        year = sy, region = sr, party = sp, actual = sa
+      )
+    } else if (length(hit) == 1L) {
+      v <- x$actual[hit]
+      if (!isTRUE(abs(v - sa) <= tol)) {
+        stop(sprintf("EVR2! eventual-results.csv: %s %s %s is %.2f, disagreeing with official supplement %.2f (%s)",
+                     sr, sy, sp, v, sa, supp$source[i]), call. = FALSE)
+      }
+    } else {
+      stop(sprintf("EVR2! eventual-results.csv: expected 0 or 1 %s %s %s rows, found %d",
+                   sr, sy, sp, length(hit)), call. = FALSE)
+    }
+  }
+  if (length(add_rows)) {
+    added <- data.table::rbindlist(add_rows)
+    out <- data.table::rbindlist(list(x, added), use.names = TRUE, fill = TRUE)
+    el_labs <- unique(sprintf("%s %s", added$region, added$year))
+    message(sprintf("EVR2 eventual-results.csv: appended %d official declared row(s) for %s",
+                    nrow(added), paste(el_labs, collapse = ", ")))
+    return(out)
+  }
+  x
+}
+
 # Apply EVENTUAL_RESULT_FIXES (or `fixes`) to a loaded eventual-results table. Separate from the loader so it
 # can be tested without the anchor clone. Prints EVR1 for each correction applied.
 # @noRd
@@ -141,6 +193,7 @@ load_eventual_results <- function() {
                                "eventual-results.csv",
                                function(d) sprintf("%s %s", d$region, d$year))
   out <- apply_eventual_result_fixes(out)
+  out <- apply_eventual_result_supplement(out)
   # Guard against the ragged-row truncation this loader exists to avoid.
   # NOTE this cannot see a duplicate, which is why the call above exists:
   # duplicates push the count UP, so they make a truncated file look healthier.
