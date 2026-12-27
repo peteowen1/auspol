@@ -342,6 +342,7 @@ level_recent_decay_fit <- function(target, tab = NULL) {
   per_cls <- level_recent_per_class()
   ks <- exp(seq(log(0.01), log(400), length.out = 90))
   ks_cls <- c(ks, Inf)
+  prior_n <- 3  # smooth pooled-MSE shrinkage replacing the hard nrow(mc) < 3L cliff
   best <- list(sse = Inf)
   for (h in hs) {
     A <- data.table::rbindlist(lapply(unique(d$election), function(e) {
@@ -351,33 +352,32 @@ level_recent_decay_fit <- function(target, tab = NULL) {
     m <- merge(d[, list(election, cls, trend, actual)], A, by = c("election", "cls"))
     m <- m[is.finite(m$avg) & m$n_eff > 0]
     if (!nrow(m)) next
-    best_pool <- list(sse = Inf, k = Inf)
-    for (k in ks) {
-      w <- m$n_eff / (m$n_eff + k)
-      sse <- sum((m$trend + w * (m$avg - m$trend) - m$actual)^2)
-      if (sse < best_pool$sse) best_pool <- list(sse = sse, k = k)
-    }
+    pool_sse <- vapply(ks_cls, function(k) {
+      w <- if (is.finite(k)) m$n_eff / (m$n_eff + k) else 0
+      sum((m$trend + w * (m$avg - m$trend) - m$actual)^2)
+    }, 0)
+    idx_pool <- which.min(pool_sse[seq_along(ks)])
+    best_pool <- list(sse = pool_sse[idx_pool], k = ks[idx_pool])
     if (!per_cls) {
       if (best_pool$sse < best$sse) best <- list(sse = best_pool$sse, half_life = h, k = best_pool$k, k_by_cls = NULL)
     } else {
+      pool_inf <- pool_sse[length(ks_cls)]
+      pool_rel <- if (is.finite(pool_inf) && pool_inf > 0) pool_sse / pool_inf else rep(1, length(ks_cls))
       clss <- lr_classes()
       k_vec <- stats::setNames(rep(best_pool$k, length(clss)), clss)
       tot_sse <- 0
       for (cc in clss) {
         mc <- m[m$cls == cc]
-        if (nrow(mc) < 3L) {
-          w <- if (is.finite(best_pool$k)) mc$n_eff / (mc$n_eff + best_pool$k) else 0
-          tot_sse <- tot_sse + sum((mc$trend + w * (mc$avg - mc$trend) - mc$actual)^2)
-          next
-        }
-        bc <- list(sse = Inf, k = Inf)
-        for (k in ks_cls) {
+        if (!nrow(mc)) next
+        sse_c <- vapply(ks_cls, function(k) {
           w <- if (is.finite(k)) mc$n_eff / (mc$n_eff + k) else 0
-          sse <- sum((mc$trend + w * (mc$avg - mc$trend) - mc$actual)^2)
-          if (sse < bc$sse) bc <- list(sse = sse, k = k)
-        }
-        k_vec[[cc]] <- bc$k
-        tot_sse <- tot_sse + bc$sse
+          sum((mc$trend + w * (mc$avg - mc$trend) - mc$actual)^2)
+        }, 0)
+        c_inf <- sse_c[length(ks_cls)]
+        c_rel <- if (is.finite(c_inf) && c_inf > 0) sse_c / c_inf else rep(1, length(ks_cls))
+        j_best <- which.min(nrow(mc) * c_rel + prior_n * pool_rel)
+        k_vec[[cc]] <- ks_cls[j_best]
+        tot_sse <- tot_sse + sse_c[j_best]
       }
       if (tot_sse < best$sse) best <- list(sse = tot_sse, half_life = h, k = best_pool$k, k_by_cls = k_vec)
     }
@@ -428,7 +428,7 @@ level_recent_k <- function(target, tab = NULL) {
     if (!file.exists(f)) stop("AUSPOL_LEVEL_RECENT=1 needs ", f, " -- run scripts/build_level_recent_table.R")
     tab <- data.table::fread(f, showProgress = FALSE)
   }
-  d <- tab[elections_before(tab$election, target) & is.finite(tab$trend) & is.finite(tab$avg28) &
+  d <- tab[tab$cls %in% lr_classes() & elections_before(tab$election, target) & is.finite(tab$trend) & is.finite(tab$avg28) &
              is.finite(tab$actual) & tab$n28 > 0]
   if (!nrow(d)) return(list(k = Inf, n_el = 0L, sse = NA_real_))
   grid <- exp(seq(log(0.25), log(400), length.out = 120))

@@ -306,4 +306,29 @@ test_that("senate_cond_rates supports GRN v ONP and senate_onp_own_rates compute
   utils::capture.output(out <- onp_flow_cal_apply(ov, rates0, 20, "nsw2023", anchor = r_grn[, .(from, x, r_sen)]))
   expect_equal(out[[1]][["ALP|GRN+ONP"]][["GRN"]], (80 + 0.5) / (100 + 1))
   expect_equal(sum(out[[1]][["ALP|GRN+ONP"]]), 1)
+
+  # AUSPOL_ONP_FLOW_SENATE_ALL=1 multi-party guards:
+  # (1) When Coalition is alive alongside ALP+ONP, SENATE_ALL=1 is byte-identical to Coalition-only
+  #     (even when ALP has a history calibration row: ALP keeps its normal history pull, LNP:ONP is anchored).
+  anc_all <- data.table::data.table(
+    from = c("GRN", "GRN", "IND", "IND"),
+    x    = c("LNP", "ALP", "ALP", "GRN"),
+    r_sen = c(0.80, 0.97, 0.60, 0.70)
+  )
+  anc_coal <- anc_all[x == "LNP"]
+  rates_alp <- data.table::data.table(from = "GRN", x = "ALP", r_hist = 0.90, n_elec = 5L, n_excl = 10L, r_min = 0.8, r_max = 0.95)
+  ov3 <- list(list(
+    "GRN|ALP+LNP+ONP" = c(ALP = 0.72, LNP = 0.14, ONP = 0.14),
+    "IND|ALP+GRN+ONP" = c(ALP = 0.30, GRN = 0.30, ONP = 0.40)
+  ))
+  utils::capture.output(o_coal <- onp_flow_cal_apply(ov3, rates_alp, 20, "t", anchor = anc_coal, joint_coal = TRUE))
+  utils::capture.output(o1 <- onp_flow_cal_apply(ov3, rates_alp, 20, "t", anchor = anc_all, joint_coal = TRUE))
+  utils::capture.output(o2 <- onp_flow_cal_apply(o1, rates_alp, 20, "t", anchor = anc_all, joint_coal = TRUE))
+  expect_equal(o1[[1]][["GRN|ALP+LNP+ONP"]], o_coal[[1]][["GRN|ALP+LNP+ONP"]])
+  # (2) When Coalition is NOT alive (ALP+GRN+ONP), simultaneous odds hits both ratios and is idempotent.
+  i3 <- o1[[1]][["IND|ALP+GRN+ONP"]]
+  expect_equal(i3[["ALP"]] / (i3[["ALP"]] + i3[["ONP"]]), 0.60, tolerance = 1e-6)
+  expect_equal(i3[["GRN"]] / (i3[["GRN"]] + i3[["ONP"]]), 0.70, tolerance = 1e-6)
+  expect_equal(sum(i3), 1)
+  expect_equal(o2[[1]][["IND|ALP+GRN+ONP"]], i3)
 })

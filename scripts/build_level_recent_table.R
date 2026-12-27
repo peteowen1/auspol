@@ -26,8 +26,9 @@ for (p in prs) {
   utils::capture.output(fc <- tryCatch(
     forecast_statewide_or_oracle(reg, yr, ed, names(sb), sa, sb, code = "LT0", n_sims = 20000L, seed = 42L, on_fail = "skip"),
     error = function(err) NULL))
+  Sys.setenv(AUSPOL_LEVEL_RECENT_CLS = "ALP,LNP,GRN,ONP")
   ra <- level_recent_avg(reg, ed)
-  for (k in c("ALP", "LNP", "GRN"))
+  for (k in c("ALP", "LNP", "GRN", "ONP"))
     rows[[length(rows) + 1L]] <- data.table(election = e, region = reg, cls = k,
                                             trend = if (is.null(fc) || !k %in% names(fc)) NA_real_ else unname(fc[k]),
                                             avg28 = unname(ra$avg[k]), n28 = ra$n, actual = unname(sb[k]))
