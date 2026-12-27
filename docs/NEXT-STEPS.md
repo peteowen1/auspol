@@ -6,7 +6,12 @@ closed items of 7-19 Oct, verbatim: `archive/backlog/journal-2026-10-07-to-2026-
 Decisions: `docs/DECISIONS.md`. Every seat verdict: `docs/SEAT-REGISTRY.md`.
 Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2026-10-19.
 
-## NEEDS PETE
+## ACTIVE — NSW 2027 (Sat 13 Mar 2027, 11 weeks out)
+
+- **LIVE & VERIFIED 27 Dec 2026 (`main` `9ced3d2d`, `Forecast refresh` daily active with `AUSPOL_PUBLISH_NSW2027=1`):** Wave 11.3 (`AUSPOL_LEVEL_RECENT_METHOD_W="hier"` + `AUSPOL_ONP_FLOW_SENATE_ALL="1"` + `AUSPOL_LIVE_LEVEL_PRED_TREND="0"` shipped Dec 19 + `vic2026` trained into primary/flow models) + refreshed NSW 2027 Wikipedia candidates (`226` across 93 seats, `14` retiring MPs, dynamic header parser) + pre-nomination retiring-MP `mp_departed` fix (`11 -> 15` seats incl. `Dubbo`, `Oatley`, `Kellyville`, `Badgerys Creek`). Non-fatal Wikipedia freshness sentinel (`scripts/check_nsw2027_wiki_freshness.py`) runs in `forecast.yaml`. Election-night rehearsal (`scripts/night_replay_nswec.R`) passed (`92.4%` at 15%, `96.7%` at 85%, `98.9%` at 100%, `48.1%` med exhaust); `nsw2027-night-inputs` tarball verified (`93` seats, `3,396` places).
+- **OPEN (NSW 2027 Legislative Council / Upper House):** `scripts/build_upper_house_forecast.R` is currently `vic2026`-only (8 regions x 5 seats); NSW LC is a single 21-seat statewide STV electorate (`4.55%` quota) with `external/reference/upper-house/nsw2019` & `nsw2023` already on disk. Scope and build closer to late-Feb 2027 nominations once LC group tickets register (if Pete wants an NSW LC forecast).
+
+## NEEDS PETE (Post-vic2026 Open Items)
 
 - **DONE 22 Dec 2026: the `VWB10` fix and its fixture test are on dev and `main` (`2ace63a4`); the test file rerun 22 Dec, 7 passes, 0 failures. Not confirmed: that `check_like_ci.R` was run, or Eureka's odds before against after. Entry as written 9 Dec:** **LIVE AGAIN 9 Dec 2026 10:18am (down from 6:17pm Tue 8 Dec, 16 hours, "subscript out of bounds" every cycle).** Cause: the VEC emptied Eureka's two-candidate table (`C:/night28/web/20261208_181404/eureka-2cp.html`, one table, no rows) and `vec_web_parse()` read `cells[[1]]`. Fix RUNNING LIVE, UNCOMMITTED in `C:/dev/auspol-ag/R/vec_web.R` (`.vw_table_no_rows()`, message `VWB10`: that seat has no 2CP count in the snapshot); take 22 restarted itself on it (Pete's go; loop Rscript stopped by PID, the launcher's retry did the rest). First cycle `OK 20261209_100509`, 2CP 86 of 88 (was 87), uploaded 10:18:55; the JSON still stamps `8c5f896a`. ITG told. `R/vec_web.R` is identical on dev, so the same edit ports. Done when: a fixture test (one table, no rows gives no 2CP; a truncated page still stops on VWB1), committed there and on dev with `check_like_ci.R`. Not checked: Eureka's odds before against after (LNP 0.976 now). Memory 713 MB free at 9:25am: reboot before any deciding run (a reboot stops the live and side loops).
 - **DONE: the Greens flow is live (take 14, since 4:33pm on 3 Dec 2026, launcher `scripts/night_side/launchers/live_take14.sh`).**
@@ -73,19 +78,7 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
   Read it before any NSW model work. First open question there: where the 3.6-point statewide miss came from
   (Labor too high, Coalition too low): TRACED 29 Nov, about 70% the polls, 30% our trend lag and seat step (section A1). Re-score it when results are declared.
 - **Laptop set not to sleep on mains (Pete, 29 Nov 11:18am)** after it slept 10:13-11:05am and froze the site for 52 minutes. Undo when the count is over: `powercfg /change standby-timeout-ac 30` and `powercfg /change hibernate-timeout-ac 180` (check the old values in Settings; they were not recorded). Found with it: the stale-totals guard (`NIGHT_TCP_SEAT_MAX_AGE`, 45 min) dropped the seat totals for the one fetch after the wake and the odds wobbled for 6 minutes (Oakleigh showed Labor ahead); it should widen the flow uncertainty, not switch the totals off.
-- OPEN, queued 29 Nov 3:20pm, **run only after the count stops and the live night model is off** (it needs about
-  8 GB free; never beside the live loop): rerun the final pre-election forecast with the trees served the blended
-  statewide level, `AUSPOL_LIVE_LEVEL_PRED_TREND=0`, against the same run at `1`. Why and what is already measured:
-  `docs/reviews/vic2026-learnings-2026-11-29.md` ("The seat-step drift, traced"; a uniform shift was worth 44.8 ->
-  47.6 Coalition seats and 53 -> 58 right favourites). Recipe: code at `770ec16` (main, the final run's `git_sha`) in
-  a worktree with its own `output/` (never this checkout's); inputs as the workflow fetched them on 27 Nov (release
-  `shipped-models`, anchor clone at `9809d3bcd93e4fbfa0077d4fc865317c9be27181`, the poll table as merged that run:
-  the steps are in the run's log, `gh run view 46042377943 --log`, saved at `C:/night28/swung/final-forecast-run.log`).
-  **Done means:** (a) the `=1` run reproduces the log's `FJ7` line (LNP 31.75/31.01, ALP 21.66/22.42, ONP
-  21.19/20.35) before the arm is read; (b) the `=0` run's `SMN1` and `FJ7` lines, expected seats, and its seat
-  first-preference score against the declared result are in the learnings note beside the uniform-shift numbers;
-  (c) if it helps, screen the switch on all 22 with `quick_arm.R` before it is flipped for NSW (retrained trees may
-  be needed: memory `pre-tree-change-needs-retrained-trees`). Not started.
+- **DONE 19 Dec 2026 (Wave 9):** `AUSPOL_LIVE_LEVEL_PRED_TREND="0"` shipped in `published_flags.R:736` (live primary trees served the blended statewide level rather than raw trend). Archived old 29 Nov rerun note.
 - OPEN, Sun 29 Nov, in this order: (1) review + `check_like_ci` + PR for the night's unreviewed live fixes (`8a35595f`,
   `df096f92`; `0c431b4f` parser fixes). (2) Replay the saved fetches (`C:\night28\web\`, about 150 snapshots) through each
   fix: 8:22pm flow fix, seat-level totals, `--flow-pool`, and `--tcp-by-type` (made things worse live at 11:25pm; vic2022
