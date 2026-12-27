@@ -21,4 +21,4 @@
 - **Live NSW 2027 dry-run (`5,000` sims, `AUSPOL_TARGET=nsw2027`):**
   - Anchors `146/360` shared superset cells (`+57` newly anchored `ALP+ONP` / `GRN+ONP` fallback keys).
   - Expected seats: **Labor `44.61 -> 43.06` (`-1.55`)**, **One Nation median `12 -> 14` (`90%: 5–24`)** — reflecting NSW 2025 Senate ballots where Coalition voters prefer One Nation `78.1%` over Labor when the Coalition finishes third.
-- **Status:** Held OFF (`AUSPOL_ONP_FLOW_SENATE_ALL="0"`) pending Pete's ship call (mechanism + `vic2026 -0.0037` + NSW 2027 `ONP 12 -> 14` vs historical tie `-0.0002` on thin pre-2026 non-Coalition ONP counts).
+- **Decision (2026-12-27 — SHIPPED on Pete's call):** Pete approved shipping `AUSPOL_ONP_FLOW_SENATE_ALL="1"` (aligned in `scripts/published_flags.R` and `R/onp_flow_senate.R`, `0` drift) on mechanism + `vic2026 -0.0037` + NSW 2027 non-Coalition ONP leverage (`ONP 12 -> 14`, `ALP 44.61 -> 43.06`).

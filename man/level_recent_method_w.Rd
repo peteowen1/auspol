@@ -10,6 +10,6 @@ level_recent_method_w()
 Logical scalar.
 }
 \description{
-Returns \code{TRUE} when \code{AUSPOL_LEVEL_RECENT_METHOD_W} is \code{"1"} (default, shipped
-Wave 10+) or \code{"hier"}, and \code{FALSE} when \code{"0"}.
+Returns \code{TRUE} when \code{AUSPOL_LEVEL_RECENT_METHOD_W} is \code{"hier"} (default,
+shipped 2026-12-27) or \code{"1"}, and \code{FALSE} when \code{"0"}.
 }

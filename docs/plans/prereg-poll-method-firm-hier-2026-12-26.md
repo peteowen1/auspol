@@ -43,4 +43,4 @@
 4. **Live NSW 2027 impact (`5,000` sims, `AUSPOL_TARGET=nsw2027`):**
    - Shifts recent-poll blend from `ALP 30.3 / LNP 23.9` -> `ALP 30.7 / LNP 23.8` (upweighting `Newspoll3` `1.52` over `ResolvePM` `0.79` and `SMS Morgan` `0.68`).
    - Expected seats: ALP `44.61 -> 45.33` (`+0.72`), ONP median `12` (`90%: 4–22` vs `5–23`).
-5. **Status (Clause 7 escalation):** Held OFF (`AUSPOL_LEVEL_RECENT_METHOD_W="1"`) pending Pete's explicit call: **AEF-8 clears > 2 SE (`-0.0018`, `6/8` wins, `vic2026 -0.0051`, `sa2026 -0.0039`, `qld2024 -0.0035`, `fed2025 -0.0027`)**, while pre-2020 phone-era elections (`qld2012`, `vic2018`, `fed2019`) remain mildly mixed/noisy. Ready to run a clean all-36 20k deciding run or ship on AEF-8/modern evidence on Pete's go-ahead.
+5. **Decision (2026-12-27 — SHIPPED on Pete's call):** Pete approved shipping `AUSPOL_LEVEL_RECENT_METHOD_W="hier"` (aligned in `scripts/published_flags.R` and `R/level_recent.R`, `0` drift) on the AEF-8 > 2 SE win (`-0.0018`, `6/8` wins) and cured `wa2008` shrinkage. `AUSPOL_LEVEL_RECENT_CLS` remains `"ALP,LNP,GRN"`.

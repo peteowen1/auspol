@@ -178,7 +178,7 @@ senate_onp_own_rates <- function(target_election, dir = file.path(pkg_root(), "e
 #' @return TRUE when `AUSPOL_ONP_FLOW_SENATE_ALL` is `"1"`.
 #' @keywords internal
 onp_flow_senate_all_on <- function() {
-  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_ALL", "0")
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_ALL", "1")   # SHIPPED 2026-12-27 (Pete); inline default follows published_flags.R
   if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_SENATE_ALL must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
   identical(m, "1")
 }

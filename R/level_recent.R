@@ -51,22 +51,22 @@ level_recent_mode <- function() {
 
 #' Poll-method / firm precision weighting mode (`AUSPOL_LEVEL_RECENT_METHOD_W`)
 #'
-#' `"1"` (default, shipped Wave 10+) applies method-class precision weights from
-#' [poll_method_precision_weights()]; `"hier"` (opt-in arm) applies hierarchical
-#' Method -> Firm precision weights from [poll_method_firm_precision_weights()];
+#' `"hier"` (default, shipped 2026-12-27) applies hierarchical Method -> Firm
+#' precision weights from [poll_method_firm_precision_weights()]; `"1"` (Wave 10)
+#' applies method-class precision weights from [poll_method_precision_weights()];
 #' `"0"` keeps equal pollster/method weights.
 #' @return Character scalar: `"0"`, `"1"`, or `"hier"`.
 #' @export
 level_recent_method_w_mode <- function() {
-  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "1")
+  v <- Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "hier")
   if (!v %in% c("0", "1", "hier")) stop("AUSPOL_LEVEL_RECENT_METHOD_W must be \"0\", \"1\" or \"hier\", not ", v, call. = FALSE)
   v
 }
 
 #' Weight recent-poll decay average by time-forward poll-method precision? (AUSPOL_LEVEL_RECENT_METHOD_W)
 #'
-#' Returns `TRUE` when `AUSPOL_LEVEL_RECENT_METHOD_W` is `"1"` (default, shipped
-#' Wave 10+) or `"hier"`, and `FALSE` when `"0"`.
+#' Returns `TRUE` when `AUSPOL_LEVEL_RECENT_METHOD_W` is `"hier"` (default,
+#' shipped 2026-12-27) or `"1"`, and `FALSE` when `"0"`.
 #' @return Logical scalar.
 #' @export
 level_recent_method_w <- function() {
@@ -519,7 +519,7 @@ level_recent_apply <- function(levels, target, region, election_date, code = "LR
   key <- paste(target, Sys.getenv("AUSPOL_LEVEL_RECENT_HALFLIFE", "7"), Sys.getenv("AUSPOL_LEVEL_FED_R", "0.15"),
                Sys.getenv("AUSPOL_LEVEL_FED_GAP_HL", "90"), Sys.getenv("AUSPOL_LEVEL_RECENT_CLS", "ALP,LNP,GRN"),
                Sys.getenv("AUSPOL_LEVEL_RECENT_PER_CLASS", "1"),
-               Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "1"),
+               Sys.getenv("AUSPOL_LEVEL_RECENT_METHOD_W", "hier"),
                if (file.exists(f)) paste(file.info(f)$mtime, file.info(f)$size) else "none")
   if (is.null(.lr_fit_memo[[key]])) assign(key, level_recent_decay_fit(target, NULL), envir = .lr_fit_memo)
   .lr_fit_memo[[key]]
