@@ -28,27 +28,36 @@ COLNAME = {
     "GRN": "Australian Greens",
     "ONP": "One Nation",
     "SOC": "Victorian Socialists",
+    "NSW_SOC": "New South Wales Socialists",
     "FF": "Family First",
     "LBT": "Libertarian Party",
 }
 # Codes seen in the Other column and in the Coalition column.
 CODE = {
-    "L": "Liberal", "N": "National",
+    "L": "Liberal", "LIB": "Liberal", "N": "National", "NAT": "National",
     "Ind": "Independent", "IND": "Independent",
-    "FF": "Family First", "SA": "Socialist Alliance",
-    "AJP": "Animal Justice Party", "LC": "Legalise Cannabis",
-    "SFF": "Shooters, Fishers and Farmers", "UAP": "United Australia Party",
+    "FF": "Family First", "FFP": "Family First",
+    "SA": "Socialist Alliance", "SAL": "Socialist Alliance", "SAll": "Socialist Alliance",
+    "SOC": "New South Wales Socialists",
+    "AJP": "Animal Justice Party", "LC": "Legalise Cannabis", "LCP": "Legalise Cannabis",
+    "SFF": "Shooters, Fishers and Farmers", "SFFP": "Shooters, Fishers and Farmers",
+    "UAP": "United Australia Party",
     "LDP": "Liberal Democrats", "DLP": "Democratic Labour Party",
-    "SPP": "Sustainable Australia", "TOP": "The Others Party",
-    "AC": "Australian Christians", "LIB": "Liberal",
+    "SPP": "Sustainable Australia", "SAP": "Sustainable Australia",
+    "TOP": "The Others Party",
+    "AC": "Australian Christians",
     # Both real parties, found by checking the raw cell rather than assuming a
     # 2-4 letter code in parentheses was a parse artefact: "(West)" is The West
     # Party (thewestparty.org.au), running 7 western-suburbs seats, and "LBT"
     # is the Libertarian Party.
     "West": "The West Party", "LBT": "Libertarian Party",
     # NSW 2027 page codes.
-    "SAP": "Sustainable Australia", "SAll": "Socialist Alliance",
-    "Dem": "Australian Democrats", "ONP": "One Nation",
+    "Dem": "Australian Democrats", "DEM": "Australian Democrats",
+    "ONP": "One Nation", "PHON": "One Nation",
+    "LP": "Liberal", "NP": "National",
+    "AFP": "Australia First Party", "HMP": "Heart Party", "IMOP": "Informed Medical Options Party",
+    "PBP": "Public Education Party", "PEP": "Public Education Party",
+    "SBP": "Small Business Party",
 }
 
 txt = open(SRC, encoding="utf-8").read()
@@ -87,12 +96,49 @@ def clean(cell):
     c = c.replace("'''", "").replace("''", "")
     c = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", c)
     c = re.sub(r"\[\[([^\]]*)\]\]", r"\1", c)
+    c = re.sub(r"<br\s*/?>", "\n", c, flags=re.I)
     c = re.sub(r"<[^>]+>", "", c).replace("&nbsp;", " ")
-    return re.sub(r"\s+", " ", c).strip(), bold
+    return re.sub(r"[ \t]+", " ", c).strip(), bold
 
+
+# Detect column positions dynamically from the table header row so Wikipedia
+# adding/removing a party column (e.g. One Nation added to NSW 2027 in Dec 2026)
+# never silently shifts candidates into the wrong party.
+table_rows = table.split("\n|-")
+hdr_cells = [ln.lstrip("!").strip() for ln in table_rows[0].split("\n") if ln.lstrip().startswith("!")]
+hdr_clean = [clean(h)[0].lower() for h in hdr_cells]
+coal_idx = 3
+oth_idx = 7
+named_cols = list(NAMED_COLS)
+if len(hdr_clean) >= 5 and "electorate" in hdr_clean[0]:
+    det_named = []
+    det_coal = None
+    det_oth = None
+    for idx, h in enumerate(hdr_clean):
+        if "coalition" in h:
+            det_coal = idx
+        elif "other" in h:
+            det_oth = idx
+        elif "labor" in h:
+            det_named.append(("ALP", idx))
+        elif "one nation" in h:
+            det_named.append(("ONP", idx))
+        elif "green" in h:
+            det_named.append(("GRN", idx))
+        elif "family first" in h:
+            det_named.append(("FF", idx))
+        elif "libertarian" in h:
+            det_named.append(("LBT", idx))
+        elif "socialist" in h:
+            det_named.append(("SOC" if ELECTION == "vic2026" else "NSW_SOC", idx))
+    if det_coal is not None and det_oth is not None and det_named:
+        coal_idx = det_coal
+        oth_idx = det_oth
+        named_cols = det_named
+ncols = max(oth_idx + 1, coal_idx + 1, max((i for _, i in named_cols), default=0) + 1)
 
 rows, seen, rejected = [], set(), []
-for r in table.split("\n|-"):
+for r in table_rows:
     # A NEW CELL ONLY WHEN NOT INSIDE A TEMPLATE OR A REF. Sydenham carries
     #
     #   |Nathalie Moussi ([[Victorian Liberal Party|L]])<ref>{{Cite web
@@ -124,15 +170,15 @@ for r in table.split("\n|-"):
         cells.append(buf)
     if len(cells) < 2:
         continue
-    cells = (cells + [""] * 8)[:8]
+    cells = (cells + [""] * ncols)[:ncols]
     vals = [clean(c) for c in cells]
-    seat = vals[0][0].lstrip("|").strip()
+    seat = re.sub(r"\s+", " ", vals[0][0].lstrip("|").strip())
     if not seat or seat.startswith("!") or "style=" in seat or seat in seen:
         continue
     seen.add(seat)
 
     def add(name, party_raw, sitting):
-        name = name.strip().strip("|").strip()
+        name = re.sub(r"\s+", " ", name.strip().strip("|").strip())
         if not name:
             return
         # A "name" carrying a URL, an = or a pipe is leaked citation markup,
@@ -146,29 +192,29 @@ for r in table.split("\n|-"):
         rows.append({"seat": seat, "name": name, "party_raw": party_raw,
                      "sitting": "TRUE" if sitting else "FALSE"})
 
-    for key, idx in NAMED_COLS:
+    for key, idx in named_cols:
         nm, bold = vals[idx]
-        add(re.sub(r"\s*\([^)]*\)\s*$", "", nm), COLNAME[key], bold)
+        for line in nm.split("\n"):
+            line = line.strip()
+            if not line:
+                continue
+            add(re.sub(r"\s*\([^)]*\)\s*$", "", line), COLNAME[key], bold)
 
-    # Coalition: "Brad Battin (L)" / "Andrew Lethlean (N)"
+    # Coalition: "Brad Battin (L)" / "Andrew Lethlean (N)" / "Michelle Bailey (NAT)"
     # A three-cornered seat lists BOTH, run together once <br> is stripped:
-    # "Jo Armstrong (N)Megan Read (L)" (Ripon 2026). Matching only one code at
-    # the end of the cell made that ONE Liberal named "Jo Armstrong (N)Megan
-    # Read", beside the two correct ABC rows (found 2026-10-16). Split on each
-    # code, as the Other column does; the bare "Liberal" default is only for a
-    # cell with no code at all.
-    nm, bold = vals[3]
-    coal = list(re.finditer(r"([^()]+?)\s*\(([LN])\)", nm))
+    # "Jo Armstrong (N)Megan Read (L)" (Ripon 2026). Split on each code; the bare
+    # "Liberal" default is only for a cell with no code at all.
+    nm, bold = vals[coal_idx]
+    coal = list(re.finditer(r"([^()\n]+?)\s*\((LIB|NAT|LP|NP|[LN])\)", nm))
     if coal:
         for m in coal:
             add(m.group(1), CODE[m.group(2)], bold)
     elif nm:
         add(nm, "Liberal", bold)
 
-    # Other: "Hitendra Joshi (Ind)Mike Fruery (AJP)" -- names run together, so
-    # split on the closing paren of each code rather than on whitespace.
-    oth, obold = vals[7]
-    for m in re.finditer(r"([^()]+?)\s*\(([A-Za-z]{1,4})\)", oth):
+    # Other: "Hitendra Joshi (Ind)\nMike Fruery (AJP)" -- split on each code
+    oth, obold = vals[oth_idx]
+    for m in re.finditer(r"([^()\n]+?)\s*\(([A-Za-z]{1,5})\)", oth):
         add(m.group(1), CODE.get(m.group(2), m.group(2)), obold)
 
 w = csv.DictWriter(open(OUT, "w", newline="", encoding="utf-8"),
@@ -194,6 +240,9 @@ ret = []
 if mr:
     for ln in mr.group(1).splitlines():
         m = re.match(r"^\*\s*\[\[(?:[^|\]]*\|)?([^\]]+)\]\].*?Electoral district of ([^|\]]+)", ln)
+        if not m:
+            # Also match shorthand "MP ([[Cronulla]])" while skipping MLCs
+            m = re.match(r"^\*\s*\[\[(?:[^|\]]*\|)?([^\]]+)\]\]\s+MP\s*\(\[\[(?:[^|\]]*\|)?([^\]]+)\]\]\)", ln)
         if m:
             ret.append({"seat": m.group(2).strip(), "name": m.group(1).strip()})
 rout = OUT.replace("-candidates.csv", "-retiring.csv")
