@@ -20,7 +20,7 @@ zpath, fpath, state, out = sys.argv[1:5]
 PATS = {
     "ALP": re.compile(r"\bLabor\b|^A\.L\.P\.$"),
     "COAL": re.compile(r"^(Liberal(?! Democ)|The Nationals|Nationals|National Party|Liberal National|Country Liberal|LNP|NT CLP)", re.I),
-    "GRN": re.compile(r"^(The )?(Australian )?Greens\b|^The Greens|Greens \(WA\)|^Australian Greens", re.I),
+    "GRN": re.compile(r"^(The )?(Australian |Queensland |NSW |Victorian |South Australian |Tasmanian |WA |ACT |NT )?Greens\b|^The Greens|Greens \(WA\)|^Australian Greens", re.I),
     "ONP": re.compile(r"One Nation", re.I),
 }
 

@@ -114,14 +114,33 @@ senate_cond_rates <- function(target_election, a = "COAL", extra_sets = NULL,
   pos <- function(o, p) vapply(strsplit(o, ">", fixed = TRUE), function(v) { i <- match(p, v); if (is.na(i)) NA_integer_ else i }, 0L)
   P <- list(ALP = pos(B$order, "ALP"), COAL = B$pc, GRN = pos(B$order, "GRN"))
   B[, pa := P[[a]]]
+  # Drop any state where party `a` never appears in `order` (e.g. a party-name mismatch such as
+  # Queensland Greens in 2022-QLD): otherwise every ballot ranking ONP would falsely read as ONP above `a`.
+  st_a <- B[, list(any_a = any(!is.na(pa))), by = "state"]
+  keep_a <- st_a$state[st_a$any_a]
+  if (!length(keep_a)) return(empty)
+  if (length(keep_a) < length(S$states)) {
+    keep_idx <- B$state %in% keep_a
+    B <- B[keep_idx]
+    P <- lapply(P, function(v) v[keep_idx])
+    S$states <- intersect(S$states, keep_a)
+  }
   own <- if (a == "COAL") c("LNP", "NAT", "ONP") else c(a, "ONP")
   out <- list()
   for (ex in extra_sets) {
     if (a %in% ex) next
+    # Skip states where an extra-conditioned party never appears in `order`
+    ok_st <- rep(TRUE, nrow(B))
+    for (e_tok in ex) {
+      st_e <- B[, list(any_e = any(!is.na(P[[e_tok]][.I]))), by = "state"]
+      ok_st <- ok_st & (B$state %in% st_e$state[st_e$any_e])
+    }
+    if (!any(ok_st)) next
     top_pair <- pmin(B$pa, B$po, na.rm = TRUE)                       # NA only when neither is ranked
     top_ex <- if (length(ex)) do.call(pmin, c(unname(P[ex]), na.rm = TRUE)) else rep(NA_integer_, nrow(B))
-    keep <- !is.na(top_pair) & (is.na(top_ex) | top_pair < top_ex)
+    keep <- ok_st & !is.na(top_pair) & (is.na(top_ex) | top_pair < top_ex)
     b <- B[keep]
+    if (!nrow(b)) next
     b[, a_first := !is.na(pa) & (is.na(po) | pa < po)]
     ex_own <- unlist(lapply(ex, function(e) if (e == "COAL") c("LNP", "NAT") else e))
     R <- b[!(b$from %in% c(own, ex_own)), list(r_sen = (sum(n * a_first) + 0.5) / (sum(n) + 1), ballots = sum(n)), by = "from"]
@@ -153,25 +172,45 @@ senate_onp_own_rates <- function(target_election, dir = file.path(pkg_root(), "e
                                   ballots = numeric(), senate = character(), state = character())
   S <- .senate_ballots(target_election, dir)
   if (is.null(S)) return(empty)
-  B <- data.table::copy(S$B)[from == "ONP"]
-  if (!nrow(B)) return(empty)
+  B_all <- data.table::copy(S$B)
   pos <- function(o, p) vapply(strsplit(o, ">", fixed = TRUE), function(v) { i <- match(p, v); if (is.na(i)) NA_integer_ else i }, 0L)
-  P <- list(ALP = pos(B$order, "ALP"), COAL = B$pc, GRN = pos(B$order, "GRN"))
+  P_all <- list(ALP = pos(B_all$order, "ALP"), COAL = B_all$pc, GRN = pos(B_all$order, "GRN"))
+  # Check party presence per state across ALL ballots in that state file so an unparsed/absent party
+  # (e.g. Queensland Greens in 2022-QLD) never reads as 100% preference for the other party.
+  st_present <- lapply(P_all, function(pv) {
+    dt <- data.table::data.table(state = B_all$state, ok = !is.na(pv))
+    dt[, list(any_ok = any(ok)), by = "state"][any_ok == TRUE]$state
+  })
+  onp_idx <- which(B_all$from == "ONP")
+  if (!length(onp_idx)) return(empty)
+  B <- B_all[onp_idx]
+  P <- lapply(P_all, function(pv) pv[onp_idx])
   pairs <- list(c("COAL", "ALP"), c("COAL", "GRN"), c("ALP", "GRN"))
   rows <- lapply(pairs, function(pr) {
+    valid_st <- intersect(st_present[[pr[1L]]], st_present[[pr[2L]]])
+    if (!length(valid_st)) return(NULL)
     pa <- P[[pr[1L]]]; pb <- P[[pr[2L]]]
-    keep <- !(is.na(pa) & is.na(pb))
+    keep <- (B$state %in% valid_st) & !(is.na(pa) & is.na(pb))
     if (!any(keep)) return(NULL)
     a_first <- !is.na(pa[keep]) & (is.na(pb[keep]) | pa[keep] < pb[keep])
     nn <- B$n[keep]
     data.table::data.table(
       from = "ONP", a = pr[1L], b = pr[2L],
       r_sen = (sum(nn * a_first) + 0.5) / (sum(nn) + 1),
-      ballots = sum(nn), senate = S$sen, state = paste(S$states, collapse = "+")
+      ballots = sum(nn), senate = S$sen, state = paste(intersect(S$states, valid_st), collapse = "+")
     )
   })
   out <- data.table::rbindlist(rows)
   if (!nrow(out)) empty else out
+}
+
+#' Switch for anchoring One Nation voters' own preference splits from Senate ballots
+#' @return TRUE when `AUSPOL_ONP_FLOW_SENATE_OWN` is `"1"`.
+#' @keywords internal
+onp_flow_senate_own_on <- function() {
+  m <- Sys.getenv("AUSPOL_ONP_FLOW_SENATE_OWN", "0")
+  if (!m %in% c("0", "1")) stop("AUSPOL_ONP_FLOW_SENATE_OWN must be \"0\" or \"1\", not '", m, "'", call. = FALSE)
+  identical(m, "1")
 }
 
 #' Switch for extending the Senate ONP anchor to ALP v ONP and GRN v ONP

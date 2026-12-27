@@ -341,3 +341,74 @@ test_that("senate_cond_rates supports GRN v ONP and senate_onp_own_rates compute
   expect_false(is.null(fm_filled$superset[["LNP|ALP+ONP"]]))
   expect_false(is.null(fm_filled$superset[["ALP|GRN+ONP"]]))
 })
+
+test_that("senate_cond_rates and senate_onp_own_rates drop states where a compared party is unparsed/absent", {
+  d <- withr::local_tempdir()
+  # Simulate 2022-QLD where GRN is missing from `order` on every row
+  sen_fixture(d, 2022, "QLD", list(
+    name = c("Australian Labor Party", "Pauline Hanson's One Nation", "Pauline Hanson's One Nation"),
+    order = c("ALP>COAL>ONP", "ONP>COAL>ALP", "ONP>ALP>COAL"),
+    n = c(100, 70, 30)
+  ))
+  # GRN v ONP must return 0 rows (NEVER 0.0% GRN over ONP!)
+  expect_equal(nrow(senate_cond_rates("qld2024", a = "GRN", dir = d)), 0L)
+  # ONP own rates must return COAL vs ALP only, dropping COAL vs GRN and ALP vs GRN (NEVER 100%!)
+  own <- senate_onp_own_rates("qld2024", dir = d)
+  expect_equal(nrow(own), 1L)
+  expect_equal(own$a, "COAL")
+  expect_equal(own$b, "ALP")
+  expect_equal(own$r_sen, (70 + 0.5) / (100 + 1))
+})
+
+test_that("AUSPOL_ONP_FLOW_SENATE_OWN anchors ONP-excluded cells cleanly, preserves other survivors, and is idempotent", {
+  expect_false(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_OWN = NA), onp_flow_senate_own_on()))
+  expect_error(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_OWN = "yes"), onp_flow_senate_own_on()), "must be")
+
+  anchor_own <- data.table::data.table(
+    from = "ONP", a = c("COAL", "COAL", "ALP"), b = c("ALP", "GRN", "GRN"),
+    r_sen = c(0.82, 0.86, 0.72), ballots = c(100000, 100000, 50000), senate = "fed2025", state = "NSW"
+  )
+  own_rates <- data.table::data.table(
+    a = "COAL", b = "ALP", r_hist = 0.62, n_elec = 5L, n_excl = 50L, r_min = 0.55, r_max = 0.72, n_eff = 3.0
+  )
+  ov <- list(list(
+    "ONP|ALP+LNP" = c(ALP = 0.40, LNP = 0.60),
+    "ONP|ALP+GRN+LNP" = c(ALP = 0.25, GRN = 0.20, LNP = 0.55),
+    "ONP|GRN+LNP" = c(GRN = 0.35, LNP = 0.65),
+    "ONP|ALP+GRN" = c(ALP = 0.45, GRN = 0.55),
+    "ONP|ALP+LNP+NAT" = c(ALP = 0.30, LNP = 0.42, NAT = 0.28)
+  ))
+  rates0 <- data.table::data.table(from = character(), x = character(), r_hist = numeric(), n_elec = integer())
+  # Off (anchor_own = NULL): byte-identical
+  utils::capture.output(o0 <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor_own = NULL))
+  expect_identical(o0, ov)
+
+  # On: shrunk toward own_rates for COAL:ALP, pure Senate for COAL:GRN and ALP:GRN
+  utils::capture.output(o1 <- onp_flow_cal_apply(ov, rates0, 20, "test", anchor_own = anchor_own, own_rates = own_rates))
+  utils::capture.output(o2 <- onp_flow_cal_apply(o1, rates0, 20, "test", anchor_own = anchor_own, own_rates = own_rates))
+  expect_equal(o2, o1)  # idempotent!
+
+  exp_ca <- 0.82 + 5 / 25 * (0.62 - 0.82)
+  expect_equal(o1[[1]][["ONP|ALP+LNP"]][["LNP"]], exp_ca)
+  expect_equal(sum(o1[[1]][["ONP|ALP+LNP"]]), 1)
+  # 3-way ALP+GRN+LNP: GRN untouched, COAL:ALP set inside their combined share 0.80
+  c3 <- o1[[1]][["ONP|ALP+GRN+LNP"]]
+  expect_equal(c3[["GRN"]], 0.20)
+  expect_equal(c3[["LNP"]] / (c3[["LNP"]] + c3[["ALP"]]), exp_ca)
+  # COAL+GRN (no ALP)
+  expect_equal(o1[[1]][["ONP|GRN+LNP"]][["LNP"]], 0.86)
+  # ALP+GRN (no COAL)
+  expect_equal(o1[[1]][["ONP|ALP+GRN"]][["ALP"]], 0.72)
+  # Both LNP & NAT alive: combined Coalition share hits exp_ca, LNP:NAT ratio preserved (42:28 = 1.5)
+  cn <- o1[[1]][["ONP|ALP+LNP+NAT"]]
+  expect_equal((cn[["LNP"]] + cn[["NAT"]]) / sum(cn), exp_ca)
+  expect_equal(cn[["LNP"]] / cn[["NAT"]], 0.42 / 0.28)
+
+  # onp_anchor_fill_superset populates ONP|... fallback keys when OWN=1
+  fm_own <- list(conditional = list(), superset = list(),
+                 pooled = list(ONP = c(ALP = 0.35, GRN = 0.05, LNP = 0.60)))
+  fm_f <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_OWN = "1"),
+                             onp_anchor_fill_superset(fm_own, c("ALP", "GRN", "LNP", "ONP")))
+  expect_false(is.null(fm_f$superset[["ONP|ALP+LNP"]]))
+  expect_false(is.null(fm_f$superset[["ONP|ALP+GRN"]]))
+})
