@@ -49,6 +49,58 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
   data.table::rbindlist(out, use.names = TRUE)
 }
 
+#' Measured pairwise splits of One Nation's own excluded votes from earlier elections
+#'
+#' Computes recency-weighted House history rates for `from == "ONP"` across the three Senate-ranked
+#' major/Greens pairs: `COAL` (`LNP`/`NAT`) vs `ALP`, `COAL` vs `GRN`, and `ALP` vs `GRN`.
+#'
+#' @param hist Flow-feature rows of elections strictly before the target.
+#' @param target_date Date of the target election.
+#' @param hl Recency half-life in years (<= 0 or NA: equal weight per election).
+#' @param dates Named Date vector of election dates.
+#' @return data.table: `a`, `b`, `r_hist` (share to `a` of votes reaching `a` or `b`), `n_elec`, `n_excl`,
+#'   `r_min`, `r_max`, `n_eff`.
+#' @keywords internal
+onp_own_pair_rates <- function(hist, target_date, hl, dates) {
+  empty <- data.table::data.table(a = character(), b = character(), r_hist = numeric(),
+                                  n_elec = integer(), n_excl = integer(), r_min = numeric(), r_max = numeric(),
+                                  n_eff = numeric())
+  if (is.null(hist) || !nrow(hist)) return(empty)
+  H0 <- hist[hist$from == "ONP"]
+  if (!nrow(H0)) return(empty)
+  sv <- strsplit(H0$surv, "+", fixed = TRUE)
+  has_tok <- list(
+    COAL = vapply(sv, function(s) any(c("LNP", "NAT") %in% s), logical(1)),
+    ALP  = vapply(sv, function(s) "ALP" %in% s, logical(1)),
+    GRN  = vapply(sv, function(s) "GRN" %in% s, logical(1))
+  )
+  to_tok <- function(v, tok) if (tok == "COAL") v %in% c("LNP", "NAT") else v == tok
+  pairs <- list(c("COAL", "ALP"), c("COAL", "GRN"), c("ALP", "GRN"))
+  out <- list()
+  for (pr in pairs) {
+    a_tok <- pr[1L]; b_tok <- pr[2L]
+    sel <- has_tok[[a_tok]] & has_tok[[b_tok]]
+    if (!any(sel)) next
+    H <- data.table::copy(H0[sel])
+    H[, `:=`(va = votes * to_tok(to, a_tok), vb = votes * to_tok(to, b_tok))]
+    pe <- H[, list(va = sum(va), vb = sum(vb), n_ev = data.table::uniqueN(event_id)), by = "election"]
+    pe <- pe[pe$va + pe$vb > 0]
+    if (!nrow(pe)) next
+    pe[, r := va / (va + vb)]
+    age <- as.numeric(target_date - dates[pe$election]) / 365.25
+    if (anyNA(age)) stop("onp_own_pair_rates: no election date for ", paste(unique(pe$election[is.na(age)]), collapse = ", "))
+    pe[, wt := if (is.finite(hl) && hl > 0) 0.5^(age / hl) else 1]
+    out[[length(out) + 1L]] <- data.table::data.table(
+      a = a_tok, b = b_tok,
+      r_hist = sum(pe$wt * pe$r) / sum(pe$wt),
+      n_elec = nrow(pe), n_excl = sum(pe$n_ev),
+      r_min = min(pe$r), r_max = max(pe$r),
+      n_eff = sum(pe$wt)
+    )
+  }
+  if (!length(out)) empty else data.table::rbindlist(out, use.names = TRUE)
+}
+
 #' Apply the One Nation pairwise calibration to a per-seat conditional override list
 #'
 #' A no-op unless `AUSPOL_ONP_FLOW_CAL=1`.
@@ -72,13 +124,16 @@ onp_pair_rates <- function(hist, target_date, hl, dates) {
 #' @return `ov`, adjusted.
 #' @keywords internal
 onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap = NULL, gap_mode = "1", anchor_cond = NULL,
-                               joint_coal = FALSE) {
+                               joint_coal = FALSE, anchor_own = NULL, own_rates = NULL) {
   # ANCHOR (AUSPOL_ONP_FLOW_SENATE, R/onp_flow_senate.R): where `anchor` has a rate for (from, x) the split starts there
   # instead of at the tree, then moves toward history by the same w: r = r_anchor + w (r_hist - r_anchor); no history
   # row for the pair = the anchor itself. NULL = the shipped calibration exactly.
-  if (!nrow(rates) && is.null(anchor)) { cat(sprintf("ONC1! %s: no history rates for One Nation pairs, flows unchanged\n", target_election)); return(ov) }
+  has_own <- !is.null(anchor_own) && nrow(anchor_own) > 0L
+  if (!nrow(rates) && is.null(anchor) && !has_own) { cat(sprintf("ONC1! %s: no history rates for One Nation pairs, flows unchanged\n", target_election)); return(ov) }
   akey <- if (is.null(anchor)) character(0) else paste(anchor$from, anchor$x)
   ckey <- if (is.null(anchor_cond)) character(0) else paste(anchor_cond$from, anchor_cond$x, anchor_cond$extra)
+  okey <- if (has_own) paste(anchor_own$a, anchor_own$b) else character(0)
+  orkey <- if (!is.null(own_rates) && nrow(own_rates)) paste(own_rates$a, own_rates$b) else character(0)
   cond_n <- c(pair = 0L, full = 0L, partial = 0L, none = 0L, missing = 0L)
   rkey <- paste(rates$from, rates$x)
   n_cells <- 0L; d_log <- list()
@@ -87,9 +142,41 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
     if (is.null(so)) next
     for (ky in names(so)) {
       v <- so[[ky]]
-      if (!"ONP" %in% names(v)) next
       f_cls <- sub("[|].*$", "", ky)
-      if (f_cls == "ONP") next
+      # AUSPOL_ONP_FLOW_SENATE_OWN: anchor One Nation voters' own preference split on ONP-excluded cells.
+      # Mutually exclusive pair selection (COAL:ALP when both alive, else COAL:GRN, else ALP:GRN) keeps all
+      # other survivors' shares untouched (e.g. never distorts ALP:GRN in 3-way ALP+GRN+LNP cells) and is idempotent.
+      if (f_cls == "ONP") {
+        if (!has_own) next
+        coal_alive <- intersect(c("LNP", "NAT"), names(v))
+        coal_alive <- coal_alive[v[coal_alive] > 0]
+        alp_alive <- "ALP" %in% names(v) && v[["ALP"]] > 0
+        grn_alive <- "GRN" %in% names(v) && v[["GRN"]] > 0
+        a_tok <- b_tok <- NULL; a_cols <- b_cols <- character(0)
+        if (length(coal_alive) && alp_alive) {
+          a_tok <- "COAL"; b_tok <- "ALP"; a_cols <- coal_alive; b_cols <- "ALP"
+        } else if (length(coal_alive) && grn_alive) {
+          a_tok <- "COAL"; b_tok <- "GRN"; a_cols <- coal_alive; b_cols <- "GRN"
+        } else if (alp_alive && grn_alive) {
+          a_tok <- "ALP"; b_tok <- "GRN"; a_cols <- "ALP"; b_cols <- "GRN"
+        }
+        if (is.null(a_tok)) next
+        oa <- match(paste(a_tok, b_tok), okey)
+        if (is.na(oa)) next
+        va <- sum(v[a_cols]); vb <- sum(v[b_cols]); tab <- va + vb
+        if (!(tab > 0)) next
+        r_tree <- va / tab
+        r_base <- anchor_own$r_sen[oa]
+        oj <- match(paste(a_tok, b_tok), orkey)
+        r_new <- if (is.na(oj)) r_base else r_base + own_rates$n_elec[oj] / (own_rates$n_elec[oj] + k) * (own_rates$r_hist[oj] - r_base)
+        r_new <- min(max(r_new, 0), 1)
+        v[a_cols] <- r_new * tab * v[a_cols] / va
+        v[b_cols] <- (1 - r_new) * tab * v[b_cols] / vb
+        so[[ky]] <- v; n_cells <- n_cells + 1L
+        d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
+        next
+      }
+      if (!"ONP" %in% names(v)) next
       base_xs <- if (!is.null(anchor) && "GRN" %in% anchor$x) c("ALP", "LNP", "NAT", "GRN") else c("ALP", "LNP", "NAT")
       xs <- intersect(base_xs, setdiff(names(v), f_cls))
       if (!length(xs) || !(v[["ONP"]] > 0)) next
@@ -231,7 +318,7 @@ onp_flow_cal <- function(ov, hist, target_election) {
   s <- onp_flow_cal_setup(hist, target_election)
   if (is.null(s)) return(ov)
   onp_flow_cal_apply(ov, s$rates, s$k, target_election, anchor = s$anchor, gap = s$gap, gap_mode = s$gap_mode,
-                     anchor_cond = s$anchor_cond)
+                     anchor_cond = s$anchor_cond, anchor_own = s$anchor_own, own_rates = s$own_rates)
 }
 
 #' Everything the One Nation calibration and Senate anchor apply, for one target (logs ONC0, OFS1, OSC0, OSG1, OTC1)
@@ -330,7 +417,24 @@ onp_flow_cal_setup <- function(hist, target_election) {
                     if (is.na(gap$m[i])) "type mean" else sprintf("%+.2f", gap$m[i]), gap$se[i], gap$n_elec[i], gap$elections[i]))
     }
   }
-  list(rates = rates, k = k, anchor = anchor, gap = gap, gap_mode = gap_mode, anchor_cond = anchor_cond)
+  own_on <- onp_flow_senate_own_on()
+  anchor_own <- NULL
+  own_rates <- NULL
+  if (own_on) {
+    if (!sen_on) stop("AUSPOL_ONP_FLOW_SENATE_OWN needs AUSPOL_ONP_FLOW_SENATE=1", call. = FALSE)
+    ao <- senate_onp_own_rates(target_election)
+    if (nrow(ao)) {
+      anchor_own <- ao
+      own_rates <- onp_own_pair_rates(hist, d[[target_election]], hl, d)
+      if (identical(neff, "1") && nrow(own_rates)) own_rates$n_elec <- own_rates$n_eff
+      if (identical(mode, "0")) own_rates <- own_rates[0]
+      cat(sprintf("OFS2 %s: One Nation own-flow Senate anchor from %s (%s): %s\n", target_election,
+                  ao$senate[1], ao$state[1],
+                  paste(sprintf("%s>%s %.1f%% (%s ballots)", ao$a, ao$b, 100 * ao$r_sen, format(ao$ballots, big.mark = ",")), collapse = ", ")))
+    }
+  }
+  list(rates = rates, k = k, anchor = anchor, gap = gap, gap_mode = gap_mode, anchor_cond = anchor_cond,
+       anchor_own = anchor_own, own_rates = own_rates)
 }
 
 # TWO-CANDIDATE COMPOSITES IN THE ONE NATION HISTORY (AUSPOL_ONP_FLOW_TCP_HIST; prereg-onp-flow-vic-conditioned-2026-12-01.md).

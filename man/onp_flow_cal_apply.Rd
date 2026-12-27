@@ -13,7 +13,9 @@ onp_flow_cal_apply(
   gap = NULL,
   gap_mode = "1",
   anchor_cond = NULL,
-  joint_coal = FALSE
+  joint_coal = FALSE,
+  anchor_own = NULL,
+  own_rates = NULL
 )
 }
 \arguments{

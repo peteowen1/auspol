@@ -42,13 +42,15 @@ onp_flow_hist <- function(target_election, feat_f = out_path("xgb-flows-v1-featu
 #' @keywords internal
 onp_anchor_fill_superset <- function(fm, parties) {
   all_on <- onp_flow_senate_all_on()
+  own_on <- onp_flow_senate_own_on()
   targets <- if (all_on) intersect(c("LNP", "NAT", "ALP", "GRN"), parties) else intersect(c("LNP", "NAT"), parties)
   added <- 0L
-  if (!"ONP" %in% parties || !length(targets)) { attr(fm, "added") <- added; return(fm) }
+  if (!"ONP" %in% parties || (!length(targets) && !own_on)) { attr(fm, "added") <- added; return(fm) }
   ss <- if (is.null(fm$superset)) list() else fm$superset
   cn <- names(fm$conditional)
   use_pw <- !is.null(fm$pairwise) && length(fm$pairwise)
   from_set <- if (all_on) setdiff(parties, "ONP") else setdiff(parties, c("LNP", "NAT", "ONP"))
+  if (own_on) from_set <- c(from_set, "ONP")
   for (f in from_set) {
     row <- NULL
     if (use_pw) {
@@ -59,11 +61,17 @@ onp_anchor_fill_superset <- function(fm, parties) {
     if (is.null(row)) next
     others <- setdiff(parties, f)
     f_targets <- setdiff(targets, f)
-    if (!length(f_targets)) next
+    if (f != "ONP" && !length(f_targets)) next
     bits <- bitwShiftL(1L, seq_along(others) - 1L)
     for (m in seq_len(2^length(others) - 1L)) {
       S <- others[bitwAnd(m, bits) != 0L]
-      if (length(S) < 2L || !"ONP" %in% S || !any(f_targets %in% S)) next
+      if (length(S) < 2L) next
+      if (f == "ONP") {
+        n_grp <- as.integer(any(c("LNP", "NAT") %in% S)) + as.integer("ALP" %in% S) + as.integer("GRN" %in% S)
+        if (n_grp < 2L) next
+      } else {
+        if (!"ONP" %in% S || !any(f_targets %in% S)) next
+      }
       key <- paste0(f, "|", paste(sort(S), collapse = "+"))
       if (key %in% cn || !is.null(ss[[key]])) next
       v <- stats::setNames(numeric(length(S)), sort(S))
@@ -122,8 +130,11 @@ onp_anchor_matrix <- function(fm, target_election, parties, hist = NULL, s = NUL
 onp_anchor_setup <- function(target_election, hist = NULL) {
   if (is.null(hist)) hist <- onp_flow_hist(target_election)
   utils::capture.output(s <- onp_flow_cal_setup(hist, target_election))
-  if (is.null(s) || is.null(s$anchor)) return(NULL)
-  s$rates <- s$rates[paste(s$rates$from, s$rates$x) %in% paste(s$anchor$from, s$anchor$x)]
+  if (is.null(s) || (is.null(s$anchor) && is.null(s$anchor_own))) return(NULL)
+  if (!is.null(s$anchor)) s$rates <- s$rates[paste(s$rates$from, s$rates$x) %in% paste(s$anchor$from, s$anchor$x)]
+  if (!is.null(s$anchor_own) && !is.null(s$own_rates)) {
+    s$own_rates <- s$own_rates[paste(s$own_rates$a, s$own_rates$b) %in% paste(s$anchor_own$a, s$anchor_own$b)]
+  }
   s
 }
 
@@ -134,7 +145,8 @@ onp_anchor_setup <- function(target_election, hist = NULL) {
 #' @keywords internal
 onp_anchor_apply <- function(ov, s, target_election) {
   utils::capture.output(o <- onp_flow_cal_apply(ov, s$rates, s$k, target_election, anchor = s$anchor, gap = s$gap,
-                                                gap_mode = s$gap_mode, anchor_cond = s$anchor_cond, joint_coal = TRUE))
+                                                gap_mode = s$gap_mode, anchor_cond = s$anchor_cond, joint_coal = TRUE,
+                                                anchor_own = s$anchor_own, own_rates = s$own_rates))
   o
 }
 
