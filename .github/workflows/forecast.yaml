@@ -827,6 +827,7 @@ jobs:
           gh release download forecast-latest -p forecast-history-nsw2027.csv -D output --clobber 2>/dev/null || echo "no forecast-history-nsw2027.csv yet (first run)"
           set -o pipefail
           AUSPOL_TARGET=nsw2027 Rscript scripts/fit_seats_full.R 2>&1 | tee run-nsw2027.log
+          python3 scripts/check_nsw2027_wiki_freshness.py || true
           AUSPOL_FORECAST_ELECTION=nsw2027 Rscript scripts/build_forecast_json.R
           # The poll-trend chart is optional on the page: a failure here must not hold back the seat forecast.
           AUSPOL_FORECAST_ELECTION=nsw2027 Rscript scripts/build_trend_page_data.R || { echo "::error::NSW poll-trend page data failed; publishing the forecast without it (the R2 step fails the run afterwards)"; rm -f output/nsw2027-page-data.json; touch output/.nsw-trend-failed; }

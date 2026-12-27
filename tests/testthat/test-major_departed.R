@@ -17,6 +17,14 @@ test_that("candidate_returns flags a departed sitting member and only that", {
   expect_true(r[seat == "Cabramatta" & party == "ALP"]$mp_departed)    # Lalich retired
   expect_false(r[seat == "Auburn" & party == "ALP"]$mp_departed)       # Voltz re-stood
   expect_false(r[seat == "Cabramatta" & party == "LNP"]$mp_departed)   # never held it
+
+  # Pre-nomination retiring major MP whose party has not yet named a replacement candidate:
+  # removing the retiring MP from NOWT must still flag mp_departed = TRUE for their party.
+  c_pre <- corpus[!(election == "nsw2023" & seat == "Cabramatta" & party == "ALP")]
+  r_pre <- candidate_returns("nsw2019", "nsw2023", corpus = c_pre)
+  expect_true(r_pre[seat == "Cabramatta" & party == "ALP"]$mp_departed)
+  expect_false(r_pre[seat == "Cabramatta" & party == "ALP"]$same_mp)
+  expect_false(r_pre[seat == "Cabramatta" & party == "ALP"]$same)
 })
 
 test_that("conditional_slopes applies major_departed only to departed cells", {

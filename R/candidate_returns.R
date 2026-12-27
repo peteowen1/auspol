@@ -221,6 +221,15 @@ candidate_returns <- function(election_from, election_to, corpus = NULL) {
     held[, had_mp := TRUE]
     smap <- unique(NOWT[, list(seat, .s)])
     held <- merge(held, smap, by = ".s", allow.cartesian = TRUE)[, list(seat, party, had_mp)]
+    # Pre-nomination retiring major MPs (e.g. Dubbo/Oatley/Kellyville/Badgerys Creek in nsw2027):
+    # if a major party held the seat and its sitting MP is not re-standing, keep that (seat, party)
+    # row even before the party names a replacement candidate so `mp_departed = TRUE` fires immediately.
+    held_maj <- unique(held)[party %in% c("ALP", "LNP", "NAT")]
+    miss_maj <- held_maj[!paste(seat, party) %in% paste(res$seat, res$party)]
+    if (nrow(miss_maj)) {
+      res <- rbind(res, data.table::data.table(seat = miss_maj$seat, party = miss_maj$party,
+                                               same = FALSE, same_mp = FALSE), fill = TRUE)
+    }
     res <- merge(res, unique(held), by = c("seat", "party"), all.x = TRUE)
     res[is.na(had_mp), had_mp := FALSE]
     res[, mp_departed := had_mp & !same_mp]
