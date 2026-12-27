@@ -41,13 +41,15 @@ onp_flow_hist <- function(target_election, feat_f = out_path("xgb-flows-v1-featu
 #' @return `fm` with entries added to `fm$superset`; attribute "added" = how many.
 #' @keywords internal
 onp_anchor_fill_superset <- function(fm, parties) {
-  coal <- intersect(c("LNP", "NAT"), parties)
+  all_on <- onp_flow_senate_all_on()
+  targets <- if (all_on) intersect(c("LNP", "NAT", "ALP", "GRN"), parties) else intersect(c("LNP", "NAT"), parties)
   added <- 0L
-  if (!"ONP" %in% parties || !length(coal)) { attr(fm, "added") <- added; return(fm) }
+  if (!"ONP" %in% parties || !length(targets)) { attr(fm, "added") <- added; return(fm) }
   ss <- if (is.null(fm$superset)) list() else fm$superset
   cn <- names(fm$conditional)
   use_pw <- !is.null(fm$pairwise) && length(fm$pairwise)
-  for (f in setdiff(parties, c("LNP", "NAT", "ONP"))) {
+  from_set <- if (all_on) setdiff(parties, "ONP") else setdiff(parties, c("LNP", "NAT", "ONP"))
+  for (f in from_set) {
     row <- NULL
     if (use_pw) {
       r <- fm$pairwise[[f]]
@@ -56,10 +58,12 @@ onp_anchor_fill_superset <- function(fm, parties) {
     if (is.null(row)) row <- fm$pooled[[f]]
     if (is.null(row)) next
     others <- setdiff(parties, f)
+    f_targets <- setdiff(targets, f)
+    if (!length(f_targets)) next
     bits <- bitwShiftL(1L, seq_along(others) - 1L)
     for (m in seq_len(2^length(others) - 1L)) {
       S <- others[bitwAnd(m, bits) != 0L]
-      if (length(S) < 2L || !"ONP" %in% S || !any(coal %in% S)) next
+      if (length(S) < 2L || !"ONP" %in% S || !any(f_targets %in% S)) next
       key <- paste0(f, "|", paste(sort(S), collapse = "+"))
       if (key %in% cn || !is.null(ss[[key]])) next
       v <- stats::setNames(numeric(length(S)), sort(S))

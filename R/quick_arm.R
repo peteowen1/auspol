@@ -28,7 +28,7 @@ quick_units <- function() {
   rbind(
     mk("fed", "AUSPOL_FED_PAIRS", c(2007, 2010, 2013, 2016, 2019, 2022, 2025)),
     mk("wa",  "AUSPOL_WA_PAIR",   c(2001, 2005, 2008, 2013, 2017, 2021, 2025)),
-    mk("vic", "AUSPOL_VIC_PAIR",  c(2010, 2014, 2018, 2022)),
+    mk("vic", "AUSPOL_VIC_PAIR",  c(2010, 2014, 2018, 2022, 2026)),
     mk("nsw", "AUSPOL_NSW_PAIR",  c(2011, 2015, 2019, 2023)),
     mk("qld", "AUSPOL_QLD_PAIR",  c(2012, 2015, 2017, 2020, 2024)),
     mk("sa",  "AUSPOL_SA_PAIR",   c(2010, 2014, 2018, 2022, 2026)),
@@ -427,7 +427,7 @@ quick_key_context <- function(repo, src_output, src_external) {
   sig_files <- list.files(src_output, full.names = TRUE)
   sig_files <- sort(sig_files[!dir.exists(sig_files) & !grepl("^backtest-", basename(sig_files))])
   top_sig <- paste(vapply(sig_files, function(f) if (file.exists(f)) sprintf("%s:%d:%d", basename(f), file.size(f), as.integer(file.mtime(f))) else paste0(basename(f), ":absent"), ""), collapse = "|")
-  SUBDIRS <- c("booths", "cache", "shipped", "xgb-base-ref", "xgb-primary-asat", "xgb-primary-v6-models")
+  SUBDIRS <- c("booths", "cache", "polls-wiki", "shipped", "xgb-base-ref", "xgb-primary-asat", "xgb-primary-v6-models")
   sub_sig <- paste(vapply(SUBDIRS, function(d) paste0(d, "=", if (dir.exists(file.path(src_output, d))) quick_tree_sig(file.path(src_output, d)) else "absent"), ""), collapse = "|")
   input_sig <- quick_md5(paste(top_sig, sub_sig, sep = "##"))
   # CODE: the blob hashes of R/, scripts/, src/, inst/, DESCRIPTION, NAMESPACE at HEAD plus a digest of the

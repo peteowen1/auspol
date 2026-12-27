@@ -96,9 +96,17 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
       grp <- c(xs, "ONP"); tot <- sum(v[grp])
       changed <- FALSE
       anchored <- character(0)
+      # When Coalition (LNP/NAT) is alive and has a Senate anchor in this cell, keep ALP/GRN
+      # on the shipped history-calibration path (never co-anchoring ALP/GRN alongside Coalition:
+      # the trees already have deep House history for ALP:LNP and GRN:LNP, and co-anchoring or
+      # skipping ALP's shipped pull distorts ALP:LNP in 3-way cells). Non-Coalition cells
+      # (ALP v ONP, GRN v ONP, ALP+GRN+ONP) receive the Senate ALP/GRN anchors cleanly.
+      has_coal_anchor <- any(vapply(intersect(c("LNP", "NAT"), xs),
+                                    function(xc) !is.na(match(paste(f_cls, xc), akey)) && v[[xc]] > 0,
+                                    logical(1)))
       for (x_cls in xs) {
         j <- match(paste(f_cls, x_cls), rkey)
-        a <- match(paste(f_cls, x_cls), akey)
+        a <- if (has_coal_anchor && x_cls %in% c("ALP", "GRN")) NA_integer_ else match(paste(f_cls, x_cls), akey)
         if ((is.na(j) && is.na(a)) || !(v[[x_cls]] > 0)) next
         if (!is.na(a)) { anchored <- c(anchored, x_cls); next }   # anchored pairs: after the shipped step, below
         r_tree <- v[[x_cls]] / (v[[x_cls]] + v[["ONP"]])
@@ -135,6 +143,39 @@ onp_flow_cal_apply <- function(ov, rates, k, target_election, anchor = NULL, gap
           v[["LNP"]] <- r_new * t3 * v[["LNP"]] / tc; v[["NAT"]] <- r_new * t3 * v[["NAT"]] / tc; v[["ONP"]] <- (1 - r_new) * t3
           changed <- TRUE
           d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = r_new)
+        }
+        anchored <- character(0)
+      }
+      if (length(anchored) >= 2L && !all(anchored %in% c("LNP", "NAT"))) {
+        # Simultaneous odds solution for multiple non-Coalition anchored parties (e.g. ALP+GRN+ONP):
+        # preserves exact pairwise ratios v[x]/(v[x]+v[ONP]) = r_new[x] simultaneously and is idempotent.
+        t_all <- sum(v[anchored]) + v[["ONP"]]
+        if (t_all > 0) {
+          odds <- vapply(anchored, function(x_cls) {
+            j <- match(paste(f_cls, x_cls), rkey); a <- match(paste(f_cls, x_cls), akey)
+            r_base <- anchor$r_sen[a]
+            if (!is.null(anchor_cond)) {
+              ce <- senate_cond_extra(names(v), x_cls)
+              if (nzchar(ce$extra)) {
+                ci <- match(paste(f_cls, x_cls, ce$extra), ckey)
+                if (!is.na(ci)) r_base <- anchor_cond$r_sen[ci] else ce$level <- "missing"
+              }
+              cond_n[[ce$level]] <<- cond_n[[ce$level]] + 1L
+            }
+            if (!is.null(gap)) {
+              ty <- if (length(v) == 2L) "final2" else "multi"
+              if (gap_mode %in% c("1", ty)) r_base <- stats::plogis(stats::qlogis(r_base) + senate_house_gap_for(gap, f_cls, ty))
+            }
+            r_new <- if (is.na(j)) r_base else r_base + rates$n_elec[j] / (rates$n_elec[j] + k) * (rates$r_hist[j] - r_base)
+            r_new <- min(max(r_new, 1e-4), 1 - 1e-4)
+            r_new / (1 - r_new)
+          }, 0)
+          r_tree <- sum(v[anchored]) / t_all
+          denom <- 1 + sum(odds)
+          for (idx in seq_along(anchored)) v[[anchored[idx]]] <- t_all * odds[[idx]] / denom
+          v[["ONP"]] <- t_all / denom
+          changed <- TRUE
+          d_log[[length(d_log) + 1L]] <- c(r_tree = r_tree, r_new = sum(odds) / denom)
         }
         anchored <- character(0)
       }

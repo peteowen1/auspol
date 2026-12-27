@@ -229,7 +229,7 @@ test_that("shared-table anchor: a seat with no per-seat cell still gets the anch
                                  to = character(), votes = numeric())
   r_grn <- (8500 + 0.5) / 10001; r_alp <- (7000 + 0.5) / 10001
   out <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE = "1", AUSPOL_ONP_FLOW_CAL = "1", AUSPOL_ONP_FLOW_SENATE_COND = "0",
-                              AUSPOL_ONP_FLOW_TCP_HIST = "0"),   # external/ is absent inside R CMD check (CI, PR #298)
+                              AUSPOL_ONP_FLOW_SENATE_ALL = "0", AUSPOL_ONP_FLOW_TCP_HIST = "0"),   # external/ is absent inside R CMD check (CI, PR #298)
     testthat::with_mocked_bindings(onp_anchor_matrix(fm, "vic2022", parties, hist = hist),
                                    senate_onp_rates = function(e, dir = NULL) senate_cond_rates(e, extra_sets = list(character(0)), dir = d)[, extra := NULL]))
   # 1. the shared conditional table: anchored (was 50/50)
@@ -306,4 +306,38 @@ test_that("senate_cond_rates supports GRN v ONP and senate_onp_own_rates compute
   utils::capture.output(out <- onp_flow_cal_apply(ov, rates0, 20, "nsw2023", anchor = r_grn[, .(from, x, r_sen)]))
   expect_equal(out[[1]][["ALP|GRN+ONP"]][["GRN"]], (80 + 0.5) / (100 + 1))
   expect_equal(sum(out[[1]][["ALP|GRN+ONP"]]), 1)
+
+  # AUSPOL_ONP_FLOW_SENATE_ALL=1 multi-party guards:
+  # (1) When Coalition is alive alongside ALP+ONP, SENATE_ALL=1 is byte-identical to Coalition-only
+  #     (even when ALP has a history calibration row: ALP keeps its normal history pull, LNP:ONP is anchored).
+  anc_all <- data.table::data.table(
+    from = c("GRN", "GRN", "IND", "IND"),
+    x    = c("LNP", "ALP", "ALP", "GRN"),
+    r_sen = c(0.80, 0.97, 0.60, 0.70)
+  )
+  anc_coal <- anc_all[x == "LNP"]
+  rates_alp <- data.table::data.table(from = "GRN", x = "ALP", r_hist = 0.90, n_elec = 5L, n_excl = 10L, r_min = 0.8, r_max = 0.95)
+  ov3 <- list(list(
+    "GRN|ALP+LNP+ONP" = c(ALP = 0.72, LNP = 0.14, ONP = 0.14),
+    "IND|ALP+GRN+ONP" = c(ALP = 0.30, GRN = 0.30, ONP = 0.40)
+  ))
+  utils::capture.output(o_coal <- onp_flow_cal_apply(ov3, rates_alp, 20, "t", anchor = anc_coal, joint_coal = TRUE))
+  utils::capture.output(o1 <- onp_flow_cal_apply(ov3, rates_alp, 20, "t", anchor = anc_all, joint_coal = TRUE))
+  utils::capture.output(o2 <- onp_flow_cal_apply(o1, rates_alp, 20, "t", anchor = anc_all, joint_coal = TRUE))
+  expect_equal(o1[[1]][["GRN|ALP+LNP+ONP"]], o_coal[[1]][["GRN|ALP+LNP+ONP"]])
+  # (2) When Coalition is NOT alive (ALP+GRN+ONP), simultaneous odds hits both ratios and is idempotent.
+  i3 <- o1[[1]][["IND|ALP+GRN+ONP"]]
+  expect_equal(i3[["ALP"]] / (i3[["ALP"]] + i3[["ONP"]]), 0.60, tolerance = 1e-6)
+  expect_equal(i3[["GRN"]] / (i3[["GRN"]] + i3[["ONP"]]), 0.70, tolerance = 1e-6)
+  expect_equal(sum(i3), 1)
+  expect_equal(o2[[1]][["IND|ALP+GRN+ONP"]], i3)
+
+  # Default is now ON (shipped 2026-12-27), and onp_anchor_fill_superset() adds ALP+ONP / GRN+ONP fallback keys
+  expect_true(withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_ALL = NA), onp_flow_senate_all_on()))
+  fm_all <- list(conditional = list(), superset = list(),
+                 pooled = list(LNP = c(ALP = 0.25, GRN = 0.15, ONP = 0.60), ALP = c(GRN = 0.70, LNP = 0.20, ONP = 0.10)))
+  fm_filled <- withr::with_envvar(c(AUSPOL_ONP_FLOW_SENATE_ALL = "1"),
+                                  onp_anchor_fill_superset(fm_all, c("ALP", "GRN", "LNP", "ONP")))
+  expect_false(is.null(fm_filled$superset[["LNP|ALP+ONP"]]))
+  expect_false(is.null(fm_filled$superset[["ALP|GRN+ONP"]]))
 })

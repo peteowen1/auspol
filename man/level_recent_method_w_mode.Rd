@@ -10,8 +10,8 @@ level_recent_method_w_mode()
 Character scalar: \code{"0"}, \code{"1"}, or \code{"hier"}.
 }
 \description{
-\code{"1"} (default, shipped Wave 10+) applies method-class precision weights from
-\code{\link[=poll_method_precision_weights]{poll_method_precision_weights()}}; \code{"hier"} (opt-in arm) applies hierarchical
-Method -> Firm precision weights from \code{\link[=poll_method_firm_precision_weights]{poll_method_firm_precision_weights()}};
+\code{"hier"} (default, shipped 2026-12-27) applies hierarchical Method -> Firm
+precision weights from \code{\link[=poll_method_firm_precision_weights]{poll_method_firm_precision_weights()}}; \code{"1"} (Wave 10)
+applies method-class precision weights from \code{\link[=poll_method_precision_weights]{poll_method_precision_weights()}};
 \code{"0"} keeps equal pollster/method weights.
 }
