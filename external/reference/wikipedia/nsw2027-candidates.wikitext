@@ -1,6 +1,7 @@
 {{short description|none}}
 {{Use Australian English|date=September 2026}}
 {{Use dmy dates|date=September 2026}}
+
 {{dynamic list}}
 The [[2027 New South Wales state election]] will be held on 13 March 2027 to elect all 93 seats of the [[New South Wales Legislative Assembly|Legislative Assembly]], as well as 21 out of the 42 [[New South Wales Legislative Council|Legislative Council]] seats.
 
@@ -34,6 +35,7 @@ The following members have announced that they will not contest the 2027 New Sou
 *[[Dugald Saunders]] MP ([[Electoral district of Dubbo|Dubbo]]) — announced 21 December 2026<ref>{{cite news |work=[[The Sydney Morning Herald]] |access-date=21 December 2026 |url-access=subscription |url=https://www.smh.com.au/national/nsw/former-nationals-leader-quits-leaving-dubbo-vulnerable-to-one-nation-20261221-p61nvx.html |title=Former Nationals leader quits, leaving Dubbo vulnerable to One Nation |first=Max |last=Maddison |date=21 December 2026}}</ref>
 
 == Legislative Assembly ==
+{{Primary sources section|date=December 2026}}
 Sitting members are shown in bold text. Successful candidates are highlighted in the relevant colour. Coalition candidates are denoted with (LIB) for the Liberal Party and (NAT) for the National Party.
 {{Sticky header}}
 {| class="wikitable sortable sticky-header-multi"
@@ -239,10 +241,10 @@ Sitting members are shown in bold text. Successful candidates are highlighted in
 |[[Electoral district of Davidson|Davidson]]
 |[[New South Wales Liberal Party|Liberal]]
 |
+|'''[[Matt Cross (politician)|Matt Cross]]''' (LIB)<ref>{{Cite web |title=Matt Cross |url=https://nswliberal.org.au/matt-cross |access-date=2026-12-28 |website=nswliberal.org.au |language=en}}</ref>
+|Brian Davies<ref name=":3" />
 |
-|
-|
-|Claudia Madison ([[Animal Justice Party|AJP]])<ref>{{cite web |url=https://nsw.animaljusticeparty.org/claudia_madison |access-date=15 December 2026 |publisher=[[Animal Justice Party]] |title=Claudia Madison}}</ref>
+|Claudia Madison ([[Animal Justice Party|AJP]])<ref>{{cite web |url=https://nsw.animaljusticeparty.org/claudia_madison |access-date=15 December 2026 |publisher=[[Animal Justice Party]] |title=Claudia Madison}}</ref><br />Monica Wulff ([[Independent politicians in Australia|IND]])<ref>{{Cite web |title=Monica Wulff {{!}} Independent for Davidson 2027 |url=https://www.monicawulff.com/ |access-date=2026-12-27 |website=Monica Wulff |language=en-AU}}</ref><br />Michael Megally ([[Shooters, Fishers and Farmers Party|SFF]])<ref name=":3" />
 |-
 |[[Electoral district of Drummoyne|Drummoyne]]
 |[[New South Wales Liberal Party|Liberal]]
@@ -256,7 +258,7 @@ Sitting members are shown in bold text. Successful candidates are highlighted in
 |[[New South Wales National Party|National]]
 |
 |
-|Peter Rothwell<ref>{{Cite web |last=Steele |first=Manti |date=4 December 2026 |title=NSW One Nation Announces Peter Rothwell as Candidate for Dubbo |url=https://www.facebook.com/share/p/18wN59BNoD/ |website=Facebook}}</ref>
+|Peter Rothwell<ref>{{Cite web |last=Steele |first=Manti |date=4 December 2026 |title=NSW One Nation Announces Peter Rothwell as Candidate for Dubbo |url=https://www.facebook.com/share/p/18wN59BNoD/ |website=Facebook}}{{unreliable source|date=December 2026</ref>
 |
 |
 |-
@@ -342,11 +344,11 @@ Sitting members are shown in bold text. Successful candidates are highlighted in
 |-
 |[[Electoral district of Hornsby|Hornsby]]
 |[[New South Wales Liberal Party|Liberal]]
+|Janelle McIntosh<ref>{{Cite web |last=Brown |first=Tina |date=2026-12-22 |title=Janelle McIntosh Announced as Labor Candidate for Hornsby |url=https://thepost.sydney/janelle-mcintosh-labor-candidate-hornsby/ |access-date=2026-12-27 |website=The Post |language=en-AU}}</ref>
+|'''[[James Wallace (Australian politician)|James Wallace]]'''<ref>{{Cite web |title=James Wallace |url=https://nswliberal.org.au/james-wallace |access-date=2026-12-27 |website=nswliberal.org.au |language=en}}</ref>
 |
 |
-|
-|
-| Nathan Tilbury ([[Independent politicians in Australia|IND]])<ref>{{cite news |access-date=29 November 2026 |url=https://www.nathantilbury4hornsby.com/ |first=Nathan |last=Tilbury |title=Serving Hornsby, not a political party. |archive-url=https://web.archive.org/web/20250423034201/https://nathantilbury4hornsby.com/ |archive-date=23 April 2025 |url-status=live}}</ref><br>Alexie Pigot ([[Libertarian Party (Australia)|LBT]])<ref name="LibertarianCandidates" />
+|Nathan Tilbury ([[Independent politicians in Australia|IND]])<ref>{{cite news |access-date=29 November 2026 |url=https://www.nathantilbury4hornsby.com/ |first=Nathan |last=Tilbury |title=Serving Hornsby, not a political party. |archive-url=https://web.archive.org/web/20250423034201/https://nathantilbury4hornsby.com/ |archive-date=23 April 2025 |url-status=live}}</ref><br>Alexie Pigot ([[Libertarian Party (Australia)|LBT]])<ref name="LibertarianCandidates" /><br />Anna-Louise Wilson ([[Independent politicians in Australia|IND]])<ref name="registers.elections.nsw.gov.au-1">{{Cite web |title=NSW Electoral Commission Registers |url=https://registers.elections.nsw.gov.au/s/registers-of-candidates |access-date=2026-12-27 |website=registers.elections.nsw.gov.au}}</ref><br />Zdenka Burnett ([[Independent politicians in Australia|IND]])<ref name="registers.elections.nsw.gov.au-1" />
 |-
 |[[Electoral district of Keira|Keira]]
 |[[New South Wales Labor Party|Labor]]
