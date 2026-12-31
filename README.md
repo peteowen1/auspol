@@ -1,4 +1,4 @@
-# auspol
+# auspol <img src="man/figures/logo.png" align="right" height="139" alt="auspol hex logo" />
 
 Australian election modelling and forecasting in R — a 538-style forecast with a
 journalistic, interactive presentation. Anchored on the
