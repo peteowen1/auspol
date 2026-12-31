@@ -278,9 +278,10 @@ seat_state_ll <- function(seats, n_seats, eps) {
   if (!all(seats$pair %in% names(n_seats))) stop("seat_state_ll: a touched seat's election has no seat count")
   ll <- function(p) -log(pmax(eps, p))
   seats$ll_base <- ll(seats$p_base); seats$ll_arm <- ll(seats$p_arm); seats$dd <- seats$ll_arm - seats$ll_base
-  pad <- unlist(lapply(names(n_seats), function(e) rep(0, n_seats[[e]] - sum(seats$pair == e))))
-  padc <- unlist(lapply(names(n_seats), function(e) rep(e, n_seats[[e]] - sum(seats$pair == e))))
-  if (any(n_seats[unique(seats$pair)] < table(seats$pair)[unique(seats$pair)])) stop("seat_state_ll: more touched seats than seats")
+  touched_n <- vapply(names(n_seats), function(e) sum(seats$pair == e), integer(1L))
+  if (any(touched_n > n_seats)) stop("seat_state_ll: more touched seats than seats")
+  pad <- unlist(lapply(names(n_seats), function(e) rep(0, n_seats[[e]] - touched_n[[e]])))
+  padc <- unlist(lapply(names(n_seats), function(e) rep(e, n_seats[[e]] - touched_n[[e]])))
   per <- do.call(rbind, lapply(names(n_seats), function(e) {
     g <- seats[seats$pair == e, , drop = FALSE]
     data.frame(pair = e, seats = n_seats[[e]], touched = nrow(g), ll_change_touched = if (nrow(g)) mean(g$dd) else 0,

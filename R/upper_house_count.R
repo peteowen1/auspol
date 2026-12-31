@@ -76,8 +76,12 @@ uh_fit_flows <- function(seqs, groups, min_marks = 6L, label = NA_character_) {
   seqs <- data.table::as.data.table(seqs); groups <- data.table::as.data.table(groups)
   stopifnot(all(c("kind", "atl_marks", "seq", "n") %in% names(seqs)), all(c("letter", "name") %in% names(groups)))
   cl <- stats::setNames(uh_party_class(groups$name), groups$letter)
+  if (any(is.na(seqs$seq) | !nzchar(trimws(seqs$seq)))) {
+    stop("uh_fit_flows: ballot rows with empty or NA seq", call. = FALSE)
+  }
   tok <- strsplit(seqs$seq, ">", fixed = TRUE)
   len <- lengths(tok)
+  stopifnot(all(len >= 1L), length(tok) == nrow(seqs))
   ct <- unname(cl[unlist(tok)])
   if (anyNA(ct)) stop("uh_fit_flows: ballot letters with no group row: ",
                       paste(utils::head(unique(unlist(tok)[is.na(ct)])), collapse = ", "))
@@ -347,6 +351,9 @@ uh_stv <- function(v, pat, seats = 5L, cands = NULL, trace = FALSE, replay = NUL
     }
     lo <- which(alive)[which.min(tally[alive])]
     alive[lo] <- FALSE; move(lo); log_step("excluded", lo)
+  }
+  if (sum(won) < seats) {
+    message(sprintf("uh_stv: elected %d of %d seats (no alive candidates left)", sum(won), seats))
   }
   if (!trace) return(won)
   list(won = won, order = ord, steps = do.call(rbind, steps), tallies = do.call(rbind, tallies), tally = tally,

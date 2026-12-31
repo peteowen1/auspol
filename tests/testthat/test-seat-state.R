@@ -110,6 +110,7 @@ test_that("seat_state_ll pads untouched seats with exact zeros, as quick_arm's Q
   expect_identical(L$all$clusters, 3L)
   expect_equal(L$per_pair$ll_change_all, c(log(2) / 4, -log(2) / 2, 0))
   expect_error(seat_state_ll(s, c(e1 = 4L)), "no seat count")
+  expect_error(seat_state_ll(s, c(e1 = 1L, e2 = 2L), eps = 1e-6), "more touched seats than seats")
 })
 
 test_that("the winprob safety measure is 0 at a coin flip or worse and 1 at certainty", {

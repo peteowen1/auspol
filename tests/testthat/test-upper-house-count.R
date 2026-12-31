@@ -112,6 +112,11 @@ test_that("a bad input stops instead of passing quietly", {
   seqs <- data.table::data.table(kind = "ATL", atl_marks = 2L, btl_marks = 0L, seq = "A>Z", n = 5L)
   expect_error(uh_fit_flows(seqs, data.table::data.table(letter = "A", name = "Australian Labor Party")), "no group row")
   expect_error(uh_read_flows(textConnection("x")), "not a flows file")
+  empty_seq <- data.table::data.table(kind = "ATL", atl_marks = 1L, btl_marks = 0L, seq = c("A", ""), n = c(5L, 2L))
+  expect_error(uh_fit_flows(empty_seq, data.table::data.table(letter = "A", name = "Australian Labor Party")), "empty or NA seq")
+  pat <- toy_pat(list(list(1, integer(0), 1), list(2, integer(0), 1)), 2L)
+  expect_message(w <- uh_stv(c(60, 40), pat, seats = 3L, cands = c(1L, 1L)), "elected 2 of 3 seats")
+  expect_equal(sum(w), 2L)
 })
 
 test_that("count_region: one row per simulation, seats sum to the region's, flows file round trip", {

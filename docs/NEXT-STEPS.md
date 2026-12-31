@@ -6,8 +6,11 @@ closed items of 7-19 Oct, verbatim: `archive/backlog/journal-2026-10-07-to-2026-
 Decisions: `docs/DECISIONS.md`. Every seat verdict: `docs/SEAT-REGISTRY.md`.
 Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2026-10-19.
 
-## ACTIVE — NSW 2027 (Sat 13 Mar 2027, 11 weeks out)
+## ACTIVE — NSW 2027 (Sat 13 Mar 2027, 10 weeks out)
 
+- **URGENT BLOCKER (hits 3 Jan 2027): `shipped-models/MANIFEST.json` staleness gate (`age > 14` days) & Wave 11.3 `models_flag_drift`.** `shipped-models/MANIFEST.json` has `promoted_at = 2026-12-19` (`12` days old on 31 Dec 2026; `forecast.yaml:552` hard-fails CI at `age > 14` on **3 Jan 2027**) and still records pre-Wave-11.3 flags (`AUSPOL_LEVEL_RECENT_METHOD_W="1"`, `AUSPOL_ONP_FLOW_SENATE_ALL="0"`). Run a fresh rebuild + `promote_rebuild.R` (with Pete's OK to overwrite `shipped-models`) before 3 Jan 2027; also refresh NSW 2027 Wikipedia candidates when convenient (`check_nsw2027_wiki_freshness.py` sees `226 -> 234` candidates, `14 -> 14` retiring MPs as of 31 Dec).
+- **LIVE & HARDENED 31 Dec 2026:** Added `nsw2027` to daily BludgerTrack fetch in `.github/workflows/forecast.yaml` (`--fetch=fed2028,vic2026,nsw2027`: 34 clean polls through 9 Dec 2026, +5 AE-only NSW polls upgraded to own BludgerTrack source), fixed wrong `"2027-03-27"` NSW date -> `"2027-03-13"` in `scripts/fetch_statewide_poll_samples.R`, fixed per-candidate `sitting=TRUE` parsing in `scripts/parse_wikipedia_candidates.py` (removing 4 bogus `sitting=TRUE` flags in `Orange`/`Pittwater`/`Sydney` in `nsw2027-candidates.csv`), and unified Sportsbet seat-market selection via `bk_read_sportsbet()` across benchmark scripts.
+- **SA1 / AEC Donor / Teal-IND Audit (31 Dec 2026):** Booth-level SA1 Census flows were already pre-registered & refused strictly time-forward (`plans/prereg-flow-census-2026-12-01.md`: `-0.005` MAE SE `0.024` across 13 elections / 33,612 booths; raw SA1 zips also lost in 9 Dec file loss). Electorate-level Census (`output/census-features.csv`) and Climate 200/Voices endorsements (`AUSPOL_XGB_ENDORSE="1"`) are already shipped (0 `nsw2027` Climate 200/Voices endorsements announced yet — monitor ahead of late-Jan/Feb 2027). No pre-election candidate-level AEC donor or Meta Ad Library dataset exists on disk (`ausspend/aec_party_receipts.parquet` is annual post-hoc party-level).
 - **LIVE & VERIFIED 27 Dec 2026 (`main` `9ced3d2d`, `Forecast refresh` daily active with `AUSPOL_PUBLISH_NSW2027=1`):** Wave 11.3 (`AUSPOL_LEVEL_RECENT_METHOD_W="hier"` + `AUSPOL_ONP_FLOW_SENATE_ALL="1"` + `AUSPOL_LIVE_LEVEL_PRED_TREND="0"` shipped Dec 19 + `vic2026` trained into primary/flow models) + refreshed NSW 2027 Wikipedia candidates (`226` across 93 seats, `14` retiring MPs, dynamic header parser) + pre-nomination retiring-MP `mp_departed` fix (`11 -> 15` seats incl. `Dubbo`, `Oatley`, `Kellyville`, `Badgerys Creek`). Non-fatal Wikipedia freshness sentinel (`scripts/check_nsw2027_wiki_freshness.py`) runs in `forecast.yaml`. Election-night rehearsal (`scripts/night_replay_nswec.R`) passed (`92.4%` at 15%, `96.7%` at 85%, `98.9%` at 100%, `48.1%` med exhaust); `nsw2027-night-inputs` tarball verified (`93` seats, `3,396` places).
 - **OPEN (NSW 2027 Legislative Council / Upper House):** `scripts/build_upper_house_forecast.R` is currently `vic2026`-only (8 regions x 5 seats); NSW LC is a single 21-seat statewide STV electorate (`4.55%` quota) with `external/reference/upper-house/nsw2019` & `nsw2023` already on disk. Scope and build closer to late-Feb 2027 nominations once LC group tickets register (if Pete wants an NSW LC forecast).
 
@@ -337,23 +340,14 @@ Pete's requests: `docs/PETE-ASKED-FOR.md`. Rewritten 2026-09-19 21:30; slimmed 2
 
 ## Open from 30 Nov (pre-merge review of 361 dev commits, four Sonnet reviewers; none blocks)
 
-- OPEN `R/vec_web.R:64` `is_split()` matches only an ASCII-capitals first cell, so a mixed-case or accented hyphenated
-  surname (McX-Y, DOLEJŠÍ-X) would drop that candidate's column silently (VWB2's sums check only kept columns). Loosen to
-  `^[^,]+$` plus the `, ` test on the next cell, and add a candidate-count check. Done when: a fixture with McKENZIE / WARD
-  parses to one candidate.
-- OPEN `R/night_borrow.R:35` unnamed or mismatched `counted` reads every seat as uncounted (switch off). Add a stopifnot.
+- DONE 31 Dec 2026: `R/vec_web.R:64` `is_split()` loosened to Unicode letters (`\p{L}`), regression-tested on `McKENZIE-WARD` and accented `DOLEJŠÍ-NOVAK`; `R/night_borrow.R:35` guards unnamed/mismatched `counted`; `R/upper_house_count.R` guards empty `seq` in `uh_fit_flows()` and emits message in `uh_stv()` when fewer seats than asked are elected; `R/seat_state.R` moves `touched_n > n_seats` guard before `rep()`; `R/htv_flow.R` honours `AUSPOL_HTV_EXCLUDE` in `htv_seat_splits_final3()`.
 - OPEN `R/night_update.R` `.NIGHT_TYPE_SD` has `marked_as_voted = 236.177`, `provisional = 49.911` (points): implausible;
   lane D1 is off (refused). Check before any switch-on.
 - OPEN `R/seat_sim.R` keep_stages on a Coalition-split seat folds the split-off candidate into its class bit, so a "four"
   can list three classes; and keep_stages is C++-only (NULL on the R engine, unannounced). Also no test of the seat-cluster
   factor (`has_clu`) anywhere under tests/.
-- OPEN `R/upper_house_vote.R:148` an unmapped region silently gets effect 0 (only with `regional=TRUE`, not published);
-  `R/upper_house_count.R` 79-86 a ballot with empty `seq` would misalign (add stopifnot), and 334 `uh_stv` returns fewer
-  seats than asked with no message when nobody is alive. FIXED 30 Nov: Animal Justice keyed as Hinch's Justice Party
-  (2f158ce0); the pre-election upper-house forecast was built with the bug and is not rebuilt.
-- OPEN `R/seat_state.R` 219-221 the "more touched seats than seats" guard can never fire (the rep() above errors first);
-  `R/htv_flow.R:155` the final-three HTV fit ignores `AUSPOL_HTV_EXCLUDE` (diagnostic switch only);
-  `R/seat_poll_blend.R` 261-268 the November YouGov MRP is re-centred with July's (0.3-0.7 points) and its 88 OTH / 56 IND
+- OPEN `R/upper_house_vote.R:148` an unmapped region silently gets effect 0 (only with `regional=TRUE`, not published). FIXED 30 Nov: Animal Justice keyed as Hinch's Justice Party (2f158ce0); the pre-election upper-house forecast was built with the bug and is not rebuilt.
+- OPEN `R/seat_poll_blend.R` 261-268 the November YouGov MRP is re-centred with July's (0.3-0.7 points) and its 88 OTH / 56 IND
   cells drop (announced SPM5!).
 
 ## 2026-10-18 pipeline audit (READ FIRST; `archive/reviews/pipeline-overwrite-audit-2026-10-18.md`, Sonnet, read-only)
@@ -516,10 +510,7 @@ Trigger: the post-election review after 28 Nov, unless an item names its own.
 ## Harness and pipeline hygiene
 
 - **DONE 12 Dec: two dead files and one table function removed on `dev`** ([auspol#313](https://github.com/peteowen1/auspol/pull/313), merge `ce65943b`; Pete's pick, no caller in any repo): `R/concentration_order.R`, `R/seat_shrink.R`, `fundamentals_tf_table()`, 4 exports. Full suite on the branch: 6,935 passed, 0 failed, 55 skipped (the 55 need data files the worktree lacked). `NAMESPACE` edited by hand. **On the first run after pulling, the `ind_person` cache rebuilds once** (its key hashes every function in the package), so pull between live cycles, not during one. Kept by Pete: the four election-night functions. Not on `main`.
-- OPEN, AFTER 28 Nov: `scripts/compare_bookmaker_odds.R` and `scripts/value_odds_vic2026.R` read the newest Sportsbet
-  event file, so a `--derive` of 27 Nov fails (VB18!/VB19!, VBK3! "Sworn in Government"): extra Sportsbet events saved
-  that day are newer. Give both the seat-market check `snapshot_benchmarks.R` got on 27 Nov. Their 27 Nov outputs are fine.
-  Done when: `snapshot_benchmarks.R --date=2026-11-27 --derive` exits 0 with the bookmaker files byte-identical.
+- DONE 31 Dec 2026: `scripts/benchmark_books.R` now provides shared `bk_read_sportsbet()` (skipping newer non-seat Sportsbet events like `"Sworn in Government"`, unit-tested in `tests/testthat/test-benchmark-books.R`), used by `snapshot_benchmarks.R`, `compare_bookmaker_odds.R`, and `value_odds_vic2026.R`. (Note: raw 27 Nov captures under `external/reference/benchmarks/vic2026/2026-11-27/` were lost in the 9 Dec file loss, so verification uses the synthetic fixture test.)
 - OPEN, AFTER 28 Nov (One Nation flows, shipped k=20 on 27 Nov; DECISIONS 27 Nov): review nits from the ship: the comment at
   `R/xgb_flow_override.R` ~471 still says the calibration defaults off; `scripts/score_onp_transfers_ksweep.R` ARMS lacks "20"
   (the k=20 run used scratch `event_k20.R`) and has no per-election aggregation step. Then the real work: the trees over-send

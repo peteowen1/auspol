@@ -453,7 +453,7 @@ jobs:
           gh release download shipped-models -p bludgertrack_polls.csv -p pb_llm_polls.csv -D output/polls-wiki --clobber || { echo "::error::shipped-models has no bludgertrack_polls.csv / pb_llm_polls.csv -- publish the rebuild (stage 9) before this runs"; exit 1; }
           test -s output/polls-wiki/bludgertrack_polls.csv && test -s output/polls-wiki/pb_llm_polls.csv || { echo "::error::a Poll Bludger table downloaded empty"; exit 1; }
           BT=""
-          if BT=$(mktemp -d) && AUSPOL_BT_RAW="$BT" AUSPOL_BT_OUT="$BT/bludgertrack_polls.csv" Rscript scripts/build_bludgertrack_polls.R --fetch=fed2028,vic2026 --keep=output/polls-wiki/bludgertrack_polls.csv > "$BT/build.log" 2>&1 \
+          if BT=$(mktemp -d) && AUSPOL_BT_RAW="$BT" AUSPOL_BT_OUT="$BT/bludgertrack_polls.csv" Rscript scripts/build_bludgertrack_polls.R --fetch=fed2028,vic2026,nsw2027 --keep=output/polls-wiki/bludgertrack_polls.csv > "$BT/build.log" 2>&1 \
              && test -s "$BT/bludgertrack_polls.csv"; then
             mv "$BT/bludgertrack_polls.csv" output/polls-wiki/bludgertrack_polls.csv
             grep -E "^BK" "$BT/build.log" || true
@@ -906,8 +906,11 @@ jobs:
           path: |
             output/victoria-2026.html
             output/vic-page-data.json
+            output/forecast-nsw2027.json
+            output/nsw2027-page-data.json
             output/projection-mix.csv
             run.log
+            run-nsw2027.log
           retention-days: 30
           if-no-files-found: warn
 

@@ -45,6 +45,10 @@ for (src in names(books)) {
     if (is.null(x)) { cat(sprintf("VB16! %s: no capture for %s -- left out\n", src, DAY)); next }
     x <- x[event == "Individual Electorates"][, seat := sub("^Seat of ", "", market)]
     f <- file.path(RAW, src, if (nrow(x)) x$file[1] else "none")
+  } else if (src == "sportsbet") {   # newest event file holding seat markets, skipping non-seat events
+    res <- bk_read_sportsbet(file.path(RAW, src), rd)
+    if (is.null(res)) { cat(sprintf("VB16! %s: no capture for %s -- left out\n", src, DAY)); next }
+    x <- res$data; f <- res$file
   } else {
     f <- newest(src, pats[[src]])
     if (is.na(f)) { cat(sprintf("VB16! %s: no capture for %s -- left out\n", src, DAY)); next }

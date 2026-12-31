@@ -61,7 +61,9 @@ vec_web_parse <- function(path, district) {
     # "MATTHEWS" in the name slot and "WARD, Kathleen" where the party goes, so the column had no comma and was DROPPED
     # (the sitting Labor member for Broadmeadows vanished). Such a column is kept, the name rejoined, and its party marked
     # "__SPLIT__" for night_web_read() to fill from the VEC candidate list.
-    is_split <- function(p) length(p) >= 2 && !grepl(",", p[1]) && grepl("^[A-Z][A-Z' ]*$", trimws(p[1])) && grepl("^[A-Z][A-Z' ]+, ", trimws(p[2]))
+    is_split <- function(p) length(p) >= 2 && !grepl(",", p[1], fixed = TRUE) &&
+      grepl("^\\p{L}[\\p{L}' ]*$", trimws(p[1]), perl = TRUE) &&
+      grepl("^\\p{L}[\\p{L}' ]+, ", trimws(p[2]), perl = TRUE)
     # The same bug on a hyphenated GIVEN name (30 Nov 2026, Oakleigh: "HSIEH, Hsiang" over "Han" for HSIEH, Hsiang-Han,
     # the Greens, whose 20% was read as a party called "Han" and filed as Other). "Han" looks like a one-word party, so
     # the cell is rejoined only when the rejoined name is a real candidate for this district on the VEC candidate list.

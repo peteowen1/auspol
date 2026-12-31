@@ -114,3 +114,27 @@ test_that("numeric character references in a table cell become the characters, a
   cells <- auspol:::.vw_cells("<tr><td>O&#39;BRIEN, Genevi&#232;ve</td><td>1,234</td></tr>")
   expect_identical(utf8ToInt(cells[[1]]), c(utf8ToInt("O'BRIEN, Genevi"), 232L, utf8ToInt("ve")))
 })
+
+test_that("vec_web_parse rejoins mixed-case and accented hyphenated surnames split across header lines", {
+  tf <- tempfile(fileext = ".html"); on.exit(unlink(tf))
+  html <- paste(
+    "<html><body><table>",
+    "<tr><th>Location</th>",
+    "<th>McKENZIE<br/>WARD, Jane</th>",
+    "<th>DOLEJ&#352;&#205;<br/>NOVAK, Ana</th>",
+    "<th>SMITH, Bob<br/>Labor</th></tr>",
+    "<tr><td>Ordinary votes</td><td></td><td></td><td></td></tr>",
+    "<tr><td>Booth A</td><td>100</td><td>50</td><td>200</td></tr>",
+    "<tr><td>Total first preference votes</td><td>100</td><td>50</td><td>200</td></tr>",
+    "</table></body></html>",
+    sep = "\n"
+  )
+  writeLines(html, tf, useBytes = TRUE)
+  d <- vec_web_parse(tf, "TestSeat")
+  expect_equal(nrow(d), 3L)
+  expect_true("McKENZIE-WARD, Jane" %in% d$candidate)
+  expect_true(any(grepl("^DOLEJ.*-NOVAK, Ana$", d$candidate)))
+  expect_identical(d$party[d$candidate == "McKENZIE-WARD, Jane"], "__SPLIT__")
+  expect_identical(d$party[d$candidate == "SMITH, Bob"], "Labor")
+  expect_equal(sum(d$votes), 350L)
+})
