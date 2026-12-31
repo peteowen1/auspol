@@ -154,6 +154,8 @@ htv_seat_splits_final3 <- function(dir = file.path("external", "elections")) {
   bundle <- file.path(dir, "coalition-split-events.csv")
   tx <- if (file.exists(bundle) && !nzchar(Sys.getenv("AUSPOL_HTV_EXCLUDE", ""))) coalition_split_transfers(dir) else {
     fs <- list.files(dir, pattern = "-transfers[.]csv$", full.names = TRUE)
+    ex <- strsplit(Sys.getenv("AUSPOL_HTV_EXCLUDE", ""), ",")[[1]]
+    if (length(ex)) fs <- fs[!basename(fs) %in% trimws(ex)]
     if (!length(fs)) return(NULL)
     data.table::rbindlist(lapply(fs, function(f) {
       d <- data.table::fread(f, showProgress = FALSE)

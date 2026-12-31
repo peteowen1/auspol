@@ -32,6 +32,21 @@ bk_tab_seats <- function(o) {
   o
 }
 
+# Sportsbet: newest event file in `dir` that holds seat markets (>= min_markets distinct markets).
+# Other Sportsbet events saved the same day ("Next Government", "Sworn in Government", 27 Nov) can be
+# newer than the seat-betting file and would otherwise fail seat-name matching (VBK3!).
+# Returns list(data = <data.table with `seat`>, file = <path>), or NULL if none matches.
+bk_read_sportsbet <- function(dir, rd, min_markets = 10L) {
+  fs <- rev(sort(list.files(dir, "^event-.*-markets-.*\\.json$", full.names = TRUE)))
+  for (f in fs) {
+    o <- oddsdata::sb_parse_markets(rd(f), "seat-betting")
+    if (nrow(o) && data.table::uniqueN(o$market) >= as.integer(min_markets)) {
+      return(list(data = o[, seat := market], file = f))
+    }
+  }
+  NULL
+}
+
 bk_read_betfair <- function(dir, rd) {
   fs <- list.files(dir, "^markets-.*\\.json$", full.names = TRUE)
   if (!length(fs)) return(NULL)

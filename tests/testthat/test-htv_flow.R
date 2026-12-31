@@ -147,6 +147,15 @@ test_that("htv_seat_splits_final3 keeps only Liberal rounds that went to Labor a
   tx <- data.table::data.table(election = "a2018", seat = c("S1", "S1", "S1", "S1", "S1"), round = c(2L, 2L, 2L, 4L, 4L),
                                from = "LNP", to = c("ALP", "GRN", "IND", "ALP", "GRN"), votes = c(10, 10, 30, 70, 30))
   data.table::fwrite(tx, file.path(d, "x-transfers.csv"))
+  tx2 <- data.table::data.table(election = "b2022", seat = c("S2", "S2"), round = c(4L, 4L),
+                                from = "LNP", to = c("ALP", "GRN"), votes = c(40, 60))
+  data.table::fwrite(tx2, file.path(d, "y-transfers.csv"))
   s <- htv_seat_splits_final3(d)
-  expect_equal(nrow(s), 1L); expect_equal(s$alp, 70); expect_equal(s$tot, 100)
+  expect_equal(nrow(s), 2L)
+  expect_equal(s[election == "a2018", alp], 70); expect_equal(s[election == "a2018", tot], 100)
+  withr::with_envvar(c(AUSPOL_HTV_EXCLUDE = "y-transfers.csv"), {
+    s_ex <- htv_seat_splits_final3(d)
+    expect_equal(nrow(s_ex), 1L)
+    expect_identical(s_ex$election, "a2018")
+  })
 })

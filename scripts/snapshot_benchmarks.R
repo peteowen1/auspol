@@ -426,11 +426,9 @@ if (requireNamespace("oddsdata", quietly = TRUE)) {
     # newest event file that holds seat markets: other Sportsbet events saved the same day (the government and
     # sworn-in markets, 27 Nov) are newer and would otherwise be read as the seat book (VBK3!)
     sportsbet = function() {
-      for (f in rev(sort(list.files(raw("sportsbet"), "^event-.*-markets-.*\\.json$", full.names = TRUE)))) {
-        o <- oddsdata::sb_parse_markets(read_txt(f), "seat-betting")
-        if (nrow(o) && uniqueN(o$market) >= 10L) return(o[, seat := market])
-      }
-      NULL },
+      res <- bk_read_sportsbet(raw("sportsbet"), read_txt)
+      if (is.null(res)) NULL else res$data
+    },
     tab = function() { f <- newest("tab", "^Politics-Victorian-Politics.*\\.json$"); if (is.na(f)) NULL else
       bk_tab_seats(oddsdata::tab_parse_markets(read_txt(f))) },
     betfair = function() { o <- bk_read_betfair(raw("betfair"), read_txt); if (is.null(o)) NULL else   # every chunk file

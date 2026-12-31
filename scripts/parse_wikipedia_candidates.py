@@ -92,13 +92,19 @@ def clean(cell):
     c = re.sub(r"<ref[^>]*/>", "", cell)
     c = re.sub(r"<ref.*?</ref>", "", c, flags=re.S)
     c = strip_templates(c)
-    bold = "'''" in c
+    c = re.sub(r"'''(.*?)'''", "\x01\\1\x02", c, flags=re.S)
     c = c.replace("'''", "").replace("''", "")
     c = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", c)
     c = re.sub(r"\[\[([^\]]*)\]\]", r"\1", c)
     c = re.sub(r"<br\s*/?>", "\n", c, flags=re.I)
     c = re.sub(r"<[^>]+>", "", c).replace("&nbsp;", " ")
-    return re.sub(r"[ \t]+", " ", c).strip(), bold
+    c = re.sub(r"[ \t]+", " ", c).strip()
+    bold = "\x01" in c
+    return c, bold
+
+
+def plain(s):
+    return s.replace("\x01", "").replace("\x02", "")
 
 
 # Detect column positions dynamically from the table header row so Wikipedia
@@ -106,7 +112,7 @@ def clean(cell):
 # never silently shifts candidates into the wrong party.
 table_rows = table.split("\n|-")
 hdr_cells = [ln.lstrip("!").strip() for ln in table_rows[0].split("\n") if ln.lstrip().startswith("!")]
-hdr_clean = [clean(h)[0].lower() for h in hdr_cells]
+hdr_clean = [plain(clean(h)[0]).lower() for h in hdr_cells]
 coal_idx = 3
 oth_idx = 7
 named_cols = list(NAMED_COLS)
@@ -172,13 +178,13 @@ for r in table_rows:
         continue
     cells = (cells + [""] * ncols)[:ncols]
     vals = [clean(c) for c in cells]
-    seat = re.sub(r"\s+", " ", vals[0][0].lstrip("|").strip())
+    seat = re.sub(r"\s+", " ", plain(vals[0][0]).lstrip("|").strip())
     if not seat or seat.startswith("!") or "style=" in seat or seat in seen:
         continue
     seen.add(seat)
 
     def add(name, party_raw, sitting):
-        name = re.sub(r"\s+", " ", name.strip().strip("|").strip())
+        name = re.sub(r"\s+", " ", plain(name).strip().strip("|").strip())
         if not name:
             return
         # A "name" carrying a URL, an = or a pipe is leaked citation markup,
@@ -193,12 +199,12 @@ for r in table_rows:
                      "sitting": "TRUE" if sitting else "FALSE"})
 
     for key, idx in named_cols:
-        nm, bold = vals[idx]
+        nm, _ = vals[idx]
         for line in nm.split("\n"):
             line = line.strip()
             if not line:
                 continue
-            add(re.sub(r"\s*\([^)]*\)\s*$", "", line), COLNAME[key], bold)
+            add(re.sub(r"\s*\([^)]*\)\s*$", "", line), COLNAME[key], "\x01" in line)
 
     # Coalition: "Brad Battin (L)" / "Andrew Lethlean (N)" / "Michelle Bailey (NAT)"
     # A three-cornered seat lists BOTH, run together once <br> is stripped:
@@ -208,14 +214,14 @@ for r in table_rows:
     coal = list(re.finditer(r"([^()\n]+?)\s*\((LIB|NAT|LP|NP|[LN])\)", nm))
     if coal:
         for m in coal:
-            add(m.group(1), CODE[m.group(2)], bold)
-    elif nm:
+            add(m.group(1), CODE[m.group(2)], "\x01" in m.group(1))
+    elif plain(nm).strip():
         add(nm, "Liberal", bold)
 
     # Other: "Hitendra Joshi (Ind)\nMike Fruery (AJP)" -- split on each code
-    oth, obold = vals[oth_idx]
+    oth, _ = vals[oth_idx]
     for m in re.finditer(r"([^()\n]+?)\s*\(([A-Za-z]{1,5})\)", oth):
-        add(m.group(1), CODE.get(m.group(2), m.group(2)), obold)
+        add(m.group(1), CODE.get(m.group(2), m.group(2)), "\x01" in m.group(1))
 
 w = csv.DictWriter(open(OUT, "w", newline="", encoding="utf-8"),
                    fieldnames=["seat", "name", "party_raw", "sitting"])

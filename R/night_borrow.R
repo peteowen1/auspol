@@ -29,6 +29,9 @@
 night_borrow_swing <- function(shares, post, counted, cluster = NULL, rho = NULL, k = 2, c0 = 0.05) {
   stopifnot(is.matrix(shares), identical(dim(shares), dim(post)), is.finite(k), k >= 0, is.finite(c0), c0 > 0)
   seats <- rownames(shares); cls <- colnames(shares)
+  if (length(counted) > 0L) {
+    stopifnot(!is.null(names(counted)), any(seats %in% names(counted)))
+  }
   cs <- unname(counted[seats]); cs[is.na(cs)] <- 0
   w <- cs / (cs + c0)
   d <- post - shares; d[!is.finite(d)] <- 0

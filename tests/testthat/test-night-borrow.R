@@ -52,3 +52,11 @@ test_that("the cluster term adds the cluster's own residual, weighted by rho", {
   expect_gt(cl["B", "ALP"], base["B", "ALP"])   # B shares A's cluster: pulled further toward Labor
   expect_lt(cl["D", "ALP"], base["D", "ALP"])   # D shares C's cluster: pulled back
 })
+
+test_that("night_borrow_swing refuses unnamed or non-overlapping counted vectors instead of returning silent zeros", {
+  pr <- mk(rep(c(40, 40, 20), 4)); po <- pr; po["A", ] <- c(46, 36, 18); po["B", ] <- c(46, 36, 18)
+  expect_error(night_borrow_swing(pr, po, c(0.5, 0.5, 0, 0)))
+  expect_error(night_borrow_swing(pr, po, c(X = 0.5, Y = 0.5)))
+  z <- night_borrow_swing(pr, po, numeric(0))
+  expect_true(all(z == 0))
+})
