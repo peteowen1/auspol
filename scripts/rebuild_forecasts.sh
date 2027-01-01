@@ -47,6 +47,17 @@ export AUSPOL_POOL_MIN_SIMS="${AUSPOL_POOL_MIN_SIMS:-$AUSPOL_N_SIMS}"
 # (and any cycle with too few polls for the trend) score through the thin-cycle estimate (AUSPOL_THIN_CYCLE,
 # R/thin_cycle.R). Pete, 2026-10-13: every new election joins the scoreboard and the pooled fits.
 export AUSPOL_SKIP_PAIRS="${AUSPOL_SKIP_PAIRS:-}"
+# AUSPOL_REBUILD_FROM=<n> resumes at stage n (1-9), e.g. after a later stage failed
+# with the harness outputs already fresh on disk. Default 1 = everything.
+FROM="${AUSPOL_REBUILD_FROM:-1}"
+at_least() { [ "$FROM" -le "$1" ]; }
+# Pre-flight: build_seat_context.R (stage 3) requires retirements.csv. Fail in <1s
+# before export_published_flags.R or stage 0 mutates output/mp-slope-*.csv.
+if at_least 3 && [ ! -s "external/reference/retirements/retirements.csv" ]; then
+  echo "!! pre-flight failed: external/reference/retirements/retirements.csv is missing or empty (required by scripts/build_seat_context.R when AUSPOL_REBUILD_FROM <= 3)." >&2
+  echo "   Restore/rebuild it with: Rscript scripts/fetch_retirements.R" >&2
+  exit 1
+fi
 # EVERY STAGE SEES THE PUBLISHED CONFIGURATION. Unset switches take their
 # scripts/published_flags.R value here, once, so the fit scripts (which read only
 # the environment) cannot fall back to a code default that differs from what
@@ -55,10 +66,6 @@ PUBFLAGS=$(Rscript scripts/export_published_flags.R) || { echo "!! export_publis
 eval "$PUBFLAGS"
 echo "   published switches exported for unset names: $(printf '%s
 ' "$PUBFLAGS" | grep -c '^export')"
-# AUSPOL_REBUILD_FROM=<n> resumes at stage n (1-9), e.g. after a later stage failed
-# with the harness outputs already fresh on disk. Default 1 = everything.
-FROM="${AUSPOL_REBUILD_FROM:-1}"
-at_least() { [ "$FROM" -le "$1" ]; }
 if [ "$AUSPOL_N_SIMS" -lt 20000 ]; then echo "!! AUSPOL_N_SIMS=$AUSPOL_N_SIMS: exploratory run, its models must not ship"; fi
 LOG="output/rebuild-forecasts-logs"; mkdir -p "$LOG"
 # AUSPOL_REBUILD_ONLY=nsw,qld,sa,vic reruns only those backtests at stage 6
@@ -94,11 +101,17 @@ done_stage() { TT[$1]=$(( $(date +%s) - T0[$1] )); echo "=== [$1] done in ${TT[$
 # are small and the big three plus the flagship pairs already load the box.
 run_wave() {  # $1 = XGB_PRIMARY value, $2 = log tag, then "harness:ENV=val" specs
   local xgb="$1" tag="$2"; shift 2
+  local thr=2; if [ "$#" -ge 3 ]; then thr=1; fi
   local pids=()
   for spec in "$@"; do
     local h="${spec%%:*}" envs="${spec#*:}"; [ "$envs" = "$spec" ] && envs=""
     local name="$h"; [ -n "$envs" ] && name="${h}_${envs##*=}"
-    ( [ -n "$envs" ] && export "$envs"; AUSPOL_XGB_PRIMARY="$xgb" Rscript "scripts/backtest_candidate_${h}.R" ) \
+    ( [ -n "$envs" ] && export "$envs"
+      export OMP_NUM_THREADS="${OMP_NUM_THREADS:-$thr}" \
+             OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-$thr}" \
+             MKL_NUM_THREADS="${MKL_NUM_THREADS:-$thr}" \
+             NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-$thr}"
+      AUSPOL_XGB_PRIMARY="$xgb" Rscript "scripts/backtest_candidate_${h}.R" ) \
       > "$LOG/${tag}_${name}.log" 2>&1 &
     pids+=($!)
   done
@@ -118,14 +131,15 @@ run6() {  # $1 = XGB_PRIMARY value, $2 = log tag -- all 23 pairs across the six 
   # ~4.8 min) left its partner idle -- 9.4 min of wall-clock for 13.9 min of
   # work. Now the next harness starts as soon as a slot frees, longest first.
   # Slots by free memory: 6 at >= 10GB (as before), 3 at >= 6GB (fed peaks
-  # ~2.3GB, the rest less), else 2. Two copies of one harness never run at
-  # once (nsw/qld/sa run twice, and they have never been run concurrently).
-  local slots=2
-  if [ "${fg:-0}" -ge 10 ]; then slots=6; elif [ "${fg:-0}" -ge 6 ]; then slots=3; fi
+  # ~2.3GB, the rest less), 2 at 5GB, 1 below 5GB. Two copies of one harness
+  # never run at once (nsw/qld/sa run twice, and they have never been run concurrently).
+  local slots=1
+  if [ "${fg:-0}" -ge 10 ]; then slots=6; elif [ "${fg:-0}" -ge 6 ]; then slots=3; elif [ "${fg:-0}" -ge 5 ]; then slots=2; fi
   # AUSPOL_REBUILD_SLOTS caps the slots (2026-10-10: 3.9GB available, fed peaks
   # ~2.3GB, and two slots had been killed at 4GB free): 1 runs the harnesses serially.
   case "${AUSPOL_REBUILD_SLOTS:-}" in ""|*[!0-9]*|0) ;; *) [ "$AUSPOL_REBUILD_SLOTS" -lt "$slots" ] && slots=$AUSPOL_REBUILD_SLOTS ;; esac   # 0 or non-numeric: ignored (0 would hang run_queue)
-  echo "   ${fg}GB free -- ${slots} harness slots"
+  local thr=2; if [ "$slots" -ge 3 ]; then thr=1; fi
+  echo "   ${fg}GB free -- ${slots} harness slots (threads/proc: OMP=${OMP_NUM_THREADS:-$thr} OPENBLAS=${OPENBLAS_NUM_THREADS:-$thr} MKL=${MKL_NUM_THREADS:-$thr} NUMEXPR=${NUMEXPR_NUM_THREADS:-$thr})"
   local specs=(fed wa vic nsw:AUSPOL_NSW_PAIR=2023 qld:AUSPOL_QLD_PAIR=2024 sa:AUSPOL_SA_PAIR=2026
                qld:AUSPOL_QLD_PAIR=2020 nsw:AUSPOL_NSW_PAIR=2019 sa:AUSPOL_SA_PAIR=2022
                sa:AUSPOL_SA_PAIR=2018 sa:AUSPOL_SA_PAIR=2014 sa:AUSPOL_SA_PAIR=2010
@@ -172,6 +186,7 @@ reuse_check() {  # $1 = "harness[:ENV=year]", $2 = AUSPOL_XGB_PRIMARY for this p
 }
 run_queue() {  # $1 = XGB_PRIMARY, $2 = log tag, $3 = slots, then "harness:ENV=val" specs, longest first
   local xgb="$1" tag="$2" slots="$3"; shift 3
+  local thr=2; if [ "$slots" -ge 3 ]; then thr=1; fi
   local pending=("$@") fail=0
   declare -A running=()   # pid -> harness
   while [ "${#pending[@]}" -gt 0 ] || [ "${#running[@]}" -gt 0 ]; do
@@ -183,7 +198,12 @@ run_queue() {  # $1 = XGB_PRIMARY, $2 = log tag, $3 = slots, then "harness:ENV=v
       if [ "${#running[@]}" -lt "$slots" ] && [ "$busy" -eq 0 ]; then
         local envs="${spec#*:}"; [ "$envs" = "$spec" ] && envs=""
         local name="$h"; [ -n "$envs" ] && name="${h}_${envs##*=}"
-        ( [ -n "$envs" ] && export "$envs"; AUSPOL_XGB_PRIMARY="$xgb" Rscript "scripts/backtest_candidate_${h}.R" ) \
+        ( [ -n "$envs" ] && export "$envs"
+          export OMP_NUM_THREADS="${OMP_NUM_THREADS:-$thr}" \
+                 OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-$thr}" \
+                 MKL_NUM_THREADS="${MKL_NUM_THREADS:-$thr}" \
+                 NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-$thr}"
+          AUSPOL_XGB_PRIMARY="$xgb" Rscript "scripts/backtest_candidate_${h}.R" ) \
           > "$LOG/${tag}_${name}.log" 2>&1 &
         running[$!]="$h"; launched=1
       else
