@@ -180,6 +180,23 @@ Where the time could come back, as judged on 25 Nov 2026 (copied from the hand-w
 3. **Fundamentals and mix (`fit_projection.R`), about 117 s.** Never profiled.
 4. **Fetching the anchor's poll data, about 2 min.** A git clone of the aus-polling-analyser repository; caching the unchanged archive may help.
 5. **The what-if jobs themselves.** Each forced vote level genuinely reruns the seat model; more parallel jobs is the other lever, and Actions minutes are free on this public repository. Their R install steps sometimes crawl and retry (see the Ran column).
+
+### Local RAM/thread discipline and Colab `--high-mem` offload (20,000-sim deciding runs)
+
+`scripts/rebuild_forecasts.sh` sizes parallel harness slots from free physical memory (`1` below `5 GiB`, `2` at `5 GiB`, `3` at `>= 6 GiB`, `6` at `>= 10 GiB`; capped downward by `AUSPOL_REBUILD_SLOTS`), sets default thread caps inside `run_wave()` / `run_queue()` (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS` = `1` when `slots >= 3`, `2` when `slots <= 2`, respecting caller overrides), and fails in `<1s` when `AUSPOL_REBUILD_FROM <= 3` and `external/reference/retirements/retirements.csv` is missing or empty (run `Rscript scripts/fetch_retirements.R` first).
+
+For `20,000`-sim deciding runs that would crowd laptop RAM, offload to a Google Colab `--high-mem` CPU runtime (**50 GiB RAM, 8 vCPU, R 4.6.2**) using `colab_run_batch.py` (external batch runner — not checked into `auspol/scripts/`; built on the `google-colab-cli` `colab run --high-mem` runtime):
+
+```powershell
+# Check for active sibling Colab sessions before allocating
+colab sessions
+
+# Offload a 20,000-sim deciding run on a high-mem CPU VM (50 GiB RAM, 8 vCPU, R 4.6.2)
+# Pass AUSPOL_REBUILD_SLOTS=6 and single-threaded BLAS/OpenMP per harness so 6 slots fit inside 8 vCPU
+python colab_run_batch.py --shape high-mem
+```
+
+When running the bash pipeline directly inside a Linux Colab VM (after syncing repo + `output/` + `external/` inputs and confirming `Rscript --version` reports `4.6.2`), note that `free_gb()` queries Windows `powershell.exe` and returns `0` on Linux, so set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1` (and call `run_queue` or pass explicit slots) — and always leave Stage 9 publish (`AUSPOL_PUBLISH=1`) explicit on the laptop after verifying the returned artefacts. On Antigravity Windows sandboxes, if `colab run` / `colab exec` fails with a `403 Forbidden` WebSocket upgrade error in `~/.config/colab-cli/colab.log`, run the command from a native PowerShell window instead.
 <!-- notes:end -->
 
 ## How to regenerate
